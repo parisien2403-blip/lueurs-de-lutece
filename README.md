@@ -1,8 +1,8 @@
 # Lueurs de Lutèce
 
-Un jeu de quête dans un Paris de conte, à la façon des RPG de la fin des années 90 : décors précalculés, personnages 3D, dialogues en bulles et combats à jauge de temps.
+Une promenade dans un Paris de conte, à la façon des RPG de la fin des années 90 : décors précalculés et personnage 3D.
 
-Aurèle remonte la Seine sur son bateau pour retrouver son grand-père, allumeur de réverbères. Le soir où il arrive, toutes les lumières de Paris s'éteignent.
+Aurèle arrive par la Seine sur son bateau, puis visite librement les quais, Montmartre, Notre-Dame, les catacombes et la tour Eiffel. Version de travail centrée sur les décors : l'histoire et les combats sont conservés dans `source/src/story.js` et `battle.js`.
 
 ## Jouer
 

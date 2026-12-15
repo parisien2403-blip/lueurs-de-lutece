@@ -1,0 +1,45 @@
+// Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
+import * as THREE from 'three'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, choose, sleep, banner, fade } from './ui.js'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
+const PI = Math.PI, R = Math.random;
+export function makeStory(game) {
+  const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
+  const std = (c, r = .8) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  // ------------------------------------------------ réverbères : on allume et on éteint librement
+  const lampAct = async i => { const l = S.m.lamps.find(q => q.g === 'L' + i), L = G.lamps[G.scene] ||= [0, 0, 0], v = B(...l.p); F.face(A, v); const a = A.play('lamp', 1.3); await sleep(480); if (L[i]) { L[i] = 0; sfx('off'); } else { L[i] = 1; S.fx.spark(v.x, v.y, v.z, [1, .75, .35], 26, 2.2); S.fx.emit({ x: v.x, y: v.y, z: v.z, s: .5, s1: 4.5, l: .7, c: [1, .6, .2], a: .8 }); jingle('lampe'); sfx('fire'); } S.lamps(L); await a; A.set('idle'); save(); };
+  const lampThings = () => S.m.lamps.forEach(l => { const i = +l.g[1], on = () => !!(G.lamps[G.scene] || [])[i]; F.thing(l.p[0], l.p[1], 1.35, 'Allumer', () => lampAct(i), () => !on()); F.thing(l.p[0], l.p[1], 1.35, 'Éteindre', () => lampAct(i), on); });
+  const glowLamps = () => F.upd.push(dt => { const br = G.scene === 'galerie'; S.m.lamps.forEach(l => { const i = +l.g[1]; if (!S.hasL || S.lampW[i] < .2) return; const v = B(...l.p); if (br) { for (let k = 0; k < 2; k++) if (R() < dt * 60) S.fx.flame(v.x + (R() - .5) * .4, v.y - .45, v.z + (R() - .5) * .4, 1.15); } else if (R() < dt * 3) S.fx.emit({ x: v.x + (R() - .5) * .9, y: v.y - R() * .3, z: v.z + .2, vy: .25, vx: (R() - .5) * .3, w: .5, l: 2, s: .09, s1: .02, c: [1, .8, .4] }); }); });
+  function wings() { const g = new THREE.Group(), w = std('#7a4d2c', .7), c = new THREE.MeshStandardMaterial({ color: '#e9dcc0', roughness: .9, side: THREE.DoubleSide }), bx = (a, b, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, d), m); o.position.set(x, y, z); return o; }; for (let i = 0; i < 4; i++) { const a = new THREE.Group(); a.rotation.z = i * PI / 2 + .5; a.add(bx(.12, 3.5, .1, 0, 1.75, 0, w), bx(.05, 2.7, .05, .62, 2.0, 0, w)); for (let k = 0; k < 9; k++) a.add(bx(.64, .05, .05, .31, .7 + k * .33, 0, w)); const s = new THREE.Mesh(new THREE.PlaneGeometry(.56, 2.62), c); s.position.set(.33, 2.02, -.035); a.add(s); g.add(a); } g.add(new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), w)); const [x, y, z] = S.m.pts.moulin; g.position.copy(B(x, y - .1, z)); S.props.add(g); F.upd.push(dt => { g.rotation.z -= .6 * dt; }); }
+  const motes = (c, n = 3, s = .1) => dt => { if (R() < dt * n) { const p = A.g.position; S.fx.emit({ x: p.x + (R() - .5) * 15, y: p.y + R() * 3.5, z: p.z + (R() - .6) * 9, vy: .14, vx: (R() - .5) * .3, w: .8, l: 5, s, c, a: .7 }); } };
+  const leavesFx = c => dt => { if (R() < dt * 2.2) { const p = A.g.position; S.fx.emit({ x: p.x + (R() - .5) * 16, y: p.y + 4 + R() * 3, z: p.z + (R() - .6) * 9, vx: .5 + R() * .6, vy: -.75, w: 2.4, l: 6, s: .17, k: 4, c: R() < .5 ? [.8, .35, .1] : [.75, .5, .15], a: 1 }); } c?.(dt); };
+  // ------------------------------------------------ arrivée en bateau
+  async function arrivee() {
+    const b = F.npcs.barque, [bx, by, bz] = QB; A.g.visible = true; A.set('stand'); let k = 0, on = true;
+    F.upd.push(dt => { if (!on) return; k = Math.min(1, k + dt / (window.__fast ? .4 : 7)); const e = 1 - (1 - k) ** 2, x = 7.4 + (bx - 7.4) * e, y = 21 + (by - 21) * e, z = -2.1 + (bz + 2.1) * Math.max(0, (k - .45) / .55) ** 1.5; b.g.position.copy(B(x, y, z)); A.g.position.copy(B(x + .05, y - .05, z + .17 + b.off[1])); A.g.rotation.y = -.25; b.g.rotation.y = -2.2 + 2.32 * e * e; S.focus.copy(A.g.position); const v = A.g.position.clone(); v.y += 1; S.look(v, innerWidth > innerHeight * .8 ? 1.45 : 1.1); if (k < .95 && R() < dt * 20) S.fx.emit({ x: x + (R() - .5), y: -2, z: -y - 1.2, vz: -.6, vx: (R() - .5) * .4, vy: .15, l: 1.2, s: .2, s1: .5, k: 1, c: [.6, .7, .9], a: .25 }); });
+    while (k < 1) await sleep(60); await sleep(400); on = false; S.ease = 3; const s = A.g.position.clone(), t = B(4.3, 4.5, 0), t0 = performance.now(), D = window.__fast ? 60 : 750; A.set('run'); F.face(A, t); sfx('swing');
+    await new Promise(r => { const g = () => { const u = Math.min(1, (performance.now() - t0) / D); A.g.position.lerpVectors(s, t, u); A.g.position.y += Math.sin(u * PI) * 1.1; u < 1 ? requestAnimationFrame(g) : r(); }; g(); }); sfx('pas'); A.set('idle'); F.place(4.3, 4.5, 0, PI); S.ease = 4; G.f.arr = 1; G.at = [...F.pos]; save();
+  }
+  // ------------------------------------------------ vol en ballon vers la tour
+  async function vol() {
+    await fade(true); $('#hud').hidden = true; A.g.visible = false; await S.plate('pano'); S.lamps([1], true); S.ease = .55; const b = new Actor(C.balloonModel()); b.g.scale.setScalar(1.25); S.S.add(b.g); let t = 0; const T = window.__fast ? 1 : 11; F.clear();
+    F.upd = [dt => { t += dt; b.update(dt); const k = Math.min(1, t / T); b.g.position.copy(B(-9 + k * 13.5, 4 + k * 13, 14.5 + k * 8.5 + Math.sin(t * .8) * .25)); b.g.rotation.y = t * .12; const v = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 50) S.fx.flame(v.x, v.y, v.z, 1.1); S.look(b.g.position.clone(), innerWidth > innerHeight ? 1.25 : 1); }]; S.view = { x: 400, y: 500, z: 1.2 }; await fade(false, 900); while (t < T) await sleep(100); await fade(true, 900); S.S.remove(b.g); A.g.visible = true; S.ease = 4; await go('tour');
+  }
+  // ------------------------------------------------ lieux
+  const Z = {
+    quais: { t: ['Les quais de Seine', 'Au pied du ballon'], start: [0, -6.6], ry: PI, set() {
+      lampThings(); glowLamps(); F.amb = leavesFx(motes([.6, .7, 1], 2)); F.npc('barque', 'barque', QB[0], QB[1], { z: QB[2], solid: 0, noblob: 1, ry: .12 });
+      const [x, y] = S.m.pts.bateau; F.thing(x + 1.4, y - .1, 1.5, 'Embarquer', async () => { const i = await choose('Où allez-vous ?', ['Notre-Dame, en barque', 'La tour Eiffel, en ballon', 'Rester à quai'], { auto: window.__dest || 0 }); if (i === 0) await go('galerie'); else if (i === 1) await vol(); });
+      const [cx, cy] = S.m.exits.cata; F.thing(cx, cy, 1.9, 'Entrer', async () => { sfx('door'); await go('cata'); }); F.exits.push({ x: -.2, y: -9.0, r: 1.35, fn: () => go('butte', [.3, -7.4], PI) }); } },
+    butte: { t: ['La Butte Montmartre', 'Place du Lapin de Lune'], start: [.3, -7.4], ry: PI, set() {
+      wings(); lampThings(); glowLamps(); F.amb = leavesFx(motes([1, .6, .35], 1.5)); const [dx, dy] = S.m.pts.porte; F.thing(dx, dy, 1.35, 'Entrer', async () => { sfx('door'); await go('atelier'); }); F.exits.push({ x: .3, y: -9.3, r: 1.5, fn: () => go('quais', [-.3, -6.8], PI) }); } },
+    atelier: { t: ['Horlogerie Cadence', 'Quarante-deux pendules, aucune à l’heure'], start: [-4.2, -1.0], ry: 1.2, set() {
+      S.lamps([1], true); G.lamps.atelier = [1, 0, 0]; F.amb = dt => { const v = B(...S.m.lamps[0].p); if (R() < dt * 45) S.fx.flame(v.x + (R() - .5) * .7, v.y - .4, v.z - .25, .75); motes([1, .75, .4], 2, .07)(dt); }; F.thing(-5.0, -1.4, 1.5, 'Sortir', async () => { sfx('door'); await go('butte', [4.9, -.4], .4); }); } },
+    galerie: { t: ['Notre-Dame', 'Galerie des Chimères'], start: [-5.4, -2.6], ry: 1.3, set() { glowLamps(); lampThings(); F.amb = motes([.8, .7, 1], 3); F.thing(-6.6, -2.6, 1.3, 'Redescendre', () => go('quais', [-.8, 3.6], PI)); } },
+    cata: { t: ['Les catacombes', 'L’Empire des Ombres'], start: [-6.2, .4], ry: 1.2, set() { glowLamps(); lampThings(); F.amb = motes([.3, 1, .85], 7, .12); F.thing(-7.2, .6, 1.2, 'Remonter', () => go('quais', [5.4, -1.2], -.8)); } },
+    tour: { t: ['La tour Eiffel', 'Le sommet'], start: [0, -4.4], ry: PI, set() { glowLamps(); lampThings(); F.amb = motes([1, .4, .9], 8, .12); for (const x of [-4.5, 4.5]) F.thing(x, -7.2, 1.3, 'Redescendre', () => go('quais', [0, 2.5], 0)); } },
+  };
+  async function go(id, at, ry) {
+    await fade(true, 380); $('#hud').hidden = false; $('#but').hidden = true; F.clear(); F.enc = null; const z = Z[id] || Z.quais; if (!Z[id]) { id = 'quais'; at = null; } G.scene = id; await S.plate(id); S.m.block = S.m.block.filter(q => !q.id); S.lamps(G.lamps[id] || [0, 0, 0], true); A.g.visible = true; A.set('idle'); F.z = id === 'atelier' ? 1.12 : id === 'tour' ? 1.02 : 1.3; const s = at || z.start; F.h = 0; z.set(); const arr = id === 'quais' && !G.f.arr; if (arr) F.npcs.barque.g.position.copy(B(7.4, 21, -2.1)); F.place(s[0], s[1], F.height(s[0], s[1], 0), ry ?? z.ry); S.view.z = F.z * 1.12; G.at = [s[0], s[1]]; save(); $('#bA').textContent = 'Agir'; if (arr) A.g.visible = false; await fade(false, 420); banner(...z.t); if (arr) { F.lock++; arrivee().catch(e => console.error('ERR arrivee', e)).finally(() => { F.lock--; }); }
+  }
+  const intro = () => go('quais', [4.3, 4.5], PI);
+  return { go, intro, Z };
+}
