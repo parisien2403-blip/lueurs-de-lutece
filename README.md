@@ -2,7 +2,7 @@
 
 Une promenade dans un Paris de conte, à la façon des RPG de la fin des années 90 : décors précalculés et personnage 3D.
 
-Aurèle arrive par la Seine sur son bateau, puis visite librement les quais, Montmartre, Notre-Dame, les catacombes et la tour Eiffel. Version de travail centrée sur les décors : l'histoire et les combats sont conservés dans `source/src/story.js` et `battle.js`.
+Aurèle arrive par la Seine sur son bateau, puis visite librement les quais, Montmartre, le Sacré-Cœur, Notre-Dame, les catacombes, le Louvre, l'Opéra, l'Arc de Triomphe, le Champ-de-Mars et la tour Eiffel. Version de travail centrée sur les décors : l'histoire et les combats sont conservés dans `source/src/story.js` et `battle.js`.
 
 ## Jouer
 
