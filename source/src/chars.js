@@ -31,7 +31,7 @@ function faceTex(o, st) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; return t;
 }
 const headF = (jaw = .3) => p => { const s = Math.max(0, -p.y); p.x *= 1 - jaw * s ** 1.5; if (p.z > 0) { p.z *= .92; p.z += .10 * s * s; } else p.z *= 1.04; const ck = Math.exp(-((Math.abs(p.x) - .55) ** 2 + (p.y + .38) ** 2 + (p.z - .55) ** 2) * 9) * .06; p.x += Math.sign(p.x) * ck; p.z += ck; return p; };
-function head(r, o) {
+export function head(r, o) {
   const R = o.r || .25, f = headF(o.jaw), g = sphere(R, .96, 1.04, .98, f, 36, 28); r.add('head', g, o.skin, 'skin', o.skin2 || o.skin);
   r.add('head', sphere(R * .085, 1, .9, 1.1), o.nose || o.skin2 || o.skin, 'skin'); const L = r.parts.get('head|skin'); tf(L[L.length - 1], 0, -R * .3, R * .97);
   r.sym('head', tf(sphere(R * .17, .5, 1, .8), R * .93, -R * .12, -R * .02, 0, .3, 0), o.skin, 'skin');
@@ -44,7 +44,7 @@ function head(r, o) {
   r.faceMat = new THREE.MeshStandardMaterial({ map: r.tex.open, transparent: true, roughness: .45, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }); r.face = new THREE.Mesh(h, r.faceMat); r.face.renderOrder = 2; r.j.head.add(r.face);
 }
 // ---------------------------------------------------------------- humanoid skeleton
-function human(o = {}) {
+export function human(o = {}) {
   const r = new Rig(), leg = o.leg || .27, hip = leg * 2 + .08, tor = o.tor || .40, sh = o.sh || .165; r.hipY = hip; r.kind = 'human'; r.h = hip + tor + .55;
   r.joint('hips', null, 0, hip, 0); r.joint('coat', 'hips', 0, 0, 0); r.joint('chest', 'hips', 0, .1, 0); r.joint('neck', 'chest', 0, tor - .08, 0); r.joint('head', 'neck', 0, (o.r || .25) * .92 + .03, .015); r.joint('hairB', 'head', 0, 0, 0); r.joint('scarf', 'chest', 0, tor - .1, -.08);
   for (const [s, q] of [['L', 1], ['R', -1]]) {
@@ -53,21 +53,21 @@ function human(o = {}) {
   }
   r.joint('weapon', 'handR', 0, -.05, .02); return r;
 }
-const arm = (r, c, c2, g, w = 1, gk = 'cloth') => { // sleeve, glove
+export const arm = (r, c, c2, g, w = 1, gk = 'cloth') => { // sleeve, glove
   r.both('arm', loft([[.045, .02], [.03, .062 * w], [-.06, .062 * w], [-.2, .05 * w]]), c, 'cloth', c2); r.both('fore', loft([[.02, .05 * w], [-.06, .055 * w], [-.15, .066 * w], [-.165, .05 * w]]), c, 'cloth', c2); hand(r, g, gk); };
-const hand = (r, g, k = 'cloth', s = 1) => { r.both('hand', tf(sphere(.058 * s, .8, 1.05, 1), 0, -.045, 0), g, k); r.both('hand', tube([[0, -.02, .03 * s], [-.01, -.05, .065 * s], [-.015, -.085, .062 * s]], [.024 * s, .022 * s, .014 * s], { seg: 8 }), g, k); for (let i = 0; i < 4; i++) r.both('hand', tube([[.0, -.07, -.034 + i * .021], [-.006, -.105, -.036 + i * .022], [-.022, -.128, -.034 + i * .02]], [.02 * s, .018 * s, .012 * s], { seg: 7 }), g, k); };
-const legs = (r, c, b, b2, leg = .27, w = 1, hi = .16) => {
+export const hand = (r, g, k = 'cloth', s = 1) => { r.both('hand', tf(sphere(.058 * s, .8, 1.05, 1), 0, -.045, 0), g, k); r.both('hand', tube([[0, -.02, .03 * s], [-.01, -.05, .065 * s], [-.015, -.085, .062 * s]], [.024 * s, .022 * s, .014 * s], { seg: 8 }), g, k); for (let i = 0; i < 4; i++) r.both('hand', tube([[.0, -.07, -.034 + i * .021], [-.006, -.105, -.036 + i * .022], [-.022, -.128, -.034 + i * .02]], [.02 * s, .018 * s, .012 * s], { seg: 7 }), g, k); };
+export const legs = (r, c, b, b2, leg = .27, w = 1, hi = .16) => {
   r.both('leg', loft([[.04, .09 * w], [-.1, .085 * w], [-leg, .062 * w]]), c, 'cloth'); r.both('shin', loft([[.02, .06 * w], [-.06, .06 * w], [-leg + .06, .05 * w]]), c, 'cloth');
   r.both('shin', loft([[-leg + hi, .078 * w], [-leg + hi - .03, .074 * w], [-leg + .03, .058 * w]], { cap: false }), b, 'cloth', b2); r.both('shin', tf(ring(.078 * w, .013), 0, -leg + hi, 0), b2, 'cloth');
   r.both('foot', tf(sphere(.1, .72, .62, 1.35, p => { if (p.y < -.55) p.y = -.55; return p; }), 0, -.02, .035), b, 'cloth', b2); r.both('foot', tf(box(.135, .03, .255), 0, -.068, .035), '#1d1411', 'cloth');
 };
-const btn = (r, j, L, c = '#e8b04a', s = .013) => L.forEach(p => r.add(j, tf(sphere(s, 1, 1, .6, null, 10, 8), ...p), c, 'metal'));
-const spikes = (r, j, L, c, c2) => L.forEach(([a, b, d, w, f = .5]) => r.add(j, tube([a, b, d], [w, w * .85, .002], { flat: f, seg: 8, n: 9 }), c, 'hair', c2));
+export const btn = (r, j, L, c = '#e8b04a', s = .013) => L.forEach(p => r.add(j, tf(sphere(s, 1, 1, .6, null, 10, 8), ...p), c, 'metal'));
+export const spikes = (r, j, L, c, c2) => L.forEach(([a, b, d, w, f = .5]) => r.add(j, tube([a, b, d], [w, w * .85, .002], { flat: f, seg: 8, n: 9 }), c, 'hair', c2));
 
 export function aurele() {
-  const r = human(), H = '#b5482a', H2 = '#6e2418', N = '#2c4470', N2 = '#172544';
-  legs(r, '#57483f', '#7a4526', '#432414', .27, 1, .19);
-  r.add('hips', loft([[-.06, .12, .1], [.02, .135, .105], [.12, .125, .1]]), '#57483f');
+  const r = human(), H = '#a5522c', H2 = '#6a2c16', N = '#31508c', N2 = '#1b2f5e', K = '#7a4a26', K2 = '#4a2a14';
+  legs(r, '#6e4c30', '#7a4526', '#432414', .27, 1, .19); r.both('shin', loft([[-.07, .086], [-.115, .08]], { seg: 16, cap: false }), '#8a5630', 'cloth', '#5a3418'); r.both('foot', tf(box(.05, .04, .02), .075, .0, .02), '#e8b04a', 'metal');
+  r.add('hips', loft([[-.06, .12, .1], [.02, .135, .105], [.12, .125, .1]]), '#6e4c30');
   r.add('chest', loft([[-.02, .125, .1], [.08, .135, .108], [.2, .15, .112], [.29, .13, .1], [.335, .07, .07]]), N, 'cloth', N2);
   r.add('chest', loft([[-.01, .1285, .108], [.1, .139, .117], [.22, .14, .118], [.3, .1, .1]], { a0: -.5, a1: .5, seg: 8 }), '#e9dcc0', 'cloth', '#c9b48c');
   r.add('coat', loft([[.1, .134, .112], [0, .165, .15], [-.16, .205, .2], [-.33, .25, .245]], { a0: .42, a1: 2 * PI - .42, seg: 30, wave: [.05, 7] }), N, 'cloth', N2);
@@ -75,20 +75,22 @@ export function aurele() {
   r.sym('chest', plate([[0, 0], [.07, .03], [.085, .14], [.02, .16]], .014), N2, 'cloth'); { const L = r.parts.get('chest|cloth'); tf(L[L.length - 1], .06, .13, .112, 0, .35, 0); tf(L[L.length - 2], -.06, .13, .112, 0, -.35, 0); }
   r.add('hips', tf(ring(.142, .02, 24, 1.2), 0, .075, 0, 0, 0, 0, [1, 1, .82]), '#5b3018'); r.add('hips', tf(box(.06, .05, .02), 0, .075, .12), '#e8b04a', 'metal'); r.add('hips', tf(box(.08, .09, .05), .13, .02, .06, 0, .9, 0), '#6b3a1d');
   btn(r, 'chest', [[.095, .05, .098], [.1, .12, .1], [-.095, .05, .098], [-.1, .12, .1]]);
-  arm(r, N, N2, '#8a5a30'); r.both('fore', tf(ring(.066, .013, 18, 1.4), 0, -.14, 0), '#d89a3c', 'metal'); r.both('arm', tf(sphere(.075, 1.05, .6, 1.05), 0, .03, 0), N2);
+  arm(r, N, N2, '#f3c49c', 1, 'skin'); r.both('fore', loft([[-.07, .062], [-.15, .072], [-.168, .058]], { seg: 14 }), K, 'cloth', K2); r.both('fore', loft([[-.062, .07], [-.085, .066]], { seg: 14, cap: false }), '#e8b04a', 'metal'); r.both('hand', tf(sphere(.062, .8, .75, 1.02), 0, -.035, 0), K, 'cloth', K2);
+  // baudriers croisés, sacoche à parchemin et fiole, boussole, fourreau, clé d'or
+  for (const q of [-1, 1]) { r.add('chest', tube([[-q * .1, .33, .06], [-q * .03, .2, .122], [q * .1, .04, .118], [q * .15, -.03, .05]], .017, { seg: 6, flat: .45, up: [0, 0, 1] }), K, 'cloth', K2); r.add('chest', tube([[-q * .1, .33, -.06], [-q * .03, .2, -.112], [q * .1, .04, -.112], [q * .15, -.03, -.05]], .017, { seg: 6, flat: .45, up: [0, 0, 1] }), K, 'cloth', K2); r.add('chest', tf(box(.045, .035, .02), -q * .055, .24, .112, 0, 0, q * .7), '#8a5630', 'cloth'); }
+  r.add('chest', tf(loft([[0, .03], [.012, .03]], { seg: 16 }), .045, .17, .128, PI / 2), '#e8b04a', 'metal'); r.add('chest', tf(loft([[0, .023], [.003, .023]], { seg: 16 }), .045, .17, .14, PI / 2), '#fbf4e2', 'gloss');
+  r.add('hips', tf(box(.16, .14, .08), .2, -.02, .03, 0, .25, 0), K, 'cloth', K2); r.add('hips', tf(box(.165, .075, .085), .2, .025, .032, 0, .25, 0), K2, 'cloth'); r.add('hips', tf(box(.03, .04, .02), .215, -.01, .078, 0, .25, 0), '#e8b04a', 'metal'); r.add('hips', tf(loft([[0, .024], [.2, .024]], { seg: 8 }), .2, .06, -.04, 0, 0, 1.2), '#f0e2bc', 'cloth', '#cdb88e'); r.add('hips', tf(sphere(.035, 1, 1.2, 1), .27, .0, -.05), '#bfe0ea', 'gloss', '#7ab0c8'); r.add('hips', tf(loft([[0, .014], [.03, .016]], { seg: 8 }), .27, .04, -.05), '#8a5630', 'cloth');
+  r.add('hips', tube([[-.16, .08, .04], [-.2, -.12, .0], [-.23, -.32, -.06]], [.028, .026, .012], { seg: 8, flat: .6, up: [1, 0, 0] }), K, 'cloth', K2); r.add('hips', tf(box(.03, .09, .05), -.155, .12, .05, 0, 0, .18), '#e8b04a', 'metal'); r.add('hips', tf(sphere(.022), -.147, .18, .055), '#e8b04a', 'metal'); r.add('hips', tf(ring(.02, .007, 10), -.2, -.14, .0, 0, 0, .2), '#e8b04a', 'metal');  r.both('arm', tf(sphere(.075, 1.05, .6, 1.05), 0, .03, 0), N2);
   // scarf
-  for (const [y, q, t] of [[.30, .098, .04], [.335, .09, .036]]) r.add('chest', tf(ring(q, t, 22, 1), 0, y, .0, .12, 0, 0), '#e2a52c', 'cloth', '#b86f1c');
-  r.add('scarf', tube([[0, .02, 0], [.03, -.06, -.07], [.0, -.2, -.12], [.05, -.36, -.13]], [.035, .05, .06, .065], { flat: .22, seg: 10, up: [0, 0, 1] }), '#e2a52c', 'cloth', '#b86f1c'); for (let i = 0; i < 4; i++) r.add('scarf', tube([[.005 + i * .03, -.35, -.13], [.0 + i * .034, -.41, -.135]], .008, { seg: 5 }), '#b86f1c');
+  for (const [y, q, t] of [[.30, .098, .04], [.335, .09, .036]]) r.add('chest', tf(ring(q, t, 22, 1), 0, y, .0, .12, 0, 0), '#cf362c', 'cloth', '#8a1c1c');
+  r.add('scarf', tube([[0, .02, 0], [.07, -.03, -.09], [.16, -.07, -.16], [.25, -.05, -.22]], [.04, .065, .075, .04], { flat: .2, seg: 10, up: [0, 0, 1] }), '#cf362c', 'cloth', '#8a1c1c'); 
   head(r, { skin: '#f3c49c', skin2: '#dd9c74', nose: '#e8a37e', face: { iris1: '#1f6b4a', iris2: '#7fd08a', brow: H2, freckles: true } });
   r.add('head', sphere(.262, .98, 1.0, 1.02, p => { if (p.z > .25 && p.y < .42) { p.z *= .6; p.y = Math.max(p.y, .25); p.x *= .9 } if (p.y < -.35) p.y = -.35 + (p.y + .35) * .25; return p; }), H, 'hair', H2); { const L = r.parts.get('head|hair'); tf(L[L.length - 1], 0, .02, -.02); }
   spikes(r, 'head', [[[.03, .2, .2], [.1, .13, .28], [.13, .04, .265], .055], [[-.06, .2, .19], [-.02, .14, .285], [.04, .075, .275], .055], [[-.1, .19, .17], [-.15, .1, .25], [-.175, .0, .215], .055], [[.15, .15, .13], [.23, .08, .14], [.245, -.03, .12], .05], [[-.18, .12, .1], [-.245, .05, .1], [-.25, -.06, .09], .05], [[.2, .08, 0], [.27, 0, 0], [.285, -.1, .01], .06], [[-.2, .08, -.02], [-.27, 0, -.02], [-.29, -.1, -.03], .06], [[.12, -.02, -.2], [.17, -.1, -.24], [.19, -.18, -.22], .07], [[-.12, -.02, -.2], [-.17, -.1, -.24], [-.2, -.19, -.22], .07], [[0, 0, -.24], [.02, -.1, -.28], [.03, -.2, -.25], .075], [[.07, -.04, -.22], [.09, -.14, -.25], [.08, -.22, -.21], .06], [[-.06, -.04, -.22], [-.09, -.14, -.25], [-.1, -.23, -.2], .06]], H, H2);
-  // gavroche cap
-  r.add('head', tf(loft([[0, .262, .27], [.05, .315, .325], [.1, .325, .34], [.155, .26, .28], [.185, .12, .13], [.19, .02]], { seg: 32, wave: [.018, 8] }), -.015, .115, -.02, -.16, 0, .1), '#7d4a35', 'cloth', '#4a2820'); r.add('head', tf(ring(.262, .022, 30), -.01, .125, -.015, -.16, 0, .1), '#4a2820');
-  r.add('head', tf(sphere(.2, 1.02, .1, .75, p => { if (p.z < 0) p.z *= .1; p.y -= .55 * p.z * p.z; return p; }), 0, .15, .2, .18, 0, .05), '#5d3426'); r.add('head', tf(sphere(.026), -.02, .315, -.045), '#e8b04a', 'metal');
-  // lamplighter pole
-  const w = 'weapon'; r.add(w, tube([[0, -.55, 0], [0, 1.05, 0]], .017, { seg: 8 }), '#8a5a30'); for (const y of [-.5, .12, .55, .98]) r.add(w, tf(ring(.02, .009, 12, 2), 0, y, 0), '#e8b04a', 'metal');
-  r.add(w, tube([[0, 1.02, 0], [0, 1.2, 0], [0, 1.28, .07], [0, 1.22, .16], [0, 1.13, .15]], [.02, .018, .016, .014, .006], { seg: 7 }), '#e8b04a', 'metal'); r.add(w, loft([[1.03, .03], [1.1, .045], [1.12, .012], [1.36, .004]], { seg: 10 }), '#c9d2da', 'metal');
-  r.add(w, tf(loft([[0, .012], [.01, .05], [.03, .05]], { seg: 6 }), 0, .95, .15), '#e8b04a', 'metal'); r.add(w, tf(loft([[.12, .06], [.15, .03], [.18, .008]], { seg: 6 }), 0, .95, .15), '#e8b04a', 'metal');
+  // béret bleu nuit : bandeau d'or, rouage et plume blanche
+  r.add('head', tf(sphere(.31, 1.08, .36, 1.04, p => { p.y += .22 * p.x; return p; }), -.03, .2, -.03, -.16, 0, .16), '#2e3a5e', 'cloth', '#1a2240'); r.add('head', tf(ring(.262, .018, 30, 1.6), -.008, .118, -.018, -.16, 0, .08), '#e8b04a', 'metal'); r.add('head', tube([[-.06, .3, -.05], [-.075, .345, -.06]], .011, { seg: 6 }), '#1a2240', 'cloth');
+  r.add('head', tf(loft([[0, .042], [.012, .042]], { seg: 14, waveC: [.16, 8] }), .15, .2, .19, PI / 2 - .25, .6, 0), '#e8b04a', 'metal'); r.add('head', tf(sphere(.016, 1, 1, .6), .158, .203, .2), '#8a5a20', 'metal');
+  r.add('head', tf(tube([[0, 0, 0], [.03, .1, -.02], [.05, .21, -.07]], [.012, .045, .004], { flat: .18, seg: 8, up: [0, 0, 1] }), .2, .2, .08, 0, 0, -.15), '#fffaf0', 'hair', '#d8d2c6');
   r.flame = new THREE.Object3D(); r.flame.position.set(0, 1.03, .15); r.j.weapon.add(r.flame); return r.build();
 }
 export function seraphine() {
@@ -252,3 +254,5 @@ export function baron() { // Baron Éteignoir : tall, porcelain mask, snuffer-be
 }
 export const balloonModel = () => { const r = new Rig(); r.joint('hips', null, 0, 0, 0); r.kind = 'balloon'; const A = [[-1.52, .42], [-1.3, .62], [-.95, .86], [-.45, 1], [0, 1.04], [.42, .98], [.78, .8], [1.03, .5], [1.13, .2], [1.15, .02]]; for (let k = 0; k < 16; k++) { const a0 = k / 16 * 2 * PI, a1 = (k + 1) / 16 * 2 * PI; r.add('hips', loft(A.map(([y, q]) => [y, q]), { seg: 4, a0, a1 }), k % 2 ? '#b8342c' : '#f2e4c6', 'cloth'); } r.add('hips', loft([[-.36, 1.02], [0, 1.055], [.33, 1.015]], { seg: 40, cap: false }), '#2c4c94', 'gloss'); for (const y of [-.37, .34]) r.add('hips', tf(ring(1.02, .03, 40), 0, y, 0), '#e8b04a', 'metal'); for (let k = 0; k < 8; k++) { const a = k * PI / 4; r.add('hips', tube([[Math.cos(a) * .42, -1.5, Math.sin(a) * .42], [Math.cos(a) * .27, -2.2, Math.sin(a) * .27]], .008, { seg: 4 }), '#d8c8a4'); } r.add('hips', tf(loft([[0, .25], [.2, .31], [.42, .34], [.44, .3]], { seg: 20 }), 0, -2.6, 0), '#8a5a30', 'cloth', '#57351c'); r.add('hips', tf(ring(.34, .03, 24), 0, -2.18, 0), '#6b3a1d'); r.flame = new THREE.Object3D(); r.flame.position.set(0, -1.75, 0); r.j.hips.add(r.flame); return r.build(); };
 export const augustin = () => man({ leg: .27, tor: .42, pants: '#3a3340', top: '#6d2848', top2: '#3a1428', coat: '#2b2238', coat2: '#120d1a', skin: '#eebf9c', skin2: '#cf9070', hair: '#e9e5df', hair2: '#b5afab', mous: '#f1eee9', jaw: .28, face: { wrinkles: true, iris1: '#1f6b4a', iris2: '#7fd08a', eh: 44, ew: 38 }, extra: r => { r.old = true; r.add('chest', tf(ring(.088, .034), 0, .33, 0), '#e2a52c', 'cloth', '#b86f1c'); r.add('scarf', tube([[0, 0, 0], [.03, -.08, -.07], [0, -.24, -.1]], [.035, .05, .05], { flat: .25, up: [0, 0, 1] }), '#e2a52c', 'cloth', '#b86f1c'); spikes(r, 'head', [[[.05, .2, .18], [.12, .17, .24], [.2, .08, .2], .05], [[-.02, .22, .18], [-.1, .18, .24], [-.18, .1, .21], .05]], '#f1eee9', '#b5afab'); } });
+
+export * from './gens.js';
