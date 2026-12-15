@@ -10,6 +10,7 @@ https://parisien2403-blip.github.io/lueurs-de-lutece/
 
 Au doigt : glisser sur le décor pour marcher, bouton de droite pour agir.
 Au clavier : flèches, Entrée, Échap.
+À la manette : stick ou croix, A pour agir, B pour revenir, Start pour le menu.
 
 ## Contenu du dépôt
 
