@@ -51,6 +51,16 @@ morris(6.6, -4.6); morris(-7.6, -1.2)
 for s in (-1, 1):
     for q, (yy, w) in enumerate(((-3, 7), (6.5, 7))):
         with G.at(s*15.5, yy, 0, rz=s*-1.25): house(w, 5, 4, ['plasterD', 'lime', 'plasterA'][q+(s > 0)], False, 'mansard', 'slate', 2.6, shut=None, dorm=3, jetty=0, balc=.5, lit=None)
+# derrière et autour de l'Opéra : pavillons, rues et toits de Paris
+from far import city
+for s_ in (-1, 1):
+    with G.at(s_*9.2, 15, Z0, sc=.74): cyl(0, 0, 0, 3.4, 9, 'lime', 24); [plate(arch(1.0, 3.2, x=q, z=4.6), -3.42+abs(q)*.5, -3.3+abs(q)*.5, 'winS') for q in (-1.5, 0, 1.5)]; lathe(0, 0, 9, [(3.6, 0), (3.6, .3), (3.3, .4), (3.0, 1.6), (2.0, 2.8), (.8, 3.4), (.3, 3.6), (0, 4.6)], 'copper', 24)
+    bx(s_*7, s_*16, 12, 26, 0, Z0+6.6, 'lime', .06) if False else None
+    for q, yy in enumerate((16.5, 26)):
+        with G.at(s_*(17+q*2), yy, 0, rz=s_*-1.2): house(8, 5, 4+q % 2, ['lime', 'plasterD'][q], False, 'mansard', 'slate', 2.6, shut=None, dorm=3, jetty=0, balc=.5)
+    bassin(s_*4.7, -3.3, 1.35); tree(s_*11.6, -6.5, 0, 5.4, 2, 'leafA', 7000, 130+s_); tree(s_*11.2, 0.4, 0, 5.2, 1.9, 'leafA', 7000, 140+s_); bench(s_*6.9, -6.8, 0)
+    guirlande((s_*5.2, 1.4, 3.6), (s_*11.2, .4, 3.4), 16, .5)
+city(-70, 70, 30, 110, 0, 5.2, lambda x, y: abs(x) < 10 and y < 40, 6, .55, 1.7, None, 2.0)
 S['walk'] += [[(-6.6, -8.4, 0), (6.6, -8.4, 0), (7.6, -2, 0), (-7.6, -2, 0)], [(-7.6, -2, 0), (7.6, -2, 0), (7.6, 3, 0), (-7.6, 3, 0)], [(-7.6, 3, 0), (7.6, 3, 0), (7.6, 6.2, Z0), (-7.6, 6.2, Z0)], [(-7.6, 6.2, Z0), (7.6, 6.2, Z0), (7.6, 8.3, Z0), (-7.6, 8.3, Z0)]]
 S['pts'].update(start=[0, -6.6, 0], porte=[0, 7.9, Z0]); S['exits'].update(sortie=[0, -9, 1])
 go('opera', dict(pos=(0, -24, 11.6), look=(0, 4, 5.9), fov=40), ['L0', 'L1', 'L2'], fog=('#8a7aa8', 34, 100, .45, 0))

@@ -45,3 +45,35 @@ def statue(x, y, z, s=1, mat='brass', wings=True):
         lathe(0, 0, 0, [(.3, 0), (.22, .5), (.16, .9), (.2, 1.2), (.1, 1.45)], mat, 10); ball(0, 0, 1.6, .15, mat); tube([(.15, 0, 1.2), (.4, -.1, 1.6), (.45, -.1, 2.1)], [.07, .05, .04], mat, 6); ball(.45, -.1, 2.2, .1, 'winS')
         if wings:
             for q in (-1, 1): W = [(q*.1, .15, 1.2), (q*.7, .3, 1.9), (q*1.0, .3, 1.5), (q*.6, .25, 1.0)]; G.add(W, [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], mat)
+
+def morris(x, y):
+    cyl(x, y, 0, .62, 2.6, 'ironG', 18); lathe(x, y, 2.6, [(.75, 0), (.78, .1), (.5, .5), (.2, .75), (.1, 1.0), (0, 1.3)], 'ironG', 18)
+    for k in range(6): a = k*pi/3; box(x+.63*math.cos(a), y+.63*math.sin(a), 1.45, .5, .02, 1.5, ['clothR', 'paper', 'clothB', 'paper', 'clothW', 'brass'][k], .003, rz=a+pi/2)
+    G.sem['block'].append((x, y, .8))
+def parasol(x, y, a='clothR', b='clothW', r=1.25):
+    table(x, y); chair(x-.62, y+.1, rz=1.4); chair(x+.58, y-.15, rz=-1.8); line((x, y, .7), (x, y, 2.5), .025, 'wood', 6)
+    for k in range(8):
+        a0, a1 = k*pi/4, (k+1)*pi/4; G.add([(x, y, 2.62), (x+r*math.cos(a0), y+r*math.sin(a0), 2.12), (x+r*math.cos(a1), y+r*math.sin(a1), 2.12)], [np.array([[0, 1, 2], [0, 2, 1]])], a if k % 2 else b)
+        G.add([(x+r*math.cos(a0), y+r*math.sin(a0), 2.12), (x+r*math.cos(a1), y+r*math.sin(a1), 2.12), (x+r*math.cos(a1), y+r*math.sin(a1), 1.96), (x+r*math.cos(a0), y+r*math.sin(a0), 1.96)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], a if k % 2 else b)
+    G.sem['block'].append((x, y, .85))
+def chevalet(x, y, rz=0, k=0):
+    with G.at(x, y, 0, rz):
+        for p in ((-.3, -.12), (.3, -.12), (0, .35)): line((p[0], p[1], 0), (0, .02, 1.75), .02, 'woodL', 5)
+        box(0, -.1, .72, .7, .05, .05, 'woodL', .01); box(0, -.11, 1.15, .62, .03, .8, 'clothW', .008, rx=-.12)
+        cs = [['clothB', 'leaf', 'flower'], ['flowerV', 'clothR', 'brass'], ['leafA', 'clothB', 'clothW']][k % 3]
+        for q in range(7): blobs([(R.uniform(-.22, .22), -.145-.012*q*0, 1.15+R.uniform(-.28, .28))], [(R.uniform(.12, .3), .012, R.uniform(.1, .26))], cs[q % 3], rx=-.12)
+        lathe(.55, .1, 0, [(.14, 0), (.14, .42), (.12, .45)], 'wood', 8)
+    G.sem['block'].append((x, y, .5))
+def sol_rue(pave=True):
+    cobbles(-25, 25, -6.3, 2.3, 0, .38); bx(-27, 27, -14, 14, -.4, -.12, 'joint')
+    if pave:
+        paving(-25, 25, 2.5, 6.9, 0, 1.1, .8, 'stone'); paving(-25, 25, -12, -6.5, 0, 1.1, .8, 'stone')
+        boxes([(x, 2.4, -.04) for x in np.arange(-25, 25, 1.1)], (1.06, .26, .22), 'stoneD', .04); boxes([(x, -6.4, -.04) for x in np.arange(-25, 25, 1.1)], (1.06, .26, .22), 'stoneD', .04)
+def guirlande(a, b, n=22, sag=1.2):
+    P = [tuple(np.array(a)*(1-t)+np.array(b)*t-np.array([0, 0, sag*4*t*(1-t)])) for t in np.linspace(0, 1, n)]; tube(P, .011, 'iron', 4)
+    for p in P[1:-1]: ball(p[0], p[1], p[2]-.08, .055, 'winS')
+def ville_fond(y0=30, y1=70, n=40, skip=None, z=0):
+    for k in range(n):
+        x = R.uniform(-70, 70)
+        if skip and skip(x): continue
+        with G.at(x, R.uniform(y0, y1), z): h = R.uniform(7, 12); bx(-4, 4, 0, 5, 0, h, R.choice(['lime', 'plasterD', 'plasterA'])); tiled((-4.2, -.2, h), (4.2, -.2, h), (4.2, 2.5, h+2.5), (-4.2, 2.5, h+2.5), 'slate', .6, .6); [bx(-3+q*1.2, -2.5+q*1.2, -.05, 0, h-1.4-f*1.7, h-.6-f*1.7, 'win') for q in range(6) for f in range(4) if R.random() < .5]

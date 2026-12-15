@@ -336,7 +336,7 @@ def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem
     np.savez(f'{HERE}/out/{name}.npz', A=A.astype('f2'), z=z.astype('f4'), id=(idm > .5), **{'g_'+g: v.astype('f2') for g, v in gs.items()})
     meta = dict(cam=c, lamps=G.sem['lamps'], groups=list(groups), fog=fog); 
     if sem: meta.update({k: G.sem[k] for k in ('walk', 'block', 'pts', 'exits')}); meta['sun'] = G.sem.get('sun')
-    json.dump(meta, open(f'{HERE}/out/{name}.json', 'w')); preview(name); print(name, 'OK %.0fs' % (time.time()-t0), flush=True)
+    json.dump(meta, open(f'{HERE}/out/{name}.json', 'w'), default=float); preview(name); print(name, 'OK %.0fs' % (time.time()-t0), flush=True)
 
 def tone(x): # same curve as the shader
     x = x*1.0; a, b, c_, d, e = 2.51, .03, 2.43, .59, .14; return np.clip((x*(a*x+b))/(x*(c_*x+d)+e), 0, 1)**(1/2.2)

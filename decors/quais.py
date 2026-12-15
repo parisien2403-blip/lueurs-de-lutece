@@ -44,7 +44,7 @@ def balloon(x, y, z, r=2.1, basket=True):
             for k in range(8): a = k*pi/4; line((.5*r*.85*math.cos(a), .5*r*.85*math.sin(a), -1.5*r), (.5*math.cos(a), .5*math.sin(a), -2.25*r), .015, 'cloth', 4)
             lathe(0, 0, -2.75*r, [(.5, 0), (.6, .5), (.64, .95), (.69, 1.0), (.64, 1.06), (.58, 1.0), (.5, .3)], 'woodL', 16); lathe(0, 0, -1.95*r, [(.12, 0), (.2, .3), (.1, .34)], 'brass', 10)
 M('silkB', '#2d4f9a', '#1c3068', scale=2, bump=.2, var=.05)
-balloon(.5, 8.6, 4.9, 1.95)
+pass
 for x in (-7.4, -.3, 7.2): lathe(x, 5.75, .12, [(.16, 0), (.13, .12), (.12, .3), (.2, .36), (.2, .46), (.05, .5)], 'iron', 12)
 # --- bouquinistes : green boxes on the parapet, left
 with G.at(-9.2, -.2, 0, rz=.98):
