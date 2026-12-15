@@ -3,14 +3,17 @@ reset(85); std(); lampmat(); S = G.sem
 sky('#3a5aac', '#d88a90', '#ffb880', sun=(-.7, .35, .45), sunE=3.2, suncol=(1, .62, .38), strength=.52, clouds=('#ffc7a8', .85), cscale=1.6, hor=.2)
 arealight(0, -16, 12, 12, 420, (.6, .66, 1), (0, 2, 0))
 M('white', '#efe8de', '#d2c4b6', scale=.6, bump=.25, var=.08, dirt=('#a89684', .5, .3))
-paving(-21, 21, -12, 3.1, 0, 1.2, .8, 'stone'); bx(-22, 22, -13, 3.2, -.4, -.11, 'joint')
+paving(-21, 21, -12, 3.1, 0, 1.2, .8, 'stone'); bx(-80, 80, -14, 3.2, -.4, -.11, 'joint'); paving(-34, -21, -12, 3.1, 0, 1.2, .8, 'stone'); paving(21, 34, -12, 3.1, 0, 1.2, .8, 'stone')
 ZT = 2.34; stairs(-5.5, 5.5, 3, 0, 13, .18, .38, 'white'); paving(-9, 9, 7.94, 11.2, ZT, 1.2, .8, 'white'); bx(-9, 9, 7.94, 12, 0, ZT-.11, 'stone')
 for s in (-1, 1):
     balustre([(s*5.7, 3.1, 0), (s*5.7, 7.94, ZT)], .9, 'white'); balustre([(s*5.7, 7.94, ZT), (s*9, 7.94, ZT)], .9, 'white')
-    # talus de pelouse
-    G.add([(s*5.9, 3.2, 0), (s*26, 3.2, 0), (s*26, 8, ZT), (s*5.9, 8, ZT)], [np.array([[0, 1, 2, 3] if s > 0 else [3, 2, 1, 0]])], 'grass'); bx(min(s*9, s*26), max(s*9, s*26), 7.9, 30, 0, ZT, 'grass'); tree(s*17, 6.4, 1.6, 5.6, 2.2, 'leaf', 7000, 70+s); tree(s*14.5, 10.5, ZT, 5, 2, 'leafA', 6000, 80+s)
-    for k in range(5): bush(s*(7.2+k*1.9), 4.2+(k % 2)*1.6, .9+(k % 2)*.7, .75, 'leaf', fl='flower' if k % 2 else 'flowerV')
-    tree(s*12.6, 5.2, 1.0, 5.2, 2.0, 'leafA', 8000, 20+s); tree(s*11.4, -3.6, 0, 5.6, 2.1, 'leaf', 8000, 30+s); S['block'].append((s*11.4, -3.6, 1))
+    # colline : talus en pente douce, terrasse de jardin, haies et arbres
+    G.add([(s*5.9, 3.2, 0), (s*60, 3.2, 0), (s*60, 8.2, ZT), (s*5.9, 8.2, ZT)], [np.array([[0, 1, 2, 3] if s > 0 else [3, 2, 1, 0]])], 'grass')
+    for k in range(7): bush(s*(7.2+k*2.3), 4.3+(k % 2)*1.7, .95+(k % 2)*.75, .8, 'leaf', fl='flower' if k % 2 else 'flowerV')
+    for k in range(9): bush(s*(9.8+k*1.5), 9.0, ZT+.45, .8, 'leaf', s=(1, .7, .7))
+    for k, (tx, ty) in enumerate(((12.4, 5.4), (17.5, 6.2), (15, 11.5), (21, 12.5), (26, 9), (11.5, 16), (18, 19), (25, 18))): tree(s*tx, ty, ZT*min(1, max(0, (ty-3.2)/5)), 5.4+(k % 3)*.5, 2.1, 'leafA' if k % 2 else 'leaf', 6000, 20+k+s*3, ring_=False)
+    tree(s*11.4, -3.6, 0, 5.6, 2.1, 'leaf', 8000, 30+s); S['block'].append((s*11.4, -3.6, 1)); tree(s*17.5, -6.5, 0, 5.8, 2.2, 'leafA', 7000, 35+s); lamppost(s*14.6, .8, 0, 3.2, None, 420)
+bx(-80, 80, 8.2, 120, 0, ZT-.02, 'grass', 0)
 # la basilique
 with G.at(0, 11.4, ZT, sc=.7):
     W = 12; n = 3; aw, ah = 2.3, 5.2
@@ -33,6 +36,10 @@ with G.at(0, 11.4, ZT, sc=.7):
     for sx in (-1, 1):
         bx(sx*6-1.9, sx*6+1.9, -.3, 3.6, 0, 8.2, 'white', .06); window(sx*6, 2.2, 1.1, 3.4, True, frame='white', arched=True, sill=True); dome(sx*6, 1.7, 8.2, 1.7, .9, 1.4)
         dome(sx*5.2, 12, 7, 1.8, .9, 1.6)
+    for sx in (-1, 1):  # bas-côtés
+        bx(sx*7.9, sx*13.4, .6, 13, 0, 5.6, 'white', .06) if sx > 0 else bx(sx*13.4, sx*7.9, .6, 13, 0, 5.6, 'white', .06); tiled((sx*13.6 if sx < 0 else sx*7.9, .4, 5.6), (sx*7.9 if sx < 0 else sx*13.6, .4, 5.6), (sx*7.9 if sx < 0 else sx*13.6, 6, 7.2), (sx*13.6 if sx < 0 else sx*7.9, 6, 7.2), 'zinc', .7, .8)
+        for q in (9.2, 10.9, 12.6): window(sx*q, 1.6, .8, 2.6, True, frame='white', arched=True, sill=True) if False else (ring(.9, 2.8, .16, .42, .62, 'white', sx*q, 1.5, n=8), plate(arch(.9, 2.8, x=sx*q, z=1.5), .52, .58, 'win'))
+        dome(sx*10.6, 8, 5.6, 1.5, .85, 1.2)
     # campanile
     bx(-2, 2, 15, 19, 0, 17, 'white', .08); dome(0, 17, 17, 1.9, 1.0, 2.6)
     for zz in (9, 12.5): ring(1.2, 2.6, .2, 14.8, 15.1, 'white', 0, zz, n=8); plate(arch(1.2, 2.6, x=0, z=zz), 14.94, 15.0, 'black')

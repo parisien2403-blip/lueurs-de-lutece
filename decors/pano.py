@@ -39,7 +39,7 @@ with G.at(ND[0], ND[1], 0, rz=.35, sc=.42):
         for zz in (8.5, 12.6, 17.5, 27): bx(t-3.2, t+3.2, -.65, 5.4, zz-.3, zz, 'stone', .06)
         for xx in (-1.15, 1.15): ring(1.15, 7.6, .28, -.35, .1, 'stone', t+xx, 18.4, True, 5); plate(arch(1.15, 7.6, x=t+xx, z=18.4, pointed=True), -.06, 0, 'black')
     bx(-3, 3, .5, 5, 0, 19, 'lime', .1); bx(-4.5, 4.5, 5, 30, 0, 17, 'lime', .1); tiled((-5, 5, 17), (-5, 30, 17), (0, 30, 25), (0, 5, 25), 'zinc', .8, .9); tiled((5, 30, 17), (5, 5, 17), (0, 5, 25), (0, 30, 25), 'zinc', .8, .9); lathe(0, 18, 24, [(1, 0), (.7, 6), (.5, 8), (0, 20)], 'zinc', 8)
-    plate([(2.2*math.cos(a), 12.6+2.2*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.1, .6, 'rose') if Glow('rose', '#7a6cff', 2.5, .2, '#ff6ab0') else 0
+    from mon import rosace; rosace(0, 0, 12.6, 2.2, -.14)
     for t in (-5.6, 0, 5.6): ring(2.6, 5.4, .8, -.5, .1, 'stone', t, 0, True, 6); plate(arch(2.6, 5.4, x=t, pointed=True), -.1, 0, 'win')
 # white basilica on its hill
 M('white', '#e9e2da', '#cdbfb6', scale=.5, bump=.1, var=.05)

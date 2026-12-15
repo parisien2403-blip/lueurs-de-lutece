@@ -16,10 +16,7 @@ if NAME == 'rivoli':
         ring(4.2, 6.3, .5, -.35, 5.2, 'stone', 0, 0, n=14); bx(-2.6, 2.6, -.1, 5, 6.55, 9.2, 'lime', .05); bx(-2.9, 2.9, -.45, .1, 9.2, 9.6, 'stone', .06); plate([(-2.9, 9.6), (2.9, 9.6), (0, 11.3)], -.4, .2, 'lime')
         Glow('cad', '#fff0c0', 3, 0); plate([(.62*math.cos(a), 7.9+.62*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.2, -.1, 'stone'); plate([(.5*math.cos(a), 7.9+.5*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.24, -.2, 'cad')
         for s in (-1, 1): statue(s*2.35, -.5, 0, .8, 'lime', False); wall_lantern(s*1.95, 3.2, 1.0, 'iron', None, 50)
-    paving(-2.1, 2.1, 6.9, 30, 0, 1.2, .9, 'stone')
-    Glow('pyr', '#ffb86a', .5, .7, '#ffd9a0'); ap = (0, 24, 3.5); C4 = [(-2.5, 21.5, .1), (2.5, 21.5, .1), (2.5, 26.5, .1), (-2.5, 26.5, .1)]
-    for i in range(4): G.add([C4[i], C4[(i+1) % 4], ap], [np.array([[0, 1, 2]])], 'pyr'); line(C4[i], ap, .05, 'brass', 6)
-    with G.at(0, 34, 0): palais(40, 13, lit=.8)
+    paving(-16, 16, 12.2, 38.6, 0, 1.3, .9, 'stone'); paving(-2.1, 2.1, 6.9, 12.2, 0, 1.2, .9, 'stone'); bx(-40, 40, 7, 60, -.4, -.11, 'joint'); cour_louvre(30.5)
     lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(6.4, 3.4, 0, 3.3, 'L1', 600); lamppost(-2.6, -6.9, 0, 3.3, 'L2', 600)
     for x in (-14, 14): lamppost(x, 3.4, 0, 3.3, None, 500)
     morris(4.2, -6.9); bench(-7.2, 4.9, pi); bench(8.6, 4.9, pi)
@@ -31,12 +28,17 @@ elif NAME == 'avenue':
     nuit(); sol_rue(); G1, G2 = .9, 5.3
     immeuble(-20.3, 9, 5, 'lime', 'CHAPELLERIE LUNE', 'woodP', goods='bottle'); immeuble(-11.3, 8.6, 4, 'plasterD', 'CAFÉ DU GRAND BAL', 'woodR', (1.3, .5), doorx=2.6)
     immeuble(-3.05, 7.7, 5, 'lime', 'LIBRAIRIE DES PASSAGES', 'woodG', goods='book', doorx=-2.4); immeuble(9.7, 8.6, 4, 'plasterA', 'PÂTISSERIE MIRABELLE', 'woodB', (1.3, .5), doorx=-2.8); immeuble(19.3, 10.4, 5, 'lime', 'FLEURS DE MINUIT', 'woodG', (1.2, .5))
-    cobbles(G1, G2, 6.7, 16, 0, .38); paving(G1, G2, 16, 40, 0, 1.2, .9, 'stone')
-    # l'Opéra au bout de la rue
-    with G.at((G1+G2)/2, 44, 0, sc=.8):
-        bx(-9, 9, 0, 10, 0, 13, 'lime', .1); Glow('or', '#ffc04a', .5, .2)
-        for c in np.linspace(-6.6, 6.6, 7): plate(arch(1.6, 3.6, x=c), -.1, 0, 'winS'); plate(arch(1.4, 3.8, x=c, z=5.2), -.1, 0, 'winS')
-        lathe(0, 7, 12, [(7.4, 0), (7.4, 1.2), (6.9, 2.6), (5.8, 4.2), (4, 5.4), (2, 6), (1, 6.2), (.6, 7.4), (0, 9)], 'copper', 36)
+    cobbles(G1, G2, 6.7, 30, 0, .38); bx(-60, 60, 7, 90, -.4, -.11, 'joint'); cobbles(-12, 18, 30, 37, 0, .4)
+    for s, x in ((-1, G1), (1, G2)):
+        for q, yy in enumerate((15.6, 24.6)):
+            with G.at(x+s*.05, yy, 0, rz=s*-pi/2): house(8.6, 6, 4+q % 2, ['lime', 'plasterD'][(q+(s > 0)) % 2], False, 'mansard', 'slate', 2.6, shut=None, dorm=3, jetty=0, balc=.6)
+        lamppost(x+s*-.9, 20, 0, 3.2, None, 420); S['block'].pop()
+    osrc = open(os.path.join(HERE, 'opera.py')).read(); a_ = osrc.index("M('marb'"); b_ = osrc.index("with G.at(0, 8.8, Z0, sc=.74):"); c_ = osrc.index("# place : candélabres"); Z0 = 1.28
+    exec(osrc[a_:b_]+"def opera_bat():\n"+osrc[b_:c_].split('\n', 1)[1], globals())
+    with G.at((G1+G2)/2, 41, 0):
+        stairs(-8, 8, -3.2, 0, 8, .16, .4, 'lime'); bx(-10, 10, 0, 3, 0, Z0, 'lime', .04)
+        with G.at(0, 2.6, Z0, sc=.74): opera_bat()
+    ville_fond(52, 80, 30)
     for s, x in ((-1, G1-.25), (1, G2+.25)): wall_lantern(x-s*.3, 3.3, 6.5, 'iron', None, 40)
     lamppost(-6.6, 3.3, 0, 3.3, 'L0', 600); lamppost(7.6, 3.3, 0, 3.3, 'L1', 600); lamppost(-1.4, -6.9, 0, 3.3, 'L2', 600)
     for x in (-15.5, 15.5): lamppost(x, 3.3, 0, 3.3, None, 500)

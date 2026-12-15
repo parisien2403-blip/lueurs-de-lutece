@@ -2,7 +2,8 @@ from kit import *; from mon import *
 reset(82); std(); lampmat(); S = G.sem
 sky('#18245c', '#6a5c9c', '#e8907c', sun=(-.55, .4, .55), sunE=1.6, suncol=(.66, .72, 1), strength=.6, clouds=('#c888a0', .8), cscale=1.5, hor=.16, stars=2.5)
 arealight(2, -16, 14, 14, 520, (.55, .62, 1), (0, 2, 0))
-cobbles(-16, 16, -11, 3.2, 0, .36); bx(-17, 17, -12, 3.3, -.3, -.12, 'joint')
+cobbles(-16, 16, -11, 3.2, 0, .36); bx(-90, 90, -14, 130, -.3, -.12, 'joint'); paving(-26, -16, -11, 14, 0, 1.2, .8, 'stone'); paving(16, 26, -11, 14, 0, 1.2, .8, 'stone'); bx(-90, 90, 9, 130, -.2, -.02, 'stone', 0)
+for s_ in (-1, 1): cobbles(s_*10.2-2.2, s_*10.2+2.2, 9, 30, 0, .4); [lamppost(s_*12.9, yy, 0, 3.2, None, 420) for yy in (11, 19)]; tree(s_*13.6, 9.6, 0, 5.4, 2, 'leafA', 6000, 160+s_)
 stairs(-8, 8, 3, 0, 8, .16, .4, 'lime'); Z0 = 1.28
 paving(-10, 10, 6.2, 8.6, Z0, 1.2, .8, 'lime'); bx(-10, 10, 6.2, 9, 0, Z0-.11, 'stone'); bx(-16, -8, 3, 9, 0, Z0, 'stone', .05); bx(8, 16, 3, 9, 0, Z0, 'stone', .05)
 for s in (-1, 1): balustre([(s*8.2, 3.1, 0), (s*8.2, 6.2, Z0)], .9); statue(s*8.2, 2.7, 1.1, .9, 'brass', False); box(s*8.2, 2.7, .55, .9, .9, 1.1, 'lime', .05); S['block'].append((s*8.2, 2.7, .8))

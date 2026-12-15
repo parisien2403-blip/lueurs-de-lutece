@@ -30,7 +30,8 @@ def palais(w, n, h1=4.4, h2=3.8, d=5, mat='lime', roofh=2.8, lit=.6, dorm=True, 
     boxes([(x, -.25, z+.65) for x in np.arange(-w/2, w/2, .35)], (.12, .12, .55), 'stone', .03); bx(-w/2, w/2, -.33, -.17, z+.9, z+1.0, 'stone', .03)
     roof(w, d, z+.35, roofh, 'mansard', roofm, ov=.0, dorm=n if dorm else 0, chim=0)
     return z+.35+roofh
-def bench(x, y, rz=0, z=0):
+def bench(x, y, rz=None, z=0, vers=(0, 0)):
+    rz = math.atan2(vers[0]-x, -(vers[1]-y))  # toujours tourné vers le centre de la place
     with G.at(x, y, z, rz):
         for q in range(3): bx(-.8, .8, -.2+q*.14, -.08+q*.14, .42, .47, 'woodG', .015)
         for q in range(2): box(0, .27, .62+q*.16, 1.6, .05, .12, 'woodG', .015, rx=-.15)
@@ -39,7 +40,7 @@ def bench(x, y, rz=0, z=0):
 def bassin(x, y, r=1.6, z=0, jet=True):
     lathe(x, y, z, [(r+.25, 0), (r+.25, .14), (r+.1, .16), (r+.05, .45), (r+.16, .5), (r+.16, .6), (r-.05, .6), (r-.08, .4), (0, .4)], 'stone', 30); Water('waterB', '#1d4350'); lathe(x, y, z+.46, [(r-.07, 0), (r-.07, .02)], 'waterB', 28)
     if jet: lathe(x, y, z+.4, [(.2, 0), (.16, .3), (.1, .4), (.12, .8), (.34, .95), (.36, 1.0), (.08, 1.0), (.06, 1.25), (0, 1.4)], 'copper', 16)
-    G.sem['block'].append((x, y, r+.4))
+    G.sem['block'].append((x, y, r+.4)); G.sem['pts']['eau%d' % len([k for k in G.sem['pts'] if k.startswith('eau')])] = [x, y, z+(1.75 if jet else .5)]
 def statue(x, y, z, s=1, mat='brass', wings=True):
     with G.at(x, y, z, sc=s):
         lathe(0, 0, 0, [(.3, 0), (.22, .5), (.16, .9), (.2, 1.2), (.1, 1.45)], mat, 10); ball(0, 0, 1.6, .15, mat); tube([(.15, 0, 1.2), (.4, -.1, 1.6), (.45, -.1, 2.1)], [.07, .05, .04], mat, 6); ball(.45, -.1, 2.2, .1, 'winS')
@@ -77,3 +78,24 @@ def ville_fond(y0=30, y1=70, n=40, skip=None, z=0):
         x = R.uniform(-70, 70)
         if skip and skip(x): continue
         with G.at(x, R.uniform(y0, y1), z): h = R.uniform(7, 12); bx(-4, 4, 0, 5, 0, h, R.choice(['lime', 'plasterD', 'plasterA'])); tiled((-4.2, -.2, h), (4.2, -.2, h), (4.2, 2.5, h+2.5), (-4.2, 2.5, h+2.5), 'slate', .6, .6); [bx(-3+q*1.2, -2.5+q*1.2, -.05, 0, h-1.4-f*1.7, h-.6-f*1.7, 'win') for q in range(6) for f in range(4) if R.random() < .5]
+
+def pyramide(PX, PY, PB=2.5, PH=3.5):
+    Glow('pyr', '#ffb86a', .38, .7, '#ffd9a0'); ap = (PX, PY, PH); C4 = [(PX-PB, PY-PB, .12), (PX+PB, PY-PB, .12), (PX+PB, PY+PB, .12), (PX-PB, PY+PB, .12)]
+    bx(PX-PB-.3, PX+PB+.3, PY-PB-.3, PY+PB+.3, 0, .12, 'stoneD', .04)
+    for i in range(4):
+        a, b = np.array(C4[i]), np.array(C4[(i+1) % 4]); G.add([a, b, ap], [np.array([[0, 1, 2]])], 'pyr'); line(a, ap, .045, 'brass', 6); line(a, b, .05, 'brass', 6)
+        for k in range(1, 7): t = k/7; line(a+(np.array(ap)-a)*t, b+(np.array(ap)-b)*t, .018, 'brass', 4); p = a+(b-a)*t; line(p, np.array(ap), .012, 'brass', 4)
+def cour_louvre(y0=0):
+    """la cour telle qu'on la voit dans le décor du Louvre, décalée de y0"""
+    with G.at(0, y0+9.2, 0): palais(34, 13, lit=.7)
+    with G.at(0, y0+8.4, 0): z = palais(7.4, 3, h1=4.7, h2=4.4, d=6, roofh=4.6, lit=1, dorm=False)
+    for s in (-1, 1):
+        with G.at(s*13.6, y0+1.2, 0, rz=s*-1.32): palais(18, 7, lit=.6)
+    pyramide(0, y0+1.6); bassin(-5.6, y0-1.6, 1.5); bassin(5.6, y0-1.6, 1.5)
+def rosace(x, y, z, r, yd=-.12):
+    """rosace en vitrail : pétales colorés sur pierre sombre"""
+    Glow('rose1', '#5a7cff', 1.5, .7, '#b04cff'); Glow('rose2', '#ff5a6a', 1.6, .7, '#ffb04c')
+    plate([(x+r*1.12*math.cos(a), z+r*1.12*math.sin(a)) for a in np.linspace(0, 2*pi, 33)[:-1]], y+yd+.06, y+.3, 'stone'); plate([(x+r*math.cos(a), z+r*math.sin(a)) for a in np.linspace(0, 2*pi, 33)[:-1]], y+yd+.03, y+.3, 'black')
+    for rr, n, sz, mm in ((.82, 16, .17, 'rose1'), (.52, 10, .17, 'rose2'), (.24, 6, .13, 'rose1'), (0, 1, .12, 'rose2')):
+        for k in range(n): a = k*2*pi/n; plate([(x+r*rr*math.cos(a)+r*sz*math.cos(t), z+r*rr*math.sin(a)+r*sz*math.sin(t)) for t in np.linspace(0, 2*pi, 9)[:-1]], y+yd, y+yd+.04, mm)
+    for k in range(16): a = k*pi/8; line((x+r*.3*math.cos(a), y+yd, z+r*.3*math.sin(a)), (x+r*math.cos(a), y+yd, z+r*math.sin(a)), r*.018, 'stone', 4)

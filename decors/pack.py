@@ -4,7 +4,7 @@ import kit
 from PIL import Image
 dst='/home/claude/game/dist/a'; os.makedirs(dst,exist_ok=True); M={}
 p='/home/claude/game/src/meta.json'
-for n in ['butte','quais','atelier','galerie','cata','tour','b_butte','b_quais','b_galerie','b_cata','b_tour','pano','louvre','opera','opint','arc','sacre','champ','rivoli','avenue','lepic','tertre','pont','parvis']:
+for n in ['butte','quais','atelier','galerie','cata','tour','b_butte','b_quais','b_galerie','b_cata','b_tour','pano','louvre','opera','opint','arc','sacre','champ','rivoli','avenue','lepic','tertre','pont','parvis','nef']:
     o=f'/home/claude/sc/out/{n}.npz'; stamp=f'{dst}/{n}.st'; mt=str(os.path.getmtime(o))
     A=gs=None
     if not (os.path.exists(stamp) and open(stamp).read()==mt):

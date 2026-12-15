@@ -1,13 +1,17 @@
 let ac, master, rev, sfxG, on = true;
+// musique de fond fournie par Germain (Lanterns on the Seine), en boucle
+let mu = null, muOn = true; try { muOn = localStorage.getItem('lueurs-musique') !== '0'; } catch { }
+const playMu = () => { if (!muOn || document.hidden) return; if (!mu) { mu = new Audio('a/musique.mp3'); mu.loop = true; mu.volume = .5; mu.preload = 'auto'; } if (mu.paused) mu.play().catch(() => { }); };
+export const setMusic = v => { muOn = v; try { localStorage.setItem('lueurs-musique', v ? '1' : '0'); } catch { } v ? playMu() : mu?.pause(); }; export const musicOn = () => muOn;
 export function initAudio() {
-  if (ac) { ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = on ? .8 : 0; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; master.connect(cp).connect(ac.destination);
+  playMu(); if (ac) { ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = on ? .8 : 0; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; master.connect(cp).connect(ac.destination);
   rev = ac.createConvolver(); const L = ac.sampleRate * 2.4, b = ac.createBuffer(2, L, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < L; i++) { y += ((Math.random() * 2 - 1) - y) * .45; d[i] = y * (1 - i / L) ** 2.6; } } rev.buffer = b; const rg = ac.createGain(); rg.gain.value = .5; rev.connect(rg).connect(master);
   sfxG = ac.createGain(); sfxG.gain.value = .55; sfxG.connect(master); const s2 = ac.createGain(); s2.gain.value = .3; sfxG.connect(s2).connect(rev); ac.resume();
 }
 export const setSound = v => { on = v; if (master) master.gain.setTargetAtTime(v ? .8 : 0, ac.currentTime, .05); }; export const soundOn = () => on;
-export const pauseAudio = h => { if (ac) h ? ac.suspend() : ac.resume(); };
+export const pauseAudio = h => { if (ac) h ? ac.suspend() : ac.resume(); if (h) mu?.pause(); else if (mu) playMu(); };
 let nbuf; const noise = () => { if (!nbuf) { nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const s = ac.createBufferSource(); s.buffer = nbuf; s.loop = true; return s; };
-// Aucune musique : Germain fournira la sienne. Chaque lieu appelle deja music('butte'), music('quais'), etc.
+// Une seule musique de fond pour tout le jeu (voir playMu plus haut).
 export function music() { }
 const J = { win: 'elan', flamme: 'fire', objet: 'chest', lampe: 'tinte', repos: 'heal', perdu: 'dark' };
 export const jingle = n => sfx(J[n]);

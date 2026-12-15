@@ -352,7 +352,7 @@ def grade(name):
     if m['fog']:
         col, s, e, mx = m['fog'][:4]; f = np.clip((z-s)/(e-s), 0, 1)**1.2*mx; fs = f.copy(); fs[z > 1500] = 0; f = np.where(z > 1500, cv2.dilate(fs.astype('f4'), np.ones((5, 5)))*.9, fs); f = f[..., None]; C = np.array(rgb(col)[:3][::-1], 'f4'); sk = z > 1500
         if len(m['fog']) > 4 and sk.sum() > 500:
-            ys = np.where(sk.any(1))[0]; low = np.zeros_like(sk); yb = np.percentile(np.where(sk)[0], 97); low[int(yb-h*.03):int(yb)+1] = 1; C = np.median(A[sk & low], 0)
+            ys = np.where(sk.any(1))[0]; low = np.zeros_like(sk); yb = np.percentile(np.where(sk)[0], 97); low[int(yb-h*.03):int(yb)+1] = 1; C = np.median(A[sk & low], 0) if (sk & low).sum() > 50 else C
         A = A*(1-f)+C*f; gs = [g*(1-f*.8) for g in gs]
     return glow(A), [glow(g, .2) for g in gs], z, D['id'], m
 def preview(name):
@@ -363,3 +363,78 @@ PREV = '--final' not in sys.argv
 def go(name, cam, groups=(), **k):
     if PREV: render(name, cam, spp=20, prev=.42, groups=groups, **k)
     else: render(name, cam, spp=int(os.environ.get('SPP', 16)), groups=groups, **k)
+
+# ------------------------------------------------------------------ grille de marche calculée sur le décor
+ZMAX = dict(butte=3.9, sacre=2.7, opera=1.6, opint=2.5, nef=.95)
+_NOFLOOR = ('leaf', 'ivy', 'flower', 'cloth', 'win', 'lamp', 'rose', 'vit', 'pyr', 'water', 'spark', 'or', 'cad', 'flam', 'braise', 'feu', 'crys', 'mush', 'toile', 'silk', 'glass')
+_NOSEE = ('leaf', 'ivy', 'flower', 'cloth', 'toile', 'win', 'lamp', 'spark', 'silk')
+_NOHIT = ('win', 'lamp', 'water', 'spark', 'rose', 'vit', 'cad', 'or')
+def walkgrid(name, c):
+    import base64
+    from bpy_extras.object_utils import world_to_camera_view
+    t0 = time.time(); sc = bpy.context.scene; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); camo = sc.camera; cp = Vector(c['pos']); zmax = ZMAX.get(name, .5)
+    q = .25; X0, Y0, X1, Y1 = -20., -13., 20., 24.; nx = int((X1-X0)/q); ny = int((Y1-Y0)/q); Fz = np.full((ny, nx), np.nan, 'f4')
+    def first(o, d, L, skip):
+        t = 0.
+        while t < L:
+            h, loc, n, i, ob, m = sc.ray_cast(dg, o+d*t, d, distance=L-t)
+            if not h: return None
+            if not ob.name.startswith(skip): return loc, n
+            t = (loc-o).length+2e-3
+        return None
+    DN = Vector((0, 0, -1)); H8 = [Vector((math.cos(a), math.sin(a), 0)) for a in np.arange(8)*pi/4]
+    lat = Vector((1, 0, 0))
+    for j in range(ny):
+        y = Y0+(j+.5)*q
+        for i in range(nx):
+            x = X0+(i+.5)*q
+            # sol : la plus haute surface tournée vers le haut sous zmax
+            o = Vector((x, y, zmax+.02)); t = 0.; zf = None
+            while t < zmax+1.5:
+                h, loc, n, _, ob, _ = sc.ray_cast(dg, o+DN*t, DN, distance=zmax+1.5-t)
+                if not h: break
+                if n.z > .7 and not ob.name.startswith(_NOFLOOR): zf = loc.z; break
+                t = (loc-o).length+2e-3
+            if zf is None: continue
+            P = Vector((x, y, zf))
+            v = world_to_camera_view(sc, camo, P+Vector((0, 0, .9)))
+            if not (.015 < v.x < .985 and .0 < v.y < .97): continue
+            # visible depuis la caméra (majorité de 6 points)
+            vis = 0
+            for dz in (.1, 1.3):
+                for dx in (-.28, 0, .28):
+                    T = P+Vector((dx, 0, dz)); d = T-cp; L = d.length; d = d/L; r = first(cp, d, L-.1, _NOSEE)
+                    if r is None: vis += 1
+            if vis < 4: continue
+            # dégagement vertical puis horizontal (rayon du personnage)
+            if first(P+Vector((0, 0, 1.7)), DN, 1.45, _NOHIT) is not None: continue
+            ok = True
+            for hh in (.42, 1.05):
+                o2 = P+Vector((0, 0, hh))
+                for d in H8:
+                    if first(o2, d, .3, _NOHIT) is not None: ok = False; break
+                if not ok: break
+            if ok: Fz[j, i] = zf
+    # zone atteignable depuis le départ
+    st = G.sem['pts'].get('start', [0, 0, 0]); ci = int((st[0]-X0)/q); cj = int((st[1]-Y0)/q)
+    if np.isnan(Fz[cj, ci]):
+        J, I = np.where(~np.isnan(Fz)); k = np.argmin((I-ci)**2+(J-cj)**2); ci, cj = int(I[k]), int(J[k])
+    R_ = np.zeros((ny, nx), bool); R_[cj, ci] = True; stack = [(cj, ci)]
+    while stack:
+        a, b = stack.pop()
+        for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            u, w = a+da, b+db
+            if 0 <= u < ny and 0 <= w < nx and not R_[u, w] and not np.isnan(Fz[u, w]) and abs(Fz[u, w]-Fz[a, b]) < .3: R_[u, w] = True; stack.append((u, w))
+    J, I = np.where(R_); j0, j1, i0, i1 = J.min(), J.max()+1, I.min(), I.max()+1
+    Bq = np.zeros((ny, nx), 'u1'); Bq[R_] = np.clip(np.round((Fz[R_]+.5)*50)+1, 1, 255).astype('u1'); Bq = Bq[j0:j1, i0:i1]
+    print(name, 'grille %dx%d, %d cases, %.0fs' % (Bq.shape[1], Bq.shape[0], R_.sum(), time.time()-t0), flush=True)
+    return dict(x0=float(X0+i0*q), y0=float(Y0+j0*q), q=q, nx=int(Bq.shape[1]), ny=int(Bq.shape[0]), d=base64.b64encode(Bq.tobytes()).decode())
+_go0 = go
+def go(name, cam, groups=(), **kw):
+    if os.environ.get('GRIDONLY'):
+        G.flush(); c = camera(**cam); p = f'{HERE}/out/{name}.json'; m = json.load(open(p))
+        if not name.startswith('b_') and kw.get('sem', True): m['grid'] = walkgrid(name, c); m['pts'] = G.sem['pts']
+        json.dump(m, open(p, 'w'), default=float); return
+    _go0(name, cam, groups, **kw)
+    if not name.startswith('b_') and kw.get('sem', True) and not PREV:
+        p = f'{HERE}/out/{name}.json'; m = json.load(open(p)); m['grid'] = walkgrid(name, m['cam']); json.dump(m, open(p, 'w'), default=float)
