@@ -1,0 +1,5 @@
+import * as THREE from 'three'; import * as C from './chars.js';
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(1500, 1000); document.body.style.margin = 0; document.body.append(R.domElement); R.toneMapping = THREE.ACESFilmicToneMapping; R.setClearColor('#4a4458');
+const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1.5, .1, 100); cam.position.set(0, 2.2, 9.5); cam.lookAt(0, 1.0, 0); S.add(new THREE.HemisphereLight('#aab4ff', '#6a4a3a', 1.6)); const d = new THREE.DirectionalLight('#ffd0a0', 2.6); d.position.set(-3, 5, 5); S.add(d);
+window.show = (L, sp = 1.1, ry = .35, z = 9.5, y = 1) => { S.children.filter(c => c.userData.k).forEach(c => S.remove(c)); L.forEach((n, i) => { const r = C[n](); r.g.userData.k = 1; r.g.position.x = (i - (L.length - 1) / 2) * sp; r.g.rotation.y = ry; S.add(r.g); if (r.j.armL && r.kind === 'human') { r.j.armL.rotation.z = .25; r.j.armR.rotation.z = -.25; } }); cam.position.set(0, y + 1.1, z); cam.lookAt(0, y, 0); R.render(S, cam); };
+window.ready = 1;
