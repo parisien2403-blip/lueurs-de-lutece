@@ -1,6 +1,6 @@
 // Les habitants de Lutèce : animaux et humains, d'après les planches de Germain.
 import * as THREE from 'three';
-import { loft, sphere, tube, box, ring, plate, tf, mirror } from './geo.js';
+import { Rig, loft, sphere, tube, box, ring, plate, tf, mirror } from './geo.js';
 import { human, arm, hand, legs, head, btn, spikes } from './chars.js';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos;
 const OR = '#e2b04a', CUIR = '#7a4a26', CUIR2 = '#4a2a14', CREME = '#f3e8d2', CREME2 = '#d8c6a2';
@@ -350,4 +350,26 @@ export function cure() { // vieux chien : calotte, soutane boutonnée, camail de
   T.chien(r, r.R, { c: '#aaa09c', c2: '#8a807c', muz: '#fbf7f0', blaze: .26, cheek: '#efe8de', ear: '#8e8480', ear2: '#b8aea8', el: 1.1, ew: 1.2, fluff: true, iris: '#6a4424', brow: '#fbf7f0' }); for (const q of [-1, 1]) r.add('head', tube([[q * r.R * .12, r.R * .42, r.R * .92], [q * r.R * .4, r.R * .5, r.R * .88], [q * r.R * .72, r.R * .3, r.R * .68]], [r.R * .05, r.R * .09, .004], { seg: 6 }), '#fbf7f0', 'hair');
   glasses(r, r.R, r.R * .37, r.R * .08, r.R * 1.02, r.R * .2); C.calotte(r, r.R, '#2c2a30'); queue(r, [[0, -.12, -.05], [0, -.15, -.14], [.03, -.05, -.24], [.05, .06, -.24]], [.04, .06, .07, .02], '#fbf7f0', '#d8d0c8');
   canne(r, 'handR', '#7a4c26', OR, true); livre(r, 'foreL', .03, -.13, .08, '#7a2a26'); r.add('foreL', tf(box(.012, .07, .008), -.0, -.13, .112), OR, 'metal'); r.add('foreL', tf(box(.045, .012, .008), -.0, -.115, .112), OR, 'metal'); r.old = true; return fin(r, { pose: { armL: [-.1, 0, -.1], foreL: [-1.3, 0, .5] } });
+}
+
+// ---------------------------------------------------------------- les pêcheurs des berges et la péniche qui remonte la Seine
+const gaule = (r, c = '#b98a4e') => { r.add('handR', tube([[0, .05, -.05], [0, -.4, .4], [0, -.9, .9], [0, -1.35, 1.35]], [.016, .013, .009, .004], { seg: 6, n: 16 }), c, 'cloth', '#7a5226'); r.add('handR', tube([[0, -1.35, 1.35], [0, -1.6, .9], [0, -1.85, .0]], .0025, { seg: 3, n: 10 }), '#e8e8ee', 'gloss'); r.add('handR', tf(sphere(.03, 1, 1, 1.4), 0, -1.85, .0), '#d8362c', 'gloss'); r.add('handR', tf(loft([[0, .035], [.07, .035]], { seg: 10 }), .03, -.14, .14, 0, 0, PI / 2), '#8a8f98', 'metal'); };
+export function pecheurChat() { // matou roux : canotier de paille, marinière, pantalon de toile, canne à pêche
+  const r = corps({ leg: .18, tor: .34, R: .27, pants: '#4a5a7a', boots: '#fffaf0', boots2: '#e0d6c4', hi: .04, top: '#f3ecdc', top2: '#d8ceb8' }); for (let i = 0; i < 5; i++) r.add('chest', tf(ring(.137 + (i < 3 ? .008 : -.012 * (i - 2)), .011, 24, 1.2), 0, r.Y(.03 + i * .06), 0, 0, 0, 0, [1, 1, .88]), '#2e3a6a', 'cloth');
+  bras(r, '#f3ecdc', '#d8ceb8', '#fffaf0', { manchette: '#2e3a6a' }); ceinture(r, CUIR, OR, .09); T.chat(r, r.R, { c: '#e8963c', c2: '#c9702a', iris: '#8ab84a', taches: [[(x, y, z) => z > .1 && y < -.08 + .5 * x * x, '#fffaf0'], [(x, y, z) => y > .5 && Math.abs(Math.abs(x) - .32) < .07, '#b85a1c'], [(x, y, z) => y > .62 && Math.abs(x) < .06, '#b85a1c']] });
+  const R = r.R; r.add('head', tf(loft([[0, R * 1.5, R * 1.5], [R * .04, R * 1.5, R * 1.5], [R * .05, R * .8, R * .8], [R * .34, R * .78, R * .78], [R * .36, .02, .02]], { seg: 30 }), 0, R * .62, -R * .04, -.12, 0, .06), '#e6cc7c', 'cloth', '#b8963e'); r.add('head', tf(ring(R * .8, R * .06, 26, 1.8), 0, R * .72, -R * .05, -.12, 0, .06), '#2e3a6a', 'cloth');
+  QC(r, '#e8963c', '#fffaf0'); gaule(r); return fin(r, { pose: { armR: [-.5, 0, .1], foreR: [-.7, 0, 0] } });
+}
+export function pecheurChien() { // vieux fox blanc : béret, ciré jaune, bottes vertes, canne à pêche
+  const r = corps({ ...CHIEN, leg: .18, pants: '#5a5648', boots: '#4a6a4a', boots2: '#2a4030', hi: .16, top: '#f3ecdc', top2: '#d8ceb8' }); manteau(r, '#e6b83a', '#b8862a', { len: .26, a: .34, col: '#b8862a' }); btn(r, 'chest', [[.07, r.Y(.06), .145], [.07, r.Y(.16), .145]], '#5a4a20', .014);
+  bras(r, '#e6b83a', '#b8862a', '#f4efe6', { manchette: '#b8862a' }); T.chien(r, r.R, { c: '#f4efe6', c2: '#dcd4c6', muz: '#fffaf2', ear: '#a8703a', ear2: '#7a4a22', iris: '#4a2a14', brow: '#dcd4c6' }); r.add('head', cap(r.R, 1.08, 1, 1, (x, y, z) => x > .15 && y > .1 && z > -.2 && (x - .45) ** 2 + (y - .3) ** 2 < .12), '#a8703a', 'hair');
+  C.beret(r, r.R, '#2e3a5e', '#1a2240', { x: .06, tilt: -.16 }); QC(r, '#f4efe6', '#dcd4c6'); gaule(r); return fin(r, { pose: { armR: [-.5, 0, .1], foreR: [-.7, 0, 0] } });
+}
+export function peniche() { // péniche de Seine : coque sombre, bâche, cabine éclairée, cheminée, fanal
+  const r = new Rig(); r.kind = 'bateau'; r.joint('hips', null, 0, 0, 0); const A = (g, c, k = 'cloth', c2) => r.add('hips', g, c, k, c2);
+  A(sphere(1, 6.2, .95, 1.35, p => { if (p.y > .1) p.y = .1; p.x = Math.sign(p.x) * Math.pow(Math.abs(p.x), .7); return p; }, 40, 18), '#2e4a44', 'cloth', '#16241f'); A(tf(box(11.2, .1, 2.3), 0, .12, 0), '#7a5a3a', 'cloth'); for (const q of [-1, 1]) A(tube([[-5.9, .16, q * .5], [-3, .2, q * 1.22], [3, .2, q * 1.22], [5.9, .22, q * .45]], .06, { seg: 6, n: 30 }), '#d89a3c', 'cloth');
+  A(tf(sphere(1, 3.0, .5, 1.0, p => { if (p.y < 0) p.y = 0; return p; }), .9, .16, 0), '#8a7a5a', 'cloth', '#5a4e38'); for (let i = 0; i < 5; i++) A(tube([[-1.6 + i * 1.25, .2, -.98], [-1.6 + i * 1.25, .64, 0], [-1.6 + i * 1.25, .2, .98]], .025, { seg: 5, n: 12 }), '#3a3026', 'cloth');
+  A(tf(box(2.3, 1.15, 1.7, .05), -3.9, .74, 0), '#a8483a', 'cloth', '#7a2e26'); A(tf(box(2.6, .1, 2.0, .03), -3.9, 1.36, 0), '#e8dcc0', 'cloth'); for (const x of [-4.6, -3.9, -3.2]) for (const q of [-1, 1]) A(tf(box(.42, .42, .04), x, .86, q * .86), '#ffd27a', 'gloss');
+  A(tf(loft([[0, .13], [.9, .13], [.92, .18], [1.0, .18]], { seg: 12 }), -4.4, 1.4, .3), '#2a2826', 'metal'); A(tube([[5.6, .2, 0], [5.6, 1.3, 0]], .035), '#3a3026'); const m = new THREE.Mesh(sphere(.13, 1, 1.2, 1, null, 12, 8), bm('#ffd27a')); m.position.set(5.6, 1.42, 0); r.j.hips.add(m);
+  A(tf(box(.5, .3, .5), 2.9, .35, .5), '#8a5a30'); A(tf(sphere(.3, 1, .8, 1), 3.6, .34, -.4), '#cdb88e'); return r.build();
 }
