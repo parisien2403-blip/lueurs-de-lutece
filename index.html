@@ -53,7 +53,8 @@ button.case b{font:700 calc(15px*var(--tx,1))/1.05 'Alegreya Sans',sans-serif}bu
 button.case.cur,button.case:focus-visible{outline:2px solid #ffe9b8;box-shadow:0 0 18px rgba(255,190,90,.7),inset 0 3px 8px rgba(20,8,2,.4)}button.case:active{transform:scale(.95)}button.case.ecrit{animation:ec .9s}@keyframes ec{30%{transform:scale(1.08) rotate(-3deg);box-shadow:0 0 26px #ffd27a}}
 .sac .note{margin:12px 6px 0;min-height:2.4em;font-size:calc(16px*var(--tx,1));line-height:1.2;color:#ffe9c4;position:relative;z-index:1}
 /* ---- options : libellé à gauche, valeur à droite ; taille du texte réglable */
-.li.opt{justify-content:space-between;padding:8px 16px;min-height:52px;text-align:left}.li.opt em{color:var(--or);font-weight:700}
+.li.opt{justify-content:space-between;padding:8px 16px;min-height:52px;text-align:left}.li.opt.sur{border-color:#e0705a;box-shadow:0 0 14px rgba(224,112,90,.45)}.li.opt.sur span{color:#ffb4a0}
+.li.opt em{color:var(--or);font-weight:700}
 #ui .li:not(.jouer){font-size:calc(18px*var(--tx,1))}#ui .aide{font-size:calc(16px*var(--tx,1))}#toasts .toast{font-size:calc(17px*var(--tx,1))}
 #ui .bulle{font-size:calc(19px*var(--tx,1))}#ui .bulle .nom{font-size:calc(19px*var(--tx,1))}#ui .bulle.lay{font-size:calc(20px*var(--tx,1))}#ui .bulle.lay .nom{font-size:calc(18px*var(--tx,1));top:calc(-17px*var(--tx,1))}#ui .choix h3{font-size:calc(21px*var(--tx,1))}
 .layton.moi .bulle.lay .nom{right:auto;left:16px}.bulle.reste{animation:none}.lrang img{transition:filter .2s}
