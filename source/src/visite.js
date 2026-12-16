@@ -77,9 +77,14 @@ export function makeStory(game) {
   const seul = (x, m) => say(HUGO, x, { actor: A, mood: m, face: 'solo', moi: 1 });
   const bloque = async f => { F.lock++; try { return await f(); } finally { F.lock--; } };
   // les cinématiques de chapitre : The Pendulum Study pendant la vidéo, puis retour en fondu à la musique du jeu
-  const FILM = { 2: 'a/chap2.mp4', 3: 'a/chap3.mp4', 4: 'a/chap4.mp4', 6: 'a/chap6.mp4', 7: 'a/chap7.mp4' };
+  const FILM = { 4: 'a/chap4.mp4', 7: 'a/chap7.mp4' };
+  // les vidéos de Tesla : Gavroche demande ce qui s'est passé, Hugo raconte, puis on voit la scène
+  const raconte = async (question, recit, src, apres) => { const g = F.npcs.gavroche; if (g) { F.face(g, A); F.face(A, g); }
+    const ga = (t, m) => say('Agent Gavroche', t, { actor: g, mood: m, face: 'acolyte' });
+    await ga(question); for (const r of recit) await hu(r, 'acolyte');
+    if (await film(src)) await fade(false, 700); for (const [qui, t, m] of apres) await (qui === 'g' ? ga(t, m) : hu(t, 'acolyte', m)); };
   const VOIX = { 'a/chap3.mp4': ['a/voix3.mp3', 3.4], 'a/chap5.mp4': ['a/voix5.mp3', 7.0], 'a/ballon.mp4': ['a/voixb.mp3', 4.8], 'a/fin.mp4': ['a/voixf.mp3', 5.7] };
-  const film = async src => { if (auto()) return false; musicScene(src === 'a/fin.mp4' ? 'fin' : 'cine'); const vx = VOIX[src]; const ok = await game.cine([src], vx && { i: 0, t: vx[1], src: vx[0] }); if (src !== 'a/fin.mp4') musicScene(true); return ok; };
+  const film = async src => { if (!src || auto()) return false; musicScene(src === 'a/fin.mp4' ? 'fin' : 'cine'); const vx = VOIX[src]; const ok = await game.cine([src], vx && { i: 0, t: vx[1], src: vx[0] }); if (src !== 'a/fin.mp4') musicScene(true); return ok; };
   const chap = async (n, titre, sous) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu) await fade(false, 700); }); };
   const finChap = async () => { }; // pas de carte « fin de chapitre » : seule la carte du chapitre suivant s'affiche
   // un indice qui scintille au sol, ramassable une seule fois
@@ -129,7 +134,10 @@ export function makeStory(game) {
     if (k === 'verre') { await seul('Des éclats de verre… et ils sont encore tièdes. Le grand éclair bleu, c’était ici.'); G.f.l1 = 1; }
     if (k === 'gant') { await seul('Un gant noir, plein de suie de gaz. Et sur le bouton, une lettre dorée : un « B ».'); donne('gant', 'Gant noir taché de suie'); G.f.l2 = 1; }
     if (k === 'lettre') { await seul('Des morceaux de papier, à moitié brûlés dans le poêle. On dirait une lettre déchirée…'); if (!(await lettre(LETTRE, auto()))) return; await seul('« Là où dorment les os »… les catacombes ! Et la clé est coupée en trois : la verrière, la rosace et les ailes.', 'smile'); donne('lettre', 'Lettre de Tesla'); G.f.l3 = 1; }
-    if (G.f.l1 && G.f.l2 && G.f.l3 && !G.f.c2) { G.f.c2 = 1; await seul('Un gant marqué d’un « B », une fuite précipitée… Monsieur Eiffel doit voir ça.'); mission('Montrer les indices à Monsieur Eiffel', 'Le gant noir marqué d’un « B » et la lettre de Tesla sont dans la sacoche. Les montrer à Monsieur Eiffel, au Champ-de-Mars.', 'champ'); await finChap(2, 'Le bal de l’Opéra'); }
+    if (G.f.l1 && G.f.l2 && G.f.l3 && !G.f.c2) { G.f.c2 = 1;
+      await raconte('Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?', ['Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.', 'Des hommes du gaz sont entrés par la porte du fond, sans un bruit. L’un d’eux a perdu ce gant.', 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.'], 'a/chap2.mp4',
+        [['h', 'Le temps qu’ils reprennent leurs esprits, il avait brûlé sa lettre et filé. Il est vivant, Gavroche. Il se cache.', 'smile'], ['g', 'Il est malin, Monsieur Tesla. Il nous a laissé de quoi le suivre.', 'smile']]);
+      await seul('Un gant marqué d’un « B », une fuite précipitée… Monsieur Eiffel doit voir ça.'); mission('Montrer les indices à Monsieur Eiffel', 'Le gant noir marqué d’un « B » et la lettre de Tesla sont dans la sacoche. Les montrer à Monsieur Eiffel, au Champ-de-Mars.', 'champ'); await finChap(2, 'Le bal de l’Opéra'); }
   };
   // ---- chapitre 3 : le bal de l'Opéra
   ENQ['Monsieur Eiffel'] = async (a, t, k) => {
@@ -172,6 +180,7 @@ export function makeStory(game) {
       await seul('Et cet homme au manteau à carreaux… je suis sûr de l’avoir déjà vu quelque part.', 'sad');
       G.f.b4 = 1; donne('invit', '', -1); mission('Réunir les trois morceaux de la clé', 'La clé des catacombes est coupée en trois : la verrière (la pyramide du Louvre), la rosace (dans Notre-Dame) et les ailes (le Moulin Rouge, à Pigalle).', 'louvre');
     });
+    await bloque(() => raconte('Une clé coupée en trois, cachée dans trois monuments… Comment a-t-il fait, Inspecteur, avec les hommes du gaz à ses trousses ?', ['Je l’imagine bien, Gavroche. Il a traversé Paris en pleine nuit, un morceau de clé dans chaque poche.', 'La verrière du Louvre, la rosace de Notre-Dame, les ailes du Moulin Rouge… Et à chaque fois, une étincelle pour sceller sa cachette.'], null, []));
     await chap(4, 'La clé des Catacombes', 'Trois morceaux, trois monuments');
   }
   // ---- chapitre 4 : les trois morceaux de la clé
@@ -229,7 +238,8 @@ export function makeStory(game) {
         G.f.t0 = 1; mission('Aller au commissariat', 'Le commissariat est rue de Rivoli, sous les arcades de droite (la lanterne bleue). Le Sergent Médor y travaille, et le bureau de l’Inspecteur Truffe aussi.', 'rivoli'); return; }
       return m(G.f.t1 ? 'Mon ballon vous attend sur le parvis de Notre-Dame. Vite !' : 'Allez au commissariat, Inspecteur. Et soyez prudent.');
     }, { ry: PI }); F.face(c, A);
-    brille(P.cachette[0] - 1.2, P.cachette[1] + .2, 'Fouiller la cachette', () => bloque(async () => { await seul('Le lit de camp est défait, le panier du chat est vide… Et là, accroché au montant : un morceau de tissu à carreaux !'); donne('tissu', 'Tissu à carreaux'); G.f.tis = 1; G.mis.d = 'Un morceau de tissu à carreaux était accroché au lit de Tesla. Le montrer à la Comtesse.'; }), () => !G.f.tis);
+    brille(P.cachette[0] - 1.2, P.cachette[1] + .2, 'Fouiller la cachette', () => bloque(async () => { await seul('Le lit de camp est défait, le panier du chat est vide… Et là, accroché au montant : un morceau de tissu à carreaux !'); donne('tissu', 'Tissu à carreaux'); G.f.tis = 1;
+      await raconte('Le lit défait, le panier vide… Inspecteur, qu’est-ce qui s’est passé ici cette nuit ?', ['Tesla dormait ici, à l’abri chez la Comtesse. Il se croyait en sécurité.', 'Les hommes du Baron sont entrés au milieu de la nuit, avec une lanterne verte. Il n’a même pas eu le temps de se défendre.', 'Ils l’ont tiré du lit et emmené de force. Et en se débattant, il a arraché ce morceau de manteau.'], 'a/chap6.mp4', [['g', 'Pauvre Monsieur Tesla… On va le retrouver, hein, Inspecteur ?', 'sad'], ['h', 'Je te le promets, Gavroche.']]); G.mis.d = 'Un morceau de tissu à carreaux était accroché au lit de Tesla. Le montrer à la Comtesse.'; }), () => !G.f.tis);
   }
   // le commissariat de la rue de Rivoli
   function commissariatStory() {
@@ -412,7 +422,7 @@ export function makeStory(game) {
     pigalle: [['Adjudant Pompon', 'agent', 3.6, -1.8, 'Ça tourne, ça brille, ça chante… et moi je veille. Bonne soirée, petit.']],
     vosges: [['Caporal Biscuit', 'agent', -3.4, -2.6, 'Trente-six pavillons, quatre fontaines, et pas un papier par terre. Ma place préférée.']],
     butte: [],
-    forge: [['Boulon', 'mecano', 1.4, 1.9, 'Un coup de marteau, une goutte d’huile, et ça repart pour cent ans.']],
+    forge: [['Boulon', 'mecano', 1.0, -.25, 'Un coup de marteau, une goutte d’huile, et ça repart pour cent ans.']],
     atelier: [['Maître Tocante', 'horloger', .6, 1, 'Quarante-deux pendules, aucune à l’heure. C’est tout un art.']],
     sacre: [['Vieux Mérinos', 'ermite', 4.6, -1.6, 'Je suis monté ici pour le silence. Et pour la vue, aussi.']],
     arc: [['Brigadier Rex', 'agent', 1.6, -3.8, 'Douze avenues, une seule place. Regarde bien avant de traverser.']],
@@ -457,7 +467,11 @@ export function makeStory(game) {
     rivoli: { t: ['Rue de Rivoli', 'Sous les arcades du Louvre'], start: G_, set() { glowLamps(); F.amb = nuit; bord(-1, ['quais', BAS(-1)], 'Les quais'); bord(1, ['arc', BAS(1.5)], 'Arc de Triomphe'); fond(0, 10.6, ['louvre', BAS(-1)], 'Le Louvre', 2.2); } },
     louvre: { t: ['Le Louvre', 'La cour et sa pyramide'], start: BAS(0), set() { glowLamps(); F.amb = motes([1, .8, .5], 3); bas(['rivoli', [0, 8.2]], 'Rue de Rivoli', -99, 3); bas(['avenue', G_], 'Avenue de l’Opéra', 3, 99); } },
     avenue: { t: ['Avenue de l’Opéra', 'Cafés et boutiques'], start: G_, set() { glowLamps(); F.amb = nuit; { const p = F.snap(-8.7, 5.4); F.thing(p[0], p[1], 1.3, 'Entrer au café', async () => { sfx('door'); await go('cafe'); }); sentier(-8.7, 2.6, -8.7, 6.4, 0, 1.3); } bord(-1, ['louvre', BAS(5.5)], 'Le Louvre'); bord(1, ['pigalle', G_], 'Pigalle'); const [x] = S.m.pts.fond; fond(x, 11.4, ['opera', BAS(0)], 'L’Opéra'); } },
-    opera: { t: ['L’Opéra', 'La place et le grand perron'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); porte(S.m.pts.porte, 'Entrer', ['opint']); bas(['avenue', [3.1, 8.6]], 'Avenue de l’Opéra'); } },
+    opera: { t: ['L’Opéra', 'La place et le grand perron'], start: BAS(0), set() { glowLamps();
+      // le soir du bal : Hugo, caché derrière une colonne, voit arriver le Baron (vidéo de l'Opéra)
+      if (G.f.b3 && !G.f.f3 && !G.f.b4) { G.f.f3 = 1; setTimeout(() => bloque(async () => { const g = F.npcs.gavroche, ga = (t, m) => say('Agent Gavroche', t, { actor: g, mood: m, face: 'acolyte' });
+        await ga('Inspecteur ! Une calèche arrive devant l’Opéra… avec des armoiries dorées sur la portière !'); await hu('Un « B »… Vite, Gavroche, derrière la colonne. Voyons qui descend.', 'acolyte');
+        if (await film('a/chap3.mp4')) await fade(false, 700); await hu('Le Baron de Paris en personne. Il entre au bal… allons-y, mais discrètement.', 'acolyte'); await ga('Discret comme un chat, Inspecteur. C’est ma spécialité.', 'smile'); }), 600); } F.amb = leavesFx(nuit); porte(S.m.pts.porte, 'Entrer', ['opint']); bas(['avenue', [3.1, 8.6]], 'Avenue de l’Opéra'); } },
     opint: { t: ['L’Opéra', 'Le grand escalier'], start: BAS(0), set() { F.amb = motes([1, .8, .4], 4, .08); F.upd.push(dt => S.m.lamps.forEach(l => { const v = B(...l.p); if (R() < dt * 30) S.fx.flame(v.x + (R() - .5) * .5, v.y - .1, v.z + (R() - .5) * .5, .3); })); bas(['opera', [0, 7.4]], 'Sortir'); } },
     arc: { t: ['L’Arc de Triomphe', 'En haut des Champs-Élysées'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); F.upd.push(dt => { for (let k = 0; k < 2; k++) if (R() < dt * 50) S.fx.flame((R() - .5) * .5, .7, -19.7 + (R() - .5) * .5, 1.5); }); bas(['rivoli', D_], 'Rue de Rivoli', -2.5, 99); bas(['champ', BAS(0)], 'Champ-de-Mars', -99, -2.5); } },
     champ: { t: ['Le Champ-de-Mars', 'Au pied de la tour Eiffel'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); porte(S.m.pts.tour, 'Monter', ['tour'], 1.7); bas(['arc', BAS(-5)], 'Arc de Triomphe'); } },
