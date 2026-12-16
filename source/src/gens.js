@@ -60,6 +60,14 @@ const T = {
     earF(r, R, o.ear || c2, o.ear2 || o.ear || c2, o.el || 1, o.ew || 1); if (o.fluff) for (let i = 0; i < 5; i++) r.sym('head', tube([[R * (.8 + i * .03), R * (.3 - i * .2), .02], [R * (1.2 + i * .03), R * (.05 - i * .22), .03], [R * (1.22 - i * .04), R * (-.2 - i * .22), .04]], [R * .14, R * .13, R * .07], { seg: 6, flat: .5 }), o.ear2 || o.ear, 'hair');
     eyes(r, R * .37, R * .1, R * .9, R * .17, o.iris || '#5a3418', { brow: o.brow || c2 });
   },
+  lapin(r, R, o = {}) { // lapin : longues oreilles, museau crème, nez rose, deux dents
+    const c = o.c || '#c9a27a', c2 = o.c2 || '#a8825a', w = '#f6ead6'; r.add('head', sphere(R, 1.04, 1.0, 1, null, 36, 28), c, 'hair', c2);
+    r.sym('head', tf(sphere(R * .24, 1.1, .9, .85), R * .16, -R * .36, R * .84), w, 'hair'); r.add('head', tf(sphere(R * .2, 1.2, .8, .8), 0, -R * .56, R * .78), w, 'hair'); r.add('head', tf(sphere(R * .085, 1.3, .85, .8), 0, -R * .2, R * 1.02), '#e99aa2', 'gloss');
+    r.sym('head', tube([[0, -R * .28, R * 1.02], [R * .1, -R * .4, R * 1.0], [R * .22, -R * .36, R * .95]], .006, { seg: 5 }), '#7a4a48', 'skin'); for (const q of [-1, 1]) r.add('head', tf(box(R * .1, R * .14, R * .04), q * R * .056, -R * .5, R * .99), '#fffdf6', 'gloss');
+    whisk(r, R, -R * .3, R * .92, '#fbf4e8'); eyes(r, R * .4, R * .1, R * .84, R * .19, o.iris || '#8a5426', { pup: .75 });
+    for (const q of [-1, 1]) { const P = [[q * R * .3, R * .62, -R * .08], [q * R * .4, R * 1.3, -R * .12], [q * R * .46, R * 1.95, -R * .1], [q * R * .44, R * 2.35, -R * .06]], W = [R * .14, R * .22, R * .2, R * .05];
+      r.add('head', tube(P, W, { flat: .42, up: [0, 0, 1], seg: 12 }), c, 'hair', c2); r.add('head', tube(P.map(([x, y, z]) => [x, y, z + R * .07]).slice(0, 4), W.map(v => v * .62), { flat: .3, up: [0, 0, 1], seg: 10 }), '#efb0b0', 'skin'); }
+  },
   chat(r, R, o) {
     const c = o.c, w = '#fffaf0'; r.add('head', sphere(R, 1.14, .96, 1, null, 36, 28), c, 'hair', o.c2 || c); for (const [p, col] of o.taches || []) r.add('head', cap(R, 1.14, .96, 1, p, 1.022), col, 'hair');
     r.sym('head', tf(sphere(R * .2, 1.15, .9, .9), R * .14, -R * .34, R * .88), w, 'hair'); r.add('head', tf(sphere(R * .15, 1.2, .8, .8), 0, -R * .5, R * .84), w, 'hair'); r.add('head', tf(sphere(R * .07, 1.3, .8, .8), 0, -R * .22, R * 1.03), '#f08a9a', 'gloss');
@@ -417,6 +425,18 @@ export function acolyte() { // chat noir et blanc : casquette de gavroche, foula
   T.chat(r, r.R, { c: n, c2: n2, ear: n, iris: '#f0b428', taches: [[(x, y, z) => z > .1 && y < -.1 - .32 * x * x, w], [(x, y, z) => z > .2 && Math.abs(x) < .075 + .5 * Math.max(0, -y + .05) && y < .72, w]] }); C.casquette(r, r.R, '#7e5a34', '#553a1e');
   queue(r, [[0, 0, 0], [0, -.02, -.1], [.03, .08, -.2], [.08, .2, -.22], [.11, .3, -.17]], [.045, .05, .05, .045, .02], n, n2, w);
   return fin(r);
+}
+export function aviateur() { // lapin aéronaute : casque de cuir et lunettes de cuivre, blouson à col de mouton, foulard crème, gants, bandoulière, boussole
+  const j = '#8a5632', j2 = '#5e3618', r = corps({ leg: .2, tor: .34, R: .29, pants: '#5e4a36', boots: '#4a3020', boots2: '#2a1a10', hi: .1, top: '#e8d8b8', top2: '#cdb890', bas: '#5e4a36' });
+  manteau(r, j, j2, { court: true, a: .1 }); r.add('chest', tube([[0, r.Y(.02), .15], [0, r.Y(.3), .118]], .005, { seg: 4 }), OR, 'metal'); r.add('coat', loft([[.1, .15, .136], [-.03, .172, .158], [-.1, .178, .164]], { a0: .1, a1: 2 * PI - .1, seg: 30, wave: [.02, 8] }), j, 'cloth', j2); r.add('coat', tf(ring(.17, .02, 26, 1.3), 0, -.1, 0, 0, 0, 0, [1, 1, .94]), j2, 'cloth');
+  r.add('chest', tf(ring(.115, .05, 22, 1.25), 0, r.Y(.325), 0, .14, 0, 0), '#f4ead6', 'hair', '#ddcfb4'); echarpe(r, '#f2e2c0', '#d8c49a', true, .95);
+  bras(r, j, j2, '#c9a070', { manchette: '#6a4a30', peau: false, gant: '#c9a070' }); sacoche(r, -1, CUIR, CUIR2);
+  r.add('chest', tf(sphere(.034, 1, 1, .35), .055, r.Y(.13), .15), OR, 'metal'); r.add('chest', tf(sphere(.026, 1, 1, .2), .055, r.Y(.13), .158), '#fbf4e2', 'gloss'); r.add('chest', tube([[.055, r.Y(.165), .15], [.03, r.Y(.24), .14]], .004, { seg: 4 }), OR, 'metal');
+  T.lapin(r, r.R, {}); const R = r.R, cuir = '#7e4a2a', cuir2 = '#5a3218';
+  r.add('head', cap(R, 1.04, 1.0, 1, (x, y, z) => y > .42 || (z < .02 && y > -.48), 1.07), cuir, 'cloth', cuir2); for (const q of [-1, 1]) { r.add('head', tf(sphere(R * .2, .5, 1, 1), q * R * 1.05, -R * .12, -R * .02), cuir2, 'cloth'); r.add('head', tube([[q * R * .92, -R * .4, R * .1], [q * R * .7, -R * .72, R * .35], [q * R * .3, -R * .84, R * .5]], .012, { seg: 6, flat: .5 }), cuir2, 'cloth'); }
+  r.add('head', tf(ring(R * .93, R * .035, 40, 1.2), 0, R * .56, -R * .02, -.3, 0, 0), '#4a2a14', 'cloth'); for (const q of [-1, 1]) { r.add('head', tf(new THREE.TorusGeometry(R * .25, R * .055, 10, 26).deleteAttribute('uv'), q * R * .28, R * .72, R * .78, -.7, q * .25, 0), OR, 'metal'); r.add('head', tf(sphere(R * .21, 1, 1, .35), q * R * .28, R * .72, R * .78, -.7, q * .25, 0), '#bfe0ea', 'gloss'); }
+  r.add('hips', tf(sphere(.075, 1, 1, 1, null, 12, 10), 0, .02, -.15), '#fbf4e8', 'hair');
+  return fin(r, { pose: { armR: [-.35, 0, .25], foreR: [-1.15, 0, .2] } });
 }
 // ================================================================ Monsieur Eiffel : cheveux et barbe gris, redingote brune, gilet à chaîne de montre, ceinturon au compas, rouleau de plans
 export function eiffel() {
