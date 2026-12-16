@@ -84,11 +84,12 @@ try { if ('serviceWorker' in navigator && window.top === window && location.prot
 // Cinématique d'ouverture : les vidéos s'enchaînent en fondu enchaîné, entre deux fondus au noir. Renvoie false si la lecture est impossible.
 async function cine(L, voix) {
   if (window.__fast || window.__auto) return false; const c = el('<div id="cine"></div>', document.body), V = L.map(s => { const v = el('<video playsinline muted preload="auto"></video>', c); v.src = s; return v; }), T = .7; let vo = null; if (voix && soundOn()) { vo = new Audio(voix.src); vo.preload = 'auto'; vo.volume = 1; }
+  const parle = i => { if (!vo || voix.i !== i) return; const v = V[i], g = () => { if (!v.isConnected || v.ended) return; if (v.currentTime >= voix.t) { musicDuck(.3); vo.addEventListener('ended', () => musicDuck(1), { once: true }); vo.play().catch(() => musicDuck(1)); } else requestAnimationFrame(g); }; g(); };
   const pret = v => new Promise(r => { if (v.readyState >= 3) return r(true); const k = setTimeout(() => r(false), 9000); v.addEventListener('canplay', () => { clearTimeout(k); r(true); }, { once: true }); v.addEventListener('error', () => { clearTimeout(k); r(false); }, { once: true }); });
   const fin = (v, avant) => new Promise(r => { const g = () => { if (v.ended || v.error || (v.duration && v.currentTime >= v.duration - avant)) r(); else requestAnimationFrame(g); }; g(); });
   try { if (!(await pret(V[0])) || !(await V[0].play().then(() => true, () => false))) { c.remove(); return false; }
-    V[0].style.opacity = 1; await fade(false, 800);
-    for (let i = 1; i < V.length; i++) { await fin(V[i - 1], T); if (await pret(V[i]) && await V[i].play().then(() => true, () => false)) { V[i].style.opacity = 1; if (vo && voix.i === i) { const v = V[i], g = () => { if (!v.isConnected || v.ended) return; if (v.currentTime >= voix.t) { musicDuck(.3); vo.addEventListener('ended', () => musicDuck(1), { once: true }); vo.play().catch(() => musicDuck(1)); } else requestAnimationFrame(g); }; g(); } await sleep(T * 1000); V[i - 1].pause(); } }
+    V[0].style.opacity = 1; parle(0); await fade(false, 800);
+    for (let i = 1; i < V.length; i++) { await fin(V[i - 1], T); if (await pret(V[i]) && await V[i].play().then(() => true, () => false)) { V[i].style.opacity = 1; parle(i); await sleep(T * 1000); V[i - 1].pause(); } }
     await fin(V[V.length - 1], .65); await fade(true, 600); } catch (e) { console.error('ERR cine', e); }
   c.remove(); musicDuck(1); return true;
 }

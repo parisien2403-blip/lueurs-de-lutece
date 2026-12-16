@@ -78,7 +78,8 @@ export function makeStory(game) {
   const bloque = async f => { F.lock++; try { return await f(); } finally { F.lock--; } };
   // les cinématiques de chapitre : The Pendulum Study pendant la vidéo, puis retour en fondu à la musique du jeu
   const FILM = { 2: 'a/chap2.mp4', 3: 'a/chap3.mp4', 4: 'a/chap4.mp4', 6: 'a/chap6.mp4', 7: 'a/chap7.mp4' };
-  const film = async src => { if (auto()) return false; musicScene('cine'); const ok = await game.cine([src]); musicScene(true); return ok; };
+  const VOIX = { 'a/chap3.mp4': ['a/voix3.mp3', 3.4], 'a/chap5.mp4': ['a/voix5.mp3', 7.0], 'a/ballon.mp4': ['a/voixb.mp3', 4.8], 'a/fin.mp4': ['a/voixf.mp3', 5.7] };
+  const film = async src => { if (auto()) return false; musicScene('cine'); const vx = VOIX[src]; const ok = await game.cine([src], vx && { i: 0, t: vx[1], src: vx[0] }); musicScene(true); return ok; };
   const chap = async (n, titre, sous) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu) await fade(false, 700); }); };
   const finChap = async () => { }; // pas de carte « fin de chapitre » : seule la carte du chapitre suivant s'affiche
   // un indice qui scintille au sol, ramassable une seule fois
