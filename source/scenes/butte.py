@@ -28,18 +28,26 @@ paving(-13, 13, 13.2, 19, 3.6, .9, .6, 'stone')
 cobbles(-2.7, 2.7, 18, 26, 3.6, .4)
 # --- cafe left
 def cafe():
-    shop(.2, 5.0, 2.45, 'woodB', 'SERRURERIE BOULON', (1.25, .5), doorx=1.9, goods='bottle')
+    shop(.2, 5.0, 2.45, 'woodG', 'SERRURERIE BOULON', None, doorx=1.9, goods='key', tcol='brass')
+    # enseigne de serrurier : une grosse clé dorée suspendue à une potence de fer forgé
+    line((-1.6, -.05, 3.55), (-1.6, -1.45, 3.55), .035, 'iron'); tube([(-1.6, -.05, 3.15), (-1.6, -.5, 3.25), (-1.6, -.9, 3.55)], .018, 'iron')
+    with G.at(-1.6, -1.05, 3.05, rz=pi/2, rx=pi/2, sc=2.1):
+        lathe(0, 0, -.03, [(.14, 0), (.26, 0), (.26, .06), (.14, .06)], 'brass', 24, smooth=False)
+        line((0, -.26, 0), (0, -1.0, 0), .05, 'brass', 10); box(.12, -.86, 0, .2, .07, .06, 'brass', .01); box(.1, -.98, 0, .16, .07, .06, 'brass', .01)
+    for q in range(2): line((-1.6, -1.0+q*.0, 3.55), (-1.6, -1.0, 3.32), .008, 'iron', 4)
+    # étal devant la vitrine : cadenas, chaînes, petit coffre-fort
+    bx(-2.3, -.6, -.75, -.3, .0, .7, 'woodG', .03); bx(-2.4, -.5, -.8, -.25, .7, .76, 'wood', .02)
+    for q in range(5): xx = -2.15+q*.35; lathe(xx, -.52, .76, [(.07, 0), (.08, .03), (.08, .14), (.07, .16)], R.choice(['iron', 'brass']), 10); tube([(xx-.05, -.52, .92), (xx-.05, -.52, 1.02), (xx+.05, -.52, 1.02), (xx+.05, -.52, .92)], .014, 'iron', 6)
     masonry(-3, -2.4, 0, 3, 0, 'stone'); masonry(2.8, 3, 0, 3, 0, 'stone')
 with G.at(-8.1, 1.2, 0, rz=.95):
     with G.warp(lean(.02, -.012, .05, .05, 9)):
         house(5.9, 5, 2, 'plasterA', True, 'gable', 'tile', 3.3, 2.45, 3.0, ground=cafe, dorm=2, chim=3, shut='woodG', flowers=.9, nw=3)
-        with G.at(0, -.1, 0): hangsign(-2.75, 3.4, None, 'woodB')
         p = G.xf(np.array([[2.1, -.9, 0]]))[0]; S['pts']['forge'] = p.tolist()
         with G.at(-3.02, 2.5, 0, rz=-pi/2): window(-.9, 1.0, .8, 1.25, True, shut='woodG', flowers='flower'); ivy(-2.2, 2.4, 0, 6.8, 5200, -.04, lambda X, Z: np.clip(.9-Z/8-np.abs(X-1.2)*.28+np.sin(Z*2)*.15, 0, 1))
         with G.at(-3.3, 2.5, 0, rz=-pi/2): window(-.9, 3.6, .8, 1.2, True, shut='woodG', frame='woodL', flowers='flowerV'); window(.9, 3.6, .8, 1.2, False, shut='woodG', frame='woodL'); window(-.2, 6.1, .8, 1.2, True, frame='woodL', shut='woodG'); beams(-2.5, 2.5, 3.0, 5.45, y=.0); beams(-2.5, 2.5, 5.45, 7.9, y=.0)
-    for x, y in ((-1.6, -2.2), (.3, -2.5), (-.4, -4.1)):
-        table(x, y); chair(x-.6, y+.1, rz=1.4); chair(x+.55, y-.2, rz=-1.9)
-        p = G.xf(np.array([[x, y, 0]]))[0]; S['block'].append((p[0], p[1], .75))
+    for x, y, s in ((-1.0, -1.9, .7), (-.2, -2.3, .6)): crate(x, y, 0, s, R.uniform(0, 1)); p = G.xf(np.array([[x, y, 0]]))[0]; S['block'].append((p[0], p[1], .6))
+    p = G.xf(np.array([[-1.45, -.55, 0]]))[0]; S['block'].append((p[0], p[1], .7))
+    barrel(.9, -1.6, 0); p = G.xf(np.array([[.9, -1.6, 0]]))[0]; S['block'].append((p[0], p[1], .45))
     potplant(-2.7, -.6, fl='flower'); potplant(2.75, -.6, fl='flowerV')
 # --- clock shop right
 def horl():

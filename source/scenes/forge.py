@@ -2,18 +2,26 @@ from kit import *; from mon import *
 # la serrurerie-forge de Boulon, sur la place du Moulin : forge rougeoyante, soufflet, enclume, tableau de clés, établi aux serrures démontées
 reset(61); std(); lampmat(); S = G.sem
 sky('#1a2350', '#3a3a6a', '#5a4a6a', strength=.03, clouds=('#000000', 0))
-M('dalle', '#7a6a5a', '#544638', scale=1.6, bump=.6, var=.2, hue=.0, dirt=('#2a2018', .8, .4)); M('brique', '#9a4a36', '#6a2e22', scale=2.4, bump=.7, var=.2, hue=.0, dirt=('#2a1a18', .9, .45))
+M('dalle', '#8a6a48', '#5e4630', scale=1.4, bump=.4, var=.15, hue=.0, grain=(6, .5), rough=.6, dirt=('#2a2018', .7, .3)); M('platre', '#d8bc8e', '#b0946a', scale=1.2, bump=.3, var=.08, hue=.0, dirt=('#5a4430', .8, .4)); M('brique', '#9a4a36', '#6a2e22', scale=2.4, bump=.7, var=.2, hue=.0, dirt=('#2a1a18', .9, .45))
 M('suie', '#2a2420', '#1a1612', scale=3, bump=.4, var=.2, rough=.9); M('cuirF', '#6a3a1c', '#4a2410', scale=4, bump=.5, var=.2, rough=.6)
 Glow('braise', '#ff5a12', 22, .5, '#ffb030'); Glow('ampoule', '#ffc870', 7, .3, '#ffe0a0')
-arealight(-1, -12, 9, 7, 380, (1, .78, .55), (0, 1, 0)); arealight(5, -3, 8, 4, 110, (.6, .66, 1), (1, 1, 0))
-paving(-9, 9, -7.4, 5.6, 0, .9, .7, 'dalle'); bx(-10, 10, -8, 6, -.4, -.06, 'joint')
+arealight(-1, -12, 9, 7, 620, (1, .8, .58), (0, 1, 0)); arealight(5, -3, 8, 4, 200, (.65, .7, 1), (1, 1, 0)); arealight(2, 1, 5.2, 5, 180, (1, .85, .65), (2, 1, 0))
+y = -7.4; kk = 0
+while y < 5.6:
+    x = -9 - (kk % 3) * .6
+    while x < 9: w = R.uniform(1.6, 2.6); a, b_ = max(x, -9), min(x + w, 9); (b_ - a > .1) and bx(a + .008, b_ - .008, y, y + .3, -.08, R.gauss(0, .004), 'dalle', .012); x += w
+    y += .31; kk += 1
+bx(-10, 10, -8, 6, -.4, -.06, 'joint')
 def mur(w, h):
-    masonry(-w/2, w/2, 0, h, 0, 'brique', .5, .22); bx(-w/2, w/2, -.22, .05, h-.34, h, 'wood', .04)
+    bx(-w/2, w/2, 0, .2, 0, h, 'platre', .02); bx(-w/2, w/2, -.08, .02, 0, 1.2, 'woodG', .02); bx(-w/2, w/2, -.12, .02, 1.2, 1.28, 'wood', .02)
+    bx(-w/2, w/2, -.1, .02, 0, .16, 'wood', .02); bx(-w/2, w/2, -.22, .05, h-.34, h, 'wood', .04)
+    for x in np.linspace(-w/2+.1, w/2-.1, 6): bx(x-.12, x+.12, -.16, .05, 0, h, 'wood', .03)
 with G.at(0, 5.4, 0):
     mur(17, 5.4)
-    text('SERRURERIE BOULON', 2.2, -.24, 4.45, .6, 'brass')
+    bx(-.4, 4.8, -.3, -.18, 4.3, 4.95, 'woodG', .03); text('SERRURERIE BOULON', 2.2, -.32, 4.5, .44, 'brass')
     # la forge : foyer de briques, hotte, braises, soufflet de cuir
     with G.at(-4.2, -.1, 0):
+        masonry(-1.9, 1.9, 0, 5.4, -.02, 'brique', .42, .2)
         bx(-1.5, 1.5, -1.6, 0, 0, .95, 'brique', .04); bx(-1.0, 1.0, -1.25, -.25, .95, 1.0, 'suie', .02)
         with G.grp('L0'): blobs([(R.uniform(-.8, .8), R.uniform(-1.15, -.35), 1.02+R.uniform(0, .08)) for _ in range(26)], .12, 'braise')
         lamp_light(0, -.8, 1.4, 'L0', 420, (1, .45, .15), .4)
@@ -30,10 +38,17 @@ with G.at(0, 5.4, 0):
     # outils suspendus
     for k, x in enumerate(np.linspace(5.0, 7.4, 6)): line((x, -.08, 3.4), (x, -.08, 2.4-.2*(k % 2)), .025, 'wood'); box(x, -.1, 2.35-.2*(k % 2), .2, .05, .12, 'iron', .01)
 # enclume au centre, sur son billot
-with G.at(-1.6, 1.4, 0):
+with G.at(-2.2, -1.2, 0):
     cyl(0, 0, 0, .45, .55, 'wood', 14); bx(-.25, .25, -.18, .18, .55, .75, 'iron', .02); bx(-.5, .38, -.22, .22, .75, .98, 'iron', .03); lathe(.38, 0, .86, [(.12, 0), (0, .45)], 'iron', 10) if False else box(.55, 0, .88, .35, .2, .14, 'iron', .03, ry=.2)
     line((-.2, .1, 1.0), (.25, .3, 1.02), .025, 'wood'); box(-.25, .08, 1.02, .16, .1, .09, 'iron', .02)
-S['block'].append((-1.6, 1.4, .6))
+S['block'].append((-2.2, -1.2, .6))
+# le comptoir de la boutique : machine à tailler les clés, sonnette, présentoir de cadenas
+with G.at(1.4, .9, 0):
+    bx(-2.0, 2.0, -.35, .35, 0, 1.0, 'woodG', .04); bx(-2.1, 2.1, -.42, .42, 1.0, 1.07, 'woodL', .02); [bx(x-.5, x+.5, -.39, -.35, .15, .85, 'wood', .03) for x in (-1.3, 0, 1.3)]
+    with G.at(-1.1, 0, 1.07): bx(-.3, .3, -.2, .2, 0, .25, 'iron', .03); cyl(0, -.05, .32, .14, .05, 'brass', 20) if False else None; lathe(-.1, 0, .25, [(.12, 0), (.12, .04)], 'brass', 20); line((.1, 0, .25), (.25, -.15, .45), .02, 'iron')
+    lathe(1.4, 0, 1.07, [(.08, 0), (.08, .02), (.05, .06), (0, .08)], 'brass', 14)
+    for q in range(6): xx = -.2+q*.25; lathe(xx, .05, 1.07, [(.06, 0), (.07, .02), (.07, .12), (.06, .14)], R.choice(['iron', 'brass', 'copper']), 10); tube([(xx-.045, .05, 1.21), (xx-.045, .05, 1.3), (xx+.045, .05, 1.3), (xx+.045, .05, 1.21)], .012, 'iron', 6)
+S['block'] += [(x, .9, .6) for x in np.arange(-.5, 3.5, .5)]
 # établi aux serrures démontées
 with G.at(4.6, 2.6, 0):
     bx(-1.6, 1.6, -.5, .5, .85, .98, 'woodL', .03); [bx(x-.07, x+.07, y_-.07, y_+.07, 0, .85, 'wood', .02) for x in (-1.5, 1.5) for y_ in (-.4, .4)]
@@ -52,10 +67,10 @@ for s in (-1, 1):
 crate(6.6, -4.6, 0, .7, .3); crate(7.2, -4.0, 0, .6, .8); S['block'] += [(6.8, -4.3, .7)]
 bx(-10, 10, -8, 6, 5.4, 5.65, 'wood', .02)
 for x in np.arange(-8, 8.1, 2.0): bx(x-.16, x+.16, -8, 6, 5.08, 5.4, 'wood', .03)
-for x, y_, n in ((0.6, -1.0, 'L1'), (4.6, 1.4, 'L2')):
+for x, y_, n in ((-1.2, -1.4, 'L1'), (2.6, .6, 'L2')):
     line((x, y_, 5.4), (x, y_, 4.0), .012, 'iron'); lathe(x, y_, 3.85, [(.05, 0), (.35, .15), (.05, .2)], 'iron', 14)
     with G.grp(n): ball(x, y_, 3.82, .12, 'ampoule')
-    lamp_light(x, y_, 3.7, n, 260, (1, .76, .48), .2)
+    lamp_light(x, y_, 3.7, n, 520, (1, .76, .48), .2)
 # meule, seau d'eau, râtelier de barres de fer, chaînes, coffre-fort entrouvert
 with G.at(-6.4, -3.6, 0):
     bx(-.5, .5, -.2, .2, 0, .7, 'wood', .02); cyl(0, -.25, .95, .45, .18, 'stoneD', 24) if False else None
@@ -71,5 +86,5 @@ for x in (-.6, 1.2): tube([(x, 4.9, 5.4), (x+.2, 4.6, 4.2), (x+.5, 4.9, 3.2)], .
 with G.at(6.6, 3.8, 0): bx(-.55, .55, -.5, .5, 0, 1.2, 'iron', .06); bx(-.45, .45, -.52, -.48, .1, 1.1, 'fer' if False else 'stoneD', .02); lathe(.2, -.56, .65, [(.12, 0), (.12, .04)], 'brass', 16)
 S['block'].append((6.6, 3.8, .7))
 S['walk'] += [[(-7.6, -6.6, 0), (7.6, -6.6, 0), (7.6, 4.4, 0), (-7.6, 4.4, 0)]]
-S['pts'].update(start=[-7.0, -.6, 0], boulon=[-.6, 2.4, 0], enclume=[-1.6, 1.4, 0], forge=[-4.2, 3.6, 0])
+S['pts'].update(start=[-7.0, -.6, 0], boulon=[1.4, 1.9, 0], enclume=[-2.2, -1.2, 0], forge=[-4.2, 3.6, 0])
 go('forge', dict(pos=(0, -12.8, 4.5), look=(0, 1.8, 2.05), fov=42), ['L0', 'L1', 'L2'])

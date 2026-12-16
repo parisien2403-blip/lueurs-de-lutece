@@ -2,7 +2,47 @@ import * as THREE from 'three';
 import { V, loft, sphere, tube, box, ring, plate, tf, mirror, Rig, paint } from './geo.js';
 const PI = Math.PI;
 // ---------------------------------------------------------------- face painting
+// visages humains façon dessin animé japonais des années 80-90 (Ghibli) : yeux en amande au trait épais, iris dégradé et deux reflets,
+// sourcils fins, petit nez dessiné d'un trait, bouche discrète, joues à peine rosées
+function faceTexG(o, st) {
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), L = o.lash || '#2a1810';
+  const ey = o.ey || 292, gap = o.gap || 80, w = (o.ew || 50) * 1.0, h = (o.eh || 60) * .92;
+  for (const s of [-1, 1]) { const g = x.createRadialGradient(256 + s * 118, 352, 4, 256 + s * 118, 352, 66); g.addColorStop(0, o.blush || 'rgba(232,110,90,.26)'); g.addColorStop(1, 'rgba(232,110,90,0)'); x.fillStyle = g; x.fillRect(0, 270, 512, 170); }
+  for (const s of [-1, 1]) {
+    const ex = 256 + s * gap; x.save(); x.translate(ex, ey); x.scale(s, 1);
+    if (st === 'blink' || st === 'smile') { x.strokeStyle = L; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); if (st === 'smile') { x.moveTo(-w * .95, 8); x.quadraticCurveTo(0, -26, w, 4); } else { x.moveTo(-w * .95, 0); x.quadraticCurveTo(0, 16, w * 1.05, -2); } x.stroke(); }
+    else {
+      // amande : paupière haute appuyée, coin extérieur effilé
+      const ouv = st === 'angry' ? .78 : st === 'sad' ? .88 : 1, up = -h * .78 * ouv;
+      x.beginPath(); x.moveTo(-w, 6); x.bezierCurveTo(-w * .55, up, w * .55, up - 2, w * 1.05, -h * .18); x.bezierCurveTo(w * .7, h * .62, -w * .5, h * .66, -w, 6); x.closePath();
+      x.fillStyle = '#fbf6ee'; x.fill(); x.save(); x.clip();
+      const cx = -w * .04, cy = -h * .06, rx = w * .5, ry = h * .62, g = x.createLinearGradient(0, cy - ry, 0, cy + ry); g.addColorStop(0, o.iris1); g.addColorStop(.55, o.iris1); g.addColorStop(1, o.iris2);
+      x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill(); x.lineWidth = 3.5; x.strokeStyle = 'rgba(15,8,10,.8)'; x.stroke();
+      x.fillStyle = '#0d0809'; x.beginPath(); x.ellipse(cx, cy - 2, rx * .42, ry * .44, 0, 0, 7); x.fill();
+      x.fillStyle = '#fff'; x.beginPath(); x.ellipse(cx - rx * .36, cy - ry * .4, rx * .26, ry * .2, -.5, 0, 7); x.fill(); x.globalAlpha = .7; x.beginPath(); x.arc(cx + rx * .34, cy + ry * .34, rx * .12, 0, 7); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = 'rgba(60,20,20,.28)'; x.fillRect(-w * 1.2, -h * 1.1, w * 2.5, h * .55); x.restore();
+      x.strokeStyle = L; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 10; x.beginPath(); x.moveTo(-w * 1.02, 8); x.bezierCurveTo(-w * .55, up - 1, w * .55, up - 3, w * 1.12, -h * .16); x.lineTo(w * 1.28, -h * .02); x.stroke();
+      x.lineWidth = 3; x.globalAlpha = .6; x.beginPath(); x.moveTo(-w * .55, h * .48); x.quadraticCurveTo(w * .15, h * .66, w * .82, h * .3); x.stroke(); x.globalAlpha = 1;
+      if (o.lashes) { x.lineWidth = 5; x.beginPath(); x.moveTo(w * 1.1, -h * .14); x.lineTo(w * 1.42, -h * .36); x.stroke(); }
+      x.lineWidth = 3; x.globalAlpha = .35; x.beginPath(); x.moveTo(-w * .7, up - 8); x.quadraticCurveTo(0, up - 18, w * .8, -h * .62); x.stroke(); x.globalAlpha = 1;
+    }
+    x.restore();
+    // sourcil fin, expressif
+    x.strokeStyle = o.brow; x.lineWidth = o.bw ? o.bw * .6 : 8; x.lineCap = 'round'; const by = ey - h - 30, t = st === 'angry' ? 20 : st === 'sad' ? -16 : (o.bt || 2);
+    x.beginPath(); x.moveTo(ex - s * w * .95, by + t); x.quadraticCurveTo(ex - s * w * .1, by - 12 - t * .3, ex + s * w * 1.05, by - t * .3 + 6); x.stroke();
+    if (o.freckles) { x.fillStyle = 'rgba(165,90,55,.55)'; for (const [a, b] of [[92, 340], [110, 350], [128, 338], [76, 352], [102, 364], [120, 362]]) { x.beginPath(); x.arc(256 + s * a, b, 3.2, 0, 7); x.fill(); } }
+    if (o.wrinkles) { x.strokeStyle = 'rgba(120,60,40,.35)'; x.lineWidth = 3; for (let k = 0; k < 2; k++) { x.beginPath(); x.moveTo(256 + s * (gap + w * .9), ey - 4 + k * 12); x.lineTo(256 + s * (gap + w * 1.4), ey - 10 + k * 16); x.stroke(); } x.beginPath(); x.moveTo(256 + s * 30, 392); x.quadraticCurveTo(256 + s * 52, 410, 256 + s * 50, 432); x.stroke(); }
+  }
+  // nez : une ombre et un trait
+  x.strokeStyle = 'rgba(150,75,55,.6)'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(250, 318); x.quadraticCurveTo(262, 350, 252, 362); x.stroke(); x.fillStyle = 'rgba(150,75,55,.35)'; x.beginPath(); x.arc(262, 362, 3, 0, 7); x.fill();
+  const my = (o.my || 408) - 6; x.lineCap = 'round';
+  if (!o.nomouth) { if (st === 'talk') { x.fillStyle = '#6a2422'; x.beginPath(); x.moveTo(236, my - 6); x.quadraticCurveTo(256, my - 10, 276, my - 6); x.quadraticCurveTo(270, my + 18, 256, my + 18); x.quadraticCurveTo(242, my + 18, 236, my - 6); x.fill(); x.fillStyle = '#d97c70'; x.beginPath(); x.ellipse(256, my + 11, 9, 5, 0, 0, 7); x.fill(); }
+    else { x.strokeStyle = 'rgba(105,40,32,.9)'; x.lineWidth = 5; x.beginPath(); if (st === 'smile') { x.moveTo(230, my - 6); x.quadraticCurveTo(256, my + 14, 282, my - 6); } else if (st === 'sad' || st === 'angry') { x.moveTo(236, my + 6); x.quadraticCurveTo(256, my - 4, 276, my + 6); } else { x.moveTo(238, my); x.quadraticCurveTo(256, my + 6, 274, my - 1); } x.stroke(); }
+    if (o.lips) { x.strokeStyle = 'rgba(200,80,80,.45)'; x.lineWidth = 5; x.beginPath(); x.moveTo(242, my + 12); x.quadraticCurveTo(256, my + 17, 270, my + 12); x.stroke(); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; return t;
+}
 function faceTex(o, st) {
+  if (o.g) return faceTexG(o, st);
   const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
   const eye = s => {
     const ex = 256 + s * (o.gap || 88), ey = o.ey || 268, w = o.ew || 46, h = (o.eh || 62); x.save(); x.translate(ex, ey); x.scale(s, 1); if (o.tilt) x.rotate(o.tilt);
@@ -33,7 +73,7 @@ function faceTex(o, st) {
 const headF = (jaw = .3) => p => { const s = Math.max(0, -p.y); p.x *= 1 - jaw * s ** 1.5; if (p.z > 0) { p.z *= .92; p.z += .10 * s * s; } else p.z *= 1.04; const ck = Math.exp(-((Math.abs(p.x) - .55) ** 2 + (p.y + .38) ** 2 + (p.z - .55) ** 2) * 9) * .06; p.x += Math.sign(p.x) * ck; p.z += ck; return p; };
 export function head(r, o) {
   const R = o.r || .25, f = headF(o.jaw), g = sphere(R, .96, 1.04, .98, f, 36, 28); r.add('head', g, o.skin, 'skin', o.skin2 || o.skin);
-  r.add('head', sphere(R * .085, 1, .9, 1.1), o.nose || o.skin2 || o.skin, 'skin'); const L = r.parts.get('head|skin'); tf(L[L.length - 1], 0, -R * .3, R * .97);
+  if (!o.face?.g) { r.add('head', sphere(R * .085, 1, .9, 1.1), o.nose || o.skin2 || o.skin, 'skin'); const L = r.parts.get('head|skin'); tf(L[L.length - 1], 0, -R * .3, R * .97); }
   r.sym('head', tf(sphere(R * .17, .5, 1, .8), R * .93, -R * .12, -R * .02, 0, .3, 0), o.skin, 'skin');
   r.add('head', tf(loft([[-.12, .075], [.02, .065]]), 0, -R * .9, -.02), o.skin2 || o.skin, 'skin');
   // face decal

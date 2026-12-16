@@ -67,7 +67,6 @@ export function makeStory(game) {
       await o('La porte est fermée à clé depuis. Et la clé, il l’avait sur lui.', 'sad');
       await h('Une porte close, un éclair sans orage et des pièces toutes chaudes… Cette affaire devient passionnante.', 'smile');
       G.f.e4 = 1; G.chap = 2; mission('Ouvrir l’arrière-boutique', 'La porte de l’atelier de Tesla, au fond de l’horlogerie, est fermée à clé depuis trois nuits. Il va falloir trouver un moyen de l’ouvrir…', 'butte');
-      F.lock++; try { await sleep(1400); await chapitre(1, 'À suivre : L’atelier de Montmartre', '', `Fin du chapitre ${romain(1)}`); } finally { F.lock--; }
     },
   };
   // ================================================================ L'ENQUÊTE, CHAPITRES 2 À 7
@@ -77,13 +76,28 @@ export function makeStory(game) {
   const moi = kind => (x, m) => hu(x, kind, m);
   const seul = (x, m) => say(HUGO, x, { actor: A, mood: m, face: 'solo', moi: 1 });
   const bloque = async f => { F.lock++; try { return await f(); } finally { F.lock--; } };
-  // les cinématiques de chapitre : même musique que le menu pendant la vidéo, puis retour à celle du jeu
+  // les cinématiques de chapitre : The Pendulum Study pendant la vidéo, puis retour en fondu à la musique du jeu
   const FILM = { 2: 'a/chap2.mp4', 3: 'a/chap3.mp4', 4: 'a/chap4.mp4' };
-  const film = async src => { if (auto()) return false; musicScene(false); const ok = await game.cine([src]); musicScene(true); return ok; };
+  const film = async src => { if (auto()) return false; musicScene('cine'); const ok = await game.cine([src]); musicScene(true); return ok; };
   const chap = async (n, titre, sous) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu) await fade(false, 700); }); };
-  const finChap = async (n, suite) => bloque(() => chapitre(n, `À suivre : ${suite}`, '', `Fin du chapitre ${romain(n)}`));
+  const finChap = async () => { }; // pas de carte « fin de chapitre » : seule la carte du chapitre suivant s'affiche
   // un indice qui scintille au sol, ramassable une seule fois
   const brille = (x, y, label, fn, quand = () => true) => { const p = F.snap(x, y), t = F.thing(p[0], p[1], 1.4, label, fn, quand); F.upd.push(dt => { if (!quand() || R() > dt * 9) return; const v = B(p[0], p[1], F.zOf(p[0], p[1]) + .3); S.fx.emit({ x: v.x + (R() - .5) * .5, y: v.y + R() * .4, z: v.z + (R() - .5) * .5, vy: .5, l: 1.2, s: .35, s1: .05, k: 1, c: [1, .85, .4], a: .9 }); }); return t; };
+  // éclairs bleus vivants autour de la bobine de Tesla : redessinés sans cesse, ils claquent, bougent et font vaciller la lueur
+  function arcs() {
+    // des rubans tournés vers la caméra : un cœur bleu très clair et un halo bleu profond, redessinés en zigzag plusieurs fois par seconde
+    const c = B(0, 3.4, 3.32), N = 6, K = 9, SEG = N * K, ruban = (col, op) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SEG * 18), 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; S.S.add(m); AJOUTS.push(m); return m; };
+    const coeur = ruban('#cfe6ff', 1), halo = ruban('#2f78ff', .5), Pts = [], cam = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), a_ = new THREE.Vector3(), b_ = new THREE.Vector3();
+    const trace = () => { Pts.length = 0; for (let n = 0; n < N; n++) { const a = R() * PI * 2, d = .9 + R() * 1.6, dz = (R() - .6) * 1.8; const L = [[c.x + Math.cos(a) * .66, c.y + .06, c.z + Math.sin(a) * .66]];
+      for (let k = 1; k <= K; k++) { const s = k / K; L.push([c.x + Math.cos(a) * (.66 + d * s) + (R() - .5) * .3, c.y + .06 + dz * s + (R() - .5) * .32, c.z + Math.sin(a) * (.66 + d * s) + (R() - .5) * .3]); } Pts.push(L); } };
+    const pose = (m, lg) => { const P = m.geometry.attributes.position, A = P.array; let o = 0; S.cam.getWorldPosition(cam);
+      for (const L of Pts) for (let k = 0; k < K; k++) { a_.set(...L[k]); b_.set(...L[k + 1]); u.subVectors(b_, a_); w.subVectors(a_, cam); w.cross(u).normalize().multiplyScalar(lg * (1 - k / K * .6));
+        A.set([a_.x - w.x, a_.y - w.y, a_.z - w.z, a_.x + w.x, a_.y + w.y, a_.z + w.z, b_.x + w.x, b_.y + w.y, b_.z + w.z, a_.x - w.x, a_.y - w.y, a_.z - w.z, b_.x + w.x, b_.y + w.y, b_.z + w.z, b_.x - w.x, b_.y - w.y, b_.z - w.z], o); o += 18; }
+      P.needsUpdate = true; };
+    let t = 0, nx = 0; trace();
+    F.upd.push(dt => { t += dt; if (t > nx) { nx = t + .05 + R() * .08; trace(); coeur.material.opacity = .7 + R() * .3; halo.material.opacity = .3 + R() * .35; S.lamps([1, .5 + R() * .7, 1]); if (R() < .12) sfx('bolt'); }
+      pose(coeur, .018); pose(halo, .075);
+      if (R() < dt * 30) S.fx.emit({ x: c.x + (R() - .5) * 2.4, y: c.y + (R() - .5) * 1.2, z: c.z + (R() - .5) * 2.4, vy: .3, l: .35, s: .16, s1: .02, k: 1, c: [.45, .7, 1], a: 1 }); }); }
   const pnj = (id, kind, x, y, nom, fn, o = {}) => { const a = F.npc('h_' + id, kind, x, y, { ry: o.ry ?? 0, solid: .38 }); a.arm = false; if (o.sit) a.sit = o.sit; if (fn) F.things.push({ a, r: o.r || 1.6, label: o.label || 'Parler', fn: () => fn(a) }); return a; };
   const auto = () => !!(window.__auto || window.__fast);
   // ---- chapitre 2 : l'atelier de Montmartre
@@ -138,7 +152,7 @@ export function makeStory(game) {
     if (!G.f.b3 || G.f.b4) return; const P = S.m.pts, b = pnj('baron', 'baronParis', P.baron[0], P.baron[1], 'Le Baron de Paris', null, { ry: PI }), tr = pnj('truffe', 'detective', P.truffe[0], P.truffe[1], 'L’homme au manteau à carreaux', null, { ry: -PI / 2 });
     for (const [kd, x, y] of [['fille', -3.6, 3.2], ['garcon', -2.8, 3.6], ['chatte', 6.4, 2.6], ['laitiere', 7.2, 3.4], ['notable', -6.6, 1.6]]) pnj('d' + x, kd, x, y, '', null, { ry: R() * 6 });
     mission('Espionner le Baron', 'Le Baron discute au fond de la salle. S’approcher sans se faire voir : se cacher derrière les grandes colonnes quand il regarde vers soi.', 'opera');
-    const C = ['cache0', 'cache1', 'cache2', 'cache3'].map(k => P[k]), cone = new THREE.Mesh(new THREE.CircleGeometry(7, 24, -.55, 1.1), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .3, depthWrite: false })); cone.renderOrder = 5; cone.rotation.x = -PI / 2; cone.position.copy(B(P.baron[0], P.baron[1], .14)); S.S.add(cone);
+    const C = ['cache0', 'cache1', 'cache2', 'cache3'].map(k => P[k]), cone = new THREE.Mesh(new THREE.CircleGeometry(7, 24, -.55, 1.1), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .3, depthWrite: false })); cone.renderOrder = 5; AJOUTS.push(cone); cone.rotation.x = -PI / 2; cone.position.copy(B(P.baron[0], P.baron[1], .14)); S.S.add(cone);
     let t = 0, vu = 0, fini = false; const ang = () => -PI / 2 + Math.sin(t * .55) * 1.05; // l'angle du regard (vers le bas de l'écran = vers l'entrée)
     const cache = (hx, hy) => C.some(([cx, cy]) => { const dx = hx - P.baron[0], dy = hy - P.baron[1], L = Math.hypot(dx, dy), u = ((cx - P.baron[0]) * dx + (cy - P.baron[1]) * dy) / (L * L); if (u < 0 || u > 1) return false; return Math.hypot(P.baron[0] + dx * u - cx, P.baron[1] + dy * u - cy) < .75; });
     F.upd.push(dt => { if (fini) return; t += dt; const g = ang(); cone.rotation.z = g; b.g.rotation.y = Math.atan2(Math.cos(g), -Math.sin(g)); if (F.lock) return; const [hx, hy] = F.pos, dx = hx - P.baron[0], dy = hy - P.baron[1], d = Math.hypot(dx, dy);
@@ -275,6 +289,21 @@ export function makeStory(game) {
     if (id === 'rivoli' && S.m.pts.commissariat) F.thing(...F.snap(S.m.pts.commissariat[0], S.m.pts.commissariat[1]), 1.5, 'Entrer au commissariat', async () => { sfx('door'); await go('commissariat'); });
     if (id === 'parvis') ballonStory(); if (id === 'repaire') repaireStory(); if (id === 'tour') finale().catch(e => console.error('ERR finale', e));
   }
+  // l'Agent Gavroche accompagne Hugo partout ; on peut lui parler pour se rappeler la piste en cours
+  function suiveur(g) {
+    const id = G.scene; if (!G.f.c1 || id === 'rame' || (id === 'tour' && G.f.r1 && !G.f.fin)) return;
+    if (!g) { const [hx, hy] = F.pos, p = F.snap(hx - 1.1, hy - .6); g = F.npc('gavroche', 'acolyte', p[0], p[1], { solid: 0 }); } else { g.solid = 0; F.npcs.gavroche = g; for (const k in F.npcs) if (F.npcs[k] === g && k !== 'gavroche') delete F.npcs[k]; }
+    g.arm = false; let st = 'idle';
+    F.things.push({ a: g, r: 1.3, label: 'Parler', fn: async () => { await bloque(async () => { F.face(g, A); const ga = (t, m = 'smile') => say('Agent Gavroche', t, { actor: g, mood: m, face: 'acolyte' });
+      if (G.f.fin) return ga('Paris n’a jamais été aussi belle, Inspecteur. Et pour une fois, mes moustaches ne grésillent plus !');
+      if (!G.mis) return ga('Je vous suis, Inspecteur. Toujours trois pas derrière, comme un bon agent.');
+      await ga(`Notre piste : ${G.mis.t.charAt(0).toLowerCase() + G.mis.t.slice(1)}.`); await ga(G.mis.d); }); } });
+    F.upd.push(dt => { if (!g.g.parent) return; const [hx, hy] = F.pos, dx = hx - g.x, dy = hy - g.y, d = Math.hypot(dx, dy);
+      if (d > 7) { const p = F.snap(hx - 1.1, hy - .6); g.x = p[0]; g.y = p[1]; }
+      else if (d > 1.5) { const v = Math.min(d > 3 ? 4.6 : 2.6, (d - 1.2) * 3) * dt, nx = g.x + dx / d * v, ny = g.y + dy / d * v; if (!F.gr || F.cell(nx, ny)) { g.x = nx; g.y = ny; } else { g.x += dx / d * v * .5; g.y += dy / d * v * .5; } g.g.rotation.y = Math.atan2(dx, -dy); const s = d > 3 ? 'run' : 'walk'; if (st !== s) { st = s; g.set(s); } }
+      else if (st !== 'idle') { st = 'idle'; g.set('idle'); }
+      g.zz = F.height(g.x, g.y, g.zz); g.g.position.copy(B(g.x, g.y, g.zz)); });
+  }
   // Chapitre 1 : l'Agent Gavroche accueille Hugo sur le quai, lui confie le plan de Paris et la première mission
   async function chap1() {
     const g = F.npcs['m_Agent Gavroche']; if (!g) return; F.lock++; G.f.c1 = 1;
@@ -292,7 +321,8 @@ export function makeStory(game) {
       await ga('Et je note la mission en cours dans votre carnet d’enquête, au fond de la sacoche. Si vous oubliez quoi faire, jetez-y un œil.');
       await hu('Un chat qui tient les carnets… Paris commence fort. En route, Agent Gavroche.', 'smile');
       mission('Rejoindre Monsieur Eiffel', 'Monsieur Eiffel attend l’Inspecteur Hugo au pied de sa tour, au Champ-de-Mars. Le plus court : prendre le métro rue de Rivoli, jusqu’à la station Champ-de-Mars.', 'champ');
-      await F.walk(g, 1.7, 3.5, 'walk', 1.5); g.set('idle'); g.g.rotation.y = g.ry0;
+      await hu('Et vous, Agent Gavroche, vous venez avec moi.'); await ga('Évidemment ! Un inspecteur sans son agent, c’est comme une baguette sans croûte. Je vous suis.', 'smile');
+      suiveur(g);
     } finally { F.lock--; }
   }
   let arrCourt = false; // après la cinématique : la barque est déjà à quai, on ne garde que le saut sur le quai
@@ -300,12 +330,12 @@ export function makeStory(game) {
     const b = F.npcs.barque, [bx, by, bz] = QB; A.g.visible = true; A.set('stand'); let k = arrCourt ? .86 : 0, on = true; arrCourt = false;
     F.upd.push(dt => { if (!on) return; k = Math.min(1, k + dt / (window.__fast ? .4 : 7)); const e = 1 - (1 - k) ** 2, x = 7.4 + (bx - 7.4) * e, y = 21 + (by - 21) * e, z = -2.1 + (bz + 2.1) * Math.max(0, (k - .45) / .55) ** 1.5; b.g.position.copy(B(x, y, z)); b.g.rotation.y = -2.2 + 2.32 * e * e; A.g.position.copy(B(x, y, z + .17 + b.off[1])); A.g.position.x += Math.cos(b.g.rotation.y) * .98; A.g.position.z -= Math.sin(b.g.rotation.y) * .98; A.g.rotation.y = b.g.rotation.y + PI / 2 - .2; S.focus.copy(A.g.position); const v = A.g.position.clone(); v.y += 1; S.look(v, innerWidth > innerHeight * .8 ? 1.45 : 1.1); if (k < .95 && R() < dt * 20) S.fx.emit({ x: x + (R() - .5), y: -2, z: -y - 1.2, vz: -.6, vx: (R() - .5) * .4, vy: .15, l: 1.2, s: .2, s1: .5, k: 1, c: [.6, .7, .9], a: .25 }); });
     while (k < 1) await sleep(60); await sleep(400); on = false; S.ease = 3; const s = A.g.position.clone(), t = B(...F.snap(4.3, 4.5), 0), t0 = performance.now(), D = window.__fast ? 60 : 750; A.set('run'); F.face(A, t); sfx('swing');
-    await new Promise(r => { const g = () => { const u = Math.min(1, (performance.now() - t0) / D); A.g.position.lerpVectors(s, t, u); A.g.position.y += Math.sin(u * PI) * 1.1; u < 1 ? requestAnimationFrame(g) : r(); }; g(); }); sfx('pas'); A.set('idle'); { const p = F.snap(4.3, 4.5); F.place(p[0], p[1], 0, 0); } S.ease = 6.5; G.f.arr = 1; G.at = [...F.pos]; save();
+    await new Promise(r => { const g = () => { const u = Math.min(1, (performance.now() - t0) / D); A.g.position.lerpVectors(s, t, u); A.g.position.y += Math.sin(u * PI) * 1.1; u < 1 ? requestAnimationFrame(g) : r(); }; g(); }); sfx('pas'); A.set('idle'); { const p = F.snap(4.3, 4.5); F.place(p[0], p[1], 0, 0); } S.ease = 10; G.f.arr = 1; G.at = [...F.pos]; save();
   }
   // ------------------------------------------------ promenade en ballon au-dessus de Paris
   async function vol() {
     await fade(true); $('#hud').hidden = true; clean(); A.g.visible = false; await S.plate('pano'); S.lamps([1], true); S.ease = .5; const b = new Actor(C.balloonModel()); b.g.scale.setScalar(1.25); S.S.add(b.g); let t = 0; const T = window.__fast ? 1 : 24; F.clear();
-    F.upd = [dt => { t += dt; b.update(dt); const k = Math.min(1, t / T), e = k * k * (3 - 2 * k); b.g.position.copy(B(-16 + e * 30, 2 + Math.sin(e * PI) * 16 + e * 6, 13 + Math.sin(e * PI) * 9 + Math.sin(t * .8) * .25)); b.g.rotation.y = t * .12; const v = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 50) S.fx.flame(v.x, v.y, v.z, 1.1); S.look(b.g.position.clone(), innerWidth > innerHeight ? 1.3 : 1.05); }]; S.view = { x: 300, y: 600, z: 1.3 }; await fade(false, 900); banner('Paris vu du ciel', 'Promenade en ballon'); while (t < T) await sleep(100); await fade(true, 900); S.S.remove(b.g); A.g.visible = true; S.ease = 6.5; $('#hud').hidden = false; await go('parvis', [4.4, -4.6]); if (!G.f.boussole) { G.f.boussole = 1; save(); $('#bB').hidden = false; await say('Boussole', 'L’aéronaute te confie une boussole de cuivre. Dehors, touche-la : le ballon viendra te chercher et t’emmènera où tu veux.'); }
+    F.upd = [dt => { t += dt; b.update(dt); const k = Math.min(1, t / T), e = k * k * (3 - 2 * k); b.g.position.copy(B(-16 + e * 30, 2 + Math.sin(e * PI) * 16 + e * 6, 13 + Math.sin(e * PI) * 9 + Math.sin(t * .8) * .25)); b.g.rotation.y = t * .12; const v = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 50) S.fx.flame(v.x, v.y, v.z, 1.1); S.look(b.g.position.clone(), innerWidth > innerHeight ? 1.3 : 1.05); }]; S.view = { x: 300, y: 600, z: 1.3 }; await fade(false, 900); banner('Paris vu du ciel', 'Promenade en ballon'); while (t < T) await sleep(100); await fade(true, 900); S.S.remove(b.g); A.g.visible = true; S.ease = 10; $('#hud').hidden = false; await go('parvis', [4.4, -4.6]); if (!G.f.boussole) { G.f.boussole = 1; save(); $('#bB').hidden = false; await say('Boussole', 'L’aéronaute te confie une boussole de cuivre. Dehors, touche-la : le ballon viendra te chercher et t’emmènera où tu veux.'); }
   }
   // ------------------------------------------------ la boussole : le ballon vient nous chercher, on grimpe à l'échelle de corde, on choisit son quartier du ciel
   const EXT = new Set(['lachaise', 'quais', 'rivoli', 'louvre', 'avenue', 'opera', 'arc', 'champ', 'lepic', 'butte', 'tertre', 'sacre', 'pont', 'parvis', 'vosges', 'berges', 'pigalle']);
@@ -333,7 +363,7 @@ export function makeStory(game) {
     F.upd = [dt => { t += dt; b.update(dt); if (choix) { k = Math.min(1, k + dt / (window.__fast ? .3 : 3.6)); const e = k * k * (3 - 2 * k); pos = [de[0] + (choix[2] - de[0]) * e, de[1] + (choix[3] - 3 - de[1]) * e]; }
       const alt = 22 + (choix ? -9 * k * k + choix[4] * k : 0) + Math.sin(t * .8) * .35; b.g.position.copy(B(pos[0], pos[1], alt)); b.g.rotation.y = t * .1; const f = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 50) S.fx.flame(f.x, f.y, f.z, 1.6);
       S.look(B(pos[0] * .75 - 3, pos[1] * .8 + 12, 4), innerWidth > innerHeight ? 1.12 : 1.02); for (const l of lab) { const q = S.screen(l.p), mx = l.e.firstChild.offsetWidth / 2 + 8, x = Math.max(mx, Math.min(innerWidth - mx, q.x)), y = Math.max(96, Math.min(innerHeight - 40, q.y)); l.e.style.transform = `translate(${x}px,${y}px)`; } }];
-    await fade(false, 900); banner('Paris vu du ciel', 'Touche un quartier pour t’y poser'); while (!choix || k < 1) await sleep(60); await sleep(250); await fade(true, 800); lab.forEach(l => l.e.remove()); S.S.remove(b.g); S.ease = 6.5; enVol = true; await go(choix[0]); enVol = false; await descente();
+    await fade(false, 900); banner('Paris vu du ciel', 'Touche un quartier pour t’y poser'); while (!choix || k < 1) await sleep(60); await sleep(250); await fade(true, 800); lab.forEach(l => l.e.remove()); S.S.remove(b.g); S.ease = 10; enVol = true; await go(choix[0]); enVol = false; await descente();
   }
   async function descente() { // le ballon nous dépose : on redescend l'échelle face aux barreaux, puis il repart
     F.lock++; $('#hud').hidden = true; const [hx, hy] = F.pos, h0 = F.h, SC = 2.4, L = 4.7, V = window.__fast ? 12 : 1, gx = hx, gy = hy + 1.0, top = h0 + L + .05, b = new Actor(C.balloonModel()); b.g.scale.setScalar(SC); S.S.add(b.g);
@@ -348,7 +378,7 @@ export function makeStory(game) {
   }
   let enVol = false;
   // ------------------------------------------------ passages d'un lieu à l'autre : halo au sol et panneau
-  const BUL = []; const clean = () => { BUL.forEach(b => b.remove()); BUL.length = 0; };
+  const BUL = [], AJOUTS = []; const clean = () => { BUL.forEach(b => b.remove()); BUL.length = 0; AJOUTS.forEach(o => { S.S.remove(o); o.geometry?.dispose(); }); AJOUTS.length = 0; };
   // un sentier de dalles claires posé au sol mène à chaque passage (ni halo ni panneau)
   const sentM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: S.u.time, sz: { value: new THREE.Vector2(1, 1) } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 u;uniform float t;uniform vec2 sz;
@@ -381,7 +411,7 @@ export function makeStory(game) {
     pigalle: [['Adjudant Pompon', 'agent', 3.6, -1.8, 'Ça tourne, ça brille, ça chante… et moi je veille. Bonne soirée, petit.']],
     vosges: [['Caporal Biscuit', 'agent', -3.4, -2.6, 'Trente-six pavillons, quatre fontaines, et pas un papier par terre. Ma place préférée.']],
     butte: [],
-    forge: [['Boulon', 'mecano', -.6, 2.4, 'Un coup de marteau, une goutte d’huile, et ça repart pour cent ans.']],
+    forge: [['Boulon', 'mecano', 1.4, 1.9, 'Un coup de marteau, une goutte d’huile, et ça repart pour cent ans.']],
     atelier: [['Maître Tocante', 'horloger', .6, 1, 'Quarante-deux pendules, aucune à l’heure. C’est tout un art.']],
     sacre: [['Vieux Mérinos', 'ermite', 4.6, -1.6, 'Je suis monté ici pour le silence. Et pour la vue, aussi.']],
     arc: [['Brigadier Rex', 'agent', 1.6, -3.8, 'Douze avenues, une seule place. Regarde bien avant de traverser.']],
@@ -402,7 +432,7 @@ export function makeStory(game) {
             if (!w) { if (d < 3.2) ch = { a, b: pr, on: 1, t: 7 }; } else { const ux = (w.a.x - o.x) / d, uy = (w.a.y - o.y) / d, x = o.x + ux * 1.15, y = o.y + uy * 1.15; if (d < 1.6) ch = { a: w.a, b: o, w, on: 1, t: 7 }; else if (libre(w.a, x, y)) { ch = { a: w.a, b: o, w, on: 0, t: 7 }; va(w, x, y); } } } } } }
       else if (ch.on) { if (!ch.e) { ch.e = [bulle(), bulle()]; for (const [p, q] of [[ch.a, ch.b], [ch.b, ch.a]]) { const w = W.find(w => w.a === p); if (w) { stop(w); tourne(p, q.x, q.y); } } } ch.t -= dt; const qui = (ch.t / 1.5 | 0) % 2, P = [ch.a, ch.b]; P[qui].talk = .25;
         ch.e.forEach((e, i) => { const p = P[i], q = S.screen(B(p.x, p.y, p.zz + (p.sit ? 1.45 : 1.75))); e.style.transform = `translate(${q.x}px,${q.y}px)`; e.hidden = i !== qui || $('#hud').hidden; }); if (ch.t <= 0) { ch.e.forEach(e => e.remove()); ch = null; att = 7 + R() * 9; } } }); };
-  const peuple = id => { const W = []; for (const [n, k, x, y, t, o = {}] of GENS[id] || []) { const q = S.m.pts, fixe = typeof x === 'string' || o.brut || o.assis || o.fixe, p = x === 'bar' ? q.bar : typeof x === 'string' ? q['siege' + x[1]] : o.brut ? [x, y] : F.snap(x, y), a = dit(n, k, p[0], p[1], t, typeof x === 'string' && o.assis ? { ...o, vers: [p[0], p[1] - 2] } : o); if (!fixe && F.gr) { a.zz = (F.cell(p[0], p[1]) - 1) / 50 - .5; W.push({ a, home: p, r: 2.6, st: 0, t: 1 + R() * 5 }); } } if (F.gr && !['rame', 'metro'].includes(id)) vie(W); };
+  const peuple = id => { const W = []; for (const [n, k, x, y, t, o = {}] of GENS[id] || []) { if (n === 'Agent Gavroche' && G.f.c1) continue; const q = S.m.pts, fixe = typeof x === 'string' || o.brut || o.assis || o.fixe, p = x === 'bar' ? q.bar : typeof x === 'string' ? q['siege' + x[1]] : o.brut ? [x, y] : F.snap(x, y), a = dit(n, k, p[0], p[1], t, typeof x === 'string' && o.assis ? { ...o, vers: [p[0], p[1] - 2] } : o); if (!fixe && F.gr) { a.zz = (F.cell(p[0], p[1]) - 1) / 50 - .5; W.push({ a, home: p, r: 2.6, st: 0, t: 1 + R() * 5 }); } } if (F.gr && !['rame', 'metro'].includes(id)) vie(W); };
   // fontaines : jet central, couronne de filets, éclaboussures, brume et ondes sur le bassin
   const ondeM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: S.u.time }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t;void main(){float r=length(u-.5)*2.;float w=pow(.5+.5*sin(r*24.-t*5.5),6.);float g=pow(.5+.5*sin(r*9.-t*2.2+1.),3.);gl_FragColor=vec4(vec3(.62,.86,1.)*(w*.5+g*.16)*(1.-r)*smoothstep(0.,.12,r),1.);}' });
   const fontaine = ([x, y, z, r], onde) => { const v = B(x, y, z), dz = r ? z - .47 : 1.29, rr = r || 1.4; if (onde) { const m = new THREE.Mesh(new THREE.CircleGeometry(rr - .12, 40), ondeM); m.rotation.x = -PI / 2; m.position.copy(B(x, y, z - dz + .03)); m.renderOrder = 3; S.props.add(m); }
@@ -452,7 +482,7 @@ export function makeStory(game) {
       for (let i = 0; i < 4; i++) { const p = new THREE.Group(); p.rotation.z = i * PI / 2 + .3; p.add(bo(.12, 4.4, .1, 0, 2.2), bo(.07, 3.4, .06, .95, 2.7), bo(1.0, .07, .06, .48, 4.4), bo(1.0, .07, .06, .48, 1.0)); for (let k = 1; k < 9; k++) p.add(bo(.95, .04, .04, .48, 1.0 + k * .378)); for (let k = 0; k < 10; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), amp); s.position.set(.98, 1.0 + k * .378, .06); p.add(s); const s2 = s.clone(); s2.position.x = 0; p.add(s2); } g.add(p); }
       g.add(new THREE.Mesh(new THREE.SphereGeometry(.24, 12, 8), new THREE.MeshBasicMaterial({ color: '#d8a04a' }))); g.position.copy(B(...S.m.pts.ailes)); S.props.add(g); F.upd.push(dt => { g.rotation.z -= dt * .32; }); } },
     vosges: { t: ['La place des Vosges', 'Arcades, tilleuls et fontaines'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(soir); bas(['parvis', BAS(4)], 'Notre-Dame', -99, 0); bas(['lachaise', BAS(0)], 'Le Père-Lachaise', 0, 99); } },
-    labo: { t: ['L’atelier secret', 'L’arrière-boutique de Tesla'], start: [-4.4, -1.0], set() { F.amb = motes([.6, .8, 1], 3, .08); F.upd.push(dt => { const v = B(0, 3.4, 3.3); if (R() < dt * 14) S.fx.emit({ x: v.x + (R() - .5) * 2, y: v.y + R() * .6, z: v.z + (R() - .5) * 2, vy: .4, l: .5, s: .3, s1: .02, k: 1, c: [.6, .8, 1], a: 1 }); }); F.thing(-5.4, -1.6, 1.5, 'Sortir', async () => { sfx('door'); await go('atelier', [4.4, .6]); }); } },
+    labo: { t: ['L’atelier secret', 'La chambre de Tesla'], start: [-4.4, -1.0], set() { F.amb = motes([.6, .8, 1], 3, .08); arcs(); const f = B(-4.45, .95, .7); F.upd.push(dt => { if (R() < dt * 22) S.fx.flame(f.x + (R() - .5) * .3, f.y, f.z + (R() - .5) * .2, .35); }); F.thing(-5.4, -1.6, 1.5, 'Sortir', async () => { sfx('door'); await go('atelier', [4.4, .6]); }); } },
     forge: { t: ['Serrurerie Boulon', 'On ouvre tout, on répare tout'], start: [-7.0, -.6], set() { F.amb = dt => { const v = B(-4.2, 4.6, 1.1); if (R() < dt * 30) S.fx.flame(v.x + (R() - .5) * 1.4, v.y, v.z + (R() - .5) * .6, .5); motes([1, .6, .3], 3, .08)(dt); }; F.thing(...F.snap(...S.m.exits.butte.slice(0, 2)), 1.5, 'Sortir', () => go('butte', [-5.4, -1.4])); } },
     boutique: { t: ['À la Comtesse des Nuages', 'Antiquités, place des Vosges'], start: [-6.4, -.6], set() { F.amb = motes([1, .85, .6], 3, .07); } },
     commissariat: { t: ['Le commissariat', 'Rue de Rivoli'], start: [-6.8, -.4], set() { F.amb = motes([1, .9, .7], 2, .06); } },
@@ -467,7 +497,7 @@ export function makeStory(game) {
     cata: { t: ['Les catacombes', 'L’Empire des Ombres'], start: [-6.2, .4], set() { glowLamps(); F.amb = motes([.3, 1, .85], 7, .12); F.thing(-7.2, .6, 1.5, 'Remonter', () => go('quais', [5.4, -1.2])); } },
   };
   async function go(id, at, ry) {
-    await fade(true, 380); $('#hud').hidden = false; $('#but').hidden = true; clean(); F.clear(); F.enc = null; const z = Z[id] || Z.quais; if (!Z[id]) { id = 'quais'; at = null; } G.scene = id; try { await S.plate(id); } catch (e) { console.error('ERR décor', id, e); await sleep(900); try { await S.plate(id); } catch { toast('<b>Le décor a du mal à charger</b> Vérifie la connexion'); await fade(false, 300); return; } } S.m.block = S.m.block.filter(q => !q.id); S.lamps([1, 1, 1], true); A.arm = false; A.g.visible = true; A.set('idle'); F.z = ['atelier', 'cafe', 'labo', 'boutique', 'commissariat', 'forge'].includes(id) ? 1.12 : id === 'tour' || id === 'rame' ? 1.02 : 1.3; F.useGrid(S.m.grid); let s = at || z.start; if (s[1] === 'b') s = [s[0], F.gr.y0 + 2.4]; if (s[0] === 'g' || s[0] === 'd') { const g = F.gr, d = s[0] === 'd' ? -1 : 1; let x = d > 0 ? g.x0 : g.x0 + g.nx * g.q; for (let k = 0; k < g.nx && !F.cell(x, s[1]); k++) x += d * g.q; s = [x + d * 1.4, s[1]]; } s = F.snap(s[0], s[1], s[1] > 6 && S.m.grid && id !== 'nef' ? 2.5 : 0); F.h = F.height(s[0], s[1], F.zOf(s[0], s[1])); z.set(); peuple(id); bouche(id); sieges(); histoire(id); for (const k in S.m.pts) if (k.startsWith('eau') || k === 'fontaine') fontaine(S.m.pts[k], k !== 'fontaine'); const arr = id === 'quais' && !G.f.arr; if (arr) F.npcs.barque.g.position.copy(B(7.4, 21, -2.1)); F.place(s[0], s[1], F.h, id === 'atelier' ? 1.2 : Math.atan2(-s[0], s[1] - 1)); S.view.z = F.z * 1.12; for (const e of F.exits) e.in = e.test ? e.test(s[0], s[1]) : Math.hypot(s[0] - e.x, s[1] - e.y) < e.r; G.at = [s[0], s[1]]; save(); $('#bA').textContent = 'Agir'; $('#bB').hidden = !(G.f.boussole && EXT.has(id)); if (arr) A.g.visible = false; if (enVol) A.g.visible = false; await fade(false, 420); if (z.t[0]) banner(...z.t); if (arr) { F.lock++; arrivee().catch(e => console.error('ERR arrivee', e)).finally(() => { F.lock--; if (!G.f.c1) chap1().catch(e => console.error('ERR chapitre 1', e)); }); }
+    await fade(true, 380); $('#hud').hidden = false; $('#but').hidden = true; clean(); F.clear(); F.enc = null; const z = Z[id] || Z.quais; if (!Z[id]) { id = 'quais'; at = null; } G.scene = id; try { await S.plate(id); } catch (e) { console.error('ERR décor', id, e); await sleep(900); try { await S.plate(id); } catch { toast('<b>Le décor a du mal à charger</b> Vérifie la connexion'); await fade(false, 300); return; } } S.m.block = S.m.block.filter(q => !q.id); S.lamps([1, 1, 1], true); A.arm = false; A.g.visible = true; A.set('idle'); F.z = ['atelier', 'cafe', 'labo', 'boutique', 'commissariat', 'forge'].includes(id) ? 1.12 : id === 'tour' || id === 'rame' ? 1.02 : 1.3; F.useGrid(S.m.grid); let s = at || z.start; if (s[1] === 'b') s = [s[0], F.gr.y0 + 2.4]; if (s[0] === 'g' || s[0] === 'd') { const g = F.gr, d = s[0] === 'd' ? -1 : 1; let x = d > 0 ? g.x0 : g.x0 + g.nx * g.q; for (let k = 0; k < g.nx && !F.cell(x, s[1]); k++) x += d * g.q; s = [x + d * 1.4, s[1]]; } s = F.snap(s[0], s[1], s[1] > 6 && S.m.grid && id !== 'nef' ? 2.5 : 0); F.h = F.height(s[0], s[1], F.zOf(s[0], s[1])); z.set(); peuple(id); bouche(id); sieges(); histoire(id); if (!F.npcs.gavroche) suiveur(); for (const k in S.m.pts) if (k.startsWith('eau') || k === 'fontaine') fontaine(S.m.pts[k], k !== 'fontaine'); const arr = id === 'quais' && !G.f.arr; if (arr) F.npcs.barque.g.position.copy(B(7.4, 21, -2.1)); F.place(s[0], s[1], F.h, id === 'atelier' ? 1.2 : Math.atan2(-s[0], s[1] - 1)); S.view.z = F.z * 1.12; for (const e of F.exits) e.in = e.test ? e.test(s[0], s[1]) : Math.hypot(s[0] - e.x, s[1] - e.y) < e.r; G.at = [s[0], s[1]]; save(); $('#bA').textContent = 'Agir'; $('#bB').hidden = !(G.f.boussole && EXT.has(id)); if (arr) A.g.visible = false; if (enVol) A.g.visible = false; await fade(false, 420); if (z.t[0]) banner(...z.t); if (arr) { F.lock++; arrivee().catch(e => console.error('ERR arrivee', e)).finally(() => { F.lock--; if (!G.f.c1) chap1().catch(e => console.error('ERR chapitre 1', e)); }); }
   }
   const intro = court => { arrCourt = !!court; return go('quais', [4.3, 4.5], PI); };
   return { go, intro, Z, clean, appel, survol, descente };

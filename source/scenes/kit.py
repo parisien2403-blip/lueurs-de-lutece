@@ -99,7 +99,8 @@ def shop(x, w, h=2.5, mat='woodG', sign=None, aw=None, doorx=None, goods='book',
         if b-a < .25: 
             bx(a, b, -.2, 0, z, z+h, mat, .02); continue
         for p in (a, b): bx(p-.06, p+.06, -.22, 0, z, z+h, mat, .02); bx(p-.09, p+.09, -.26, 0, z+h-.18, z+h, mat, .03)
-        z0 = z+.55; bx(a, b, -.06, -.04, z0, z+h, 'winS', 0)
+        z0 = z+.55; bx(a, b, -.06, -.04, z0, z+h, 'glass' if goods == 'key' else 'winS', 0)
+        if goods == 'key': bx(a, b, .02, .04, z0, z+h, 'woodG', 0); lamp_light((a+b)/2, .3, z+h-.4, None, 35, (1, .75, .45), .2)
         if isd:
             bx(a+.06, b-.06, -.12, -.02, z+.02, z+.8, mat, .03); 
             for p in (a+.1, b-.1): bx(p-.05, p+.05, -.12, -.03, z+.6, z+h, mat, .02)
@@ -115,6 +116,9 @@ def shop(x, w, h=2.5, mat='woodG', sign=None, aw=None, doorx=None, goods='book',
                     if R.random() < .82:
                         hh = R.uniform(.14, .42); xx = a+(i+.5)*(b-a)/k
                         if goods == 'book': bx(xx-.05, xx+.05, -.1, -.065, zz+.03, zz+.03+hh, 'book', .005)
+                        elif goods == 'key':
+                            if i % 3 == 0: lathe(xx, -.1, zz+.05, [(.05, 0), (.06, .02), (.06, .1), (.05, .12)], 'iron', 10); tube([(xx-.035, -.1, zz+.12), (xx-.035, -.1, zz+.19), (xx+.035, -.1, zz+.19), (xx+.035, -.1, zz+.12)], .012, 'iron', 6)
+                            else: line((xx, -.1, zz+.36), (xx, -.1, zz+.36-hh*.6), .006, 'iron', 4); lathe(xx, -.1, zz+.36-hh*.6-.02, [(.012, 0), (.03, 0), (.03, .02), (.012, .02)], R.choice(['brass', 'iron']), 8); line((xx, -.1, zz+.33-hh*.6), (xx, -.1, zz+.2-hh*.6), .008, R.choice(['brass', 'iron']), 4)
                         elif goods == 'clock': lathe(xx, -.1, zz+.03, [(.05, 0), (.06, .05), (.035, .1), (.07, .2), (.03, .28)], 'brass', 8)
                         else: lathe(xx, -.1, zz+.03, [(.04, 0), (.05, hh*.5), (.02, hh*.7), (.02, hh)], R.choice(['woodG', 'pot', 'woodR', 'brass']), 8)
     if aw: awning(x, z+h+.05, w+.2, *aw)
