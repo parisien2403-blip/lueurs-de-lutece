@@ -31,7 +31,8 @@ def palais(w, n, h1=4.4, h2=3.8, d=5, mat='lime', roofh=2.8, lit=.6, dorm=True, 
     roof(w, d, z+.35, roofh, 'mansard', roofm, ov=.0, dorm=n if dorm else 0, chim=0)
     return z+.35+roofh
 def bench(x, y, rz=None, z=0, vers=(0, 0)):
-    rz = math.atan2(vers[0]-x, -(vers[1]-y))  # toujours tourné vers le centre de la place
+    rz = 0  # toujours droit, l'assise face à nous
+    G.sem['pts']['banc%d' % len([k for k in G.sem['pts'] if k.startswith('banc')])] = [x, y, z]
     with G.at(x, y, z, rz):
         for q in range(3): bx(-.8, .8, -.2+q*.14, -.08+q*.14, .42, .47, 'woodG', .015)
         for q in range(2): box(0, .27, .62+q*.16, 1.6, .05, .12, 'woodG', .015, rx=-.15)

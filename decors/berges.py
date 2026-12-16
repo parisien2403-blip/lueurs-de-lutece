@@ -28,10 +28,15 @@ S['pts']['fumee'] = [12.6, 5.8, ZW+3.5]
 crate(6.4, 5.7, ZW+.86, .5, .2); barrel(5.4, 5.5, ZW+.86, .26, .6); tube([(4.2, 4.6, ZW+.9), (3.8, 3.9, -.3), (6.5, 2.8, .45)], .03, 'cloth'); tube([(14.6, 4.7, ZW+.9), (14.2, 3.9, -.3), (-1.5+8, 2.8, .45)], .03, 'cloth')
 hull(-12.5, 4.9, 1.9, .62, .75, 'woodG', .12, ZW-.1); tube([(-11.2, 4.6, ZW+.5), (-10.2, 3.9, -.3), (-9.5, 2.8, .45)], .02, 'cloth')
 # réverbères, bancs, caisses, saule au bord de l'eau
-lamppost(-5.5, 1.6, 0, 3.2, 'L0', 560); lamppost(2.5, 1.6, 0, 3.2, 'L1', 560); lamppost(10.5, 1.6, 0, 3.2, 'L2', 560); lamppost(-13.5, 1.6, 0, 3.2, None, 420)
-bench(-2.2, -3.2, vers=(-2.2, 9)); bench(6.4, -3.2, vers=(6.4, 9)); crate(-8.2, .6, 0, .7, .3); crate(-7.4, .8, 0, .55, -.2, 'pot'); barrel(-8.9, 1.3); sack(-7.8, 1.6); S['block'] += [(-8.1, .9, .9)]
-for k, (x, y) in enumerate(((-15.5, -2.5), (14.6, -3.4))): tree(x, y, 0, 6.0, 2.4, 'leaf', 9000, 230+k); S['block'].append((x, y, .6))
-# le mur du quai haut derrière nous, à gauche l'escalier vers le pont
+lamppost(-5.5, 1.6, 0, 3.2, 'L0', 560); lamppost(2.5, 1.6, 0, 3.2, 'L1', 560); lamppost(10.5, 1.6, 0, 3.2, 'L2', 560); None
+bench(-2.2, -4.2); bench(6.4, -4.2); crate(-.6, 1.4, 0, .7, .3); crate(.2, 1.6, 0, .55, -.2, 'pot'); barrel(-1.3, 2.0); S['block'] += [(-.5, 1.6, .9)]
+for k, (x, y) in enumerate(((14.6, -3.4),)): tree(x, y, 0, 6.0, 2.4, 'leaf', 9000, 230+k); S['block'].append((x, y, .6))
+# à gauche, le mur du quai haut et l'escalier de pierre qui remonte vers le pont
+for k in range(19): bx(-40, -10.2-k*.42, -2.4, .5, k*.2, (k+1)*.2, 'stone', .02)
+with G.at(0, .5, 0): masonry(-40, -10.2, 0, 4.0, 0, 'stoneD', .9, .42)
+bx(-40, -10.2, .5, 3.2, 0, 4.0, 'stoneD', 0); bx(-40, -10.0, .4, 3.3, 4.0, 4.25, 'stone', .04); bx(-40, -18.0, -14, .5, 0, 3.8, 'stoneD', 0)
+line((-10.3, -2.3, 1.0), (-18.0, -2.3, 4.7), .03, 'ironG'); [line((-10.3-k*1.54, -2.3, k*.74), (-10.3-k*1.54, -2.3, 1.0+k*.74), .022, 'ironG') for k in range(6)]
+S['pts']['escalier'] = [-9.4, -1.0, 0]
 # la rive d'en face : mur de quai, arbres, immeubles éclairés, toits
 with G.at(0, 34, 0):
     masonry(-70, 70, ZW-.5, 4.2, 0, 'stoneD', 1.0, .46); bx(-70, 70, 0, 40, 4.0, 4.3, 'stone', .04)
@@ -48,5 +53,5 @@ with G.at(-22, 3.6, 0, rz=pi/2):
     bx(-2, 32.4, -2.1, 2.1, 3.7, 4.05, 'stone', .04); boxes([(x, q, 4.45) for x in np.arange(-1.8, 32.4, .5) for q in (-1.95, 1.95)], (.16, .16, .8), 'stone', .03)
     for q in (-1.95, 1.95): bx(-2, 32.4, q-.14, q+.14, 4.8, 4.95, 'stone', .03)
     for k in range(4): lamppost(k*10.1, -1.95, 4.95, 2.4, None, 300); S['block'].pop()
-S['walk'] += [[(-14, -9, 0), (14, -9, 0), (14, 2.6, 0), (-14, 2.6, 0)]]; S['pts'].update(start=[0, -5, 0], peche0=[-3.6, 2.75, 0], peche1=[4.6, 2.75, 0], bateau=[0, 16, ZW])
+S['walk'] += [[(-14, -9, 0), (14, -9, 0), (14, 2.6, 0), (-14, 2.6, 0)]]; S['pts'].update(start=[-8.8, -1.0, 0], peche0=[-3.6, 2.75, 0], peche1=[4.6, 2.75, 0], bateau=[0, 16, ZW])
 go('berges', dict(pos=(0, -21.5, 10.6), look=(0, 5.6, 2.2), fov=37), ['L0', 'L1', 'L2'], fog=('#4a5488', 40, 150, .55, 0))

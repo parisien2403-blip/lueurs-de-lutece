@@ -252,6 +252,7 @@ def table(x, y, z=0, r=.42, set_=True):
     if set_:
         lathe(x+.1, y+.05, z+.76, [(.05, 0), (.055, .2), (.02, .27), (.02, .36)], 'woodG', 10); lathe(x-.14, y-.08, z+.76, [(.035, 0), (.01, .02), (.01, .07), (.045, .1), (.04, .17)], 'clothW', 10)
 def chair(x, y, z=0, rz=0):
+    G.sem['pts']['chaise%d' % len([k for k in G.sem['pts'] if k.startswith('chaise')])] = [x, y, z, rz]
     with G.at(x, y, z, rz):
         lathe(0, 0, .42, [(.2, 0), (.21, .02), (.2, .045)], 'woodL', 14)
         for a in (.8, 2.35, 3.93, 5.5): line((.15*math.cos(a), .15*math.sin(a), .43), (.2*math.cos(a), .2*math.sin(a), 0), .016, 'iron')
@@ -365,7 +366,7 @@ def go(name, cam, groups=(), **k):
     else: render(name, cam, spp=int(os.environ.get('SPP', 16)), groups=groups, **k)
 
 # ------------------------------------------------------------------ grille de marche calculée sur le décor
-ZMAX = dict(butte=3.9, sacre=2.7, opera=1.6, opint=2.5, nef=.95, metro=1.3)
+ZMAX = dict(butte=3.9, sacre=2.7, opera=1.6, opint=2.5, nef=.95, metro=1.3, berges=1.3)
 _NOFLOOR = ('leaf', 'ivy', 'flower', 'cloth', 'win', 'lamp', 'rose', 'vit', 'pyr', 'water', 'spark', 'or', 'cad', 'flam', 'braise', 'feu', 'crys', 'mush', 'toile', 'silk', 'glass')
 _NOSEE = ('leaf', 'ivy', 'flower', 'cloth', 'toile', 'win', 'lamp', 'spark', 'silk')
 _NOHIT = ('win', 'lamp', 'water', 'spark', 'rose', 'vit', 'cad', 'or')

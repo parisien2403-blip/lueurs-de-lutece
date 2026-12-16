@@ -1,6 +1,6 @@
 from kit import *; from mon import *; from far import *
-NAME = [a for a in sys.argv if a in ('rivoli', 'avenue', 'lepic', 'tertre', 'pont')][0]
-reset(dict(rivoli=91, avenue=92, lepic=93, tertre=94, pont=95)[NAME]); std(); lampmat(); S = G.sem
+NAME = [a for a in sys.argv if a in ('rivoli', 'avenue', 'lepic', 'tertre', 'pont', 'pigalle')][0]
+reset(dict(rivoli=91, avenue=92, lepic=93, tertre=94, pont=95, pigalle=96)[NAME]); std(); lampmat(); S = G.sem
 CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.4, 3.3), fov=37); FOG = ('#8a7aa8', 34, 110, .5, 0)
 def nuit(): sky('#1a2864', '#7266a4', '#f0a078', sun=(.55, .5, .5), sunE=1.6, suncol=(.66, .72, 1), strength=.6, clouds=('#d090a0', .8), cscale=1.5, hor=.17, stars=2); arealight(-3, -16, 14, 14, 520, (.55, .62, 1), (0, 2, 0))
 def soir(): sky('#3d5cae', '#dc8a8c', '#ffb680', sun=(-.72, .36, .44), sunE=3.3, suncol=(1, .62, .36), strength=.52, clouds=('#ffc7a4', .85), cscale=1.6, hor=.2); arealight(0, -16, 12, 12, 420, (.6, .66, 1), (0, 2, 0))
@@ -117,6 +117,39 @@ elif NAME == 'tertre':
     for x in (-8.4, 8.4): potplant(x*.92, 7.9, 0, .3, 'leaf', 'flower', .8); barrel(x, 4.9, 0, .28, .72); S['block'].append((x, 4.9, .45))
     S['walk'] += [[(-6.6, -8.2, 0), (6.6, -8.2, 0), (8.4, -1, 0), (-8.4, -1, 0)], [(-8.4, -1, 0), (8.4, -1, 0), (8.0, 7.2, 0), (-8.0, 7.2, 0)], [(-1.5, 7.2, 0), (1.5, 7.2, 0), (1.5, 11.5, 0), (-1.5, 11.5, 0)]]; S['pts'].update(fond=[0, 10.2, 0])
     CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.2, 3.5), fov=37)
+elif NAME == 'pigalle':
+    nuit(); sol_rue(); CAM = dict(pos=(0, -24, 11.6), look=(0, 4, 5.6), fov=40)
+    M('mrouge', '#b4262c', '#74131a', scale=1.4, bump=.3, var=.12, dirt=('#3a0a0e', .8, .3)); Glow('neonR', '#ff2420', 3.4, .15, '#ff5a30'); Glow('ampoule', '#ffd27a', 3.2, .3, '#ffb04a')
+    immeuble(-20.6, 9, 5, 'lime', 'CABARET DU CHAT BLEU', 'woodB', (1.3, .5)); immeuble(-11.6, 8.6, 4, 'plasterD', 'TABAC DE LA PLACE', 'woodG', goods='bottle')
+    immeuble(11.6, 8.6, 4, 'plasterA', 'CAFÉ BLANCHE', 'woodR', (1.3, .5), doorx=-2.6); immeuble(20.6, 9, 5, 'lime', 'BAL DE LA CIGALE', 'woodP', (1.2, .5))
+    with G.at(0, 6.9, 0):  # le Moulin Rouge
+        bx(-7.0, 7.0, 0, 7, 0, 6.2, 'mrouge', .04); bx(-7.15, 7.15, -.2, .1, 6.2, 6.5, 'lime', .05); boxes([(x, -.1, 6.85) for x in np.arange(-7, 7.01, .4)], (.13, .13, .6), 'lime', .03); bx(-7.1, 7.1, -.18, -.02, 7.15, 7.27, 'lime', .03)
+        for x in (-5.6, -2.8, 0, 2.8, 5.6): bx(x-.22, x+.22, -.14, 0, 0, 3.1, 'lime', .03)
+        for k, x in enumerate((-4.2, -1.4, 1.4, 4.2)):
+            if k in (1, 2): ring(2.0, 2.9, .16, -.12, .02, 'brass', x, 0, n=9); plate(arch(2.0, 2.9, x=x), -.05, -.03, 'black'); bx(x-.03, x+.03, -.09, -.05, 0, 2.6, 'brass', .005); [bx(x+q*.5-.34, x+q*.5+.34, -.08, -.05, 1.1, 2.3, 'win', .01) for q in (-1, 1)]
+            else: bx(x-1.0, x+1.0, -.1, 0, .5, 2.9, 'brass', .03); bx(x-.9, x+.9, -.13, -.08, .6, 2.8, ['affA', 'affC'][k > 1] if False else 'win', .01)
+        # marquise à ampoules
+        bx(-7.2, 7.2, -1.7, .1, 3.15, 3.42, 'mrouge', .05); bx(-7.25, 7.25, -1.75, -1.62, 3.05, 3.5, 'brass', .03)
+        for x in np.arange(-7.0, 7.01, .35): ball(x, -1.78, 3.27, .065, 'ampoule')
+        for x in np.arange(-6.8, 6.81, .7):
+            for y in (-1.3, -.8, -.3): ball(x, y, 3.13, .055, 'ampoule')
+        # l'enseigne au néon
+        bx(-6.0, 6.0, -.16, 0, 3.75, 5.75, 'black', .03); bx(-6.12, 6.12, -.2, -.1, 3.63, 3.75, 'brass', .02); bx(-6.12, 6.12, -.2, -.1, 5.75, 5.87, 'brass', .02); text('MOULIN ROUGE', 0, -.2, 4.72, 1.02, 'neonR')
+        for x in np.arange(-5.85, 5.86, .39):
+            for z in (3.9, 5.6): ball(x, -.19, z, .06, 'ampoule')
+        # le moulin sur le toit : tour rouge, galerie, calotte, fenêtres
+        with G.at(0, 3.2, 6.5):
+            lathe(0, 0, 0, [(2.5, 0), (2.5, .3), (2.25, .4), (1.7, 4.4), (1.9, 4.5), (1.9, 4.7)], 'mrouge', 10); lathe(0, 0, 4.7, [(2.05, 0), (1.5, .9), (.7, 1.7), (.12, 2.1), (0, 2.5)], 'mrouge', 10); ball(0, 0, 7.25, .16, 'brass')
+            for a in np.arange(10)*pi/5: bx(2.3*math.cos(a)-.05, 2.3*math.cos(a)+.05, 2.3*math.sin(a)-.05, 2.3*math.sin(a)+.05, .4, 1.1, 'lime', .01)
+            for z in (1.3, 2.9): bx(-.4, .4, -2.3+z*.13, -1.9+z*.13, z, z+.8, 'win', .02)
+            cyl(0, -2.0, 3.25, .22, .7, 'brass', 10) if False else tube([(0, -1.5, 3.3), (0, -2.45, 3.3)], .2, 'brass', 10)
+            for a in np.arange(20)*pi/10: ball(2.0*math.cos(a), 2.0*math.sin(a), 4.72, .06, 'ampoule')
+        S['pts']['ailes'] = [0, 6.9+3.2-2.5, 6.5+3.3]
+    lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(6.4, 3.4, 0, 3.3, 'L1', 600); lamppost(0, -6.9, 0, 3.3, 'L2', 600); lamppost(-16, 3.4, 0, 3.3, None, 460); lamppost(16, 3.4, 0, 3.3, None, 460)
+    morris(8.6, -7.0); bench(-3.4, 4.6, 0); bench(3.4, 4.6, 0); bench(-6.5, -7.2, 0)
+    for k, x in enumerate((-12.5, 12.5)): tree(x, -7.6, 0, 5.4, 2.0, 'leafA', 7000, 170+k); S['block'].append((x, -7.6, .6))
+    for x in (9.0, 11.0, 13.2): table(x, 4.3); chair(x, 4.95); chair(x-.68, 4.25, rz=-pi/2); S['block'].append((x, 4.3, .5))
+    S['walk'] += RUE
 elif NAME == 'pont':
     nuit(); Water('waterS', '#0d2a3c', .05, 1.1, .5); quad((-90, -40, -4.6), (90, -40, -4.6), (90, 120, -4.6), (-90, 120, -4.6), 'waterS'); FOG = ('#75669c', 32, 110, .6, 0)
     paving(-26, 26, -3.4, 3.4, 0, 1.2, .85, 'stone'); bx(-26, 26, -3.9, 3.9, -1.1, -.11, 'stoneD', .05)
@@ -126,11 +159,17 @@ elif NAME == 'pont':
         for yy in (-3.95, 3.85): 
             for t in np.linspace(0, pi, 13)[:-1]: f = lambda r, t: (x+r*math.cos(t), -4.4+r*.72*math.sin(t)); plate([f(4.4, t), f(4.9, t), f(4.9, t+pi/12), f(4.4, t+pi/12)], yy, yy+.1, 'stone')
     for yy, hh in ((3.4, 1.05), (-3.75, 1.05)):
-        bx(-26, 26, yy, yy+.35, 0, hh, 'stone', .04); bx(-26, 26, yy-.06, yy+.41, hh, hh+.14, 'stone', .04); boxes([(x, yy+.17, hh*.5) for x in np.arange(-26, 26, 2.2)], (.5, .44, hh), 'stoneD', .04)
+        for x0, x1 in (((-26, 26),) if yy > 0 else ((-26, 7.9), (9.9, 26))): bx(x0, x1, yy, yy+.35, 0, hh, 'stone', .04); bx(x0, x1, yy-.06, yy+.41, hh, hh+.14, 'stone', .04); boxes([(x, yy+.17, hh*.5) for x in np.arange(x0+.3, x1, 2.2)], (.5, .44, hh), 'stoneD', .04)
+    # l'escalier qui descend à la berge, plaqué contre le flanc du pont
+    bx(7.6, 10.2, -5.6, -3.4, -1.0, 0, 'stone', .04); bx(7.6, 10.2, -5.6, -3.9, -5, -1.0, 'stoneD', .05)
+    for k in range(22): bx(10.2+k*.42, 30, -5.6, -4.1, -(k+1)*.2-.2, -(k+1)*.2, 'stone', .02)
+    for k in range(22): bx(10.2+k*.42, 10.2+(k+1)*.42, -5.6, -4.1, -5, -(k+1)*.2-.2, 'stoneD', 0)
+    railing([(7.7, -5.5, 0), (10.2, -5.5, 0)], 1.0, 'ironG', .2, .016); line((10.2, -5.5, 1.0), (19.4, -5.5, -3.4), .03, 'ironG'); [line((10.2+k*1.84, -5.5, -k*.88), (10.2+k*1.84, -5.5, 1.0-k*.88), .022, 'ironG') for k in range(6)]; railing([(7.7, -5.5, 0), (7.7, -3.9, 0)], 1.0, 'ironG', .2, .016)
+    S['pts']['escalier'] = [8.9, -4.6, 0]
     for i, x in enumerate((-7, 0, 7)): box(x, 3.57, .9, .7, .6, 1.8, 'stone', .05); lamppost(x, 3.57, 1.75, 2.5, 'L%d' % i, 620); 
     S['block'] = [b for b in S['block'] if abs(b[1]-3.57) > .1]
     for x in (-18, 18): box(x, 3.57, .9, .7, .6, 1.8, 'stone', .05); lamppost(x, 3.57, 1.75, 2.5, None, 500); S['block'].pop()
-    for x in (-3.6, 4.2): bench(x, 2.75, pi)
+    for x in (-3.6, 4.2): bench(x, 2.6, 0)
     # Notre-Dame et l'île
     src = open(os.path.join(HERE, 'quais.py')).read(); a = src.index('def tower'); b = src.index('for k in range(26):'); exec(src[a:b].replace('with G.at(8.5, 44, -.4, sc=.7):', 'with G.at(6, 30, -2.2, sc=.52):'), globals())
     bx(-80, 80, 26.5, 60, -4.8, -2.2, 'stone', .1)
@@ -145,5 +184,6 @@ elif NAME == 'pont':
     CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.6, 2.6), fov=37)
 S['pts'].update(start=[-8.4, -1, 0])
 if NAME == 'rivoli': bouche(-9.5, 4.1, pi/2)
+if NAME == 'pigalle': bouche(-9.5, 4.1, pi/2)
 if NAME == 'lepic': bouche(7.5, 3.7, -pi/2)
 go(NAME, CAM, ['L0', 'L1', 'L2'], fog=FOG)
