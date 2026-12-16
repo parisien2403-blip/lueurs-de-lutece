@@ -10,7 +10,7 @@ const FACE = { boulanger: 'boulanger', facteur: 'facteur', laitiere: 'fermiere',
 const TAILLE = { adjoint: .74, herboriste: .78, facteur: .76, brocanteur: .84, astronome: .9, jeune: .9, villageoise: .95, antiquaire: .9, musicien: .93, horloger: .96, boulanger: .97, policier: .95, cure: .98, fermiere: 1, archiviste: 1.02, belier: 1.04 };
 const DROITE = new Set(['archiviste', 'astronome', 'boulanger', 'brocanteur', 'facteur', 'horloger', 'villageoise', 'cure']); // ceux qui regardent vers la droite sur leur image : on les retourne
 export async function say(who, text, o = {}) {
-  const pf = !o.narr && o.face ? FACE[o.face] : null, lay = !o.narr && o.face ? el(`<div class="layton"><div class="lrang"><img class="g muet" src="p/inspecteur.webp" alt="">${pf ? `<img class="d${DROITE.has(pf) ? ' f' : ''}" style="--k:${TAILLE[pf] || 1}" src="p/${pf}.webp" alt="">` : ''}</div></div>`, root()) : null; if (lay) lay.addEventListener('pointerdown', e => { e.stopPropagation(); advance(); });
+  const pf = !o.narr && o.face ? FACE[o.face] : null, lay = !o.narr && o.face ? el(`<div class="layton${o.moi ? ' moi' : ''}"><div class="lrang"><img class="g${o.moi ? '' : ' muet'}" src="p/inspecteur.webp" alt="">${pf ? `<img class="d${DROITE.has(pf) ? ' f' : ''}${o.moi ? ' muet' : ''}" style="--k:${TAILLE[pf] || 1}" src="p/${pf}.webp" alt="">` : ''}</div></div>`, root()) : null; if (lay) lay.addEventListener('pointerdown', e => { e.stopPropagation(); advance(); });
   const b = el(`<div class="win bulle ${o.narr ? 'narr' : ''}${lay ? ' lay' : ''}"><div class="nom"></div><p></p><i class="queue"></i><b class="suite"></b></div>`, lay || root()), p = b.querySelector('p'), nm = b.querySelector('.nom'); if (who) nm.textContent = who; else nm.remove();
   const g = document.createElement('span'); g.textContent = text; g.className = 'fant'; const s = document.createElement('span'); s.className = 'txt'; p.append(g, s); const a = o.actor;
   if (a) { a.talk = 9; a.mood = o.mood || null; }
@@ -27,3 +27,12 @@ export const banner = (a, b) => { $('.lieu')?.remove(); const e = el(`<div class
 export async function fade(on, ms = 450, c = '#05030a') { const f = $('#fade'); f.style.background = c; f.style.transition = `opacity ${window.__fast ? 20 : ms}ms`; f.style.opacity = on ? 1 : 0; await sleep(ms + 30); }
 export const goal = t => { const g = $('#but'); if (g.dataset.t !== t) { g.dataset.t = t; g.textContent = t; g.classList.remove('neuf'); void g.offsetWidth; g.classList.add('neuf'); } };
 export const bar = (v, m, c) => `<i class="bar ${c}"><i style="width:${Math.max(0, Math.min(100, v / m * 100))}%"></i></i>`;
+
+const ROMAIN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+// carte de chapitre, sur fond noir : « Chapitre I » puis le titre, entre deux ornements
+export async function chapitre(n, titre, sous = '') {
+  const c = el(`<div class="chap"><div><p class="chnum">Chapitre ${ROMAIN[n] || n}</p><i class="orn"></i><h2>${titre}</h2>${sous ? `<p class="sous">${sous}</p>` : ''}</div></div>`, document.body), d = window.__fast ? 30 : 1;
+  sfx('trans'); await sleep(60); c.classList.add('on'); await sleep(3800 * d); c.classList.remove('on'); await sleep(1300 * d); c.remove();
+}
+// annonce d'une nouvelle mission (elle est aussi notée dans la sacoche)
+export function missionPop(t) { const m = el(`<div class="mpop"><small>Nouvelle mission</small><b></b></div>`, document.body); m.querySelector('b').textContent = t; sfx('heal'); setTimeout(() => m.classList.add('out'), window.__fast ? 300 : 3600); setTimeout(() => m.remove(), window.__fast ? 600 : 4300); }

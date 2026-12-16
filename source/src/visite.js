@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade } from './ui.js'; import META from './meta.json'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
+import * as THREE from 'three'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade, toast, missionPop } from './ui.js'; import META from './meta.json'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -9,6 +9,29 @@ export function makeStory(game) {
   const motes = (c, n = 3, s = .1) => dt => { if (R() < dt * n) { const p = A.g.position; S.fx.emit({ x: p.x + (R() - .5) * 15, y: p.y + R() * 3.5, z: p.z + (R() - .6) * 9, vy: .14, vx: (R() - .5) * .3, w: .8, l: 5, s, c, a: .7 }); } };
   const leavesFx = c => dt => { if (R() < dt * 2.2) { const p = A.g.position; S.fx.emit({ x: p.x + (R() - .5) * 16, y: p.y + 4 + R() * 3, z: p.z + (R() - .6) * 9, vx: .5 + R() * .6, vy: -.75, w: 2.4, l: 6, s: .17, k: 4, c: R() < .5 ? [.8, .35, .1] : [.75, .5, .15], a: 1 }); } c?.(dt); };
   // ------------------------------------------------ arrivée en bateau
+  // ---------------------------------------------------------------- l'enquête
+  const HUGO = 'Inspecteur Hugo';
+  const mission = (t, d, lieu) => { if (G.mis) (G.journal ||= []).unshift({ ...G.mis, fait: 1 }); G.mis = { t, d, lieu }; missionPop(t); };
+  // Chapitre 1 : l'Agent Gavroche accueille Hugo sur le quai, lui confie le plan de Paris et la première mission
+  async function chap1() {
+    const g = F.npcs['m_Agent Gavroche']; if (!g) return; F.lock++; G.f.c1 = 1;
+    try {
+      await sleep(600); const [hx, hy] = F.pos; await F.walk(g, hx - 1.25, hy - .25, 'walk', 1.5); g.set('idle'); F.face(g, A); F.face(A, g);
+      const ga = (t, m = 'smile') => say('Agent Gavroche', t, { actor: g, mood: m, face: 'acolyte' }), hu = (t, m) => say(HUGO, t, { actor: A, mood: m, face: 'acolyte', moi: 1 });
+      await ga('Inspecteur Hugo ? Enfin ! Agent Gavroche, pour vous servir.');
+      await hu('Un chat… agent ? On m’avait promis un guide, pas un matou.');
+      await ga('Le meilleur guide de Paris, monsieur. Je connais chaque toit, chaque pavé et chaque gouttière. C’est Monsieur Eiffel en personne qui m’envoie.');
+      await hu('Sa lettre ne disait que trois mots : « Venez vite. Disparu. » Qui a disparu ?');
+      await ga('Son ami, Monsieur Nikola Tesla. Le savant des éclairs. Il s’est volatilisé il y a trois nuits, sans laisser un mot.', 'sad');
+      await hu('Un savant qui s’évapore à quelques jours de la grande Exposition… Voilà qui ne me plaît pas du tout.');
+      await ga('Monsieur Eiffel vous attend au pied de sa tour, au Champ-de-Mars. Tenez : le plan de Paris. Avec ça, impossible de vous perdre.');
+      G.f.carte = 1; toast('<b>Plan de Paris</b> rangé dans la sacoche');
+      await ga('Et je note la mission en cours dans votre carnet d’enquête, au fond de la sacoche. Si vous oubliez quoi faire, jetez-y un œil.');
+      await hu('Un chat qui tient les carnets… Paris commence fort. En route, Agent Gavroche.', 'smile');
+      mission('Rejoindre Monsieur Eiffel', 'Monsieur Eiffel attend l’Inspecteur Hugo au pied de sa tour, au Champ-de-Mars. Le plus court : prendre le métro rue de Rivoli, jusqu’à la station Champ-de-Mars.', 'champ');
+      await F.walk(g, 1.7, 3.5, 'walk', 1.5); g.set('idle'); g.g.rotation.y = g.ry0;
+    } finally { F.lock--; }
+  }
   let arrCourt = false; // après la cinématique : la barque est déjà à quai, on ne garde que le saut sur le quai
   async function arrivee() {
     const b = F.npcs.barque, [bx, by, bz] = QB; A.g.visible = true; A.set('stand'); let k = arrCourt ? .86 : 0, on = true; arrCourt = false;
@@ -81,7 +104,7 @@ export function makeStory(game) {
   const dit = (nom, kind, x, y, t, o = {}) => { const a = F.npc('m_' + nom, kind, x, y, { ry: o.vers ? Math.atan2(o.vers[0] - x, -(o.vers[1] - y)) : Math.atan2(-x, y + 4), solid: o.assis ? .3 : .38, talk: a => say(nom, t, { actor: a, mood: 'smile', face: kind }) }); a.arm = false; a.sit = o.assis === 1 ? true : o.assis || false; if (o.r) F.things[F.things.length - 1].r = o.r; return a; };
   // les habitants : [lieu] -> [nom, modèle, x, y, réplique]
   const GENS = {
-    quais: [['Le chat', 'acolyte', 1.7, 3.5, 'Miaou ! Te voilà enfin. Je t’attendais sur le quai.', { fixe: 1, vers: [3.6, 1.2] }]],
+    quais: [['Agent Gavroche', 'acolyte', 1.7, 3.5, 'La tour de Monsieur Eiffel, c’est au Champ-de-Mars. Le plus court : le métro de la rue de Rivoli. Et si vous doutez du chemin, votre plan est dans la sacoche !', { fixe: 1, vers: [3.6, 1.2] }]],
     lachaise: [['Ratichon', 'gardien', -1.2, -3.2, 'Je garde les allées et j’allume les veilleuses. Marche doucement, ici on dort.']],
     rivoli: [['Sergent Médor', 'agent', 4.6, -1.6, 'Circulez ! … Non, je plaisante. Bonne promenade, petit.']],
     louvre: [['Capucine', 'fille', -3.6, -2.2, 'Ma boussole indique toujours la pyramide. Bizarre, non ?']],
@@ -171,7 +194,7 @@ export function makeStory(game) {
     cata: { t: ['Les catacombes', 'L’Empire des Ombres'], start: [-6.2, .4], set() { glowLamps(); F.amb = motes([.3, 1, .85], 7, .12); F.thing(-7.2, .6, 1.5, 'Remonter', () => go('quais', [5.4, -1.2])); } },
   };
   async function go(id, at, ry) {
-    await fade(true, 380); $('#hud').hidden = false; $('#but').hidden = true; clean(); F.clear(); F.enc = null; const z = Z[id] || Z.quais; if (!Z[id]) { id = 'quais'; at = null; } G.scene = id; await S.plate(id); S.m.block = S.m.block.filter(q => !q.id); S.lamps([1, 1, 1], true); A.arm = false; A.g.visible = true; A.set('idle'); F.z = id === 'atelier' || id === 'cafe' ? 1.12 : id === 'tour' || id === 'rame' ? 1.02 : 1.3; F.useGrid(S.m.grid); let s = at || z.start; if (s[1] === 'b') s = [s[0], F.gr.y0 + 2.4]; s = F.snap(s[0], s[1], s[1] > 6 && S.m.grid && id !== 'nef' ? 2.5 : 0); F.h = F.height(s[0], s[1], F.zOf(s[0], s[1])); z.set(); peuple(id); bouche(id); sieges(); for (const k in S.m.pts) if (k.startsWith('eau') || k === 'fontaine') fontaine(S.m.pts[k], k !== 'fontaine'); const arr = id === 'quais' && !G.f.arr; if (arr) F.npcs.barque.g.position.copy(B(7.4, 21, -2.1)); F.place(s[0], s[1], F.h, id === 'atelier' ? 1.2 : Math.atan2(-s[0], s[1] - 1)); S.view.z = F.z * 1.12; for (const e of F.exits) e.in = e.test ? e.test(s[0], s[1]) : Math.hypot(s[0] - e.x, s[1] - e.y) < e.r; G.at = [s[0], s[1]]; save(); $('#bA').textContent = 'Agir'; $('#bB').hidden = !(G.f.boussole && EXT.has(id)); if (arr) A.g.visible = false; if (enVol) A.g.visible = false; await fade(false, 420); if (z.t[0]) banner(...z.t); if (arr) { F.lock++; arrivee().catch(e => console.error('ERR arrivee', e)).finally(() => { F.lock--; }); }
+    await fade(true, 380); $('#hud').hidden = false; $('#but').hidden = true; clean(); F.clear(); F.enc = null; const z = Z[id] || Z.quais; if (!Z[id]) { id = 'quais'; at = null; } G.scene = id; await S.plate(id); S.m.block = S.m.block.filter(q => !q.id); S.lamps([1, 1, 1], true); A.arm = false; A.g.visible = true; A.set('idle'); F.z = id === 'atelier' || id === 'cafe' ? 1.12 : id === 'tour' || id === 'rame' ? 1.02 : 1.3; F.useGrid(S.m.grid); let s = at || z.start; if (s[1] === 'b') s = [s[0], F.gr.y0 + 2.4]; s = F.snap(s[0], s[1], s[1] > 6 && S.m.grid && id !== 'nef' ? 2.5 : 0); F.h = F.height(s[0], s[1], F.zOf(s[0], s[1])); z.set(); peuple(id); bouche(id); sieges(); for (const k in S.m.pts) if (k.startsWith('eau') || k === 'fontaine') fontaine(S.m.pts[k], k !== 'fontaine'); const arr = id === 'quais' && !G.f.arr; if (arr) F.npcs.barque.g.position.copy(B(7.4, 21, -2.1)); F.place(s[0], s[1], F.h, id === 'atelier' ? 1.2 : Math.atan2(-s[0], s[1] - 1)); S.view.z = F.z * 1.12; for (const e of F.exits) e.in = e.test ? e.test(s[0], s[1]) : Math.hypot(s[0] - e.x, s[1] - e.y) < e.r; G.at = [s[0], s[1]]; save(); $('#bA').textContent = 'Agir'; $('#bB').hidden = !(G.f.boussole && EXT.has(id)); if (arr) A.g.visible = false; if (enVol) A.g.visible = false; await fade(false, 420); if (z.t[0]) banner(...z.t); if (arr) { F.lock++; arrivee().catch(e => console.error('ERR arrivee', e)).finally(() => { F.lock--; if (!G.f.c1) chap1().catch(e => console.error('ERR chapitre 1', e)); }); }
   }
   const intro = court => { arrCourt = !!court; return go('quais', [4.3, 4.5], PI); };
   return { go, intro, Z, clean, appel, survol, descente };
