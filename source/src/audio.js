@@ -2,14 +2,15 @@ let ac, master, rev, sfxG, on = true;
 // musiques fournies par Germain, en boucle : Midnight in Lutèce sur la page d'accueil, The Midnight Ledger dès l'arrivée en bateau
 let mu = null, muOn = true; try { muOn = localStorage.getItem('lueurs-musique') !== '0'; } catch { }
 const PISTE = { titre: 'a/accueil.mp3', jeu: 'a/jeu.mp3' }, MU = {}, GAIN = {}; let scene = 'titre', duck = 1, rampe = null;
-let niv = .5; try { niv = +(localStorage.getItem('lueurs-volume') || .5) || .5; } catch { }
-export const musicLevel = () => niv, setMusicLevel = v => { niv = v; try { localStorage.setItem('lueurs-volume', v); } catch { } vol(); };
+// la musique reste toujours un cran sous les voix (enregistrées plus fort) : doux .18, normal .3, fort .45
+let niv = .3; try { niv = +(localStorage.getItem('lueurs-vol2') || .3) || .3; } catch { }
+export const musicLevel = () => niv, setMusicLevel = v => { niv = v; try { localStorage.setItem('lueurs-vol2', v); } catch { } vol(); };
 const vol = () => { for (const s in MU) MU[s].volume = Math.max(0, Math.min(1, niv * (GAIN[s] ?? 0) * duck)); };
 // fondu enchaîné entre les musiques : l'ancienne s'éteint pendant que la nouvelle monte, sans coupure
 const glisse = (ms = 1800) => { clearInterval(rampe); let t0 = performance.now(), d0 = { ...GAIN }; rampe = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); for (const s in MU) { const but = s === scene ? 1 : 0; GAIN[s] = (d0[s] ?? 0) + (but - (d0[s] ?? 0)) * k; } vol(); if (k >= 1) { clearInterval(rampe); rampe = null; for (const s in MU) if (s !== scene) { MU[s].pause(); MU[s].currentTime = 0; } } }, 40); };
 export const musicScene = v => { const s = v === true ? 'jeu' : v === false ? 'titre' : v; if (s === scene && mu && !mu.paused) return; scene = s; playMu(); };
 const playMu = () => { if (!muOn || document.hidden) return; if (!MU[scene]) { const m = MU[scene] = new Audio(PISTE[scene]); m.loop = true; m.preload = 'auto'; GAIN[scene] = 0; m.volume = 0; } mu = MU[scene]; if (mu.paused) mu.play().catch(() => { }); if ((GAIN[scene] ?? 0) < 1 || Object.keys(MU).some(s => s !== scene && !MU[s].paused)) glisse(); };
-export const musicDuck = k => { duck = k; vol(); };
+export const musicDuck = () => { }; // plus de baisse brutale : la voix passe naturellement au-dessus
 export const setMusic = v => { muOn = v; try { localStorage.setItem('lueurs-musique', v ? '1' : '0'); } catch { } if (v) playMu(); else { clearInterval(rampe); rampe = null; for (const s in MU) MU[s].pause(); } }; export const musicOn = () => muOn;
 export function initAudio() {
   playMu(); if (ac) { ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = on ? .8 : 0; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; master.connect(cp).connect(ac.destination);

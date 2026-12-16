@@ -430,3 +430,31 @@ export function eiffel() {
   { const j = 'handL'; r.add(j, tf(loft([[-.17, .034], [.17, .034]], { seg: 12 }), 0, -.09, .05, 0, 0, PI / 2 - .25), '#f2e6c8', 'cloth', '#d0c098'); r.add(j, tf(ring(.035, .006, 12), .0, -.09, .05, 0, PI / 2, 0), '#a07848', 'cloth'); }
   return fin(r, { pose: { armL: [-.25, 0, -.1], foreL: [-1.1, 0, .2] } });
 }
+// ================================================================ Nikola Tesla : costume noir, cheveux noirs plaqués, fine moustache, besace d'inventeur
+export function tesla() {
+  const n = '#24232a', n2 = '#141318', r = corps({ leg: .28, tor: .42, R: .245, sh: .155, pants: '#1e1d22', boots: '#2a2018', boots2: '#140e0a', hi: .22, top: '#2e2c34', top2: '#1a1920' });
+  r.add('chest', tf(plate([[-.025, 0], [.025, 0], [.012, -.12], [0, -.135], [-.012, -.12]], .01), 0, .29, .124), '#0c0c10', 'cloth'); for (const q of [-1, 1]) r.add('chest', tf(plate([[0, 0], [.06, .022], [.05, .09], [.005, .06]], .01), q * .03, .29, .105, .15, q * .45, 0), '#fbf8f0', 'cloth');
+  btn(r, 'chest', [[0, .04, .136], [0, .1, .138], [0, .16, .135]], '#3a3a44', .011); r.add('chest', tube([[-.07, .1, .137], [-.02, .075, .142], [.04, .085, .142]], .004, { seg: 4 }), OR, 'metal');
+  manteau(r, n, n2, { len: .32, a: .5 }); r.sym('chest', tf(plate([[0, 0], [.08, .04], [.105, .19], [.03, .24], [-.01, .11]], .015), .08, .09, .13, 0, .4, 0), n2, 'cloth');
+  r.add('chest', tube([[-.12, .3, .08], [0, .16, .15], [.15, -.02, .13]], .016, { seg: 6, flat: .45, up: [0, 0, 1] }), '#7a4a26', 'cloth'); r.add('hips', tf(box(.1, .1, .05), .17, .0, .07, 0, .5, 0), '#8a5632', 'cloth', '#5a3418'); r.add('hips', tf(ring(.025, .006, 10), .19, .02, .1), OR, 'metal');
+  bras(r, n, n2, '#2a2420', { manchette: '#fbf8f0' });
+  tete(r, .245, { hair: '#1c1a1e', hair2: '#0c0b0e', skin: '#f2cdb0', skin2: '#d8a888', face: { iris1: '#2a2a30', iris2: '#6a6a78', brow: '#141216' }, meches: [] });
+  r.add('head', tf(sphere(.262, 1.02, .5, 1.0, p => { if (p.z > .2 && p.y < .3) p.z *= .4; return p; }, 28, 14), 0, .07, -.01), '#1c1a1e', 'hair', '#0c0b0e');
+  for (const q of [-1, 1]) r.add('head', tube([[0, -.11, .245], [q * .05, -.115, .24], [q * .09, -.105, .215]], .014, { seg: 8, flat: .5, up: [0, 1, 0] }), '#141216', 'hair');
+  return fin(r);
+}
+// ================================================================ le Baron de Paris : haut-de-forme au ruban bordeaux, monocle, redingote noire galonnée d'or, gilet bordeaux, canne à pommeau d'or
+export function baronParis() {
+  const n = '#1e1c24', n2 = '#0e0d12', B = '#7a1e2c', B2 = '#4a0e18', r = corps({ leg: .27, tor: .43, R: .25, sh: .165, pants: '#1a1920', boots: '#2a1a12', boots2: '#120a06', hi: .22, top: B, top2: B2 });
+  btn(r, 'chest', [[-.035, .04, .14], [.035, .04, .14], [-.035, .11, .142], [.035, .11, .142], [-.035, .18, .138], [.035, .18, .138]], OR, .012); r.add('chest', tube([[-.07, .09, .142], [0, .06, .146], [.07, .09, .142]], .004, { seg: 4 }), OR, 'metal');
+  r.add('chest', tf(sphere(.05, 1.1, 1.3, .6), 0, .27, .12), B, 'cloth', B2); r.add('chest', tf(sphere(.02, 1, 1, .5), 0, .25, .15), OR, 'metal');
+  manteau(r, n, n2, { len: .34, a: .55 }); r.sym('chest', tf(plate([[0, 0], [.085, .045], [.115, .2], [.035, .25], [-.01, .12]], .016), .08, .09, .13, 0, .4, 0), n2, 'cloth');
+  for (const q of [-1, 1]) r.add('chest', tube([[q * .09, .32, .1], [q * .115, .2, .135], [q * .13, .06, .14]], .007, { seg: 4 }), OR, 'metal');
+  bras(r, n, n2, '#2a2024', { manchette: OR });
+  tete(r, .25, { hair: '#2a1e1a', hair2: '#140e0a', skin: '#eec4a4', skin2: '#d29a7a', face: { iris1: '#2a2018', iris2: '#6a5040', brow: '#1a1210', angry: true }, meches: MECHES.slice(3, 7) });
+  for (const q of [-1, 1]) r.add('head', tube([[0, -.105, .25], [q * .06, -.11, .245], [q * .12, -.09, .21], [q * .14, -.05, .2]], .016, { seg: 8, flat: .5, up: [0, 1, 0] }), '#1a1210', 'hair');
+  r.add('head', tf(sphere(.05, .8, 1.3, .7), 0, -.2, .2), '#1a1210', 'hair'); r.add('head', tf(ring(.045, .007, 16), .085, .01, .245), OR, 'metal'); r.add('head', tf(sphere(.04, 1, 1, .15), .085, .01, .247), '#cfe6f0', 'gloss');
+  const t = [-.1, 0, .05]; r.add('head', tf(sphere(.37, 1.05, .06, 1.0, null, 36, 10), 0, .17, -.015, ...t), n, 'cloth', n2); r.add('head', tf(loft([[0, .234, .24], [.12, .238, .244], [.27, .258, .262], [.29, .22, .225], [.295, .02, .02]], { seg: 30 }), 0, .17, -.015, ...t), n, 'cloth', n2); r.add('head', tf(loft([[.012, .24, .246], [.075, .243, .249]], { seg: 30, cap: false }), 0, .17, -.015, ...t), B, 'cloth', B2); r.add('head', tf(tf(box(.05, .05, .012), -.08, .043, .245, 0, -.32, 0), 0, .17, -.015, ...t), OR, 'metal');
+  canne(r, 'handR', '#2a1a12', OR, true);
+  return fin(r, { pose: { armR: [-.15, 0, -.05], foreR: [-.5, 0, 0] } });
+}
