@@ -64,7 +64,7 @@ export const legs = (r, c, b, b2, leg = .27, w = 1, hi = .16) => {
 export const btn = (r, j, L, c = '#e8b04a', s = .013) => L.forEach(p => r.add(j, tf(sphere(s, 1, 1, .6, null, 10, 8), ...p), c, 'metal'));
 export const spikes = (r, j, L, c, c2) => L.forEach(([a, b, d, w, f = .5]) => r.add(j, tube([a, b, d], [w, w * .85, .002], { flat: f, seg: 8, n: 9 }), c, 'hair', c2));
 
-export function aurele() {
+export function aureleBleu() {
   const r = human(), H = '#a5522c', H2 = '#6a2c16', N = '#31508c', N2 = '#1b2f5e', K = '#7a4a26', K2 = '#4a2a14';
   legs(r, '#6e4c30', '#7a4526', '#432414', .27, 1, .19); r.both('shin', loft([[-.07, .086], [-.115, .08]], { seg: 16, cap: false }), '#8a5630', 'cloth', '#5a3418'); r.both('foot', tf(box(.05, .04, .02), .075, .0, .02), '#e8b04a', 'metal');
   r.add('hips', loft([[-.06, .12, .1], [.02, .135, .105], [.12, .125, .1]]), '#6e4c30');
