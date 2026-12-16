@@ -260,7 +260,7 @@ export function fille() { // rouquine à béret : corsage bleu bouffant, corset 
   const H = '#b5482a', H2 = '#7a2a18', r = corps({ leg: .22, tor: .35, R: .255, sh: .15, pants: '#5a3a2a', boots: '#7a4a2a', boots2: '#3e2414', hi: .2, top: '#3f6a9a', top2: '#2a4a74' }); jupe(r, '#f3e8d2', '#d8c6a2', .2, .95, [.05, 11]); r.add('coat', loft([[-.19, .236, .232], [-.215, .248, .244]], { seg: 34, waveC: [.05, 11] }), '#3f6a9a', 'cloth');
   r.add('chest', loft([[-.04, .14, .125], [r.Y(.08), .15, .135], [r.Y(.19), .149, .125]], { seg: 26, cap: false }), '#8a5a30', 'cloth', '#5e3a1c'); for (let i = 0; i < 3; i++) for (const q of [-1, 1]) r.add('chest', tube([[q * .028, r.Y(.0 + i * .06), .139], [-q * .028, r.Y(.05 + i * .06), .141]], .005, { seg: 4 }), '#f2e2b8', 'cloth'); bord(r, 'chest', [[-.04, .14, .125], [r.Y(.08), .15, .135], [r.Y(.19), .149, .125]], .22, OR, 1.015, .006);
   r.add('chest', loft([[r.Y(.26), .13, .11], [r.Y(.3), .11, .09]], { a0: -.7, a1: .7, seg: 10 }), '#f3e8d2', 'cloth'); ceinture(r, '#6a3e22', OR, .09); r.add('hips', tf(box(.085, .095, .05), -.15, .02, .07, 0, -.5), '#8a5a30', 'cloth', '#5e3a1c'); r.add('hips', tf(box(.03, .03, .02), -.165, .03, .1, 0, -.5), OR, 'metal');
-  bras(r, '#3f6a9a', '#2a4a74', '#f6cfae', { bouffant: true, manchette: OR, mk: 'metal', gant: '#8a5a30' }); tete(r, r.R, { hair: H, hair2: H2, face: { iris1: '#1f6b4a', iris2: '#7fd08a', freckles: true, lashes: true }, meches: MECHES.slice(0, 7) });
+  bras(r, '#3f6a9a', '#2a4a74', '#f6cfae', { bouffant: true, manchette: OR, mk: 'metal', gant: '#8a5a30' }); tete(r, r.R, { hair: H, hair2: H2, face: { iris1: '#1f6b4a', iris2: '#7fd08a', freckles: true, lashes: true }, meches: MECHES.slice(3, 7) });
   r.add('head', tube([[.2, -.02, -.08], [.25, -.2, .0], [.2, -.4, .08], [.19, -.52, .1]], [.06, .065, .055, .03], { seg: 10 }), H, 'hair', H2); for (let i = 0; i < 4; i++) r.add('head', tf(ring(.058 - i * .005, .014, 12), .235 - i * .012, -.14 - i * .1, -.02 + i * .035, .2, 0, .25), H2, 'hair'); r.add('head', tf(ring(.04, .014, 12), .19, -.47, .095, .2), '#3f6a9a', 'cloth');
   C.beret(r, r.R, '#a84a32', '#6e2a1c', { x: -.08, tilt: .18 }); montre(r, 'handL', 0, -.1, .06, 1.5); r.add('handL', tf(box(.004, .03, .004), 0, -.1, .08, 0, 0, .6), '#c9302c', 'gloss'); return fin(r, { pose: { armL: [-.3, 0, -.1], foreL: [-1.0, 0, 0] } });
 }
@@ -412,4 +412,21 @@ export function acolyte() { // chat noir et blanc : casquette de gavroche, foula
   T.chat(r, r.R, { c: n, c2: n2, ear: n, iris: '#f0b428', taches: [[(x, y, z) => z > .1 && y < -.1 - .32 * x * x, w], [(x, y, z) => z > .2 && Math.abs(x) < .075 + .5 * Math.max(0, -y + .05) && y < .72, w]] }); C.casquette(r, r.R, '#7e5a34', '#553a1e');
   queue(r, [[0, 0, 0], [0, -.02, -.1], [.03, .08, -.2], [.08, .2, -.22], [.11, .3, -.17]], [.045, .05, .05, .045, .02], n, n2, w);
   return fin(r);
+}
+// ================================================================ Monsieur Eiffel : cheveux et barbe gris, redingote brune, gilet à chaîne de montre, ceinturon au compas, rouleau de plans
+export function eiffel() {
+  const b = '#4a3a2c', b2 = '#2e241a', G_ = '#8f8a84', G2 = '#5e5954', r = corps({ leg: .26, tor: .41, R: .25, sh: .162, fat: 1.06, pants: '#3a2e24', boots: '#7a4a28', boots2: '#4a2a14', hi: .2, top: '#4e4034', top2: '#342a20' });
+  r.both('shin', tf(ring(.09, .014, 16, 1.4), 0, -.05, 0), '#8a5632', 'cloth'); r.both('foot', tf(box(.04, .035, .02), .068, .03, .02), OR, 'metal');
+  r.add('chest', loft([[-.03, .135, .121], [.1, .148, .133], [.22, .15, .121], [.29, .126, .099]], { a0: -2.0, a1: 2.0, seg: 22 }), '#4e4034', 'cloth', '#342a20'); btn(r, 'chest', [[0, .03, .136], [0, .09, .138], [0, .15, .136], [0, .21, .128]], OR, .011);
+  r.add('chest', tube([[-.07, .1, .137], [-.02, .075, .142], [.03, .085, .142], [.075, .115, .136]], .004, { seg: 4 }), OR, 'metal');
+  r.add('chest', tf(plate([[-.025, 0], [.025, 0], [.012, -.12], [0, -.135], [-.012, -.12]], .01), 0, .29, .124), '#1c1a1e', 'cloth'); r.add('chest', tf(sphere(.026, 1.2, .9, .6), 0, .3, .126), '#1c1a1e', 'cloth');
+  for (const q of [-1, 1]) r.add('chest', tf(plate([[0, 0], [.06, .022], [.05, .09], [.005, .06]], .01), q * .03, .29, .105, .15, q * .45, 0), '#fbf7ee', 'cloth');
+  manteau(r, b, b2, { len: .3, a: .5 }); r.sym('chest', tf(plate([[0, 0], [.08, .04], [.105, .19], [.03, .24], [-.01, .11]], .015), .08, .09, .13, 0, .4, 0), b2, 'cloth');
+  ceinture(r, '#7a4a26', OR, .07); r.add('hips', tube([[.06, .03, .135], [.04, -.12, .15]], .006, { seg: 4 }), OR, 'metal'); r.add('hips', tube([[.06, .03, .135], [.085, -.12, .148]], .006, { seg: 4 }), OR, 'metal'); r.add('hips', tf(sphere(.016), .06, .035, .137), OR, 'metal'); r.add('hips', tf(box(.06, .1, .04), -.15, .0, .08, 0, -.5, 0), '#7a4a26', 'cloth', '#4a2a14');
+  bras(r, b, b2, '#f0c4a0', { manchette: '#fbf7ee' });
+  tete(r, .25, { hair: G_, hair2: G2, skin: '#f0c4a0', skin2: '#d8a27e', face: { iris1: '#4a3018', iris2: '#9a7040', brow: '#6a645e', wrinkles: true }, meches: MECHES.slice(3, 7) });
+  r.add('head', tf(sphere(.13, 1.25, .78, .5, p => { if (p.y > .15) p.y = .15 + (p.y - .15) * .25; return p; }, 24, 14), 0, -.185, .175), G_, 'hair', G2); for (const q of [-1, 1]) r.add('head', tf(sphere(.075, .8, 1.4, .7), q * .19, -.1, .1), G_, 'hair', G2);
+  for (const q of [-1, 1]) r.add('head', tube([[0, -.115, .245], [q * .055, -.12, .24], [q * .105, -.11, .21], [q * .14, -.085, .18]], .02, { seg: 8, flat: .55, up: [0, 1, 0] }), '#7a746e', 'hair', G2);
+  { const j = 'handL'; r.add(j, tf(loft([[-.17, .034], [.17, .034]], { seg: 12 }), 0, -.09, .05, 0, 0, PI / 2 - .25), '#f2e6c8', 'cloth', '#d0c098'); r.add(j, tf(ring(.035, .006, 12), .0, -.09, .05, 0, PI / 2, 0), '#a07848', 'cloth'); }
+  return fin(r, { pose: { armL: [-.25, 0, -.1], foreL: [-1.1, 0, .2] } });
 }

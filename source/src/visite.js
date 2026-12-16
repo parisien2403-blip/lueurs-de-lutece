@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade, toast, missionPop } from './ui.js'; import META from './meta.json'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
+import * as THREE from 'three'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import META from './meta.json'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -12,6 +12,55 @@ export function makeStory(game) {
   // ---------------------------------------------------------------- l'enquête
   const HUGO = 'Inspecteur Hugo';
   const mission = (t, d, lieu) => { if (G.mis) (G.journal ||= []).unshift({ ...G.mis, fait: 1 }); G.mis = { t, d, lieu }; missionPop(t); };
+  // les témoins de l'enquête : chacun ne parle de l'affaire qu'au bon moment, sinon il dit sa réplique habituelle
+  const hu = (t, face, m) => say(HUGO, t, { actor: A, mood: m, face, moi: 1 });
+  const ENQ = {
+    'Monsieur Eiffel': async (a, t, k) => {
+      const e = (x, m = 'smile') => say('Monsieur Eiffel', x, { actor: a, mood: m, face: k }), h = (x, m) => hu(x, k, m);
+      if (G.f.e1) return e(t);
+      F.face(a, A); await e('Inspecteur Hugo ! Merci d’être venu si vite. Gustave Eiffel. Et voici ma tour… Dans quelques jours, le monde entier viendra l’admirer.');
+      await h('Monsieur Eiffel. Votre agent m’a parlé de Monsieur Tesla. Que s’est-il passé ?');
+      await e('Nikola est mon ami. Il est venu à Paris pour l’Exposition, avec une invention dont il refusait de parler, même à moi. Il répétait : « Gustave, bientôt, Paris brillera comme jamais. »', 'sad');
+      await e('Il y a trois nuits, il devait me retrouver ici. Il n’est jamais venu. Et la police ne m’écoute pas : pour elle, un savant qui disparaît est un savant parti en voyage.', 'sad');
+      await h('Avait-il des habitudes ? Un endroit où il travaillait ?');
+      await e('Il travaillait en secret, quelque part dans Paris. Il ne m’a jamais dit où. Mais chaque matin, il achetait son pain chez le même boulanger : Père Miche, sur le parvis de Notre-Dame.');
+      await h('Alors c’est là que commence notre enquête.', 'smile');
+      await e('Faites vite, Inspecteur. Je n’aime pas les silences de Nikola.', 'sad');
+      G.f.e1 = 1; mission('Interroger le boulanger', 'Chaque matin, Tesla achetait son pain chez Père Miche, le boulanger du parvis de Notre-Dame. Lui saura peut-être où il allait ensuite.', 'parvis');
+    },
+    'Père Miche': async (a, t, k) => {
+      const p = (x, m = 'smile') => say('Père Miche', x, { actor: a, mood: m, face: k }), h = (x, m) => hu(x, k, m);
+      if (!G.f.e1 || G.f.e2) return p(t);
+      await p('Bonsoir, Inspecteur ! Une baguette ? Elle sort du four !');
+      await h('Je cherche un monsieur à moustache, très élégant. On dit qu’il venait ici chaque matin.');
+      await p('Le savant aux éclairs ! Deux baguettes chaque matin, jamais une de plus. Et il me payait avec des pièces… toutes chaudes ! Je n’ai jamais compris pourquoi.');
+      await h('Des pièces chaudes ? Curieux… Et où allait-il, ensuite ?');
+      await p('Ça, je ne sais pas. Mais Marguerite, la fermière de la rue Lepic, lui livrait son lait. Elle sait sûrement où il habite. Vous la trouverez à Montmartre.');
+      await h('Merci, Père Miche. Gardez-moi une baguette pour la route.', 'smile');
+      G.f.e2 = 1; mission('Retrouver la fermière', 'Marguerite, la fermière, livrait le lait de Tesla. On la trouve rue Lepic, à Montmartre : métro jusqu’à Abbesses, ou à pied par l’avenue de l’Opéra et le Moulin Rouge.', 'lepic');
+    },
+    'Marguerite': async (a, t, k) => {
+      const m_ = (x, m = 'smile') => say('Marguerite', x, { actor: a, mood: m, face: k }), h = (x, m) => hu(x, k, m);
+      if (!G.f.e2 || G.f.e3) return m_(t);
+      await m_('Meuh… Pardon, c’est l’habitude ! Vous cherchez quelqu’un, monsieur l’inspecteur ?');
+      await h('Le savant à qui vous livriez du lait. Où habite-t-il ?');
+      await m_('Tout en haut de la Butte, chez l’horloger, place du Moulin. Il louait la petite pièce du fond. Mais depuis trois jours, ma bouteille reste devant la porte. Personne ne la prend.', 'sad');
+      await m_('Et l’autre nuit, j’ai vu une drôle de lumière bleue, là-haut. Comme un éclair… mais sans orage.', 'sad');
+      await h('Un éclair sans orage… Merci, Marguerite. Allons voir cet horloger.');
+      G.f.e3 = 1; mission('Trouver l’atelier de Tesla', 'Tesla louait une pièce chez l’horloger, en haut de la Butte Montmartre, place du Moulin. Entrer dans l’horlogerie.', 'butte');
+    },
+    'Maître Tocante': async (a, t, k) => {
+      const o = (x, m = 'smile') => say('Maître Tocante', x, { actor: a, mood: m, face: k }), h = (x, m) => hu(x, k, m);
+      if (!G.f.e3 || G.f.e4) return o(t);
+      await o('Tic, tac… Ah, un client ! Toutes mes pendules sont en retard, je vous préviens.');
+      await h('Inspecteur Hugo. Je cherche Monsieur Tesla. On m’a dit qu’il louait une pièce chez vous.');
+      await o('Le pauvre homme… Oui, l’arrière-boutique. Il y bricolait jour et nuit, avec des étincelles plein les doigts. Et puis, il y a trois nuits : un grand éclair bleu, un bruit de verre cassé… et plus rien.', 'sad');
+      await o('La porte est fermée à clé depuis. Et la clé, il l’avait sur lui.', 'sad');
+      await h('Une porte close, un éclair sans orage et des pièces toutes chaudes… Cette affaire devient passionnante.', 'smile');
+      G.f.e4 = 1; G.chap = 2; mission('Ouvrir l’arrière-boutique', 'La porte de l’atelier de Tesla, au fond de l’horlogerie, est fermée à clé depuis trois nuits. Il va falloir trouver un moyen de l’ouvrir…', 'butte');
+      F.lock++; try { await sleep(1400); await chapitre(1, 'À suivre : L’atelier de Montmartre', '', `Fin du chapitre ${romain(1)}`); } finally { F.lock--; }
+    },
+  };
   // Chapitre 1 : l'Agent Gavroche accueille Hugo sur le quai, lui confie le plan de Paris et la première mission
   async function chap1() {
     const g = F.npcs['m_Agent Gavroche']; if (!g) return; F.lock++; G.f.c1 = 1;
@@ -101,7 +150,7 @@ export function makeStory(game) {
   const fond = (x0, yE, to, txt, w = 1.9, z = 0) => sortie((x, y) => y > yE && Math.abs(x - x0) < w, to, z ? null : [x0, yE - 5, x0, yE + 1.6]);
   const G_ = [-8.2, -1], D_ = [8.2, -1], BAS = x => [x, 'b'];
   const nuit = motes([.7, .7, 1], 2), soir = leavesFx(motes([1, .6, .35], 1.5));
-  const dit = (nom, kind, x, y, t, o = {}) => { const a = F.npc('m_' + nom, kind, x, y, { ry: o.vers ? Math.atan2(o.vers[0] - x, -(o.vers[1] - y)) : Math.atan2(-x, y + 4), solid: o.assis ? .3 : .38, talk: a => say(nom, t, { actor: a, mood: 'smile', face: kind }) }); a.arm = false; a.sit = o.assis === 1 ? true : o.assis || false; if (o.r) F.things[F.things.length - 1].r = o.r; return a; };
+  const dit = (nom, kind, x, y, t, o = {}) => { const a = F.npc('m_' + nom, kind, x, y, { ry: o.vers ? Math.atan2(o.vers[0] - x, -(o.vers[1] - y)) : Math.atan2(-x, y + 4), solid: o.assis ? .3 : .38, talk: a => ENQ[nom] ? ENQ[nom](a, t, kind) : say(nom, t, { actor: a, mood: 'smile', face: kind }) }); a.arm = false; a.sit = o.assis === 1 ? true : o.assis || false; if (o.r) F.things[F.things.length - 1].r = o.r; return a; };
   // les habitants : [lieu] -> [nom, modèle, x, y, réplique]
   const GENS = {
     quais: [['Agent Gavroche', 'acolyte', 1.7, 3.5, 'La tour de Monsieur Eiffel, c’est au Champ-de-Mars. Le plus court : le métro de la rue de Rivoli. Et si vous doutez du chemin, votre plan est dans la sacoche !', { fixe: 1, vers: [3.6, 1.2] }]],
@@ -119,7 +168,7 @@ export function makeStory(game) {
     atelier: [['Maître Tocante', 'horloger', .6, 1, 'Quarante-deux pendules, aucune à l’heure. C’est tout un art.']],
     sacre: [['Vieux Mérinos', 'ermite', 4.6, -1.6, 'Je suis monté ici pour le silence. Et pour la vue, aussi.']],
     arc: [['Brigadier Rex', 'agent', -4.2, -1.2, 'Douze avenues, une seule place. Regarde bien avant de traverser.']],
-    champ: [['Professeur Hulotte', 'astronome', 3.2, -3, 'D’ici, la tour pointe droit sur l’étoile Polaire. J’ai vérifié trois fois.']],
+    champ: [['Monsieur Eiffel', 'eiffel', -2.4, -1.2, 'Avez-vous du nouveau, Inspecteur ? Votre carnet d’enquête vous rappellera où chercher.', { fixe: 1, vers: [0, -5] }], ['Professeur Hulotte', 'astronome', 3.2, -3, 'D’ici, la tour pointe droit sur l’étoile Polaire. J’ai vérifié trois fois.']],
     nef: [['Père Anselme', 'cure', 1.3, 9.6, 'Entre, mon enfant. Les vitraux sont plus beaux quand on prend son temps.', { fixe: 1 }]],
     parvis: [['Agent Filou', 'agent', 2.4, -3.2, 'Je garde le ballon. Personne ne s’envole sans dire bonjour.']],
   };

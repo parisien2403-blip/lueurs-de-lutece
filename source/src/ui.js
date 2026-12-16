@@ -5,10 +5,10 @@ export const ui = { stage: null, waiting: null, root: null };
 const root = () => $('#ui');
 let adv = null; export const advance = () => { if (adv) { adv(); return true; } return false; };
 // portraits des personnages, façon face-à-face : le héros à gauche, son interlocuteur à droite, tournés l'un vers l'autre
-const FACE = { boulanger: 'boulanger', facteur: 'facteur', laitiere: 'fermiere', menestrel: 'musicien', gardien: 'brocanteur', horloger: 'horloger', ermite: 'belier', fille: 'villageoise', garcon: 'jeune', astronome: 'astronome', herboriste: 'herboriste', detective: 'archiviste', mamie: 'antiquaire', acolyte: 'adjoint', cure: 'cure', agent: 'policier' };
+const FACE = { eiffel: 'eiffel', tesla: 'tesla', baron: 'baron', boulanger: 'boulanger', facteur: 'facteur', laitiere: 'fermiere', menestrel: 'musicien', gardien: 'brocanteur', horloger: 'horloger', ermite: 'belier', fille: 'villageoise', garcon: 'jeune', astronome: 'astronome', herboriste: 'herboriste', detective: 'archiviste', mamie: 'antiquaire', acolyte: 'adjoint', cure: 'cure', agent: 'policier' };
 // taille de chacun par rapport à l'inspecteur (1) : les petits animaux restent petits
-const TAILLE = { adjoint: .74, herboriste: .78, facteur: .76, brocanteur: .84, astronome: .9, jeune: .9, villageoise: .95, antiquaire: .9, musicien: .93, horloger: .96, boulanger: .97, policier: .95, cure: .98, fermiere: 1, archiviste: 1.02, belier: 1.04 };
-const DROITE = new Set(['archiviste', 'astronome', 'boulanger', 'brocanteur', 'facteur', 'horloger', 'villageoise', 'cure']); // ceux qui regardent vers la droite sur leur image : on les retourne
+const TAILLE = { eiffel: 1.03, tesla: 1, baron: 1.02, adjoint: .74, herboriste: .78, facteur: .76, brocanteur: .84, astronome: .9, jeune: .9, villageoise: .95, antiquaire: .9, musicien: .93, horloger: .96, boulanger: .97, policier: .95, cure: .98, fermiere: 1, archiviste: 1.02, belier: 1.04 };
+const DROITE = new Set(['eiffel', 'tesla', 'archiviste', 'astronome', 'boulanger', 'brocanteur', 'facteur', 'horloger', 'villageoise', 'cure']); // ceux qui regardent vers la droite sur leur image : on les retourne
 export async function say(who, text, o = {}) {
   const pf = !o.narr && o.face ? FACE[o.face] : null, lay = !o.narr && o.face ? el(`<div class="layton${o.moi ? ' moi' : ''}"><div class="lrang"><img class="g${o.moi ? '' : ' muet'}" src="p/inspecteur.webp" alt="">${pf ? `<img class="d${DROITE.has(pf) ? ' f' : ''}${o.moi ? ' muet' : ''}" style="--k:${TAILLE[pf] || 1}" src="p/${pf}.webp" alt="">` : ''}</div></div>`, root()) : null; if (lay) lay.addEventListener('pointerdown', e => { e.stopPropagation(); advance(); });
   const b = el(`<div class="win bulle ${o.narr ? 'narr' : ''}${lay ? ' lay' : ''}"><div class="nom"></div><p></p><i class="queue"></i><b class="suite"></b></div>`, lay || root()), p = b.querySelector('p'), nm = b.querySelector('.nom'); if (who) nm.textContent = who; else nm.remove();
@@ -30,9 +30,10 @@ export const bar = (v, m, c) => `<i class="bar ${c}"><i style="width:${Math.max(
 
 const ROMAIN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 // carte de chapitre, sur fond noir : « Chapitre I » puis le titre, entre deux ornements
-export async function chapitre(n, titre, sous = '') {
-  const c = el(`<div class="chap"><div><p class="chnum">Chapitre ${ROMAIN[n] || n}</p><i class="orn"></i><h2>${titre}</h2>${sous ? `<p class="sous">${sous}</p>` : ''}</div></div>`, document.body), d = window.__fast ? 30 : 1;
+export async function chapitre(n, titre, sous = '', haut) {
+  const c = el(`<div class="chap"><div><p class="chnum">${haut || 'Chapitre ' + (ROMAIN[n] || n)}</p><i class="orn"></i><h2>${titre}</h2>${sous ? `<p class="sous">${sous}</p>` : ''}</div></div>`, document.body), d = window.__fast ? 30 : 1;
   sfx('trans'); await sleep(60); c.classList.add('on'); await sleep(3800 * d); c.classList.remove('on'); await sleep(1300 * d); c.remove();
 }
 // annonce d'une nouvelle mission (elle est aussi notée dans la sacoche)
+export const romain = n => ROMAIN[n] || n;
 export function missionPop(t) { const m = el(`<div class="mpop"><small>Nouvelle mission</small><b></b></div>`, document.body); m.querySelector('b').textContent = t; sfx('heal'); setTimeout(() => m.classList.add('out'), window.__fast ? 300 : 3600); setTimeout(() => m.remove(), window.__fast ? 600 : 4300); }
