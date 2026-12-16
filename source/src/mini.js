@@ -1,12 +1,19 @@
 // Les mini-jeux de l'enquête, façon carnet d'énigmes : une page de parchemin bordée de laiton, un ruban « Énigme »,
 // un tampon « Résolu ! » à la fin. Chacun renvoie true (réussi) ou false (abandonné).
-import { $, el, sleep } from './ui.js'; import { sfx } from './audio.js';
+import { $, el, sleep } from './ui.js'; import { sfx } from './audio.js'; import { G } from './data.js';
+const LIEU = { louvre: 'Le Louvre', boutique: 'Antiquités de la Comtesse', labo: 'La chambre de Tesla', nef: 'Notre-Dame', pigalle: 'Le Moulin Rouge', cata: 'Les Catacombes', repaire: 'L’usine à gaz', tour: 'La tour Eiffel' };
 
 const BRUIT = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E\")";
 const COIN = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M4 56V24C4 12 12 4 24 4h32" fill="none" stroke="#9a6a24" stroke-width="2.4"/><path d="M10 56V28c0-10 8-18 18-18h28" fill="none" stroke="#c9963e" stroke-width="1.2"/><circle cx="12" cy="12" r="5" fill="#d6a24a" stroke="#7a4a18" stroke-width="1.5"/><path d="M20 12c6-6 12 4 18-2M12 20c-6 6 4 12-2 18" fill="none" stroke="#9a6a24" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const CSS = `
 .pz{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:10px;background:radial-gradient(ellipse at 50% 45%,rgba(20,10,30,.45),rgba(4,2,10,.86));backdrop-filter:blur(2px);pointer-events:auto!important;animation:pzF .25s ease}
 @keyframes pzF{from{opacity:0}}@keyframes pzC{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.pz::before{content:'';position:absolute;inset:-30px;background:var(--fond,none) center/cover;filter:blur(6px) brightness(.42) saturate(1.15);z-index:-1}
+.pz-cp{position:relative;margin:-8px -6px 0;height:clamp(80px,min(20vh,38vw),240px);background:#fff center/cover;border:7px solid #fbf6ea;outline:1px solid #c9b48a;box-shadow:0 4px 10px rgba(60,30,10,.35);transform:rotate(-1.2deg);filter:sepia(.12) contrast(1.04)}
+.pz-cp span{position:absolute;left:8px;top:8px;max-width:calc(100% - 130px);padding:2px 8px;font:700 calc(clamp(10px,2.6vw,13px)*var(--tx,1))/1.25 'Alegreya Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fbf2dc;text-shadow:0 1px 3px #000;background:linear-gradient(90deg,rgba(20,10,4,.65),rgba(20,10,4,.2) 85%,transparent)}
+.pz-cp i{position:absolute;right:60px;top:10px;width:46px;height:56px;display:grid;place-items:center;text-align:center;font:700 8px/1.1 'Alegreya Sans',sans-serif;font-style:normal;letter-spacing:.08em;color:#8a1e24;background:#f6ead0;border:2px dotted #fbf6ea;outline:1.5px solid #c99a48;outline-offset:-5px;transform:rotate(4deg);box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.pz-cp i b{display:block;font:700 15px Almendra,Georgia,serif;color:#2c4c94}
+.pz-cp + .pz-h{margin-top:-14px}
 .pz-c{position:relative;width:min(640px,100%);max-height:calc(100dvh - 20px);overflow:auto;padding:26px clamp(16px,4vw,30px) 22px;border-radius:6px;color:#3a2410;
   background:${BRUIT},radial-gradient(ellipse at 18% 12%,rgba(255,250,232,.9),transparent 55%),radial-gradient(ellipse at 85% 90%,rgba(160,110,50,.28),transparent 60%),linear-gradient(170deg,#f8ecd0,#ecd7a8 60%,#e2c68c);
   box-shadow:inset 0 0 0 2px #a8782e,inset 0 0 0 7px rgba(248,236,208,.0),inset 0 0 0 8px #c99a48,inset 0 0 60px rgba(120,70,20,.35),0 0 0 3px #3a2410,0 0 0 6px #b8893c,0 0 0 8px #3a2410,0 24px 60px rgba(0,0,0,.7);animation:pzC .35s cubic-bezier(.2,.8,.2,1)}
@@ -38,32 +45,33 @@ const CSS = `
 .pz-op{position:relative;display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 16px 10px 10px;text-align:left;font:600 calc(18px*var(--tx,1))/1.2 'Alegreya Sans',sans-serif;color:#2e1a08;border-radius:8px;background:linear-gradient(180deg,#fffaf0,#f1e2c0);border:1.5px solid #a8782e;box-shadow:0 3px 0 #b8925a,0 5px 10px rgba(80,40,10,.25);transition:transform .12s}
 .pz-op i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font:700 21px Almendra,Georgia,serif;font-style:normal;color:#fbe6b5;background:radial-gradient(circle at 35% 30%,#4a5aa8,#1d2a6a);border:2px solid #c99a48;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .pz-op:active{transform:translateY(2px)}
+.pz-op.vi{min-height:84px;padding-left:12px}.pz-op em{flex:none;width:64px;height:64px;border-radius:50%;background:#2a1a30 50% 12%/150% auto no-repeat;border:3px solid #c99a48;box-shadow:0 2px 6px rgba(0,0,0,.4)}.pz-op.vi i{position:absolute;left:58px;top:6px;width:26px;height:26px;font-size:14px}
 .pz-op.faux{opacity:.55;filter:grayscale(.6);padding-right:46px}.pz-op.faux::after{content:'';position:absolute;right:14px;top:50%;width:26px;height:26px;margin-top:-13px;background:linear-gradient(45deg,transparent 42%,#b0182a 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#b0182a 42% 58%,transparent 58%)}
 .pz-op.bon{background:linear-gradient(180deg,#f4ffe8,#d8efc0);border-color:#4a8a3a}.pz-op.bon i{background:radial-gradient(circle at 35% 30%,#6ac25a,#2a6a22)}
 /* lettre déchirée */
-.pz-le{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;border-radius:6px;aspect-ratio:600/420;background:radial-gradient(ellipse at 50% 40%,#6a4224,#3e2412);box-shadow:inset 0 0 30px rgba(0,0,0,.6),inset 0 0 0 3px #2a160a}
+.pz-le{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;border-radius:6px;aspect-ratio:600/420;background:linear-gradient(rgba(40,20,8,.45),rgba(30,14,4,.6)),url(i/pzf_labo.webp) 62% 75%/240% auto;box-shadow:inset 0 0 30px rgba(0,0,0,.6),inset 0 0 0 3px #2a160a}
 .pz-mo{padding:0;border:0;background-size:300% 200%;box-shadow:0 4px 8px rgba(0,0,0,.55);transition:transform .15s,filter .15s}
 .pz-mo.sel{transform:translateY(-6px) scale(1.06) rotate(0deg)!important;filter:drop-shadow(0 0 10px #ffd27a) brightness(1.06);z-index:2}
 /* rosace */
-.pz-ro{display:grid;justify-items:center;gap:12px}.pz-ro svg{width:min(330px,74vw);filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.pz-ro{display:grid;justify-items:center;gap:12px;padding:16px 8px 12px;border-radius:6px;background:linear-gradient(rgba(10,6,20,.35),rgba(10,6,20,.55)),url(i/pzf_nef.webp) 55% 25%/170% auto;box-shadow:inset 0 0 30px rgba(0,0,0,.6),inset 0 0 0 3px #2a160a}.pz-ro .pz-pr i{border-color:#e8d4a8}.pz-ro svg{width:min(330px,74vw);filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
 .pz-ro path.v{cursor:pointer;transition:filter .2s}.pz-ro path.v.lu{filter:brightness(1.7) saturate(1.3) drop-shadow(0 0 8px #fff6c0)}
 .pz-pr{display:flex;gap:10px;justify-content:center;min-height:28px}.pz-pr i{width:24px;height:24px;border-radius:50%;background:#d8c4a0;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);border:2px solid #8a5a28}.pz-pr i.on{box-shadow:0 0 12px var(--c);background:radial-gradient(circle at 35% 30%,#fff,var(--c) 55%)}
 /* moulin */
-.pz-mu{display:grid;justify-items:center;gap:12px}.pz-mu svg{width:min(320px,72vw);border-radius:10px;box-shadow:inset 0 0 0 2px #3a2410,0 6px 14px rgba(0,0,0,.4)}
+.pz-mu{display:grid;justify-items:center;gap:12px}.pz-mu svg{width:min(320px,72vw,33vh);border-radius:10px;box-shadow:inset 0 0 0 2px #3a2410,0 6px 14px rgba(0,0,0,.4)}
 .pz-cl{display:flex;gap:14px}.pz-cl svg{width:46px;height:24px;box-shadow:none;border-radius:0;opacity:.45;filter:grayscale(1) brightness(.55)}.pz-cl svg.on{opacity:1;filter:drop-shadow(0 0 6px #ffd27a)}
 /* lanternes */
-.pz-la{display:flex;justify-content:center;gap:clamp(10px,4vw,30px);padding:20px 12px 16px;border-radius:6px;background:repeating-linear-gradient(0deg,transparent 0 34px,rgba(0,0,0,.35) 34px 36px),repeating-linear-gradient(90deg,transparent 0 70px,rgba(0,0,0,.3) 70px 72px),linear-gradient(180deg,#4a4650,#2c2a32);box-shadow:inset 0 0 30px rgba(0,0,0,.7),inset 0 0 0 3px #1a181e}
+.pz-la{display:flex;justify-content:center;gap:clamp(10px,4vw,30px);padding:20px 12px 16px;border-radius:6px;background:linear-gradient(rgba(6,12,14,.35),rgba(6,12,14,.6)),url(i/pzf_cata.webp) 50% 40%/150% auto;box-shadow:inset 0 0 30px rgba(0,0,0,.7),inset 0 0 0 3px #1a181e}
 .pz-lt{padding:0;border:0;background:none;width:clamp(76px,20vw,104px)}.pz-lt svg{width:100%;overflow:visible;transition:filter .3s}.pz-lt.on svg{filter:drop-shadow(0 0 18px #ffb84a) drop-shadow(0 0 40px rgba(255,170,60,.6))}
 .pz-lt .ve{transition:fill .3s}.pz-lt .fl{transition:opacity .3s;opacity:0}.pz-lt.on .fl{opacity:1}
 /* vannes */
 .pz-ar{margin:0 auto 14px;width:fit-content;max-width:100%;padding:10px 18px;border-radius:4px;font:700 calc(20px*var(--tx,1)) 'Alegreya Sans',sans-serif;letter-spacing:.06em;color:#f2efe6;text-shadow:0 0 1px #fff;background:radial-gradient(ellipse at 30% 30%,#3e4a44,#232a26);border:6px solid #7a5230;box-shadow:inset 0 0 14px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.4)}
-.pz-va{position:relative;display:flex;justify-content:space-around;gap:10px;padding:22px 10px 14px;border-radius:6px;background:linear-gradient(180deg,#5a4a3e,#3a2e26);box-shadow:inset 0 0 24px rgba(0,0,0,.6)}
+.pz-va{position:relative;display:flex;justify-content:space-around;gap:10px;padding:22px 10px 14px;border-radius:6px;background:linear-gradient(rgba(10,14,8,.3),rgba(10,10,6,.55)),url(i/pzf_repaire.webp) 50% 55%/150% auto;box-shadow:inset 0 0 24px rgba(0,0,0,.6)}
 .pz-va::before{content:'';position:absolute;left:0;right:0;top:calc(22px + clamp(40px,11vw,55px) - 10px);height:20px;background:linear-gradient(180deg,#e0915a,#b4602e 45%,#6e3416);box-shadow:0 3px 6px rgba(0,0,0,.5)}
 .pz-vb{position:relative;display:grid;justify-items:center;gap:10px;padding:0;border:0;background:none}
 .pz-vb svg{width:clamp(80px,22vw,110px);transition:transform .35s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .pz-vb b{display:grid;place-items:center;width:54px;height:40px;border-radius:6px;font:700 24px Almendra,Georgia,serif;color:#3a1e08;background:linear-gradient(180deg,#ffe8a8,#c99a48);border:2px solid #4a2a0c;box-shadow:inset 0 2px 3px rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.5)}
 /* circuit */
-.pz-ci{position:relative;display:flex;justify-content:space-between;align-items:stretch;min-height:250px;padding:16px;border-radius:8px;background:radial-gradient(circle at 12px 12px,#e8c27a 3px,transparent 4px) 0 0/calc(100% - 24px) calc(100% - 24px),linear-gradient(160deg,#c9984a,#8a5a22 60%,#6a4014);box-shadow:inset 0 0 0 3px #4a2a0c,inset 0 0 30px rgba(60,30,0,.6)}
+.pz-ci{position:relative;display:flex;justify-content:space-between;align-items:stretch;min-height:250px;padding:16px;border-radius:8px;background:radial-gradient(circle at 12px 12px,#e8c27a 3px,transparent 4px) 0 0/calc(100% - 24px) calc(100% - 24px),linear-gradient(160deg,rgba(201,152,74,.72),rgba(138,90,34,.78) 60%,rgba(106,64,20,.85)),url(i/pzf_tour.webp) 50% 60%/140% auto;box-shadow:inset 0 0 0 3px #4a2a0c,inset 0 0 30px rgba(60,30,0,.6)}
 .pz-ci .g,.pz-ci .d{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
 .pz-fi{display:flex;align-items:center;gap:10px;min-width:118px;min-height:52px;padding:0 14px 0 6px;border-radius:26px;font:700 calc(17px*var(--tx,1)) 'Alegreya Sans',sans-serif;color:#fff;text-shadow:0 1px 2px #000;background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 50%),var(--c);border:2px solid #2a1606;box-shadow:0 3px 6px rgba(0,0,0,.5)}
 .pz-fi::before{content:'';width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d0,#c99a48 60%,#6a4014);border:2px solid #2a1606}
@@ -73,10 +81,10 @@ const CSS = `
 `;
 const style = () => { if (!document.getElementById('pz-css')) el(`<style id="pz-css">${CSS}</style>`, document.head); };
 let numero = 0;
-const panneau = (titre, aide, o = {}) => { style(); numero++;
+const panneau = (titre, aide, o = {}) => { style(); numero++; if (o.lieu === undefined) o.lieu = LIEU[G.scene] ? G.scene : null;
   const w = el(`<div class="jeu pz"><div class="pz-c">${['a', 'b', 'c', 'd'].map(k => `<span class="pz-k ${k}">${COIN}</span>`).join('')}<button class="pz-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <header class="pz-h"><div class="pz-r"><b>?</b>${o.ruban || 'Énigme'}</div><h3 class="pz-t"></h3><div class="pz-o"></div></header><p class="pz-q"></p><div class="pz-z"></div><p class="pz-m"></p><div class="pz-st">Résolu&nbsp;!<small>BRAVO</small></div></div></div>`, $('#ui'));
-  w.querySelector('.pz-t').textContent = titre; w.querySelector('.pz-q').textContent = aide; w.querySelector('.pz-q').classList.toggle('cit', /^[«"“]/.test(aide)); w.addEventListener('pointerdown', e => e.stopPropagation());
+    ${o.lieu ? `<div class="pz-cp" style="background-image:url(i/pz_${o.lieu}.webp)"><span>Paris — ${LIEU[o.lieu]}</span><i>LUTÈCE<b>1889</b>10 c</i></div>` : ''}<header class="pz-h"><div class="pz-r"><b>?</b>${o.ruban || 'Énigme'}</div><h3 class="pz-t"></h3><div class="pz-o"></div></header><p class="pz-q"></p><div class="pz-z"></div><p class="pz-m"></p><div class="pz-st">Résolu&nbsp;!<small>BRAVO</small></div></div></div>`, $('#ui'));
+  if (o.lieu) w.style.setProperty('--fond', `url(i/pzf_${o.lieu}.webp)`); w.querySelector('.pz-t').textContent = titre; w.querySelector('.pz-q').textContent = aide; w.querySelector('.pz-q').classList.toggle('cit', /^[«"“]/.test(aide)); w.addEventListener('pointerdown', e => e.stopPropagation());
   const m = w.querySelector('.pz-m');
   return { w, z: w.querySelector('.pz-z'), msg: (t, ide) => { m.textContent = t; m.classList.toggle('ide', !!ide); if (!ide && t) { w.classList.remove('non'); void w.offsetWidth; w.classList.add('non'); } },
     fin: new Promise(r => { w.querySelector('.pz-x').onclick = () => { sfx('no'); w.remove(); r(false); }; w._ok = () => r(true); }) }; };
@@ -99,9 +107,10 @@ export function lettre(lignes, auto) {
   rend(); if (auto) setTimeout(() => gagne(P, 'La lettre est reconstituée !'), 50); return P.fin;
 }
 // 2. une énigme à choix : on recommence jusqu'à la bonne réponse, avec un indice après une erreur
+const VISAGE = [['Père Miche', 'boulanger'], ['Maître Tocante', 'horloger'], ['Inspecteur Truffe', 'archiviste'], ['Marguerite', 'fermiere'], ['Boulon', 'forgeron'], ['Baron', 'baron']];
 export function enigme(titre, question, choix, bon, indice, auto) {
   const P = panneau(titre, question), g = el('<div class="pz-ch"></div>', P.z);
-  choix.forEach((t, i) => { const b = el(`<button class="pz-op"><i>${'ABCDEF'[i]}</i><span></span></button>`, g); b.querySelector('span').textContent = t;
+  choix.forEach((t, i) => { const v = VISAGE.find(([n]) => t.includes(n)), b = el(`<button class="pz-op${v ? ' vi' : ''}">${v ? `<em style="background-image:url(p/${v[1]}.webp)"></em>` : ''}<i>${'ABCDEF'[i]}</i><span></span></button>`, g); b.querySelector('span').textContent = t;
     b.onclick = () => { if (i === bon) { b.classList.add('bon'); g.style.pointerEvents = 'none'; gagne(P, 'Bonne réponse !'); } else { sfx('no'); b.disabled = true; b.classList.add('faux'); P.msg(indice.replace(/^Indice\s*:\s*/, ''), true); P.w.classList.remove('non'); void P.w.offsetWidth; P.w.classList.add('non'); } }; });
   if (auto) setTimeout(() => g.children[bon].click(), 50); return P.fin;
 }
@@ -125,9 +134,7 @@ const CLE = '<svg viewBox="0 0 46 24"><circle cx="9" cy="12" r="7" fill="none" s
 export function moulin(auto) {
   const P = panneau('Les ailes du Moulin Rouge', 'Le morceau de clé est accroché à l’aile dorée. Touche « Attraper » quand elle passe tout en haut, sous la flèche. Trois fois !');
   const aile = (rot, or) => `<g transform="rotate(${rot})"><path d="M-3 -8 L-3 -86 L3 -86 L3 -8Z" fill="#5a2a14"/><rect x="-18" y="-86" width="15" height="68" fill="${or ? '#f2c24a' : '#f1e4cc'}" stroke="#5a1410" stroke-width="2.5"/>${[-74, -60, -46, -32].map(y => `<path d="M-18 ${y}h15" stroke="#8a3a20" stroke-width="1.4"/>`).join('')}<path d="M-10.5 -86v68" stroke="#8a3a20" stroke-width="1.2"/>${or ? '<g transform="translate(-10.5 -52) rotate(90)"><circle r="4" fill="none" stroke="#7a3a10" stroke-width="2"/><path d="M4 0h10M10 0v4" stroke="#7a3a10" stroke-width="2"/></g>' : ''}</g>`;
-  const s = el(`<div class="pz-mu"><svg viewBox="-100 -100 200 200"><defs><linearGradient id="nu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1438"/><stop offset="1" stop-color="#5a2a4a"/></linearGradient></defs><rect x="-100" y="-100" width="200" height="200" fill="url(#nu)"/>${[[-70, -80], [60, -70], [-40, -55], [78, -30], [-82, -20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff6d8"/>`).join('')}
-    <path d="M-34 100 L-26 20 L26 20 L34 100Z" fill="#b0222c" stroke="#4a0a10" stroke-width="2"/><path d="M-30 20 L0 -4 L30 20Z" fill="#7a1a20" stroke="#4a0a10" stroke-width="2"/><rect x="-9" y="62" width="18" height="38" rx="9" fill="#2a0a0e"/><rect x="-20" y="32" width="12" height="14" fill="#ffd27a"/><rect x="8" y="32" width="12" height="14" fill="#ffd27a"/><text y="56" text-anchor="middle" font-family="Almendra,Georgia,serif" font-weight="700" font-size="9" fill="#ffd27a">MOULIN ROUGE</text>
-    <g class="ai">${aile(0, true)}${aile(90)}${aile(180)}${aile(270)}</g><circle r="8" fill="#d8a248" stroke="#5a1410" stroke-width="2.5"/><path d="M0 -98 L-9 -110 L9 -110Z" fill="#7aff9a" transform="translate(0 6)"/></svg><div class="pz-cl">${CLE}${CLE}${CLE}</div><button class="pz-b">Attraper</button></div>`, P.z);
+  const s = el(`<div class="pz-mu"><svg viewBox="-100 -100 200 200"><image href="i/pz_moulin.webp" x="-100" y="-100" width="200" height="200"/><g transform="translate(0 -27.3) scale(.8)"><g class="ai">${aile(0, true)}${aile(90)}${aile(180)}${aile(270)}</g><circle r="8" fill="#d8a248" stroke="#5a1410" stroke-width="2.5"/></g><path d="M0 -91 L-7 -100 L7 -100Z" fill="#7aff9a" stroke="#1a4a24" stroke-width="1"/></svg><div class="pz-cl">${CLE}${CLE}${CLE}</div><button class="pz-b">Attraper</button></div>`, P.z);
   const ai = s.querySelector('.ai'), cl = [...s.querySelectorAll('.pz-cl svg')]; let a = 0, ok = 0, run = true, last = performance.now(), v = 150;
   const tick = t => { if (!run) return; a = (a + (t - last) / 1000 * v) % 360; last = t; ai.setAttribute('transform', `rotate(${a})`); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   s.querySelector('button').onclick = () => { const d = Math.min(a, 360 - a); if (d < 22 || auto) { cl[ok].classList.add('on'); ok++; v += 40; sfx('ok'); P.msg(''); if (ok === 3) { run = false; gagne(P, 'Le morceau de clé tombe dans ta main !'); } } else { sfx('no'); P.msg('Trop tôt ou trop tard ! Attends que l’aile dorée soit tout en haut.'); } };
