@@ -133,15 +133,24 @@ export function makeStory(game) {
   const indice = async k => {
     if (k === 'verre') { await seul('Des éclats de verre… et ils sont encore tièdes. Le grand éclair bleu, c’était ici.'); G.f.l1 = 1; }
     if (k === 'gant') { await seul('Un gant noir, plein de suie de gaz. Et sur le bouton, une lettre dorée : un « B ».'); donne('gant', 'Gant noir taché de suie'); G.f.l2 = 1; }
-    if (k === 'lettre') { await seul('Des morceaux de papier, à moitié brûlés dans le poêle. On dirait une lettre déchirée…'); if (!(await lettre(LETTRE, auto()))) return; await seul('« Là où dorment les os »… les catacombes ! Et la clé est coupée en trois : la verrière, la rosace et les ailes.', 'smile'); donne('lettre', 'Lettre de Tesla'); G.f.l3 = 1; }
+    if (k === 'lettre') { await seul('Des morceaux de papier, à moitié brûlés dans le poêle. On dirait une lettre déchirée…'); if (!(await lettre(LETTRE, auto()))) return; await seul('« Là où dorment les os »… un cimetière ? Et la clé est coupée en trois : la verrière, la rosace et les ailes.', 'smile'); donne('lettre', 'Lettre de Tesla'); G.f.l3 = 1; }
     if (G.f.l1 && G.f.l2 && G.f.l3 && !G.f.c2) { G.f.c2 = 1;
       await raconte('Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?', ['Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.', 'Des hommes du gaz sont entrés par la porte du fond, sans un bruit. L’un d’eux a perdu ce gant.', 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.'], 'a/chap2.mp4',
         [['h', 'Le temps qu’ils reprennent leurs esprits, il avait brûlé sa lettre et filé. Il est vivant, Gavroche. Il se cache.', 'smile'], ['g', 'Il est malin, Monsieur Tesla. Il nous a laissé de quoi le suivre.', 'smile']]);
-      await seul('Un gant marqué d’un « B », une fuite précipitée… Monsieur Eiffel doit voir ça.'); mission('Montrer les indices à Monsieur Eiffel', 'Le gant noir marqué d’un « B » et la lettre de Tesla sont dans la sacoche. Les montrer à Monsieur Eiffel, au Champ-de-Mars.', 'champ'); await finChap(2, 'Le bal de l’Opéra'); }
+      await seul('Un gant marqué d’un « B », une fuite précipitée… Et « là où dorment les os »… un cimetière ! Le Père-Lachaise, peut-être. Allons interroger le gardien.'); mission('Interroger le gardien du cimetière', 'Tesla se cache « là où dorment les os ». Ratichon, le gardien du Père-Lachaise, connaît chaque allée du cimetière.', 'lachaise'); await finChap(2, 'Le bal de l’Opéra'); }
   };
+  // la fausse piste du cimetière : Ratichon explique que les os dont parle Tesla dorment sous la ville
+  ENQ['Ratichon'] = async (a, t, k) => { const r = parle(a, 'Ratichon', k), h = moi(k);
+    if (G.f.c2 && !G.f.pl2) { F.face(a, A); await h('Bonsoir. Inspecteur Hugo, de la police de Paris. Je cherche un homme qui se cache « là où dorment les os ». Ce ne serait pas ici ?');
+      await r('Ici ? Hé hé… Les os d’ici dorment bien sagement dans leurs tombes, mon garçon. Personne ne s’y cache : je fais ma ronde toutes les nuits.', 'smile'); await r('Mais ceux dont vous parlez… ils dorment sous la ville. Des millions, bien rangés le long des galeries. Les catacombes !');
+      await h('Les catacombes ! Et comment y descend-on ?'); await r('Il y a une vieille grille sous les quais de Seine, près des bouquinistes. Mais elle est fermée à clé depuis des années.', 'sad');
+      await h('Une clé coupée en trois… Merci, Monsieur Ratichon !', 'smile'); G.f.pl2 = 1; mission('Montrer les indices à Monsieur Eiffel', 'Tesla se cache dans les catacombes, derrière la grille des quais. Montrer le gant marqué d’un « B » et la lettre à Monsieur Eiffel, au Champ-de-Mars.', 'champ'); return; }
+    if (G.f.pl2 && !G.f.cle) return r('La grille des catacombes est sous les quais, près des bouquinistes. Bonne chance, Inspecteur.');
+    return r(t); };
   // ---- chapitre 3 : le bal de l'Opéra
   ENQ['Monsieur Eiffel'] = async (a, t, k) => {
     const e = parle(a, 'Monsieur Eiffel', k), h = moi(k);
+    if (G.f.c2 && !G.f.pl2 && !G.f.b1) return e('Le Père-Lachaise ? Bonne idée, Inspecteur. Allez voir le gardien, et revenez me raconter.');
     if (G.f.c2 && !G.f.b1) { F.face(a, A); await h('Monsieur Eiffel, regardez : ce gant était dans l’atelier de Monsieur Tesla. Et cette lettre…'); await e('Ce « B » doré… ce sont les armes du Baron de Paris ! Le roi du gaz d’éclairage. Toutes les lanternes de la ville lui rapportent une fortune.', 'sad'); await e('Si Nikola offrait la lumière à tout Paris, le Baron perdrait tout. Et justement, il donne un grand bal ce soir, à l’Opéra.'); await h('Alors j’y serai. Mais comment entrer sans invitation ?'); await e('Monsieur de Lardon ne manque jamais un bal… mais il déteste danser ! Vous le trouverez au Café du Grand Bal, avenue de l’Opéra.'); G.f.b1 = 1; mission('Obtenir une invitation', 'Monsieur de Lardon a une invitation pour le bal du Baron. On le trouve au Café du Grand Bal, avenue de l’Opéra.', 'avenue'); await chap(3, 'Le bal de l’Opéra', 'Le soir même'); return; }
     if (G.f.fin) return e('Grâce à vous, Inspecteur, ma tour sert enfin à ce pour quoi nous l’avons construite. Merci.');
     return enq0['Monsieur Eiffel'](a, t, k);
