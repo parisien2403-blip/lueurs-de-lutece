@@ -4,6 +4,7 @@ let mu = null, muOn = true; try { muOn = localStorage.getItem('lueurs-musique') 
 const PISTE = { titre: 'a/accueil.mp3', jeu: 'a/jeu.mp3' }, MU = {}; let scene = 'titre';
 export const musicScene = v => { const s = v === true ? 'jeu' : v === false ? 'titre' : v; if (s === scene && mu && !mu.paused) return; if (mu && s !== scene) { mu.pause(); mu.currentTime = 0; } scene = s; mu = MU[s] || null; playMu(); };
 const playMu = () => { if (!muOn || document.hidden) return; if (!MU[scene]) { const m = MU[scene] = new Audio(PISTE[scene]); m.loop = true; m.volume = .5; m.preload = 'auto'; } mu = MU[scene]; if (mu.paused) mu.play().catch(() => { }); };
+export const musicDuck = k => { for (const s in MU) MU[s].volume = .5 * k; };
 export const setMusic = v => { muOn = v; try { localStorage.setItem('lueurs-musique', v ? '1' : '0'); } catch { } v ? playMu() : mu?.pause(); }; export const musicOn = () => muOn;
 export function initAudio() {
   playMu(); if (ac) { ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = on ? .8 : 0; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; master.connect(cp).connect(ac.destination);
