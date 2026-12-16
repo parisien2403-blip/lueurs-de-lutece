@@ -161,6 +161,10 @@ export function makeStory(game) {
     if (!G.f.b3 || G.f.b4) return; const P = S.m.pts, b = pnj('baron', 'baronParis', P.baron[0], P.baron[1], 'Le Baron de Paris', null, { ry: PI }), tr = pnj('truffe', 'detective', P.truffe[0], P.truffe[1], 'L’homme au manteau à carreaux', null, { ry: -PI / 2 });
     for (const [kd, x, y] of [['fille', -3.6, 3.2], ['garcon', -2.8, 3.6], ['chatte', 6.4, 2.6], ['laitiere', 7.2, 3.4], ['notable', -6.6, 1.6]]) pnj('d' + x, kd, x, y, '', null, { ry: R() * 6 });
     mission('Espionner le Baron', 'Le Baron discute au fond de la salle. S’approcher sans se faire voir : se cacher derrière les grandes colonnes quand il regarde vers soi.', 'opera');
+    // en entrant, Gavroche et Hugo expliquent comment s'approcher sans être vus
+    if (!G.f.bi) { G.f.bi = 1; setTimeout(() => bloque(async () => { const g = F.npcs.gavroche, ga = (t, m) => say('Agent Gavroche', t, { actor: g, mood: m, face: 'acolyte' });
+      await ga('Inspecteur, regardez la lumière dorée sur le parquet, là-bas… C’est le regard du Baron. Elle balaie toute la salle.'); await hu('Il parle avec l’homme au manteau à carreaux. Je dois m’approcher assez pour entendre ce qu’ils se disent.', 'acolyte');
+      await hu('Quand la lumière vient vers nous, on se cache derrière une colonne. Quand elle repart, on file jusqu’à la suivante.', 'acolyte'); await ga('Et s’il nous voit, retour à l’entrée. À pas de chat, Inspecteur !', 'smile'); }), 600); }
     const C = ['cache0', 'cache1', 'cache2', 'cache3'].map(k => P[k]), cone = new THREE.Mesh(new THREE.CircleGeometry(7, 24, -.55, 1.1), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .3, depthWrite: false })); cone.renderOrder = 5; AJOUTS.push(cone); cone.rotation.x = -PI / 2; cone.position.copy(B(P.baron[0], P.baron[1], .14)); S.S.add(cone);
     let t = 0, vu = 0, fini = false; const ang = () => -PI / 2 + Math.sin(t * .55) * 1.05; // l'angle du regard (vers le bas de l'écran = vers l'entrée)
     const cache = (hx, hy) => C.some(([cx, cy]) => { const dx = hx - P.baron[0], dy = hy - P.baron[1], L = Math.hypot(dx, dy), u = ((cx - P.baron[0]) * dx + (cy - P.baron[1]) * dy) / (L * L); if (u < 0 || u > 1) return false; return Math.hypot(P.baron[0] + dx * u - cx, P.baron[1] + dy * u - cy) < .75; });
@@ -309,7 +313,7 @@ export function makeStory(game) {
       if (G.f.fin) return ga('Paris n’a jamais été aussi belle, Inspecteur. Et pour une fois, mes moustaches ne grésillent plus !');
       if (!G.mis) return ga('Je vous suis, Inspecteur. Toujours trois pas derrière, comme un bon agent.');
       await ga(`Notre piste : ${G.mis.t.charAt(0).toLowerCase() + G.mis.t.slice(1)}.`); await ga(G.mis.d); }); } });
-    F.upd.push(dt => { if (!g.g.parent) return; const [hx, hy] = F.pos, dx = hx - g.x, dy = hy - g.y, d = Math.hypot(dx, dy);
+    F.upd.push(dt => { if (!g.g.parent || g.libre) return; const [hx, hy] = F.pos, dx = hx - g.x, dy = hy - g.y, d = Math.hypot(dx, dy);
       if (d > 7) { const p = F.snap(hx - 1.1, hy - .6); g.x = p[0]; g.y = p[1]; }
       else if (d > 1.5) { const v = Math.min(d > 3 ? 4.6 : 2.6, (d - 1.2) * 3) * dt, nx = g.x + dx / d * v, ny = g.y + dy / d * v; if (!F.gr || F.cell(nx, ny)) { g.x = nx; g.y = ny; } else { g.x += dx / d * v * .5; g.y += dy / d * v * .5; } g.g.rotation.y = Math.atan2(dx, -dy); const s = d > 3 ? 'run' : 'walk'; if (st !== s) { st = s; g.set(s); } }
       else if (st !== 'idle') { st = 'idle'; g.set('idle'); }
@@ -355,12 +359,14 @@ export function makeStory(game) {
     $('#hud').hidden = true; A.sit = false; const [hx, hy] = F.pos, h0 = F.h, SC = 2.4, L = 4.7, V = window.__fast ? 12 : 1, gx = hx, gy = hy + 1.0, top = h0 + L + .05;
     const b = new Actor(C.balloonModel()); b.g.scale.setScalar(SC); S.S.add(b.g); const ech = new THREE.Group(), cm = new THREE.MeshStandardMaterial({ color: '#d2bd94', roughness: .85 }), rm = new THREE.MeshStandardMaterial({ color: '#8a5a30', roughness: .7 });
     for (const q of [-.2, .2]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.024, .024, L, 6), cm); c.position.set(q, -L / 2, 0); ech.add(c); } for (let i = 0; i < 14; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.021, .021, .46, 6), rm); r.rotation.z = PI / 2; r.position.set(0, -.3 - i * .32, 0); ech.add(r); } ech.scale.y = .001; S.S.add(ech);
-    let t = 0, fin = false; const p0 = A.g.position.clone(), pied = B(gx, gy - 1.05, h0); A.set('idle'); sfx('swing');
+    let t = 0, fin = false; const p0 = A.g.position.clone(), pied = B(gx, gy - 1.05, h0); A.set('idle'); sfx('swing'); const gv = F.npcs.gavroche, g0 = gv?.g.position.clone(); if (gv) gv.libre = 1;
     F.upd.push(dt => { if (fin) return; t += dt * V; b.update(dt); const d = Math.min(1, t / 3.4), e = 1 - (1 - d) ** 3, mont = Math.max(0, t - 9.8), by = top + (1 - e) * 17 + mont * mont * .8 + Math.sin(t * 1.3) * .05, bp = B(gx, gy, 0);
       b.g.position.set(bp.x + Math.sin(t * .7) * .05, by + 2.6 * SC, bp.z); const f = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 40) S.fx.flame(f.x, f.y, f.z, 1.6);
       ech.position.set(bp.x, by, bp.z + .84); ech.scale.y = Math.max(.001, Math.min(1, (t - 3.0) / 1.2)); ech.rotation.z = Math.sin(t * 1.6) * .012;
       if (t > 4.3 && t < 5.1) { const k = (t - 4.3) / .8; A.set('run'); A.g.position.lerpVectors(p0, pied, k); A.g.rotation.y = Math.atan2(pied.x - p0.x, pied.z - p0.z); }
       else if (t >= 5.1) { const c = Math.min(1, (t - 5.1) / 4.4); A.set('climb'); A.g.rotation.y = PI; A.g.position.set(pied.x, mont > 0 ? by - L + 2.75 : h0 + c * 2.7, pied.z); }
+      if (gv) { if (t > 5.6 && t < 6.3) { const k = (t - 5.6) / .7; gv.set('run'); gv.g.position.lerpVectors(g0, pied, k); gv.g.rotation.y = Math.atan2(pied.x - g0.x, pied.z - g0.z); } // Gavroche grimpe juste sous Hugo
+        else if (t >= 6.3) { const c = Math.min(1, (t - 6.3) / 3.3); gv.set('climb'); gv.g.rotation.y = PI; gv.g.position.set(pied.x, mont > 0 ? by - L + 1.85 : h0 + c * 1.85, pied.z + .03); } }
       S.focus.copy(A.g.position); const v = A.g.position.clone(); v.y += 1.6 + Math.min(2.2, t * .3); S.look(v, innerWidth > innerHeight * .8 ? 1.25 : 1.05); });
     while (t < 12.4) await sleep(50); await fade(true, 700); fin = true; S.S.remove(b.g); S.S.remove(ech); A.set('idle'); await survol();
   }
@@ -379,13 +385,15 @@ export function makeStory(game) {
   async function descente() { // le ballon nous dépose : on redescend l'échelle face aux barreaux, puis il repart
     F.lock++; $('#hud').hidden = true; const [hx, hy] = F.pos, h0 = F.h, SC = 2.4, L = 4.7, V = window.__fast ? 12 : 1, gx = hx, gy = hy + 1.0, top = h0 + L + .05, b = new Actor(C.balloonModel()); b.g.scale.setScalar(SC); S.S.add(b.g);
     const ech = new THREE.Group(), cm = new THREE.MeshStandardMaterial({ color: '#d2bd94', roughness: .85 }), rm = new THREE.MeshStandardMaterial({ color: '#8a5a30', roughness: .7 }); for (const q of [-.2, .2]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.024, .024, L, 6), cm); c.position.set(q, -L / 2, 0); ech.add(c); } for (let i = 0; i < 14; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.021, .021, .46, 6), rm); r.rotation.z = PI / 2; r.position.set(0, -.3 - i * .32, 0); ech.add(r); } S.S.add(ech);
-    let t = 0, fin = false; const pied = B(gx, gy - 1.05, h0), sol = B(hx, hy, h0); A.g.visible = true; A.set('climb');
+    let t = 0, fin = false; const pied = B(gx, gy - 1.05, h0), sol = B(hx, hy, h0); A.g.visible = true; A.set('climb'); const gv = F.npcs.gavroche, gs = F.snap(hx - 1.1, hy - .6), gsol = B(gs[0], gs[1], F.height(gs[0], gs[1], h0)); if (gv) gv.libre = 1;
     F.upd.push(dt => { if (fin) return; t += dt * V; b.update(dt); const arr = Math.max(0, 1 - t / 2.2), mont = Math.max(0, t - 8.6), by = top + arr * arr * 9 + mont * mont * 1.1 + Math.sin(t * 1.3) * .05, bp = B(gx, gy, 0);
       b.g.position.set(bp.x, by + 2.6 * SC, bp.z); const f = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 40) S.fx.flame(f.x, f.y, f.z, 1.6); ech.position.set(bp.x, by, bp.z + .84); ech.scale.y = Math.max(.001, 1 - Math.max(0, t - 7.6) / 1.0); ech.rotation.z = Math.sin(t * 1.6) * .012;
       if (t < 2.2) { A.set('climb'); A.g.rotation.y = PI; A.g.position.set(pied.x, by - L + 2.75, pied.z); } else if (t < 6.6) { const c = 1 - (t - 2.2) / 4.4; A.set('climb'); A.g.rotation.y = PI; A.g.position.set(pied.x, h0 + c * 2.7, pied.z); }
       else if (t < 7.3) { const k = (t - 6.6) / .7; A.set('walk'); A.g.position.lerpVectors(pied, sol, k); A.g.rotation.y = 0; } else { A.set('idle'); A.g.position.copy(sol); A.g.rotation.y = 0; }
+      if (gv) { if (t < 3.0) { gv.set('climb'); gv.g.rotation.y = PI; gv.g.position.set(pied.x, by - L + 3.65, pied.z + .03); } else if (t < 7.4) { const c = 1 - (t - 3.0) / 4.4; gv.set('climb'); gv.g.rotation.y = PI; gv.g.position.set(pied.x, h0 + c * 3.65 * (t < 3.4 ? 1 : 1), pied.z + .03); }
+        else if (t < 8.1) { const k = (t - 7.4) / .7; gv.set('walk'); gv.g.position.lerpVectors(pied, gsol, k); gv.g.rotation.y = Math.atan2(gsol.x - pied.x, gsol.z - pied.z); } else { gv.set('idle'); gv.g.position.copy(gsol); gv.g.rotation.y = 0; } }
       S.focus.copy(A.g.position); const v = A.g.position.clone(); v.y += 1.4 + Math.max(0, 2 - t * .3); S.look(v, innerWidth > innerHeight * .8 ? 1.25 : 1.05); });
-    while (t < 11.2) await sleep(50); fin = true; S.S.remove(b.g); S.S.remove(ech); F.place(hx, hy, h0, 0); $('#hud').hidden = false; F.lock--;
+    while (t < 11.2) await sleep(50); fin = true; S.S.remove(b.g); S.S.remove(ech); F.place(hx, hy, h0, 0); if (gv) { gv.x = gs[0]; gv.y = gs[1]; gv.zz = gsol.y; gv.libre = 0; } $('#hud').hidden = false; F.lock--;
   }
   let enVol = false;
   // ------------------------------------------------ passages d'un lieu à l'autre : halo au sol et panneau
