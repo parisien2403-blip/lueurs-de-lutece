@@ -6,9 +6,11 @@ const root = () => $('#ui');
 let adv = null; export const advance = () => { if (adv) { adv(); return true; } return false; };
 // portraits des personnages, façon face-à-face : le héros à gauche, son interlocuteur à droite, tournés l'un vers l'autre
 const FACE = { boulanger: 'boulanger', facteur: 'facteur', laitiere: 'fermiere', menestrel: 'musicien', gardien: 'brocanteur', horloger: 'horloger', ermite: 'belier', fille: 'villageoise', garcon: 'jeune', astronome: 'astronome', herboriste: 'herboriste', detective: 'archiviste', mamie: 'antiquaire', acolyte: 'adjoint', cure: 'cure', agent: 'policier' };
+// taille de chacun par rapport à l'inspecteur (1) : les petits animaux restent petits
+const TAILLE = { adjoint: .74, herboriste: .78, facteur: .76, brocanteur: .84, astronome: .9, jeune: .9, villageoise: .95, antiquaire: .9, musicien: .93, horloger: .96, boulanger: .97, policier: .95, cure: .98, fermiere: 1, archiviste: 1.02, belier: 1.04 };
 const DROITE = new Set(['archiviste', 'astronome', 'boulanger', 'brocanteur', 'facteur', 'horloger', 'villageoise', 'cure']); // ceux qui regardent vers la droite sur leur image : on les retourne
 export async function say(who, text, o = {}) {
-  const pf = !o.narr && o.face ? FACE[o.face] : null, lay = !o.narr && o.face ? el(`<div class="layton"><div class="lrang"><img class="g muet" src="p/inspecteur.webp" alt="">${pf ? `<img class="d${DROITE.has(pf) ? ' f' : ''}" src="p/${pf}.webp" alt="">` : ''}</div></div>`, root()) : null; if (lay) lay.addEventListener('pointerdown', e => { e.stopPropagation(); advance(); });
+  const pf = !o.narr && o.face ? FACE[o.face] : null, lay = !o.narr && o.face ? el(`<div class="layton"><div class="lrang"><img class="g muet" src="p/inspecteur.webp" alt="">${pf ? `<img class="d${DROITE.has(pf) ? ' f' : ''}" style="--k:${TAILLE[pf] || 1}" src="p/${pf}.webp" alt="">` : ''}</div></div>`, root()) : null; if (lay) lay.addEventListener('pointerdown', e => { e.stopPropagation(); advance(); });
   const b = el(`<div class="win bulle ${o.narr ? 'narr' : ''}${lay ? ' lay' : ''}"><div class="nom"></div><p></p><i class="queue"></i><b class="suite"></b></div>`, lay || root()), p = b.querySelector('p'), nm = b.querySelector('.nom'); if (who) nm.textContent = who; else nm.remove();
   const g = document.createElement('span'); g.textContent = text; g.className = 'fant'; const s = document.createElement('span'); s.className = 'txt'; p.append(g, s); const a = o.actor;
   if (a) { a.talk = 9; a.mood = o.mood || null; }
