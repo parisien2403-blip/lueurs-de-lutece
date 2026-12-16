@@ -14,6 +14,8 @@ export function makeStory(game) {
   const mission = (t, d, lieu) => { if (G.mis) (G.journal ||= []).unshift({ ...G.mis, fait: 1 }); G.mis = { t, d, lieu }; missionPop(t); };
   // les témoins de l'enquête : chacun ne parle de l'affaire qu'au bon moment, sinon il dit sa réplique habituelle
   const hu = (t, face, m) => say(HUGO, t, { actor: A, mood: m, face, moi: 1 });
+  // Hugo choisit sa réponse ; une réponse malpolie peut braquer le personnage (o.auto : la bonne réponse, pour les tests)
+  const repond = (L, bon = 0) => choose('Que répond Hugo ?', L, { auto: bon });
   const ENQ = {
     'Monsieur Eiffel': async (a, t, k) => {
       const e = (x, m = 'smile') => say('Monsieur Eiffel', x, { actor: a, mood: m, face: k }), h = (x, m) => hu(x, k, m);
@@ -30,9 +32,13 @@ export function makeStory(game) {
     },
     'Père Miche': async (a, t, k) => {
       const p = (x, m = 'smile') => say('Père Miche', x, { actor: a, mood: m, face: k }), h = (x, m) => hu(x, k, m);
+      if (G.f.bv && !G.f.bok && !a_('pain')) { await h('Père Miche, il me faudrait un pain au chocolat. C’est pour Boulon, le serrurier… je l’ai un peu vexé.'); await p('Boulon ? Ha ! Rien ne le console mieux qu’un de mes pains au chocolat. Tenez, il sort du four.', 'smile'); donne('pain', 'Pain au chocolat'); mission('Un pain au chocolat pour Boulon', 'Rapporter le pain au chocolat à Boulon, dans sa serrurerie de la place du Moulin, sur la Butte.', 'butte'); return; }
       if (!G.f.e1 || G.f.e2) return p(t);
-      await p('Bonsoir, Inspecteur ! Une baguette ? Elle sort du four !');
-      await h('Je cherche un monsieur à moustache, très élégant. On dit qu’il venait ici chaque matin.');
+      if (G.f.mv) { await h('Père Miche… je vous demande pardon pour tout à l’heure. J’ai été malpoli. Une baguette, s’il vous plaît.'); await p('Ah, voilà qui est mieux ! Tenez, mon garçon.'); }
+      else { await p('Bonsoir, jeune homme ! Une baguette ? Elle sort du four !');
+        if (await repond(['« Volontiers ! Elle sent divinement bon. »', '« Pas le temps pour le pain. Répondez plutôt à mes questions. »']) === 1) { await h('Pas le temps pour le pain. Répondez plutôt à mes questions.'); await p('Pas le temps pour mon pain ?! Alors moi, je n’ai pas le temps pour vos questions. Hmpf !', 'angry'); G.f.mv = 1; G.mis.d = 'Père Miche s’est vexé. Il faudrait revenir lui parler… plus gentiment.'; return; }
+        await h('Volontiers ! Elle sent divinement bon.', 'smile'); await p('Hé hé ! Une pièce et elle est à vous.'); }
+      await h('Je me présente : Inspecteur Hugo, de la police de Paris. Monsieur Eiffel m’a chargé de retrouver un ami à lui, un monsieur à moustache, très élégant. On dit qu’il venait ici chaque matin.');
       await p('Le savant aux éclairs ! Deux baguettes chaque matin, jamais une de plus. Et il me payait avec des pièces… toutes chaudes ! Je n’ai jamais compris pourquoi.');
       await h('Des pièces chaudes ? Curieux… Et où allait-il, ensuite ?');
       await p('Ça, je ne sais pas. Mais Marguerite, la fermière de la rue Lepic, lui livrait son lait. Elle sait sûrement où il habite. Vous la trouverez à Montmartre.');
@@ -42,8 +48,11 @@ export function makeStory(game) {
     'Marguerite': async (a, t, k) => {
       const m_ = (x, m = 'smile') => say('Marguerite', x, { actor: a, mood: m, face: k }), h = (x, m) => hu(x, k, m);
       if (!G.f.e2 || G.f.e3) return m_(t);
-      await m_('Meuh… Pardon, c’est l’habitude ! Vous cherchez quelqu’un, monsieur l’inspecteur ?');
-      await h('Le savant à qui vous livriez du lait. Où habite-t-il ?');
+      if (G.f.gv) { await h('Marguerite, pardonnez-moi, j’ai été brusque. Ce monsieur a disparu depuis trois jours, et ses amis s’inquiètent.'); await m_('Bon… Puisque c’est pour l’aider.'); }
+      else { await m_('Meuh… Pardon, c’est l’habitude ! Bonsoir, jeune homme.'); await h('Bonsoir, madame. Inspecteur Hugo, de la police de Paris. Père Miche m’a dit que vous livriez du lait à un savant. Où habite-t-il ?');
+        await m_('Hmm… Je ne donne pas l’adresse de mes clients au premier venu. Pourquoi le cherchez-vous ?');
+        if (await repond(['« Il a disparu depuis trois jours, et ses amis s’inquiètent. »', '« Ça ne vous regarde pas. Répondez, c’est la police. »']) === 1) { await h('Ça ne vous regarde pas. Répondez, c’est la police.'); await m_('Eh bien la police se débrouillera sans moi ! Meuh !', 'angry'); G.f.gv = 1; G.mis.d = 'Marguerite n’a pas aimé le ton d’Hugo. Revenir lui parler et lui expliquer pourquoi on cherche ce monsieur.'; return; }
+        await h('Il a disparu depuis trois jours, et ses amis s’inquiètent.', 'sad'); await m_('Disparu ? Oh, le pauvre homme…', 'sad'); }
       await m_('Tout en haut de la Butte, chez l’horloger, place du Moulin. Il louait la petite pièce du fond. Mais depuis trois jours, ma bouteille reste devant la porte. Personne ne la prend.', 'sad');
       await m_('Et l’autre nuit, j’ai vu une drôle de lumière bleue, là-haut. Comme un éclair… mais sans orage.', 'sad');
       await h('Un éclair sans orage… Merci, Marguerite. Allons voir cet horloger.');
@@ -53,7 +62,7 @@ export function makeStory(game) {
       const o = (x, m = 'smile') => say('Maître Tocante', x, { actor: a, mood: m, face: k }), h = (x, m) => hu(x, k, m);
       if (!G.f.e3 || G.f.e4) return o(t);
       await o('Tic, tac… Ah, un client ! Toutes mes pendules sont en retard, je vous préviens.');
-      await h('Inspecteur Hugo. Je cherche Monsieur Tesla. On m’a dit qu’il louait une pièce chez vous.');
+      await h('Bonsoir, monsieur. Inspecteur Hugo, de la police de Paris. Je cherche Monsieur Tesla. Marguerite m’a dit qu’il louait une pièce chez vous.');
       await o('Le pauvre homme… Oui, l’arrière-boutique. Il y bricolait jour et nuit, avec des étincelles plein les doigts. Et puis, il y a trois nuits : un grand éclair bleu, un bruit de verre cassé… et plus rien.', 'sad');
       await o('La porte est fermée à clé depuis. Et la clé, il l’avait sur lui.', 'sad');
       await h('Une porte close, un éclair sans orage et des pièces toutes chaudes… Cette affaire devient passionnante.', 'smile');
@@ -78,18 +87,25 @@ export function makeStory(game) {
   const enq0 = { ...ENQ };
   ENQ['Maître Tocante'] = async (a, t, k) => {
     const o = parle(a, 'Maître Tocante', k), h = moi(k);
-    if (G.f.e4 && !G.f.k1) { await o('Cette serrure-là, c’est Monsieur Tesla qui l’a fabriquée. Électrique, qu’il disait ! Même moi, je n’y comprends rien.', 'sad'); await h('Qui pourrait l’ouvrir ?'); await o('Boulon, le forgeron, juste devant sur la place du Moulin. Il ouvre tout ce qui a une serrure… et même ce qui n’en a pas !'); G.f.k1 = 1; mission('Demander l’aide du forgeron', 'Boulon, le forgeron de la place du Moulin, sait ouvrir toutes les serrures. Il travaille juste devant l’horlogerie, sur la Butte.', 'butte'); await chap(2, 'L’atelier de Montmartre', 'Une porte qui ne veut pas s’ouvrir'); return; }
+    if (G.f.e4 && !G.f.k1) { await o('Cette serrure-là, c’est Monsieur Tesla qui l’a fabriquée. Électrique, qu’il disait ! Même moi, je n’y comprends rien.', 'sad'); await h('Qui pourrait l’ouvrir ?'); await o('Boulon, le forgeron, juste devant sur la place du Moulin. Il ouvre tout ce qui a une serrure… et même ce qui n’en a pas !'); G.f.k1 = 1; mission('Demander l’aide du forgeron', 'Boulon, le forgeron de la place du Moulin, sait ouvrir toutes les serrures. Sa serrurerie est sur la place du Moulin, à gauche en arrivant sur la Butte.', 'butte'); await chap(2, 'L’atelier de Montmartre', 'Une porte qui ne veut pas s’ouvrir'); return; }
     if (G.f.k3 && !G.f.l3) return o('Le passe-partout de Boulon ? Allez-y, la porte est au fond, à droite.');
     return enq0['Maître Tocante'](a, t, k);
   };
   ENQ['Boulon'] = async (a, t, k) => {
     const b = parle(a, 'Boulon', k), h = moi(k);
-    if (G.f.k1 && !G.f.k2) { await b('Une serrure électrique ? Hé hé, j’adore ça ! Il me faut juste trois rouages de laiton pour fabriquer un passe-partout.'); await b('J’en avais trois dans ma poche… et ils sont tombés pendant ma promenade. Un près de la place du Tertre, un devant le Sacré-Cœur, et un dans la rue Lepic. Ils brillent, vous les verrez !', 'sad'); await h('Trois rouages, trois endroits. Je m’en occupe.', 'smile'); G.f.k2 = 1; mission('Retrouver les trois rouages', 'Boulon a perdu trois rouages de laiton qui brillent au sol : place du Tertre, devant le Sacré-Cœur et rue Lepic. Les lui rapporter sur la place du Moulin.', 'tertre'); return; }
+    if (G.f.k1 && !G.f.k2 && G.f.bv && !G.f.bok && !a_('pain')) return b('Pas de pain au chocolat, pas de passe-partout ! Père Miche en fait des fameux, sur le parvis de Notre-Dame.', 'angry');
+    if (G.f.k1 && !G.f.k2 && !G.f.bv && !G.f.bok) { await b('Bienvenue à la Serrurerie Boulon ! On ouvre tout, on répare tout, et on ne pose pas de questions.');
+      await h('Bonsoir. Inspecteur Hugo, de la police de Paris. Maître Tocante m’a dit que vous sauriez ouvrir la porte de l’atelier de Monsieur Tesla. Une serrure électrique.');
+      if (await repond(['« Pourriez-vous m’aider, s’il vous plaît ? C’est très important. »', '« Au nom de la loi, venez m’ouvrir cette porte ! »']) === 1) { await h('Au nom de la loi, venez m’ouvrir cette porte !'); await b('Au nom de la loi ?! Ici, la seule loi, c’est celle de Boulon !', 'angry'); await b('Rapportez-moi un pain au chocolat de chez Père Miche, sur le parvis de Notre-Dame, et peut-être que j’oublierai votre ton.', 'angry');
+        G.f.bv = 1; mission('Un pain au chocolat pour Boulon', 'Boulon est vexé. Pour qu’il accepte d’aider, lui rapporter un pain au chocolat de chez Père Miche, sur le parvis de Notre-Dame.', 'parvis'); return; }
+      await h('Pourriez-vous m’aider, s’il vous plaît ? C’est très important.'); G.f.bok = 1; }
+    if (G.f.k1 && !G.f.k2 && G.f.bv && a_('pain') && !G.f.bok) { await h('Voici votre pain au chocolat, Boulon. Et pardon pour tout à l’heure.'); donne('pain', '', -1); await b('Miam ! Tout chaud ! Bon, bon… Boulon ne sait pas rester fâché.', 'smile'); G.f.bok = 1; }
+    if (G.f.k1 && !G.f.k2) { await b('Une serrure électrique ? Hé hé, j’adore ça ! Il me faut juste trois rouages de laiton pour fabriquer un passe-partout.'); await b('J’en avais trois dans ma poche… et ils sont tombés pendant ma promenade. Un près de la place du Tertre, un devant le Sacré-Cœur, et un dans la rue Lepic. Ils brillent, vous les verrez !', 'sad'); await h('Trois rouages, trois endroits. Je m’en occupe.', 'smile'); G.f.k2 = 1; mission('Retrouver les trois rouages', 'Boulon a perdu trois rouages de laiton qui brillent au sol : place du Tertre, devant le Sacré-Cœur et rue Lepic. Les lui rapporter à sa serrurerie, place du Moulin.', 'tertre'); return; }
     if (G.f.k2 && !G.f.k3) { if (a_('rouage') < 3) return b(`Plus que ${3 - a_('rouage')} rouage${3 - a_('rouage') > 1 ? 's' : ''} ! Place du Tertre, Sacré-Cœur, rue Lepic : ouvrez l’œil.`); await b('Les trois ! Bravo, Inspecteur. Un coup de marteau… une goutte d’huile… et voilà !'); donne('rouage', 'Rouages', -3); donne('passe', 'Passe-partout'); await h('Un passe-partout ! Merci, Boulon.', 'smile'); G.f.k3 = 1; mission('Ouvrir l’arrière-boutique', 'Avec le passe-partout de Boulon, ouvrir la porte du fond dans l’horlogerie de Maître Tocante, sur la Butte.', 'butte'); return; }
     return b(t);
   };
   const ROUAGES = { tertre: [2.2, -2.4], sacre: [-2.6, -1.6], lepic: [-2.2, -2.2] };
-  const rouage = id => ROUAGES[id] && brille(...ROUAGES[id], 'Ramasser', async () => { G.f['rg_' + id] = 1; donne('rouage', 'Rouage de laiton'); sfx('ok'); if (a_('rouage') >= 3) mission('Rapporter les rouages', 'Les trois rouages sont dans la sacoche. Les rapporter à Boulon, le forgeron de la place du Moulin, sur la Butte.', 'butte'); else G.mis.d = `Encore ${3 - a_('rouage')} rouage(s) à trouver : place du Tertre, devant le Sacré-Cœur, rue Lepic.`; }, () => G.f.k2 && !G.f.k3 && !G.f['rg_' + id]);
+  const rouage = id => ROUAGES[id] && brille(...ROUAGES[id], 'Ramasser', async () => { G.f['rg_' + id] = 1; donne('rouage', 'Rouage de laiton'); sfx('ok'); if (a_('rouage') >= 3) mission('Rapporter les rouages', 'Les trois rouages sont dans la sacoche. Les rapporter à Boulon, dans sa serrurerie de la place du Moulin, sur la Butte.', 'butte'); else G.mis.d = `Encore ${3 - a_('rouage')} rouage(s) à trouver : place du Tertre, devant le Sacré-Cœur, rue Lepic.`; }, () => G.f.k2 && !G.f.k3 && !G.f['rg_' + id]);
   const LETTRE = ['Gustave, s’ils ont trouvé cette lettre,', 'c’est que les hommes du gaz sont venus.', 'Je pars me cacher là où dorment les os.', 'La clé de la grille, je l’ai coupée en trois :', 'la verrière, la rosace et les ailes.', 'Garde la tour allumée dans ton cœur. — N.T.'];
   const indice = async k => {
     if (k === 'verre') { await seul('Des éclats de verre… et ils sont encore tièdes. Le grand éclair bleu, c’était ici.'); G.f.l1 = 1; }
@@ -106,7 +122,10 @@ export function makeStory(game) {
   };
   ENQ['Monsieur de Lardon'] = async (a, t, k) => {
     const l = parle(a, 'Monsieur de Lardon', k), h = moi(k);
-    if (G.f.b1 && !G.f.b2) { await h('Monsieur de Lardon ? On m’a dit que vous aviez une invitation pour le bal du Baron.'); await l('Ah, ce bal ! Je n’aime pas danser, jeune homme. Mais je ne peux pas y aller sans ma médaille… et je l’ai perdue sur la terrasse, dehors !', 'sad'); await l('Rapportez-la-moi, et l’invitation est à vous.'); G.f.b2 = 1; mission('Retrouver la médaille', 'Monsieur de Lardon a perdu sa médaille sur l’avenue de l’Opéra, devant le café. Elle brille sur les pavés.', 'avenue'); return; }
+    if (G.f.b1 && !G.f.b2) { if (G.f.lv) { await h('Monsieur de Lardon, pardonnez mon impolitesse. C’est pour aider Monsieur Eiffel : il a perdu un ami très cher.'); await l('Monsieur Eiffel ? Ah, c’est différent…'); }
+      else { await h('Bonsoir, monsieur. Inspecteur Hugo, de la police de Paris. On m’a dit que vous aviez une invitation pour le bal du Baron.'); await l('C’est exact. Et pourquoi donnerais-je mon invitation à un inconnu, jeune homme ?');
+        if (await repond(['« Pour aider Monsieur Eiffel : il a perdu un ami très cher. »', '« Parce qu’un inspecteur ne demande jamais deux fois. »']) === 1) { await h('Parce qu’un inspecteur ne demande jamais deux fois.'); await l('Quelle insolence ! Je ne parle pas aux impertinents. Bonne soirée !', 'angry'); G.f.lv = 1; G.mis.d = 'Monsieur de Lardon a été froissé. Revenir lui parler, poliment cette fois.'; return; }
+        await h('Pour aider Monsieur Eiffel : il a perdu un ami très cher.', 'sad'); } await l('Ah, ce bal ! Je n’aime pas danser, jeune homme. Mais je ne peux pas y aller sans ma médaille… et je l’ai perdue sur la terrasse, dehors !', 'sad'); await l('Rapportez-la-moi, et l’invitation est à vous.'); G.f.b2 = 1; mission('Retrouver la médaille', 'Monsieur de Lardon a perdu sa médaille sur l’avenue de l’Opéra, devant le café. Elle brille sur les pavés.', 'avenue'); return; }
     if (G.f.b2 && !G.f.b3) { if (!a_('medaille')) return l('Ma médaille brille comme un petit soleil. Cherchez sur les pavés de l’avenue !'); await l('Ma médaille ! Merci, merci ! Tenez, voici mon invitation. Et si vous croisez le Baron… méfiez-vous de son sourire.'); donne('medaille', 'Médaille', -1); donne('invit', 'Invitation au bal'); G.f.b3 = 1; mission('Entrer au bal de l’Opéra', 'Monter le grand escalier de l’Opéra et entrer dans la salle de bal avec l’invitation.', 'opera'); return; }
     return l(t);
   };
@@ -164,18 +183,53 @@ export function makeStory(game) {
   // ---- chapitre 6 : la traque
   ENQ['Mamie Cadence'] = async (a, t, k) => {
     const m = parle(a, 'Mamie Cadence', k), h = moi(k);
-    if (G.f.j1 && !G.f.t0) { await h('Madame… connaissez-vous les nuages ?'); await m('Si je les connais ! Pendant quarante ans, on m’a appelée la Comtesse des Nuages. Le ballon du parvis de Notre-Dame, c’est le mien.', 'smile'); await m('Nikola se cachait dans mon grenier. Mais cette nuit, des hommes du gaz sont venus et l’ont emmené. Et ce matin, Gustave a disparu à son tour.', 'sad'); await m('Personne ne connaissait sa cachette, Inspecteur. Quelqu’un vous a suivi. Quelqu’un vous a trahi.', 'sad');
-      if (!(await enigme('Qui est le traître ?', 'Réfléchis aux indices : l’homme du bal portait un manteau à carreaux, et quelqu’un savait que tu descendais aux catacombes…', ['Père Miche, le boulanger', 'Maître Tocante, l’horloger', 'L’Inspecteur Truffe', 'Marguerite, la fermière'], 2, 'Pense à celui qui t’attendait à l’entrée des catacombes… et à son manteau.', auto()))) return;
-      await h('L’Inspecteur Truffe ! Il portait le même manteau à carreaux que l’homme du bal. Et il savait que j’allais aux catacombes.'); await m('Alors allez le trouver. Il prend toujours son café sur la terrasse, juste devant.'); G.f.t0 = 1; mission('Confronter l’Inspecteur Truffe', 'L’Inspecteur Truffe prend son café sur la terrasse de l’avenue de l’Opéra, devant le Café du Grand Bal.', 'avenue'); return; }
+    if (G.f.j1 && !G.f.cb) { await h('Bonsoir, madame. Inspecteur Hugo, de la police de Paris. Pardonnez cette drôle de question… connaissez-vous les nuages ?'); await m('Si je les connais ! Pendant quarante ans, on m’a appelée la Comtesse des Nuages. Le ballon du parvis de Notre-Dame, c’est le mien.', 'smile'); await m('Nikola se cachait chez moi, dans ma boutique d’antiquités. Mais cette nuit, des hommes du gaz sont venus. Ils l’ont emmené… et ce matin, Gustave a disparu à son tour.', 'sad');
+      await m('Venez, Inspecteur. Ma boutique est sous les arcades de la place des Vosges. Regardez la cachette de Nikola : vous verrez peut-être ce qui m’a échappé.'); G.f.cb = 1; mission('Fouiller la boutique de la Comtesse', 'La boutique d’antiquités de la Comtesse des Nuages est sous les arcades de la place des Vosges, derrière la grille ouverte. Tesla s’y cachait : fouiller sa cachette.', 'vosges'); return; }
     if (G.f.t1 && !G.f.r1) return m('Mon ballon vous attend sur le parvis de Notre-Dame. Vite !');
+    if (G.f.cb && !G.f.t0) return m('Ma boutique est place des Vosges, sous les arcades. Je vous y rejoins.');
     return m(t);
   };
   ENQ['Inspecteur Truffe'] = async (a, t, k) => {
     const r = parle(a, 'Inspecteur Truffe', k), h = moi(k);
-    if (G.f.t0 && !G.f.t1) { await h('Inspecteur Truffe. Vous étiez au bal du Baron, avec votre manteau à carreaux. Et vous m’attendiez aux catacombes.'); await r('Je… je…', 'sad'); await h('C’est vous qui avez prévenu le Baron. Où sont Monsieur Tesla et Monsieur Eiffel ?'); await r('Pardon… Le Baron m’avait promis une lanterne en or. J’ai été bête.', 'sad'); await r('Tesla est enfermé dans l’usine à gaz du Baron. Et Eiffel… le Baron l’emmène ce soir au sommet de la tour, pour l’inauguration. Il veut prendre la tour avec la bobine !', 'sad'); await h('Alors il n’y a pas une minute à perdre.');
+    if (G.f.tm && !G.f.t1 && !G.f.ta) { await h('Inspecteur Truffe. Il faut qu’on parle.'); await r('Tiens, le petit Hugo. Je suis en pause, mon garçon. Qu’y a-t-il ?');
+      if (await repond(['« Montrer le billet du Baron trouvé dans son tiroir »', '« Vous êtes en état d’arrestation ! »']) === 1) { await h('Vous êtes en état d’arrestation !'); await r('M’arrêter ? Moi ? Sans la moindre preuve ? Hé hé… Retournez jouer, mon garçon.', 'smile'); G.f.ta = 1; G.mis.d = 'Truffe s’est moqué d’Hugo : sans preuve, pas d’aveux. Lui montrer le billet du Baron.'; return; } }
+    if (G.f.tm && !G.f.t1) { if (G.f.ta) await h('Riez toujours, Truffe. Et ça, c’est quoi ?'); await h('Vous étiez au bal du Baron, avec votre manteau à carreaux. Et ce billet était dans votre tiroir : « une lanterne en or vous attend ».'); await r('Je… je…', 'sad'); await h('C’est vous qui avez prévenu le Baron. Où sont Monsieur Tesla et Monsieur Eiffel ?'); await r('Pardon… Le Baron m’avait promis une lanterne en or. J’ai été bête.', 'sad'); await r('Tesla est enfermé dans l’usine à gaz du Baron. Et Eiffel… le Baron l’emmène ce soir au sommet de la tour, pour l’inauguration. Il veut prendre la tour avec la bobine !', 'sad'); await h('Alors il n’y a pas une minute à perdre.');
       G.f.t1 = 1; mission('Rejoindre le ballon de la Comtesse', 'La Comtesse des Nuages attend avec son ballon sur le parvis de Notre-Dame. Direction l’usine à gaz du Baron, pour libérer Tesla.', 'parvis'); return; }
-    if (G.f.t1) return r('J’ai honte, Inspecteur. Sauvez-les…', 'sad'); return r(t);
+    if (G.f.t1) return r('J’ai honte, Inspecteur. Sauvez-les…', 'sad');
+    if (G.f.t0 && !G.f.tm) return r('Je suis en pause, jeune homme. Revenez plus tard.');
+    return r(t);
   };
+  // la boutique de la Comtesse : la cachette de Tesla, un indice, puis la déduction du traître
+  function boutiqueStory() {
+    const P = S.m.pts; F.thing(...F.snap(...S.m.exits.vosges.slice(0, 2)), 1.5, 'Sortir', () => go('vosges', [-3.8, 13.6]));
+    if (!G.f.cb) return; const c = pnj('comtesse', 'mamie', P.comtesse[0], P.comtesse[1], 'La Comtesse des Nuages', async a => {
+      const m = parle(a, 'La Comtesse des Nuages', 'mamie'), h = moi('mamie');
+      if (!G.f.tis) return m('La cachette de Nikola est là, au fond à droite, près de l’escalier du grenier. Regardez bien autour du lit.');
+      if (!G.f.t0) { await h('Regardez : un morceau de tissu à carreaux, arraché au lit de camp.'); await m('Ce tissu-là… je l’ai déjà vu. Mais où ?', 'sad');
+        if (!(await enigme('Qui est le traître ?', 'Réfléchis aux indices : l’homme du bal portait un manteau à carreaux, et quelqu’un savait que tu descendais aux catacombes…', ['Père Miche, le boulanger', 'Maître Tocante, l’horloger', 'L’Inspecteur Truffe', 'Marguerite, la fermière'], 2, 'Pense à celui qui t’attendait à l’entrée des catacombes… et à son manteau.', auto()))) return;
+        await h('L’Inspecteur Truffe ! Son manteau est en tweed à carreaux, comme l’homme du bal. Et il savait que j’allais aux catacombes.'); await m('Un policier ? Alors allez voir le Sergent Médor, au commissariat de la rue de Rivoli. Il faut des preuves.');
+        G.f.t0 = 1; mission('Aller au commissariat', 'Le commissariat est rue de Rivoli, sous les arcades de droite (la lanterne bleue). Le Sergent Médor y travaille, et le bureau de l’Inspecteur Truffe aussi.', 'rivoli'); return; }
+      return m(G.f.t1 ? 'Mon ballon vous attend sur le parvis de Notre-Dame. Vite !' : 'Allez au commissariat, Inspecteur. Et soyez prudent.');
+    }, { ry: PI }); F.face(c, A);
+    brille(P.cachette[0] - 1.2, P.cachette[1] + .2, 'Fouiller la cachette', () => bloque(async () => { await seul('Le lit de camp est défait, le panier du chat est vide… Et là, accroché au montant : un morceau de tissu à carreaux !'); donne('tissu', 'Tissu à carreaux'); G.f.tis = 1; G.mis.d = 'Un morceau de tissu à carreaux était accroché au lit de Tesla. Le montrer à la Comtesse.'; }), () => !G.f.tis);
+  }
+  // le commissariat de la rue de Rivoli
+  function commissariatStory() {
+    const P = S.m.pts; F.thing(...F.snap(...S.m.exits.rivoli.slice(0, 2)), 1.5, 'Sortir', () => go('rivoli', [6.8, 4.4]));
+    const md = pnj('medor', 'agent', P.medor[0], P.medor[1], 'Sergent Médor', async a => {
+      const s = parle(a, 'Sergent Médor', 'agent'), h = moi('agent');
+      if (G.f.fin) return s('Le Baron dort au frais, et Paris brille. Belle enquête, Inspecteur !', 'smile');
+      if (G.f.t0 && !G.f.tb) { await h('Bonsoir, Sergent. Inspecteur Hugo. Monsieur Eiffel m’a confié une enquête… et je crois que l’Inspecteur Truffe travaille pour le Baron de Paris.'); await s('Truffe ? Allons, c’est notre meilleur limier ! Il me faudrait une preuve, Inspecteur. Son bureau est là, à gauche… je n’ai rien vu, rien entendu.'); G.mis.d = 'Fouiller le bureau de l’Inspecteur Truffe, à gauche dans le commissariat, et rapporter une preuve au Sergent Médor.'; return; }
+      if (G.f.tb && !G.f.tm) { await h('Voici ce que j’ai trouvé dans son tiroir.'); await s('« Une lanterne en or »… signé d’un B ! Mille sabords, Truffe nous trahissait. Il prend son café tous les soirs sur la terrasse du Café du Grand Bal, avenue de l’Opéra. Allez-y, je vous couvre !', 'angry'); G.f.tm = 1; mission('Confronter l’Inspecteur Truffe', 'L’Inspecteur Truffe prend son café sur la terrasse de l’avenue de l’Opéra, devant le Café du Grand Bal. Le billet du Baron est dans la sacoche.', 'avenue'); return; }
+      return s(G.f.t1 ? 'Courez, Inspecteur ! Je préviens mes hommes pour la tour.' : 'Commissariat de la rue de Rivoli, j’écoute ! Un chat perdu ? Une baguette volée ? Je m’en occupe.');
+    }, { ry: PI }); F.face(md, A);
+    F.thing(...F.snap(P.bureau[0] + .9, P.bureau[1] - 1.0), 1.5, 'Fouiller le bureau', () => bloque(async () => {
+      if (!G.f.t0) return seul('Le bureau de l’Inspecteur Truffe. Tout est très bien rangé… presque trop.');
+      if (G.f.tb) return seul('Il n’y a plus rien d’intéressant dans ce bureau.');
+      await seul('Le tiroir est entrouvert. Sous une pile de dossiers… un billet plié, avec un cachet doré.'); await say('Billet', '« Pour vos bons services, cher Truffe : une lanterne en or vous attend, quand la tour sera à moi. — B. »', { narr: 1 });
+      donne('billet', 'Billet du Baron'); G.f.tb = 1; G.mis.d = 'Le billet du Baron était dans le tiroir de Truffe. Le montrer au Sergent Médor.'; }));
+    if (G.f.fin) pnj('prisonnier', 'baronParis', P.cellule[0], P.cellule[1], 'Le Baron de Paris', a => say('Le Baron de Paris', 'Grrr… Un gamin et un chat. Battu par un gamin et un chat !', { actor: a, face: 'baronParis', mood: 'angry' }), { ry: PI });
+  }
   function ballonStory() { const [bx, by] = S.m.pts.ballon; F.thing(bx + .9, by - 1.2, 1.7, 'Partir avec la Comtesse', async () => { await bloque(async () => { await say('La Comtesse des Nuages', 'Accrochez-vous, Inspecteur ! Cap sur l’usine à gaz !', { face: 'mamie' }); }); await go('repaire'); }, () => G.f.t1 && !G.f.r1); }
   function repaireStory() {
     F.thing(...F.snap(0, -7.6), 1.6, G.f.r1 ? 'Sortir' : 'Repartir en ballon', () => go(G.f.r1 ? 'berges' : 'parvis')); if (G.f.r1) return; const P = S.m.pts, ts = pnj('tesla', 'tesla', P.tesla[0], P.tesla[1], 'Nikola Tesla', async a => { const n = parle(a, 'Nikola Tesla', 'tesla'); await n('Inspecteur ! Les vannes, là-bas, contre le mur ! Elles bloquent ma chaise. Les chiffres sont écrits à la craie.', 'sad'); }, { ry: PI, sit: .5 }); F.face(ts, A);
@@ -207,11 +261,15 @@ export function makeStory(game) {
   // ce que l'histoire ajoute à chaque lieu, selon l'avancée de l'enquête
   function histoire(id) {
     rouage(id); if (id === 'avenue') medaille(); if (id === 'louvre') verriere(); if (id === 'nef') rosace(); if (id === 'pigalle') ailes();
-    if (id === 'atelier') F.thing(5.0, .8, 1.6, 'Porte du fond', async () => { if (!G.f.k3) return seul(G.f.e4 ? 'Fermée à clé. Il me faut quelqu’un qui s’y connaisse en serrures.' : 'Une porte au fond de l’horlogerie. Fermée.'); sfx('door'); await go('labo'); }, () => G.f.e4);
+    if (id === 'atelier') F.thing(...F.snap(...(S.m.pts.porte || [5.0, .8]).slice(0, 2)), 1.6, 'Porte du fond', async () => { if (!G.f.k3) return seul(G.f.e4 ? 'Fermée à clé. Il me faut quelqu’un qui s’y connaisse en serrures.' : 'Une porte au fond de l’horlogerie. Fermée.'); sfx('door'); await go('labo'); }, () => G.f.e4);
     if (id === 'labo') { const p = S.m.pts; for (const k of ['verre', 'gant', 'lettre']) brille(p[k][0], p[k][1] - .6, 'Examiner', () => bloque(() => indice(k)), () => !G.f[{ verre: 'l1', gant: 'l2', lettre: 'l3' }[k]]); }
     if (id === 'opint') F.thing(...F.snap(0, 5.4), 1.8, 'Entrer au bal', async () => { if (!G.f.b3) return seul('Un majordome garde la porte : sans invitation, impossible d’entrer.'); sfx('door'); await go('bal'); }, () => G.f.b1);
     if (id === 'bal') bal(); if (id === 'cata') cataStory();
     if (id === 'souterrain') { const p = S.m.pts; brille(p.journal[0], p.journal[1] - .4, 'Lire le journal', JOURNAL, () => !G.f.j1); F.thing(...F.snap(p.plan[0], p.plan[1] - 1), 1.6, 'Examiner le plan', () => seul('Un plan de la tour Eiffel… avec des éclairs qui partent du sommet vers toute la ville.')); }
+    if (id === 'butte' && S.m.pts.forge) F.thing(...F.snap(S.m.pts.forge[0], S.m.pts.forge[1]), 1.4, 'Entrer à la serrurerie', async () => { sfx('door'); await go('forge'); });
+    if (id === 'boutique') boutiqueStory(); if (id === 'commissariat') commissariatStory();
+    if (id === 'vosges' && S.m.pts.boutique) F.thing(...F.snap(S.m.pts.boutique[0], S.m.pts.boutique[1]), 1.6, 'Entrer dans la boutique', async () => { if (!G.f.cb) return seul('« À la Comtesse des Nuages — Antiquités ». Une pancarte sur la porte : « Partie prendre mon chocolat au Café du Grand Bal. »'); sfx('door'); await go('boutique'); });
+    if (id === 'rivoli' && S.m.pts.commissariat) F.thing(...F.snap(S.m.pts.commissariat[0], S.m.pts.commissariat[1]), 1.5, 'Entrer au commissariat', async () => { sfx('door'); await go('commissariat'); });
     if (id === 'parvis') ballonStory(); if (id === 'repaire') repaireStory(); if (id === 'tour') finale().catch(e => console.error('ERR finale', e));
   }
   // Chapitre 1 : l'Agent Gavroche accueille Hugo sur le quai, lui confie le plan de Paris et la première mission
@@ -239,12 +297,12 @@ export function makeStory(game) {
     const b = F.npcs.barque, [bx, by, bz] = QB; A.g.visible = true; A.set('stand'); let k = arrCourt ? .86 : 0, on = true; arrCourt = false;
     F.upd.push(dt => { if (!on) return; k = Math.min(1, k + dt / (window.__fast ? .4 : 7)); const e = 1 - (1 - k) ** 2, x = 7.4 + (bx - 7.4) * e, y = 21 + (by - 21) * e, z = -2.1 + (bz + 2.1) * Math.max(0, (k - .45) / .55) ** 1.5; b.g.position.copy(B(x, y, z)); b.g.rotation.y = -2.2 + 2.32 * e * e; A.g.position.copy(B(x, y, z + .17 + b.off[1])); A.g.position.x += Math.cos(b.g.rotation.y) * .98; A.g.position.z -= Math.sin(b.g.rotation.y) * .98; A.g.rotation.y = b.g.rotation.y + PI / 2 - .2; S.focus.copy(A.g.position); const v = A.g.position.clone(); v.y += 1; S.look(v, innerWidth > innerHeight * .8 ? 1.45 : 1.1); if (k < .95 && R() < dt * 20) S.fx.emit({ x: x + (R() - .5), y: -2, z: -y - 1.2, vz: -.6, vx: (R() - .5) * .4, vy: .15, l: 1.2, s: .2, s1: .5, k: 1, c: [.6, .7, .9], a: .25 }); });
     while (k < 1) await sleep(60); await sleep(400); on = false; S.ease = 3; const s = A.g.position.clone(), t = B(...F.snap(4.3, 4.5), 0), t0 = performance.now(), D = window.__fast ? 60 : 750; A.set('run'); F.face(A, t); sfx('swing');
-    await new Promise(r => { const g = () => { const u = Math.min(1, (performance.now() - t0) / D); A.g.position.lerpVectors(s, t, u); A.g.position.y += Math.sin(u * PI) * 1.1; u < 1 ? requestAnimationFrame(g) : r(); }; g(); }); sfx('pas'); A.set('idle'); { const p = F.snap(4.3, 4.5); F.place(p[0], p[1], 0, 0); } S.ease = 4; G.f.arr = 1; G.at = [...F.pos]; save();
+    await new Promise(r => { const g = () => { const u = Math.min(1, (performance.now() - t0) / D); A.g.position.lerpVectors(s, t, u); A.g.position.y += Math.sin(u * PI) * 1.1; u < 1 ? requestAnimationFrame(g) : r(); }; g(); }); sfx('pas'); A.set('idle'); { const p = F.snap(4.3, 4.5); F.place(p[0], p[1], 0, 0); } S.ease = 6.5; G.f.arr = 1; G.at = [...F.pos]; save();
   }
   // ------------------------------------------------ promenade en ballon au-dessus de Paris
   async function vol() {
     await fade(true); $('#hud').hidden = true; clean(); A.g.visible = false; await S.plate('pano'); S.lamps([1], true); S.ease = .5; const b = new Actor(C.balloonModel()); b.g.scale.setScalar(1.25); S.S.add(b.g); let t = 0; const T = window.__fast ? 1 : 24; F.clear();
-    F.upd = [dt => { t += dt; b.update(dt); const k = Math.min(1, t / T), e = k * k * (3 - 2 * k); b.g.position.copy(B(-16 + e * 30, 2 + Math.sin(e * PI) * 16 + e * 6, 13 + Math.sin(e * PI) * 9 + Math.sin(t * .8) * .25)); b.g.rotation.y = t * .12; const v = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 50) S.fx.flame(v.x, v.y, v.z, 1.1); S.look(b.g.position.clone(), innerWidth > innerHeight ? 1.3 : 1.05); }]; S.view = { x: 300, y: 600, z: 1.3 }; await fade(false, 900); banner('Paris vu du ciel', 'Promenade en ballon'); while (t < T) await sleep(100); await fade(true, 900); S.S.remove(b.g); A.g.visible = true; S.ease = 4; $('#hud').hidden = false; await go('parvis', [4.4, -4.6]); if (!G.f.boussole) { G.f.boussole = 1; save(); $('#bB').hidden = false; await say('Boussole', 'L’aéronaute te confie une boussole de cuivre. Dehors, touche-la : le ballon viendra te chercher et t’emmènera où tu veux.'); }
+    F.upd = [dt => { t += dt; b.update(dt); const k = Math.min(1, t / T), e = k * k * (3 - 2 * k); b.g.position.copy(B(-16 + e * 30, 2 + Math.sin(e * PI) * 16 + e * 6, 13 + Math.sin(e * PI) * 9 + Math.sin(t * .8) * .25)); b.g.rotation.y = t * .12; const v = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 50) S.fx.flame(v.x, v.y, v.z, 1.1); S.look(b.g.position.clone(), innerWidth > innerHeight ? 1.3 : 1.05); }]; S.view = { x: 300, y: 600, z: 1.3 }; await fade(false, 900); banner('Paris vu du ciel', 'Promenade en ballon'); while (t < T) await sleep(100); await fade(true, 900); S.S.remove(b.g); A.g.visible = true; S.ease = 6.5; $('#hud').hidden = false; await go('parvis', [4.4, -4.6]); if (!G.f.boussole) { G.f.boussole = 1; save(); $('#bB').hidden = false; await say('Boussole', 'L’aéronaute te confie une boussole de cuivre. Dehors, touche-la : le ballon viendra te chercher et t’emmènera où tu veux.'); }
   }
   // ------------------------------------------------ la boussole : le ballon vient nous chercher, on grimpe à l'échelle de corde, on choisit son quartier du ciel
   const EXT = new Set(['lachaise', 'quais', 'rivoli', 'louvre', 'avenue', 'opera', 'arc', 'champ', 'lepic', 'butte', 'tertre', 'sacre', 'pont', 'parvis', 'vosges', 'berges', 'pigalle']);
@@ -272,7 +330,7 @@ export function makeStory(game) {
     F.upd = [dt => { t += dt; b.update(dt); if (choix) { k = Math.min(1, k + dt / (window.__fast ? .3 : 3.6)); const e = k * k * (3 - 2 * k); pos = [de[0] + (choix[2] - de[0]) * e, de[1] + (choix[3] - 3 - de[1]) * e]; }
       const alt = 22 + (choix ? -9 * k * k + choix[4] * k : 0) + Math.sin(t * .8) * .35; b.g.position.copy(B(pos[0], pos[1], alt)); b.g.rotation.y = t * .1; const f = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 50) S.fx.flame(f.x, f.y, f.z, 1.6);
       S.look(B(pos[0] * .75 - 3, pos[1] * .8 + 12, 4), innerWidth > innerHeight ? 1.12 : 1.02); for (const l of lab) { const q = S.screen(l.p), mx = l.e.firstChild.offsetWidth / 2 + 8, x = Math.max(mx, Math.min(innerWidth - mx, q.x)), y = Math.max(96, Math.min(innerHeight - 40, q.y)); l.e.style.transform = `translate(${x}px,${y}px)`; } }];
-    await fade(false, 900); banner('Paris vu du ciel', 'Touche un quartier pour t’y poser'); while (!choix || k < 1) await sleep(60); await sleep(250); await fade(true, 800); lab.forEach(l => l.e.remove()); S.S.remove(b.g); S.ease = 4; enVol = true; await go(choix[0]); enVol = false; await descente();
+    await fade(false, 900); banner('Paris vu du ciel', 'Touche un quartier pour t’y poser'); while (!choix || k < 1) await sleep(60); await sleep(250); await fade(true, 800); lab.forEach(l => l.e.remove()); S.S.remove(b.g); S.ease = 6.5; enVol = true; await go(choix[0]); enVol = false; await descente();
   }
   async function descente() { // le ballon nous dépose : on redescend l'échelle face aux barreaux, puis il repart
     F.lock++; $('#hud').hidden = true; const [hx, hy] = F.pos, h0 = F.h, SC = 2.4, L = 4.7, V = window.__fast ? 12 : 1, gx = hx, gy = hy + 1.0, top = h0 + L + .05, b = new Actor(C.balloonModel()); b.g.scale.setScalar(SC); S.S.add(b.g);
@@ -298,10 +356,12 @@ export function makeStory(game) {
   const sentier = (x0, y0, x1, y1, z = 0, w = 1.7) => { const L = Math.hypot(x1 - x0, y1 - y0), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), sentM.clone()); m.material.uniforms.t = S.u.time; m.material.uniforms.sz.value.set(w, L); m.scale.set(w, L, 1); m.rotation.order = 'YXZ'; m.rotation.x = -PI / 2; m.rotation.y = Math.atan2(x1 - x0, -(y1 - y0)) + PI; m.position.copy(B((x0 + x1) / 2, (y0 + y1) / 2, z + .045)); m.renderOrder = 3; S.props.add(m); };
   const y0 = () => F.gr.y0, xs = (a, b) => { let m = 0, n = 0; const g = F.gr; for (let i = 0; i < g.nx; i++) { const x = g.x0 + (i + .5) * g.q; if (x > a && x < b && (g.a[2 * g.nx + i] || g.a[3 * g.nx + i])) { m += x; n++; } } return n ? m / n : (Math.max(a, -6) + Math.min(b, 6)) / 2; };
   const sortie = (test, to, ch) => { F.exits.push({ test, to: to[0], fn: () => go(...to) }); if (ch) sentier(...ch); };
-  const bord = (s, to, txt, y = -1) => sortie((x) => s * x > 10.6, to, [s * 5.2, y, s * 12.5, y]);
+  // on ne quitte un lieu qu'au tout bout de ce qu'on peut parcourir à pied, dans la direction de la sortie
+  const auBout = (x, y, dx, dy) => { const g = F.gr; if (!g) return true; for (let k = 1; k < 200; k++) { const xx = x + dx * k * g.q, yy = y + dy * k * g.q; if (xx < g.x0 || yy < g.y0 || xx > g.x0 + g.nx * g.q || yy > g.y0 + g.ny * g.q) return true; if (F.cell(xx, yy) && k > 2) return false; } return true; };
+  const bord = (s, to, txt, y = -1) => sortie((x, yy) => s * x > 6 && auBout(x, yy, s, 0), to, [s * 5.2, y, s * 12.5, y]);
   const bas = (to, txt, a = -99, b = 99) => { const x = xs(a, b); sortie((x, y) => y < y0() + .75 && x > a && x < b, to, ['cafe', 'metro', 'nef', 'opint', 'tour'].includes(G.scene) ? null : [x * .8, y0() + 4.6, x, y0() - .6]); };
-  const fond = (x0, yE, to, txt, w = 1.9, z = 0) => sortie((x, y) => y > yE && Math.abs(x - x0) < w, to, z ? null : [x0, yE - 5, x0, yE + 1.6]);
-  const G_ = [-8.2, -1], D_ = [8.2, -1], BAS = x => [x, 'b'];
+  const fond = (x0, yE, to, txt, w = 1.9, z = 0) => sortie((x, y) => y > yE - 1.2 && Math.abs(x - x0) < w && auBout(x, y, 0, 1), to, z ? null : [x0, yE - 5, x0, yE + 1.6]);
+  const G_ = ['g', -1], D_ = ['d', -1], BAS = x => [x, 'b'];
   const nuit = motes([.7, .7, 1], 2), soir = leavesFx(motes([1, .6, .35], 1.5));
   const dit = (nom, kind, x, y, t, o = {}) => { const a = F.npc('m_' + nom, kind, x, y, { ry: o.vers ? Math.atan2(o.vers[0] - x, -(o.vers[1] - y)) : Math.atan2(-x, y + 4), solid: o.assis ? .3 : .38, talk: a => ENQ[nom] ? ENQ[nom](a, t, kind) : say(nom, t, { actor: a, mood: 'smile', face: kind }) }); a.arm = false; a.sit = o.assis === 1 ? true : o.assis || false; if (o.r) F.things[F.things.length - 1].r = o.r; return a; };
   // les habitants : [lieu] -> [nom, modèle, x, y, réplique]
@@ -317,7 +377,8 @@ export function makeStory(game) {
     tertre: [['Rossignol', 'menestrel', -2.6, 1.6, 'Une chanson pour la route ? Celle-ci parle d’un bateau sur la Seine.']],
     pigalle: [['Adjudant Pompon', 'agent', 3.6, -1.8, 'Ça tourne, ça brille, ça chante… et moi je veille. Bonne soirée, petit.']],
     vosges: [['Caporal Biscuit', 'agent', -3.4, -2.6, 'Trente-six pavillons, quatre fontaines, et pas un papier par terre. Ma place préférée.']],
-    butte: [['Boulon', 'mecano', -3, -2.2, 'Un coup de marteau, une goutte d’huile, et ça repart pour cent ans.']],
+    butte: [],
+    forge: [['Boulon', 'mecano', -.6, 2.4, 'Un coup de marteau, une goutte d’huile, et ça repart pour cent ans.']],
     atelier: [['Maître Tocante', 'horloger', .6, 1, 'Quarante-deux pendules, aucune à l’heure. C’est tout un art.']],
     sacre: [['Vieux Mérinos', 'ermite', 4.6, -1.6, 'Je suis monté ici pour le silence. Et pour la vue, aussi.']],
     arc: [['Brigadier Rex', 'agent', 1.6, -3.8, 'Douze avenues, une seule place. Regarde bien avant de traverser.']],
@@ -389,6 +450,9 @@ export function makeStory(game) {
       g.add(new THREE.Mesh(new THREE.SphereGeometry(.24, 12, 8), new THREE.MeshBasicMaterial({ color: '#d8a04a' }))); g.position.copy(B(...S.m.pts.ailes)); S.props.add(g); F.upd.push(dt => { g.rotation.z -= dt * .32; }); } },
     vosges: { t: ['La place des Vosges', 'Arcades, tilleuls et fontaines'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(soir); bas(['parvis', BAS(4)], 'Notre-Dame', -99, 0); bas(['lachaise', BAS(0)], 'Le Père-Lachaise', 0, 99); } },
     labo: { t: ['L’atelier secret', 'L’arrière-boutique de Tesla'], start: [-4.4, -1.0], set() { F.amb = motes([.6, .8, 1], 3, .08); F.upd.push(dt => { const v = B(0, 3.4, 3.3); if (R() < dt * 14) S.fx.emit({ x: v.x + (R() - .5) * 2, y: v.y + R() * .6, z: v.z + (R() - .5) * 2, vy: .4, l: .5, s: .3, s1: .02, k: 1, c: [.6, .8, 1], a: 1 }); }); F.thing(-5.4, -1.6, 1.5, 'Sortir', async () => { sfx('door'); await go('atelier', [4.4, .6]); }); } },
+    forge: { t: ['Serrurerie Boulon', 'On ouvre tout, on répare tout'], start: [-7.0, -.6], set() { F.amb = dt => { const v = B(-4.2, 4.6, 1.1); if (R() < dt * 30) S.fx.flame(v.x + (R() - .5) * 1.4, v.y, v.z + (R() - .5) * .6, .5); motes([1, .6, .3], 3, .08)(dt); }; F.thing(...F.snap(...S.m.exits.butte.slice(0, 2)), 1.5, 'Sortir', () => go('butte', [-5.4, -1.4])); } },
+    boutique: { t: ['À la Comtesse des Nuages', 'Antiquités, place des Vosges'], start: [-6.4, -.6], set() { F.amb = motes([1, .85, .6], 3, .07); } },
+    commissariat: { t: ['Le commissariat', 'Rue de Rivoli'], start: [-6.8, -.4], set() { F.amb = motes([1, .9, .7], 2, .06); } },
     souterrain: { t: ['Le labo secret', 'Sous la terre de Paris'], start: [-6.4, .4], set() { glowLamps(); F.amb = motes([.3, 1, .85], 6, .1); F.thing(-7.2, .6, 1.5, 'Remonter', () => go('cata', [0, 3.6])); } },
     bal: { t: ['Le bal de l’Opéra', 'Chez le Baron de Paris'], start: [0, -7.0], set() { F.amb = motes([1, .85, .5], 4, .08); F.thing(0, -7.8, 1.4, 'Sortir', () => go('opint', [0, -3])); } },
     repaire: { t: ['L’usine à gaz', 'Le repaire du Baron'], start: [0, -7.0], set() { F.amb = motes([.5, 1, .5], 5, .08); glowLamps(); } },
@@ -400,7 +464,7 @@ export function makeStory(game) {
     cata: { t: ['Les catacombes', 'L’Empire des Ombres'], start: [-6.2, .4], set() { glowLamps(); F.amb = motes([.3, 1, .85], 7, .12); F.thing(-7.2, .6, 1.5, 'Remonter', () => go('quais', [5.4, -1.2])); } },
   };
   async function go(id, at, ry) {
-    await fade(true, 380); $('#hud').hidden = false; $('#but').hidden = true; clean(); F.clear(); F.enc = null; const z = Z[id] || Z.quais; if (!Z[id]) { id = 'quais'; at = null; } G.scene = id; await S.plate(id); S.m.block = S.m.block.filter(q => !q.id); S.lamps([1, 1, 1], true); A.arm = false; A.g.visible = true; A.set('idle'); F.z = id === 'atelier' || id === 'cafe' ? 1.12 : id === 'tour' || id === 'rame' ? 1.02 : 1.3; F.useGrid(S.m.grid); let s = at || z.start; if (s[1] === 'b') s = [s[0], F.gr.y0 + 2.4]; s = F.snap(s[0], s[1], s[1] > 6 && S.m.grid && id !== 'nef' ? 2.5 : 0); F.h = F.height(s[0], s[1], F.zOf(s[0], s[1])); z.set(); peuple(id); bouche(id); sieges(); histoire(id); for (const k in S.m.pts) if (k.startsWith('eau') || k === 'fontaine') fontaine(S.m.pts[k], k !== 'fontaine'); const arr = id === 'quais' && !G.f.arr; if (arr) F.npcs.barque.g.position.copy(B(7.4, 21, -2.1)); F.place(s[0], s[1], F.h, id === 'atelier' ? 1.2 : Math.atan2(-s[0], s[1] - 1)); S.view.z = F.z * 1.12; for (const e of F.exits) e.in = e.test ? e.test(s[0], s[1]) : Math.hypot(s[0] - e.x, s[1] - e.y) < e.r; G.at = [s[0], s[1]]; save(); $('#bA').textContent = 'Agir'; $('#bB').hidden = !(G.f.boussole && EXT.has(id)); if (arr) A.g.visible = false; if (enVol) A.g.visible = false; await fade(false, 420); if (z.t[0]) banner(...z.t); if (arr) { F.lock++; arrivee().catch(e => console.error('ERR arrivee', e)).finally(() => { F.lock--; if (!G.f.c1) chap1().catch(e => console.error('ERR chapitre 1', e)); }); }
+    await fade(true, 380); $('#hud').hidden = false; $('#but').hidden = true; clean(); F.clear(); F.enc = null; const z = Z[id] || Z.quais; if (!Z[id]) { id = 'quais'; at = null; } G.scene = id; try { await S.plate(id); } catch (e) { console.error('ERR décor', id, e); await sleep(900); try { await S.plate(id); } catch { toast('<b>Le décor a du mal à charger</b> Vérifie la connexion'); await fade(false, 300); return; } } S.m.block = S.m.block.filter(q => !q.id); S.lamps([1, 1, 1], true); A.arm = false; A.g.visible = true; A.set('idle'); F.z = ['atelier', 'cafe', 'labo', 'boutique', 'commissariat', 'forge'].includes(id) ? 1.12 : id === 'tour' || id === 'rame' ? 1.02 : 1.3; F.useGrid(S.m.grid); let s = at || z.start; if (s[1] === 'b') s = [s[0], F.gr.y0 + 2.4]; if (s[0] === 'g' || s[0] === 'd') { const g = F.gr, d = s[0] === 'd' ? -1 : 1; let x = d > 0 ? g.x0 : g.x0 + g.nx * g.q; for (let k = 0; k < g.nx && !F.cell(x, s[1]); k++) x += d * g.q; s = [x + d * 1.4, s[1]]; } s = F.snap(s[0], s[1], s[1] > 6 && S.m.grid && id !== 'nef' ? 2.5 : 0); F.h = F.height(s[0], s[1], F.zOf(s[0], s[1])); z.set(); peuple(id); bouche(id); sieges(); histoire(id); for (const k in S.m.pts) if (k.startsWith('eau') || k === 'fontaine') fontaine(S.m.pts[k], k !== 'fontaine'); const arr = id === 'quais' && !G.f.arr; if (arr) F.npcs.barque.g.position.copy(B(7.4, 21, -2.1)); F.place(s[0], s[1], F.h, id === 'atelier' ? 1.2 : Math.atan2(-s[0], s[1] - 1)); S.view.z = F.z * 1.12; for (const e of F.exits) e.in = e.test ? e.test(s[0], s[1]) : Math.hypot(s[0] - e.x, s[1] - e.y) < e.r; G.at = [s[0], s[1]]; save(); $('#bA').textContent = 'Agir'; $('#bB').hidden = !(G.f.boussole && EXT.has(id)); if (arr) A.g.visible = false; if (enVol) A.g.visible = false; await fade(false, 420); if (z.t[0]) banner(...z.t); if (arr) { F.lock++; arrivee().catch(e => console.error('ERR arrivee', e)).finally(() => { F.lock--; if (!G.f.c1) chap1().catch(e => console.error('ERR chapitre 1', e)); }); }
   }
   const intro = court => { arrCourt = !!court; return go('quais', [4.3, 4.5], PI); };
   return { go, intro, Z, clean, appel, survol, descente };

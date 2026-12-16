@@ -17,9 +17,16 @@ if NAME == 'rivoli':
         Glow('cad', '#fff0c0', 3, 0); plate([(.62*math.cos(a), 7.9+.62*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.2, -.1, 'stone'); plate([(.5*math.cos(a), 7.9+.5*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.24, -.2, 'cad')
         for s in (-1, 1): statue(s*2.35, -.5, 0, .8, 'lime', False); wall_lantern(s*1.95, 3.2, 1.0, 'iron', None, 50)
     paving(-16, 16, 12.2, 38.6, 0, 1.3, .9, 'stone'); paving(-2.1, 2.1, 6.9, 12.2, 0, 1.2, .9, 'stone'); bx(-40, 40, 7, 60, -.4, -.11, 'joint'); cour_louvre(30.5)
-    lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(6.4, 3.4, 0, 3.3, 'L1', 600); lamppost(-2.6, -6.9, 0, 3.3, 'L2', 600)
+    lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(4.9, 3.4, 0, 3.3, 'L1', 600); lamppost(-2.6, -6.9, 0, 3.3, 'L2', 600)
     for x in (-14, 14): lamppost(x, 3.4, 0, 3.3, None, 500)
-    morris(4.2, -6.9); bench(-3.9, 4.9, pi); bench(8.6, 4.9, pi)
+    morris(4.2, -6.9); bench(-3.9, 4.9, pi); bench(9.4, 4.9, pi)
+    # le commissariat, sous les arcades de droite : porte, plaque et lanterne bleue
+    with G.at(6.8, 6.9, 0):
+        bx(-.95, .95, -.12, -.04, 0, 2.55, 'woodB', .02); bx(-.03, .03, -.14, -.12, 0, 2.5, 'iron', .005); [ball(s*.22, -.16, 1.2, .04, 'brass') for s in (-1, 1)]
+        bx(-1.25, 1.25, -.26, -.14, 2.72, 3.3, 'clothB', .03); bx(-1.3, 1.3, -.25, -.13, 2.68, 3.34, 'brass', .02) if False else None; text('POLICE', 0, -.29, 2.84, .42, 'clothW')
+        Glow('bleuP', '#7ab4ff', 26, .2)
+        for s in (-1, 1): line((s*1.35, -.1, 2.5), (s*1.35, -.6, 2.5), .025, 'iron'); lathe(s*1.35, -.6, 2.1, [(.07, 0), (.16, .1), (.17, .38), (.08, .48)], 'iron', 10); ball(s*1.35, -.6, 2.33, .11, 'bleuP')
+    S['pts']['commissariat'] = [6.8, 5.3, 0]
     # grille et jardin côté caméra
     railing([(-25, -9.6, 0), (25, -9.6, 0)], 1.3, 'ironG', .22, .02)
     for x in (-12, -4, 4, 12): bush(x, -11, .6, 1.2, 'leaf', s=(1.6, 1, .6), fl='flower' if x % 8 else 'flowerV')

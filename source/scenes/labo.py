@@ -3,7 +3,7 @@ from kit import *
 reset(71); std(); lampmat()
 S = G.sem
 sky('#1a2350', '#3a3a6a', '#5a4a6a', strength=.03, clouds=('#000000', 0))
-M('parq', '#7a5032', '#4a2e1a', scale=1.5, bump=.5, var=.3, grain=(6, .6), rough=.5); M('brique', '#9a4a36', '#6a2e22', scale=2.4, bump=.7, var=.25, dirt=('#2a1a18', .9, .4))
+M('parq', '#7a5032', '#5a3820', scale=1.5, bump=.5, var=.12, hue=.0, grain=(6, .6), rough=.5); M('brique', '#9a4a36', '#6a2e22', scale=2.4, bump=.7, var=.25, dirt=('#2a1a18', .9, .4))
 M('tableau', '#1e2a24', '#141c18', scale=3, bump=.2, var=.1); M('craie', '#e8e6dc', rough=.9, bump=0, var=0)
 Glow('arc', '#9ac8ff', 14, .3, '#d8b8ff'); Glow('ampoule', '#ffc870', 7, .3, '#ffe0a0'); Glow('bleu', '#5aa0ff', 5, .3); Glow('feu', '#ff7a1c', 9, .4, '#ffc04a')
 arealight(-1, -12, 9, 6, 300, (1, .78, .55), (0, 1, 0)); arealight(4, -4, 8, 4, 90, (.5, .6, 1), (0, 1, 0))
@@ -68,7 +68,12 @@ with G.at(-4.6, 3.4, 0):
     with G.grp('L0'): ball(0, -.35, .5, .16, 'feu')
     for q in range(5): box(R.uniform(-.6, .6), R.uniform(-.8, -.4), .01, .14, .1, .006, 'clothW', .002, rz=R.uniform(0, 3))
 S['block'] += [(-4.6, 3.4, .5)]
+M('tapisL', '#6a2a24', '#2e1a2a', scale=2.5, bump=.3, var=.4, rough=.9); bx(-3.0, 1.6, -4.4, -.6, 0, .02, 'tapisL', .01)
+for q in range(3): tube([(0, 2.6, .02), (-1.0 - q*.6, .4, .03), (-2.4 - q*.5, 3.0, .03), (-3.2 - q*.4, 4.3, .03)], .035, 'black', 6)
+crate(5.0, 2.6, 0, .7, .3); crate(5.3, 3.4, 0, .6, .7); crate(5.1, 3.0, .7, .5, .1); S['block'] += [(5.1, 2.9, .9)]
 table(2.9, -3.6, 0, .6); S['block'].append((2.9, -3.6, .8)); chair(3.8, -3.3, rz=-1.6)
 S['walk'] += [[(-4.2, -5.6, 0), (4.2, -5.6, 0), (5.6, 0, 0), (-5.6, 0, 0)], [(-5.6, 0, 0), (5.6, 0, 0), (5.9, 3.6, 0), (-5.9, 3.6, 0)]]
 S['pts'].update(start=[-4.4, -1.0, 0], verre=[2.4, -1.6, 0], gant=[-1.6, -2.6, 0], lettre=[-4.4, 2.6, 0], bobine=[0, 2.4, 0])
-go('labo', dict(pos=(0, -14.6, 7.6), look=(0, 1.0, 1.55), fov=31), ['L0', 'L1', 'L2'])
+bx(-10, 10, -8, 6, 5.4, 5.4+.25, 'wood', .02)
+for x in np.arange(-8, 8.1, 2.0): bx(x-.16, x+.16, -8, 6, 5.4-.32, 5.4, 'wood', .03)
+go('labo', dict(pos=(0, -12.4, 4.4), look=(0, 1.8, 2.0), fov=40), ['L0', 'L1', 'L2'])
