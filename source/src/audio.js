@@ -1,15 +1,18 @@
 let ac, master, rev, sfxG, on = true;
 // musiques fournies par Germain, en boucle : Midnight in Lutèce sur la page d'accueil, The Midnight Ledger dès l'arrivée en bateau, The Pendulum Study pendant les cinématiques de chapitre
 let mu = null, muOn = true; try { muOn = localStorage.getItem('lueurs-musique') !== '0'; } catch { }
-const PISTE = { titre: 'a/accueil.mp3', jeu: 'a/jeu.mp3', cine: 'a/cine.mp3' }, MU = {}, GAIN = {}; let scene = 'titre', duck = 1, rampe = null;
+const PISTE = { titre: 'a/accueil.mp3', jeu: 'a/jeu.mp3', cine: 'a/cine.mp3', fin: 'a/fin.mp3' }, MU = {}, GAIN = {}; let scene = 'titre', duck = 1, rampe = null;
 // la musique reste toujours un cran sous les voix (enregistrées plus fort) : doux .18, normal .3, fort .45
 let niv = .3; try { niv = +(localStorage.getItem('lueurs-vol2') || .3) || .3; } catch { }
 export const musicLevel = () => niv, setMusicLevel = v => { niv = v; try { localStorage.setItem('lueurs-vol2', v); } catch { } vol(); };
 const vol = () => { for (const s in MU) MU[s].volume = Math.max(0, Math.min(1, niv * (GAIN[s] ?? 0) * duck)); };
 // fondu enchaîné entre les musiques : l'ancienne s'éteint pendant que la nouvelle monte, sans coupure
 const glisse = (ms = 1800) => { clearInterval(rampe); let t0 = performance.now(), d0 = { ...GAIN }; rampe = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); for (const s in MU) { const but = s === scene ? 1 : 0; GAIN[s] = (d0[s] ?? 0) + (but - (d0[s] ?? 0)) * k; } vol(); if (k >= 1) { clearInterval(rampe); rampe = null; for (const s in MU) if (s !== scene) { MU[s].pause(); MU[s].currentTime = 0; } } }, 40); };
-export const musicScene = v => { const s = v === true ? 'jeu' : v === false ? 'titre' : v; if (s === scene && mu && !mu.paused) return; if (s === 'cine' && MU.cine && MU.cine.paused) MU.cine.currentTime = 0; scene = s; playMu(); };
-const playMu = () => { if (!muOn || document.hidden) return; if (!MU[scene]) { const m = MU[scene] = new Audio(PISTE[scene]); m.loop = true; m.preload = 'auto'; GAIN[scene] = 0; m.volume = 0; } mu = MU[scene]; if (mu.paused) mu.play().catch(() => { }); if ((GAIN[scene] ?? 0) < 1 || Object.keys(MU).some(s => s !== scene && !MU[s].paused)) glisse(); };
+export const musicScene = v => { const s = v === true ? 'jeu' : v === false ? 'titre' : v; if (s === scene && mu && !mu.paused) return; if ((s === 'cine' || s === 'fin') && MU[s] && (MU[s].paused || MU[s].ended)) MU[s].currentTime = 0; scene = s; playMu(); };
+const playMu = () => { if (!muOn || document.hidden) return; if (!MU[scene]) { const m = MU[scene] = new Audio(PISTE[scene]); m.loop = scene !== 'fin'; m.preload = 'auto'; GAIN[scene] = 0; m.volume = 0; } mu = MU[scene]; if (mu.paused) mu.play().catch(() => { }); if ((GAIN[scene] ?? 0) < 1 || Object.keys(MU).some(s => s !== scene && !MU[s].paused)) glisse(); };
+// Golden Light over the Seine : jouée une seule fois, de la dernière cinématique jusqu'à la fin du générique
+export const musicFin = () => MU.fin && muOn && !MU.fin.paused && !MU.fin.ended ? MU.fin : null;
+export const musicSaut = async t => { const m = MU.fin; if (!m || !muOn) return; const g0 = GAIN.fin ?? 1; for (let k = 1; k <= 12; k++) { GAIN.fin = g0 * (1 - k / 12); vol(); await new Promise(r => setTimeout(r, 40)); } m.currentTime = t; if (m.paused) m.play().catch(() => { }); for (let k = 1; k <= 25; k++) { GAIN.fin = k / 25; vol(); await new Promise(r => setTimeout(r, 40)); } };
 export const musicDuck = () => { }; // plus de baisse brutale : la voix passe naturellement au-dessus
 export const setMusic = v => { muOn = v; try { localStorage.setItem('lueurs-musique', v ? '1' : '0'); } catch { } if (v) playMu(); else { clearInterval(rampe); rampe = null; for (const s in MU) MU[s].pause(); } }; export const musicOn = () => muOn;
 export function initAudio() {

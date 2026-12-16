@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import { lettre, enigme, suite, moulin, lanternes, vannes, circuit } from './mini.js'; import META from './meta.json'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
+import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import { lettre, enigme, suite, moulin, lanternes, vannes, circuit } from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -79,7 +79,7 @@ export function makeStory(game) {
   // les cinématiques de chapitre : The Pendulum Study pendant la vidéo, puis retour en fondu à la musique du jeu
   const FILM = { 2: 'a/chap2.mp4', 3: 'a/chap3.mp4', 4: 'a/chap4.mp4', 6: 'a/chap6.mp4', 7: 'a/chap7.mp4' };
   const VOIX = { 'a/chap3.mp4': ['a/voix3.mp3', 3.4], 'a/chap5.mp4': ['a/voix5.mp3', 7.0], 'a/ballon.mp4': ['a/voixb.mp3', 4.8], 'a/fin.mp4': ['a/voixf.mp3', 5.7] };
-  const film = async src => { if (auto()) return false; musicScene('cine'); const vx = VOIX[src]; const ok = await game.cine([src], vx && { i: 0, t: vx[1], src: vx[0] }); musicScene(true); return ok; };
+  const film = async src => { if (auto()) return false; musicScene(src === 'a/fin.mp4' ? 'fin' : 'cine'); const vx = VOIX[src]; const ok = await game.cine([src], vx && { i: 0, t: vx[1], src: vx[0] }); if (src !== 'a/fin.mp4') musicScene(true); return ok; };
   const chap = async (n, titre, sous) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu) await fade(false, 700); }); };
   const finChap = async () => { }; // pas de carte « fin de chapitre » : seule la carte du chapitre suivant s'affiche
   // un indice qui scintille au sol, ramassable une seule fois
@@ -266,14 +266,14 @@ export function makeStory(game) {
       await ga('Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 'smile'); await n('Mon fidèle compagnon ! Je savais que tu viendrais.', 'smile'); await e('Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.', 'smile');
       await ga('À vous de jouer, Inspecteur : reliez les fils, et rendez la lumière à Paris !');
       while (!(await circuit(auto()))) await seul('Je ne peux pas abandonner maintenant. Paris compte sur nous !');
-      if (await film('a/fin.mp4')) { S.lamps([1, 1, 1]); await fade(false, 900); } else { sfx('trans'); for (let i = 0; i < 4; i++) { await fade(true, 80, '#fff6d8'); await fade(false, 160, '#fff6d8'); } } S.lamps([1, 1, 1]);
+      if (await film('a/fin.mp4')) { S.lamps([1, 1, 1]); await fade(false, 900); } else { musicScene('fin'); sfx('trans'); for (let i = 0; i < 4; i++) { await fade(true, 80, '#fff6d8'); await fade(false, 160, '#fff6d8'); } } S.lamps([1, 1, 1]);
       const ph = P.phare ? B(...P.phare) : B(0, 5, 3.6); F.upd.push(dt => { for (let k = 0; k < 3; k++) if (R() < dt * 40) S.fx.emit({ x: ph.x + (R() - .5) * 2, y: ph.y + R(), z: ph.z + (R() - .5) * 2, vx: (R() - .5) * 6, vy: 2 + R() * 4, vz: (R() - .5) * 6, l: 2.5, s: .5, s1: .05, k: 1, c: [1, .8 + R() * .2, .4 + R() * .4], a: 1 }); });
       await seul('Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 'smile'); await n('Ma lumière, offerte à chaque maison. Gratuitement, pour tout le monde. Merci, Inspecteur Hugo.', 'smile');
       const ag = pnj('medor', 'agent', 3.6, -4.4, '', null); await F.walk(ag, x0 + 1.2, y0 + .2, 'run', 2.6); const sm = parle(ag, 'Sergent Médor', 'agent'); await sm('Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.'); await b('Grrr… Battu par un gamin et un chat !', 'angry');
       await fade(true, 600); for (const k of ['h_baron', 'h_medor']) if (F.npcs[k]) { S.actors.remove(F.npcs[k].g); delete F.npcs[k]; } await fade(false, 600);
       await e('Inspecteur Hugo, Paris vous doit ses lueurs. Et moi, je vous dois mon ami.', 'smile'); await hu('Je n’ai fait que suivre les indices… avec le meilleur des guides.', 'acolyte', 'smile'); await ga('Le meilleur guide de Paris, monsieur. Je vous l’avais bien dit !', 'smile');
       G.f.fin = 1; G.chap = 8; G.mis = { t: 'Profiter de Paris illuminé', d: 'L’enquête est résolue ! Paris brille de mille lueurs. Promène-toi où tu veux, et va saluer tes amis.', lieu: null }; (G.journal ||= []).unshift({ t: 'Rendre la lumière à Paris', fait: 1 });
-      await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
+      if (!auto()) { await fade(true, 1400); const gn = await generique(); await fade(true, 0); gn.remove(); musicScene(true); await fade(false, 1500); } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
     });
   }
   // ce que l'histoire ajoute à chaque lieu, selon l'avancée de l'enquête
