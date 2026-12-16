@@ -31,6 +31,7 @@ export class Actor {
       else if (st === 'bow') { const u = key(P, [[0, 0], [.35, 1], [.65, 1], [1, 0]]); R('chest', .9 * u); R('head', .3 * u); R('armR', -.6 * u, 0, .8 * u); }
       else if (st === 'sad') { R('chest', .3); R('head', .45); R('armL', 0, 0, -.08); R('armR', 0, 0, .08); }
       else if (st === 'sit') { R('legL', -1.5); R('legR', -1.5); R('shinL', 1.4); R('shinR', 1.4); o[1] = -r.hipY + .5; R('armL', -.7); R('armR', -.7); R('foreL', -.8); R('foreR', -.8); }
+      else if (st === 'climb') { const c = t * 5.6, s = S(c); R('armL', -2.45 + .5 * s, 0, .08); R('armR', -2.45 - .5 * s, 0, -.08); R('foreL', -.55 - .45 * s); R('foreR', -.55 + .45 * s); R('legL', -.6 - .55 * s); R('legR', -.6 + .55 * s); R('shinL', 1.0 + .6 * s); R('shinR', 1.0 - .6 * s); R('chest', .06); R('head', -.3); o[1] += .05 * Math.abs(Math.cos(c)); }
       else if (st === 'stand') { R('weapon', .12, 0, .05); R('armR', -.35, 0, -.2); R('foreR', -.35); }
       if (ko) { const u = ez(cl(P * 1.3)); l[0] = -PI / 2 * u; o[1] = -r.hipY * .9 * u * (r.big ? .9 : 1); R('armL', 0, 0, 1.0 * u); R('armR', 0, 0, -.8 * u); R('legL', .15, 0, .15); R('head', -.1, .5); }
       if (r.float) { o[1] += .14 + .07 * S(t * 1.6); R('coat', .06 * S(t * 1.4), 0, .05 * S(t * 1.1)); R('scarf', .12 + .07 * S(t * 1.7)); if (!w && st !== 'attack' && st !== 'cast') { R('armR', -.35, 0, -.62); R('foreR', -.55); R('weapon', .75, 0, -.35); R('head', -.3); } }
