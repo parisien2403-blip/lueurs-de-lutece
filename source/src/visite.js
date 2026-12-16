@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import { lettre, enigme, suite, moulin, lanternes, vannes, circuit } from './mini.js'; import META from './meta.json'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
+import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import { lettre, enigme, suite, moulin, lanternes, vannes, circuit } from './mini.js'; import META from './meta.json'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -77,7 +77,10 @@ export function makeStory(game) {
   const moi = kind => (x, m) => hu(x, kind, m);
   const seul = (x, m) => say(HUGO, x, { actor: A, mood: m, face: 'solo', moi: 1 });
   const bloque = async f => { F.lock++; try { return await f(); } finally { F.lock--; } };
-  const chap = async (n, titre, sous) => { G.chap = n; await bloque(() => chapitre(n, titre, sous)); };
+  // les cinématiques de chapitre : même musique que le menu pendant la vidéo, puis retour à celle du jeu
+  const FILM = { 2: 'a/chap2.mp4', 3: 'a/chap3.mp4', 4: 'a/chap4.mp4' };
+  const film = async src => { if (auto()) return false; musicScene(false); const ok = await game.cine([src]); musicScene(true); return ok; };
+  const chap = async (n, titre, sous) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu) await fade(false, 700); }); };
   const finChap = async (n, suite) => bloque(() => chapitre(n, `À suivre : ${suite}`, '', `Fin du chapitre ${romain(n)}`));
   // un indice qui scintille au sol, ramassable une seule fois
   const brille = (x, y, label, fn, quand = () => true) => { const p = F.snap(x, y), t = F.thing(p[0], p[1], 1.4, label, fn, quand); F.upd.push(dt => { if (!quand() || R() > dt * 9) return; const v = B(p[0], p[1], F.zOf(p[0], p[1]) + .3); S.fx.emit({ x: v.x + (R() - .5) * .5, y: v.y + R() * .4, z: v.z + (R() - .5) * .5, vy: .5, l: 1.2, s: .35, s1: .05, k: 1, c: [1, .85, .4], a: .9 }); }); return t; };
@@ -419,7 +422,7 @@ export function makeStory(game) {
   const trajet = async () => { const L = Object.keys(STA).filter(k => k !== G.station), i = await choose('Quelle station ?', [...L.map(k => STA[k]), 'Rester sur le quai'], { auto: 0 }); if (i >= L.length) return; F.lock++; G.station = L[i]; await go('rame'); banner('Métropolitain', 'Direction ' + STA[L[i]]); await sleep(7200); await go('metro'); F.lock--; };
   const porte = (p, txt, to, r = 1.5) => F.thing(p[0], p[1], r, txt, async () => { sfx('door'); await go(...to); });
   const Z = {
-    quais: { t: ['Les quais de Seine', 'Les bouquinistes'], start: [0, -5], set() { glowLamps(); F.amb = leavesFx(nuit); F.npc('barque', 'barque', QB[0], QB[1], { z: QB[2], solid: 0, noblob: 1, ry: .12 }); F.thing(S.m.exits.cata[0], S.m.exits.cata[1], 1.9, 'Entrer', async () => { if (G.f.e1 && !G.f.cle) return say(HUGO, 'Une lourde grille, fermée à clé. « Là où dorment les os »… Il me faudra la clé.', { actor: A, face: 'solo', moi: 1 }); sfx('door'); await go('cata'); }); bas(['rivoli', G_], 'Rue de Rivoli', -99, 2.5); bas(['pont', [-8.2, 0]], 'Le pont', 2.5, 99); } },
+    quais: { t: ['Les quais de Seine', 'Les bouquinistes'], start: [0, -5], set() { glowLamps(); F.amb = leavesFx(nuit); F.npc('barque', 'barque', QB[0], QB[1], { z: QB[2], solid: 0, noblob: 1, ry: .12 }); F.thing(S.m.exits.cata[0], S.m.exits.cata[1], 1.9, 'Entrer', async () => { if (G.f.e1 && !G.f.cle) return say(HUGO, 'Une lourde grille, fermée à clé. « Là où dorment les os »… Il me faudra la clé.', { actor: A, face: 'solo', moi: 1 }); sfx('door'); if (G.f.cle && !G.f.f5) { G.f.f5 = 1; await bloque(() => film('a/chap5.mp4')); } await go('cata'); }); bas(['rivoli', G_], 'Rue de Rivoli', -99, 2.5); bas(['pont', [-8.2, 0]], 'Le pont', 2.5, 99); } },
     rivoli: { t: ['Rue de Rivoli', 'Sous les arcades du Louvre'], start: G_, set() { glowLamps(); F.amb = nuit; bord(-1, ['quais', BAS(-1)], 'Les quais'); bord(1, ['arc', BAS(1.5)], 'Arc de Triomphe'); fond(0, 10.6, ['louvre', BAS(-1)], 'Le Louvre', 2.2); } },
     louvre: { t: ['Le Louvre', 'La cour et sa pyramide'], start: BAS(0), set() { glowLamps(); F.amb = motes([1, .8, .5], 3); bas(['rivoli', [0, 8.2]], 'Rue de Rivoli', -99, 3); bas(['avenue', G_], 'Avenue de l’Opéra', 3, 99); } },
     avenue: { t: ['Avenue de l’Opéra', 'Cafés et boutiques'], start: G_, set() { glowLamps(); F.amb = nuit; { const p = F.snap(-8.7, 5.4); F.thing(p[0], p[1], 1.3, 'Entrer au café', async () => { sfx('door'); await go('cafe'); }); sentier(-8.7, 2.6, -8.7, 6.4, 0, 1.3); } bord(-1, ['louvre', BAS(5.5)], 'Le Louvre'); bord(1, ['pigalle', G_], 'Pigalle'); const [x] = S.m.pts.fond; fond(x, 11.4, ['opera', BAS(0)], 'L’Opéra'); } },
