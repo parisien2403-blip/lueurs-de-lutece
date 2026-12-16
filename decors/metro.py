@@ -32,7 +32,7 @@ for x0, x1 in ((-9.3, 9.3), (-28.3, -9.7), (9.7, 28.3)): voiture(x0, x1)
 for x0, x1 in ((-9.3, 9.3), (-28.3, -9.7), (9.7, 28.3)):
     for k in range(10): t = (k+.5)/10*pi; box((x0+x1)/2, 4.0-1.44*math.cos(t), 2.75+.46*math.sin(t), x1-x0, .5, .07, 'zinc', .02, rx=t-pi/2)
 # quai : plaques émaillées, bancs, globes, guichet, escalier de sortie
-for x in (-7, 7): bx(x-1.7, x+1.7, -.6, -.5, 3.55, 4.25, 'email', .02); bx(x-1.76, x+1.76, -.58, -.52, 3.49, 4.31, 'carr', .02); text('MÉTROPOLITAIN', x, -.62, 3.9, .3, 'carr'); [line((x+s*1.5, -.55, 4.3), (x+s*1.5, -.55, 7.8), .015, 'iron') for s in (-1, 1)]
+for k, x in enumerate((-6.5, 6.5)): bx(x-1.9, x+1.9, -.6, -.5, 3.5, 4.3, 'email', .02); bx(x-1.97, x+1.97, -.58, -.52, 3.43, 4.37, 'carr', .02); S['pts']['plaque%d' % k] = [x, -.62, 3.9]; [line((x+s*1.7, -.55, 4.3), (x+s*1.7, -.55, 7.8), .015, 'iron') for s in (-1, 1)]
 def globe(x, y, z, n, E=420):
     line((x, y, z+.2), (x, y, 8.5), .014, 'brass'); lathe(x, y, z+.14, [(.06, 0), (.2, .07), (.06, .12)], 'brass', 12)
     with G.grp(n): ball(x, y, z, .22, 'lampG')
@@ -40,9 +40,11 @@ def globe(x, y, z, n, E=420):
 globe(-8.5, -2.4, 3.9, 'L0'); globe(0, -2.4, 3.9, 'L1'); globe(8.5, -2.4, 3.9, 'L2')
 bench(-4.6, -1.0, vers=(-4.6, -6)); bench(4.6, -1.0, vers=(4.6, -6))
 with G.at(11.2, -.6, 0): bx(-1.3, 1.3, -1, 1, 0, 2.5, 'wood', .04); bx(-1.0, 1.0, -1.06, -.98, 1.1, 2.0, 'fen', .01); bx(-1.4, 1.4, -1.1, 1.1, 2.5, 2.7, 'woodL', .04); text('BILLETS', 0, -1.08, 2.25, .2, 'brass'); bx(-1.1, 1.1, -1.2, -1.0, 1.0, 1.08, 'woodL', .02)
-with G.at(-11.6, -1.4, 0):
-    for k in range(7): bx(-1.4, 1.4, k*.42, 6, k*.2, (k+1)*.2, 'stone', .02)
-    bx(-1.6, -1.4, 0, 6, 0, 2.6, 'carr', .02); bx(1.4, 1.6, 0, 6, 0, 2.6, 'carr', .02); bx(-1.0, 1.0, 5.2, 5.3, 2.6, 3.1, 'email', .02); text('SORTIE', 0, 5.18, 2.85, .26, 'carr')
+# l'escalier de sortie, au bout du quai, loin de la rame : il monte vers la gauche
+with G.at(-8.4, -4.8, 0):
+    for k in range(14): bx(-9, -k*.42, -1.6, 1.6, k*.2, (k+1)*.2, 'stone', .02)
+    masonry(-9, .6, 0, 3.4, 1.7, 'carr', .32, .16, .05); bx(-9, .6, 1.7, 2.0, 0, 3.4, 'joint'); bx(-9, .7, 1.62, 2.08, 3.4, 3.56, 'carrV', .02); bx(-9, .3, -1.8, -1.6, 0, .25, 'stoneD', .02); line((.2, -1.7, 1.0), (-5.6, -1.7, 3.8), .03, 'brass'); [line((-k*1.4, -1.7, k*.667), (-k*1.4, -1.7, 1.0+k*.667), .022, 'brass') for k in range(5)]
+    bx(-3.6, -.8, 1.6, 1.68, 2.3, 3.0, 'email', .02); text('SORTIE', -2.2, 1.58, 2.65, .36, 'carr')
 
-S['walk'] += [[(-12, -8, 0), (12, -8, 0), (12, 1.9, 0), (-12, 1.9, 0)]]; S['pts'].update(start=[0, -5.6, 0], rame=[-6.2, 1.5, 0])
+S['walk'] += [[(-12, -8, 0), (12, -8, 0), (12, 1.9, 0), (-12, 1.9, 0)]]; S['pts'].update(start=[-7.0, -4.8, 0], rame=[-6.2, 1.5, 0])
 go('metro', dict(pos=(0, -21.5, 10.6), look=(0, 2.6, 2.6), fov=37), ['L0', 'L1', 'L2'], fog=('#1a1c24', 30, 70, .5))

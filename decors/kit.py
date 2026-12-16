@@ -365,7 +365,7 @@ def go(name, cam, groups=(), **k):
     else: render(name, cam, spp=int(os.environ.get('SPP', 16)), groups=groups, **k)
 
 # ------------------------------------------------------------------ grille de marche calculée sur le décor
-ZMAX = dict(butte=3.9, sacre=2.7, opera=1.6, opint=2.5, nef=.95)
+ZMAX = dict(butte=3.9, sacre=2.7, opera=1.6, opint=2.5, nef=.95, metro=1.3)
 _NOFLOOR = ('leaf', 'ivy', 'flower', 'cloth', 'win', 'lamp', 'rose', 'vit', 'pyr', 'water', 'spark', 'or', 'cad', 'flam', 'braise', 'feu', 'crys', 'mush', 'toile', 'silk', 'glass')
 _NOSEE = ('leaf', 'ivy', 'flower', 'cloth', 'toile', 'win', 'lamp', 'spark', 'silk')
 _NOHIT = ('win', 'lamp', 'water', 'spark', 'rose', 'vit', 'cad', 'or')
@@ -373,7 +373,7 @@ def walkgrid(name, c):
     import base64
     from bpy_extras.object_utils import world_to_camera_view
     t0 = time.time(); sc = bpy.context.scene; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); camo = sc.camera; cp = Vector(c['pos']); zmax = ZMAX.get(name, .5)
-    q = .25; X0, Y0, X1, Y1 = -20., -13., 20., 24.; nx = int((X1-X0)/q); ny = int((Y1-Y0)/q); Fz = np.full((ny, nx), np.nan, 'f4')
+    q = .25; X0, Y0, X1, Y1 = -20., -13., 20., 24.; nx = int((X1-X0)/q); ny = int((Y1-Y0)/q); Fz = np.full((ny, nx), np.nan, 'f4'); Hd = np.zeros((ny, nx), bool)
     def first(o, d, L, skip):
         t = 0.
         while t < L:
@@ -405,7 +405,7 @@ def walkgrid(name, c):
                 for dx in (-.28, 0, .28):
                     T = P+Vector((dx, 0, dz)); d = T-cp; L = d.length; d = d/L; r = first(cp, d, L-.1, _NOSEE)
                     if r is None: vis += 1
-            if vis < 4: continue
+            caché = vis < 4
             # dégagement vertical puis horizontal (rayon du personnage)
             if first(P+Vector((0, 0, 1.7)), DN, 1.45, _NOHIT) is not None: continue
             ok = True
@@ -414,7 +414,13 @@ def walkgrid(name, c):
                 for d in H8:
                     if first(o2, d, .3, _NOHIT) is not None: ok = False; break
                 if not ok: break
-            if ok: Fz[j, i] = zf
+            if ok: Fz[j, i] = zf; Hd[j, i] = caché
+    # derrière un objet mince (kiosque, réverbère, tronc) on passe : les cases cachées restent ouvertes si elles touchent
+    # de près une case visible ; derrière un mur, seule une étroite lisière reste ouverte
+    libre = ~np.isnan(Fz); V = libre & ~Hd
+    for _ in range(5):
+        D = V.copy(); D[1:] |= V[:-1]; D[:-1] |= V[1:]; D[:, 1:] |= V[:, :-1]; D[:, :-1] |= V[:, 1:]; V = D & libre
+    Fz[~V] = np.nan
     # zone atteignable depuis le départ
     st = G.sem['pts'].get('start', [0, 0, 0]); ci = int((st[0]-X0)/q); cj = int((st[1]-Y0)/q)
     if np.isnan(Fz[cj, ci]):

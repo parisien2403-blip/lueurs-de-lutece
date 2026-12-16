@@ -61,7 +61,15 @@ elif NAME == 'lepic':
     # l'escalier qui monte vers le moulin
     stairs(-5.4, -1.6, 7.0, 0, 16, .18, .36, 'stone')
     for s, x in ((-1, -5.55), (1, -1.45)): line((x, 7.1, .9), (x, 12.6, 3.75), .035, 'ironG'); [line((x, 7.1+k*1.8, .0+k*.9), (x, 7.1+k*1.8, .9+k*.9), .03, 'ironG') for k in range(4)]
-    with G.at(-3.5, 24, 3.5):  # le moulin au-dessus des toits
+    # le haut de la butte : palier, ruelle pavée, maisons, murs à lierre, arbres
+    ZH = 16*.18; bx(-40, 40, 12.7, 70, ZH-.5, ZH-.02, 'joint'); cobbles(-9, 4, 12.76, 21, ZH, .38); bx(-5.6, -1.4, 12.5, 12.9, 0, ZH, 'stone', .03)
+    for s, x in ((-1, -5.75), (1, -1.25)): bx(x-.2, x+.2, 11.9, 12.8, 0, ZH+1.0, 'stone', .04); lathe(x, 12.9, ZH+1.0, [(.25, 0), (.3, .1), (.2, .2), (.2, .3), (0, .6)], 'stone', 8)
+    lamppost(-6.4, 13.6, ZH, 3.1, None, 420); lamppost(-.6, 13.6, ZH, 3.1, None, 420)
+    for k, (cx, w, wall, fl) in enumerate(((-14.5, 6.0, 'plasterA', 2), (-8.4, 5.6, 'plasterD', 3), (2.6, 6.2, 'plasterB', 2), (9.2, 6.0, 'plasterE', 3), (15.6, 6.0, 'plasterC', 2))):
+        with G.at(cx, 21.5, ZH): house(w, 5, fl, wall, k % 2 == 0, 'gable' if k % 2 else 'mansard', 'tile' if k % 2 else 'slate', 3.0, 2.45, 3.0, dorm=1, chim=1, shut=['woodG', 'woodB'][k % 2], flowers=.6)
+    for k, (x, y) in enumerate(((-11.5, 15.5), (5.6, 15.8), (11.5, 17), (-17, 17.5))): tree(x, y, ZH, 5.0, 1.9, 'leafA' if k % 2 else 'leaf', 6000, 140+k, ring_=False)
+    ville_fond(34, 66, 26, None, ZH)
+    with G.at(-3.5, 30, ZH+.6):  # le moulin au-dessus des toits
         lathe(0, 0, 0, [(2.1, 0), (1.45, 5)], 'woodL', 4); lathe(0, 0, 5, [(1.9, 0), (0, 2.2)], 'woodR', 4)
         for k in range(4): a = k*pi/2+.5; box(2.0*math.cos(a), -1.7, 4.6+2.0*math.sin(a), .12, .1, 4.0, 'wood', .02, ry=pi/2-a); box(2.0*math.cos(a)+.3*math.cos(a+pi/2), -1.72, 4.6+2.0*math.sin(a)+.3*math.sin(a+pi/2), .6, .04, 3.0, 'clothW', .01, ry=pi/2-a)
     lamppost(-6.6, 5.0, 0, 3.1, 'L0', 520); lamppost(5.2, 5.0, 0, 3.1, 'L1', 520); lamppost(-1.2, -5.4, 0, 3.1, 'L2', 520)
@@ -90,8 +98,15 @@ elif NAME == 'tertre':
         with G.at(s*14.4, -6.2, 0, rz=s*-1.3): maison(0, 6.4, ['plasterD', 'plasterB'][s > 0], ['GALERIE', 'TABAC'][s > 0], ['woodG', 'woodR'][s > 0], tim=False, rm='slate')
     # le Sacré-Cœur au-dessus des toits
     M('white', '#efe8de', '#d2c4b6', scale=.6, bump=.25, var=.08)
-    with G.at(0, 36, 4): cyl(0, 0, 0, 5, 8, 'white', 28); lathe(0, 0, 8, [(4.6, 0), (4.6, 3.6), (4.1, 6.4), (3, 8.6), (1.6, 10), (.9, 10.5), (.9, 11.8), (.6, 12.4), (0, 14)], 'white', 28); [(cyl(q*6.4, -2, 0, 2, 7.5, 'white', 16), lathe(q*6.4, -2, 7.5, [(1.9, 0), (1.6, 2.7), (.9, 3.9), (.25, 5), (0, 5.6)], 'white', 16)) for q in (-1, 1)]
-    cobbles(-1.9, 1.9, 11, 22, 0, .36)
+    with G.at(0, 40, 2.5): cyl(0, 0, 0, 5, 8, 'white', 28); lathe(0, 0, 8, [(4.6, 0), (4.6, 3.6), (4.1, 6.4), (3, 8.6), (1.6, 10), (.9, 10.5), (.9, 11.8), (.6, 12.4), (0, 14)], 'white', 28); [(cyl(q*6.4, -2, 0, 2, 7.5, 'white', 16), lathe(q*6.4, -2, 7.5, [(1.9, 0), (1.6, 2.7), (.9, 3.9), (.25, 5), (0, 5.6)], 'white', 16)) for q in (-1, 1)]
+    cobbles(-1.9, 1.9, 11, 26, 0, .36); bx(-60, 60, 12, 80, -.4, -.04, 'joint'); bx(-60, 60, 13.7, 80, -.04, .0, 'grass', 0)
+    for s in (-1, 1):
+        bx(s*2.1-.2, s*2.1+.2, 13.6, 26, 0, 2.3, 'stone', .04); bx(s*2.1-.26, s*2.1+.26, 13.6, 26, 2.3, 2.45, 'stoneD', .03)
+        for k, (yy, w, wall) in enumerate(((17.5, 5.6, 'plasterA'), (23.6, 5.4, 'plasterD'))):
+            with G.at(s*5.6, yy, 0, rz=s*-pi/2): house(w, 5, 2+k, [wall, 'plasterB'][s > 0], k == 0, 'gable', 'tile' if k else 'slate', 3.0, 2.45, 3.0, dorm=1, chim=1, shut=['woodG', 'woodB'][k], flowers=.6)
+        tree(s*3.4, 15.0, 0, 4.6, 1.7, 'leafA', 5000, 160+s, ring_=False); lamppost(s*1.5, 19.5, 0, 3.0, None, 380)
+    stairs(-2.6, 2.6, 26, 0, 14, .18, .4, 'stone'); bx(-30, 30, 31.6, 80, 0, 2.5, 'grass', 0)
+    ville_fond(30, 60, 24, lambda x: abs(x) < 16)
     # arbres, guirlandes, peintres et terrasses
     T = [(-3.3, 3.0), (3.3, 3.0), (-3.9, -2.6), (3.9, -2.6)]
     for k, (x, y) in enumerate(T): tree(x, y, 0, 5.2, 1.9, 'leafA', 7000, 110+k); S['block'].append((x, y, 1.1))
@@ -129,6 +144,6 @@ elif NAME == 'pont':
     S['walk'] += [[(-10, -3.0, 0), (10, -3.0, 0), (10, 2.9, 0), (-10, 2.9, 0)]]
     CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.6, 2.6), fov=37)
 S['pts'].update(start=[-8.4, -1, 0])
-if NAME == 'rivoli': bouche(9.5, -2.0)
-if NAME == 'lepic': bouche(-8.0, -2.0)
+if NAME == 'rivoli': bouche(-9.5, 4.1, pi/2)
+if NAME == 'lepic': bouche(7.5, 3.7, -pi/2)
 go(NAME, CAM, ['L0', 'L1', 'L2'], fog=FOG)
