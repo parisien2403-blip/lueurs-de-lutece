@@ -99,3 +99,19 @@ def rosace(x, y, z, r, yd=-.12):
     for rr, n, sz, mm in ((.82, 16, .17, 'rose1'), (.52, 10, .17, 'rose2'), (.24, 6, .13, 'rose1'), (0, 1, .12, 'rose2')):
         for k in range(n): a = k*2*pi/n; plate([(x+r*rr*math.cos(a)+r*sz*math.cos(t), z+r*rr*math.sin(a)+r*sz*math.sin(t)) for t in np.linspace(0, 2*pi, 9)[:-1]], y+yd, y+yd+.04, mm)
     for k in range(16): a = k*pi/8; line((x+r*.3*math.cos(a), y+yd, z+r*.3*math.sin(a)), (x+r*math.cos(a), y+yd, z+r*math.sin(a)), r*.018, 'stone', 4)
+
+def bouche(x, y, nom='metro'):
+    """entrée de métro à la Guimard : escalier qui descend, garde-corps, deux tiges à globe orangé, enseigne"""
+    Glow('metroL', '#ff5a1c', 2.6, .4, '#ff9a3a'); M('metroP', '#f2e6c0', '#d8c690', scale=3, bump=.1, var=.1, rough=.5)
+    with G.at(x, y, 0):
+        bx(-1.22, 1.22, .12, 3.42, .0, .03, 'black', 0)
+        for k in range(6): bx(-1.12, 1.12, .16+k*.5, .6+k*.5, .01, .05-k*.004, ['stone', 'stone', 'stoneD', 'stoneD', 'joint', 'joint'][k], .01)
+        bx(-1.36, -1.22, 0, 3.56, 0, .16, 'stoneD', .02); bx(1.22, 1.36, 0, 3.56, 0, .16, 'stoneD', .02); bx(-1.36, 1.36, 3.42, 3.56, 0, .16, 'stoneD', .02)
+        railing([(-1.29, .1, .16), (-1.29, 3.49, .16), (1.29, 3.49, .16), (1.29, .1, .16)], 1.0, 'ironG', .16, .016)
+        for s in (-1, 1):
+            tube([(s*1.29, 0, 0), (s*1.3, 0, 1.4), (s*1.34, 0, 2.5), (s*1.2, 0, 3.25), (s*.92, 0, 3.62), (s*.78, 0, 3.5)], [.075, .06, .05, .04, .032, .028], 'ironG', 10)
+            lathe(s*1.29, 0, 0, [(.16, 0), (.15, .1), (.09, .2), (.08, .5)], 'ironG', 10); ball(s*.76, 0, 3.36, .17, 'metroL', (1, 1, 1.25)); lamp_light(s*.76, -.15, 3.3, None, 160, (1, .5, .22))
+            tube([(s*1.3, 0, 2.2), (s*1.0, 0, 2.52), (s*.9, 0, 2.5)], .03, 'ironG', 8)
+        bx(-1.02, 1.02, -.05, .05, 2.36, 2.94, 'ironG', .04); bx(-.94, .94, -.075, .0, 2.44, 2.86, 'metroP', .02); text('MÉTROPOLITAIN', 0, -.085, 2.65, .21, 'ironG')
+        tube([(-1.02, 0, 2.94), (-.5, 0, 3.06), (0, 0, 3.1), (.5, 0, 3.06), (1.02, 0, 2.94)], .03, 'ironG', 8)
+    G.sem['pts'][nom] = [x, y+.9, 0]

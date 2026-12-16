@@ -129,4 +129,6 @@ elif NAME == 'pont':
     S['walk'] += [[(-10, -3.0, 0), (10, -3.0, 0), (10, 2.9, 0), (-10, 2.9, 0)]]
     CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.6, 2.6), fov=37)
 S['pts'].update(start=[-8.4, -1, 0])
+if NAME == 'rivoli': bouche(9.5, -2.0)
+if NAME == 'lepic': bouche(-8.0, -2.0)
 go(NAME, CAM, ['L0', 'L1', 'L2'], fog=FOG)
