@@ -42,7 +42,7 @@ def fontaine(x, y):
     S['pts'][[k for k in S['pts'] if k.startswith('eau')][-1]] = [x, y, 2.0, 1.6]
 fontaine(-7.2, -4.4); fontaine(7.2, -4.4); fontaine(-7.2, 5.6); fontaine(7.2, 5.6)
 # tilleuls taillés, bancs, réverbères
-for k, (x, y) in enumerate(((-11.6, -1.0), (13.1, -2.2), (-11.4, 9.6), (11.4, 9.6), (-4.4, 9.9), (4.4, 9.9), (-13.2, 4.6), (13.2, 4.6), (-12.6, -7.4))): tree(x, y, 0, 5.0, 1.9, 'leafA' if k % 3 == 0 else 'leaf', 7000, 200+k, ring_=False); S['block'].append((x, y, .5))
+for k, (x, y) in enumerate(((-11.6, -1.0), (13.1, -2.2), (-11.4, 9.6), (11.4, 9.6), (-13.2, 4.6), (13.2, 4.6), (-12.6, -7.4))): tree(x, y, 0, 5.0, 1.9, 'leafA' if k % 3 == 0 else 'leaf', 7000, 200+k, ring_=False); S['block'].append((x, y, .5))
 for x, y in ((-3.4, -8.3), (3.4, -8.3), (-6.5, 10.6), (6.5, 10.6), (-10.5, -8.3)): bench(x, y)
 lamppost(-1.6, -1.7, 0, 3.2, 'L0', 560); lamppost(1.7, 2.6, 0, 3.2, 'L1', 560); lamppost(0, 10.6, 0, 3.2, 'L2', 560); [lamppost(x, y, 0, 3.2, None, 420) for x, y in ((-13.4, -4), (-8.5, 10.8), (8.5, 10.8))]
 # la grille du square, ouverte au milieu
@@ -59,7 +59,8 @@ with G.at(-3.83, 15.22, 0):
     bx(-1.6, 1.6, -.3, -.05, 2.75, 3.35, 'woodG', .03); text('ANTIQUITÉS', 0, -.32, 2.88, .36, 'brass')
     M('soieV', '#d8483a', '#f0c050', scale=1.2, bump=.05, var=.6, rough=.5)
     line((1.5, -.1, 3.0), (1.5, -.95, 3.0), .025, 'iron'); lathe(1.5, -.95, 2.35, [(.04, 0), (.22, .14), (.3, .4), (.26, .58), (.12, .7), (0, .72)], 'soieV', 18); lathe(1.5, -.95, 2.05, [(.08, 0), (.09, .12)], 'woodL', 10)
-    lamp_light(-.7, -.6, 1.4, None, 60, (1, .7, .4), .2)
+    lamp_light(-.7, -.6, 1.4, None, 90, (1, .7, .4), .2); awning(0, 3.95, 3.4, 1.0, .45)
+    for s_ in (-1, 1): lathe(s_*1.75, -.3, 2.0, [(.0, 0), (.11, .05), (.13, .28), (.08, .42), (0, .5)], 'brass', 12); lamp_light(s_*1.75, -.4, 2.24, None, 110, (1, .72, .38), .12)
 S['pts']['boutique'] = [-3.83, 14.5, 0]
 ville_fond(26, 60, 26)
 bouche(7.4, .4, -pi/2)
