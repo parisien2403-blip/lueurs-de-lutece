@@ -22,7 +22,7 @@ export function join(id, lv = 1) { const h = HERO[id]; G.party[id] = { id, lv, x
 export function stats(id) { const h = HERO[id], l = G.party[id].lv - 1, o = {}; for (const k in h.b) o[k] = Math.round(h.b[k] + h.g[k] * l); for (const g of G.gear) if (GEAR[g].w === id) for (const k of ['atk', 'mag', 'spd', 'def']) o[k] += GEAR[g][k] || 0; return o; }
 export const skills = id => HERO[id].sk.filter(s => (SK[s].lv || 1) <= G.party[id].lv);
 export const give = (i, n = 1) => { G.items[i] = (G.items[i] || 0) + n; if (G.items[i] <= 0) delete G.items[i]; };
-export const save = () => { try { localStorage.setItem('lueurs1', JSON.stringify(G)); return true; } catch { return false; } };
+export const save = manuel => { if (!manuel) return false; try { localStorage.setItem('lueurs1', JSON.stringify(G)); return true; } catch { return false; } }; // plus de sauvegarde automatique : seul le carnet de la sacoche écrit
 export const load = () => { try { return JSON.parse(localStorage.getItem('lueurs1')); } catch { return null; } };
 export const restore = s => { for (const k in G) delete G[k]; Object.assign(G, structuredClone(s)); };
 export const healAll = () => G.team.forEach(i => { const s = stats(i), p = G.party[i]; p.hp = s.hp; p.pm = s.pm; });

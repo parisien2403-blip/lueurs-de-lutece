@@ -2,7 +2,9 @@ let ac, master, rev, sfxG, on = true;
 // musiques fournies par Germain, en boucle : Midnight in Lutèce sur la page d'accueil, The Midnight Ledger dès l'arrivée en bateau
 let mu = null, muOn = true; try { muOn = localStorage.getItem('lueurs-musique') !== '0'; } catch { }
 const PISTE = { titre: 'a/accueil.mp3', jeu: 'a/jeu.mp3' }, MU = {}, GAIN = {}; let scene = 'titre', duck = 1, rampe = null;
-const vol = () => { for (const s in MU) MU[s].volume = Math.max(0, Math.min(1, .5 * (GAIN[s] ?? 0) * duck)); };
+let niv = .5; try { niv = +(localStorage.getItem('lueurs-volume') || .5) || .5; } catch { }
+export const musicLevel = () => niv, setMusicLevel = v => { niv = v; try { localStorage.setItem('lueurs-volume', v); } catch { } vol(); };
+const vol = () => { for (const s in MU) MU[s].volume = Math.max(0, Math.min(1, niv * (GAIN[s] ?? 0) * duck)); };
 // fondu enchaîné entre les musiques : l'ancienne s'éteint pendant que la nouvelle monte, sans coupure
 const glisse = (ms = 1800) => { clearInterval(rampe); let t0 = performance.now(), d0 = { ...GAIN }; rampe = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); for (const s in MU) { const but = s === scene ? 1 : 0; GAIN[s] = (d0[s] ?? 0) + (but - (d0[s] ?? 0)) * k; } vol(); if (k >= 1) { clearInterval(rampe); rampe = null; for (const s in MU) if (s !== scene) { MU[s].pause(); MU[s].currentTime = 0; } } }, 40); };
 export const musicScene = v => { const s = v === true ? 'jeu' : v === false ? 'titre' : v; if (s === scene && mu && !mu.paused) return; scene = s; playMu(); };
