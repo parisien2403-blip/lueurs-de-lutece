@@ -77,7 +77,7 @@ export function makeStory(game) {
   const fond = (x0, yE, to, txt, w = 1.9, z = 0) => sortie((x, y) => y > yE && Math.abs(x - x0) < w, to, z ? null : [x0, yE - 5, x0, yE + 1.6]);
   const G_ = [-8.2, -1], D_ = [8.2, -1], BAS = x => [x, 'b'];
   const nuit = motes([.7, .7, 1], 2), soir = leavesFx(motes([1, .6, .35], 1.5));
-  const dit = (nom, kind, x, y, t, o = {}) => { const a = F.npc('m_' + nom, kind, x, y, { ry: o.vers ? Math.atan2(o.vers[0] - x, -(o.vers[1] - y)) : Math.atan2(-x, y + 4), solid: o.assis ? .3 : .38, talk: a => say(nom, t, { actor: a, mood: 'smile' }) }); a.arm = false; a.sit = o.assis === 1 ? true : o.assis || false; if (o.r) F.things[F.things.length - 1].r = o.r; return a; };
+  const dit = (nom, kind, x, y, t, o = {}) => { const a = F.npc('m_' + nom, kind, x, y, { ry: o.vers ? Math.atan2(o.vers[0] - x, -(o.vers[1] - y)) : Math.atan2(-x, y + 4), solid: o.assis ? .3 : .38, talk: a => say(nom, t, { actor: a, mood: 'smile', face: kind }) }); a.arm = false; a.sit = o.assis === 1 ? true : o.assis || false; if (o.r) F.things[F.things.length - 1].r = o.r; return a; };
   // les habitants : [lieu] -> [nom, modèle, x, y, réplique]
   const GENS = {
     quais: [['Le chat', 'acolyte', 1.7, 3.5, 'Miaou ! Te voilà enfin. Je t’attendais sur le quai.', { fixe: 1, vers: [3.6, 1.2] }]],
