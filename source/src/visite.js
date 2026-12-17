@@ -264,7 +264,7 @@ export function makeStory(game) {
   ENQ['Mamie Cadence'] = async (a, t, k) => {
     const m = parle(a, 'Mamie Cadence', k), h = moi(k);
     if (G.f.j1 && !G.f.cb) { await h('Bonsoir, madame. Inspecteur Hugo, de la police de Paris. Pardonnez cette drôle de question… connaissez-vous les nuages ?'); await m('Si je les connais ! Pendant quarante ans, on m’a appelée la Comtesse des Nuages. Le ballon du parvis de Notre-Dame, c’est le mien.', 'smile'); await m('Nikola se cachait chez moi, dans ma boutique d’antiquités. Mais cette nuit, des hommes du gaz sont venus. Ils l’ont emmené… et ce matin, Gustave a disparu à son tour.', 'sad');
-      await m('Venez, Inspecteur. Ma boutique est sous les arcades de la place des Vosges. Regardez la cachette de Nikola : vous verrez peut-être ce qui m’a échappé.'); G.f.cb = 1; mission('Fouiller la boutique de la Comtesse', 'La boutique d’antiquités de la Comtesse des Nuages est sous les arcades de la place des Vosges, derrière la grille ouverte. Tesla s’y cachait : fouiller sa cachette.', 'vosges'); return; }
+      await m('Venez, Inspecteur. Ma boutique est sous les arcades de la place des Vosges. Regardez la cachette de Nikola : vous verrez peut-être ce qui m’a échappé.'); G.f.cb = 1; mission('Fouiller la boutique de la Comtesse', 'La boutique d’antiquités de la Comtesse des Nuages est sous les arcades de la place des Vosges, au fond de la galerie, juste à gauche du grand pavillon central. On y entre par les portillons de la grille du square. Tesla s’y cachait : fouiller sa cachette.', 'vosges'); return; }
     if (G.f.t1 && !G.f.r1) return m('Mon ballon vous attend sur le parvis de Notre-Dame. Vite !');
     if (G.f.cb && !G.f.t0) return m('Ma boutique est place des Vosges, sous les arcades. Je vous y rejoins.');
     await m(t); if (!G.f.cb) return m('Et le grand ballon rouge et blanc, sur le parvis de Notre-Dame ? C’est le mien, mon petit ! Vous avez dû le voir, avec mon jeune apprenti, Zéphyr.', 'smile');
@@ -282,7 +282,7 @@ export function makeStory(game) {
   };
   // la boutique de la Comtesse : la cachette de Tesla, un indice, puis la déduction du traître
   function boutiqueStory() {
-    const P = S.m.pts; F.thing(...F.snap(...S.m.exits.vosges.slice(0, 2)), 1.5, 'Sortir', () => go('vosges', [-6.4, 13.6]));
+    const P = S.m.pts; F.thing(...F.snap(...S.m.exits.vosges.slice(0, 2)), 1.5, 'Sortir', () => go('vosges', [-5.5, 17.6]));
     if (!G.f.cb) return; const c = pnj('comtesse', 'mamie', P.comtesse[0], P.comtesse[1], 'La Comtesse des Nuages', async a => {
       const m = parle(a, 'La Comtesse des Nuages', 'mamie'), h = moi('mamie');
       if (!G.f.tis) return m('La cachette de Nikola est là, au fond à droite, près de l’escalier du grenier. Regardez bien autour du lit.');

@@ -4,6 +4,82 @@ reset(88); std(); lampmat(); S = G.sem
 sky('#3d5cae', '#dc8a8c', '#ffb680', sun=(-.72, .36, .44), sunE=3.3, suncol=(1, .62, .36), strength=.52, clouds=('#ffc7a4', .85), cscale=1.6, hor=.2); arealight(0, -16, 12, 12, 420, (.6, .66, 1), (0, 2, 0))
 M('gravier', '#cdb892', '#a08a66', scale=9, bump=.9, var=.1, bscale=40); M('gazon', '#6f9440', '#3f6a2c', scale=1.6, bump=.9, var=.1, bscale=30)
 M('brique', '#a8573f', '#7a3a2a', scale=2.2, bump=.5, var=.22, dirt=('#4a2a22', .9, .3)); M('marbre', '#c9c2b2', '#a39a88', scale=1.2, bump=.15, var=.08, rough=.4)
+def mur_arcade(x0, x1, z1, xs, aw, ah, mat='lime', sx=.8, sz=.42, d=.12):
+    """parement de pierre découpé net autour des arches (aucune pierre ne dépasse dans les ouvertures)"""
+    C = []; S_ = []; z = 0; rr = 0
+    while z < z1-.02:
+        h = min(sz*R.uniform(.8, 1.2), z1-z); x = x0-(rr % 2)*sx*.45
+        trous = []
+        for c in xs:
+            zc = ah-aw/2
+            if z < zc: hw = aw/2
+            elif z < ah: hw = math.sqrt(max(0, (aw/2)**2-(z-zc)**2))
+            else: continue
+            trous.append((c-hw, c+hw))
+        while x < x1:
+            w = sx*R.uniform(.6, 1.35); segs = [(max(x, x0), min(x+w, x1))]
+            for ta, tb in trous: segs = [p for (a, b) in segs for p in ((a, min(b, ta)), (max(a, tb), b)) if p[1]-p[0] > .06]
+            for a, b in segs: C.append(((a+b)/2, -d/2+R.uniform(-.03, .03), z+h/2)); S_.append((b-a-.015, d, h-.015))
+            x += w
+        z += h; rr += 1
+    boxes(C, S_, mat, .03)
+# pavillon à galerie couverte : arcades ouvertes sur la place, piliers épais, voûtes de brique à doubleaux de pierre,
+# boutiques au fond de la galerie, lanternes suspendues ; on peut marcher dessous
+def galerie(w, n, h1=4.0, h2=4.9, d=6, mat='brique', roofh=4.4, lit=.7, roofm='slate', prof=4.0, dorm=True, shops=None, seed=0):
+    r = random.Random(seed); bw = w/n; xs = [-w/2+bw*(i+.5) for i in range(n)]; aw = bw*.56; ah = h1*.8; ep = .75
+    def skip(x, z):
+        for c in xs:
+            if abs(x-c) < aw/2 and z < ah-aw/2: return True
+            if (x-c)**2+(z-(ah-aw/2))**2 < (aw/2)**2: return True
+        return False
+    mur_arcade(-w/2, w/2, h1, xs, aw, ah)
+    # piliers pleins entre les arches, intrados de pierre, maçonnerie au-dessus des arcs
+    bords = [-w/2]+[v for c in xs for v in (c-aw/2, c+aw/2)]+[w/2]
+    for a, b in zip(bords[::2], bords[1::2]): bx(a, b, .02, ep, 0, h1, 'lime', .02); bx(a-.02, b+.02, -.04, ep+.02, 0, .45, 'stone', .03); bx(a-.04, b+.04, -.06, ep+.04, ah-aw/2-.18, ah-aw/2, 'stone', .03)
+    for c in xs: ring(aw, ah, .22, -.2, .02, 'stone', c, 0, n=9); ring(aw, ah, .14, .02, ep, 'stone', c, 0, n=9)
+    bx(-w/2, w/2, .02, ep, ah+.12, h1, 'lime', .02)
+    # la galerie : dallage, plafond de brique, doubleaux de pierre d'un pilier au mur du fond
+    paving(-w/2, w/2, 0, prof, 0, 1.0, .7, 'stone')
+    bx(-w/2, w/2, ep, prof+.1, h1-.2, h1+.3, 'brique', .02)
+    for i in range(n+1):
+        xp = -w/2+bw*i; xp = min(max(xp, -w/2+.25), w/2-.25)
+        bx(xp-.24, xp+.24, ep, prof, h1-.55, h1-.2, 'stone', .03); bx(xp-.28, xp+.28, prof-.14, prof, 0, h1-.2, 'stone', .03)
+    for c in xs:  # chevrons de pierre dans la voûte, comme sous les vraies arcades
+        for k in range(3): yy = ep+.5+k*(prof-ep-.7)/2; bx(c-bw*.35, c+bw*.35, yy-.12, yy+.12, h1-.24, h1-.2, 'stone', .01)
+    # le mur du fond et ses boutiques
+    masonry(-w/2, w/2, 0, h1, prof, 'lime', .8, .42)
+    bx(-w/2, w/2, prof+.08, d, 0, h1, mat)
+    for k, c in enumerate(xs):
+        if shops and k in shops: continue
+        bwd = bw*.7; wm = r.choice(['woodR', 'woodG', 'woodB', 'woodP'])
+        with G.at(c, prof, 0):
+            bx(-bwd/2, bwd/2, -.12, 0, 0, 2.75, wm, .03); bx(-bwd/2-.06, bwd/2+.06, -.2, 0, 2.75, 3.05, wm, .03)
+            dx = r.choice([-1, 1])*bwd*.28
+            bx(dx-.38, dx+.38, -.15, -.1, 0, 2.3, wm, .02); ball(dx+.26, -.17, 1.1, .035, 'brass')
+            wx0, wx1 = (-bwd/2+.12, dx-.48) if dx > 0 else (dx+.48, bwd/2-.12)
+            bx(wx0, wx1, -.13, -.09, .6, 2.45, 'win' if r.random() < lit else 'glass', .005)
+            for q in np.linspace(wx0, wx1, 4)[1:-1]: bx(q-.02, q+.02, -.15, -.12, .6, 2.45, wm, .004)
+            bx(wx0, wx1, -.16, -.12, 1.5, 1.54, wm, .004)
+    # lanternes suspendues au milieu de chaque travée
+    for k, c in enumerate(xs):
+        yl = (ep+prof)/2; line((c, yl, h1-.2), (c, yl, 3.15), .012, 'iron')
+        lathe(c, yl, 2.72, [(.0, 0), (.09, .02), (.12, .1), (.13, .36), (.16, .4), (.04, .5)], 'iron', 8)
+        with G.grp(None): ball(c, yl, 2.92, .1, 'lantG', (1, 1, 1.5))
+        if k % 2 == 0: lamp_light(c, yl, 2.7, None, 70, (1, .7, .4), .1)
+    # étages : comme les autres pavillons de la place
+    bx(-w/2-.15, w/2+.15, -.3, .1, h1, h1+.3, 'stone', .05); z = h1+.3
+    bx(-w/2, w/2, 0, d, z, z+h2, mat, .03)
+    for i in range(n+1):
+        x = min(max(-w/2+bw*i, -w/2+.2), w/2-.2); bx(x-.2, x+.2, -.16, 0, z, z+h2, 'stone', .03); bx(x-.27, x+.27, -.22, 0, z+h2-.3, z+h2, 'stone', .03); bx(x-.27, x+.27, -.22, 0, z, z+.25, 'stone', .03)
+    for c in xs: window(c, z+.75, bw*.36, h2*.52, r.random() < lit, frame='stone', bar='woodL', ped=True)
+    z += h2; bx(-w/2-.25, w/2+.25, -.4, .1, z, z+.35, 'stone', .06)
+    boxes([(x, -.25, z+.65) for x in np.arange(-w/2, w/2, .35)], (.12, .12, .55), 'stone', .03); bx(-w/2, w/2, -.33, -.17, z+.9, z+1.0, 'stone', .03)
+    roof(w, d, z+.35, roofh, 'mansard', roofm, ov=.0, dorm=n if dorm else 0, chim=0)
+    P = G.xf(np.array([[c, ep*.5, 0] for c in [(a+b)/2 for a, b in zip(bords[::2], bords[1::2])]]))
+    for p_ in P: S['block'].append((p_[0], p_[1], .55))
+    return xs
+
+Glow('lantG', '#ffcf86', 9, .2, '#fff0d0')
 # le sol : allées de gravier en croix et en tour, quatre pelouses bordées de pierre
 bx(-60, 60, -14, 60, -.4, 0, 'gravier', 0)
 for sx in (-1, 1):
@@ -47,23 +123,31 @@ for k, (x, y) in enumerate(((-11.6, -1.0), (13.1, -2.2), (-11.4, 9.6), (11.4, 9.
 for x, y in ((-3.4, -8.3), (3.4, -8.3), (-6.5, 10.6), (6.5, 10.6), (-10.5, -8.3)): bench(x, y)
 lamppost(-1.6, -1.7, 0, 3.2, 'L0', 560); lamppost(1.7, 2.6, 0, 3.2, 'L1', 560); lamppost(0, 10.6, 0, 3.2, 'L2', 560); [lamppost(x, y, 0, 3.2, None, 420) for x, y in ((-13.4, -4), (-8.5, 10.8), (8.5, 10.8))]
 # la grille du square, ouverte au milieu
-for s in (-1, 1): railing([(s*1.6, 11.6, 0), (s*15.5, 11.6, 0)], 1.1, 'ironG', .2, .018); lathe(s*1.6, 11.6, 0, [(.16, 0), (.14, 1.3), (.2, 1.4), (0, 1.7)], 'ironG', 8)
+# deux autres portillons ouverts, de part et d'autre de la statue, pour rejoindre les arcades
+for s in (-1, 1):
+    for a, b in ((1.6, 10.0), (11.8, 15.5)): railing([(s*a, 11.6, 0), (s*b, 11.6, 0)], 1.1, 'ironG', .2, .018)
+    for x in (1.6, 10.0, 11.8): lathe(s*x, 11.6, 0, [(.16, 0), (.14, 1.3), (.2, 1.4), (0, 1.7)], 'ironG', 8)
 # les pavillons de brique et de pierre, arcades au rez-de-chaussée, hauts toits d'ardoise
 paving(-40, 40, 11.9, 15.4, 0, 1.2, .8, 'stone')
-with G.at(0, 15.4, 0): palais(46, 18, h1=4.0, h2=4.9, d=6, mat='brique', roofh=4.4, lit=.75, roofm='slate')
-with G.at(0, 14.9, 0): top = palais(8.4, 3, h1=4.6, h2=6.6, d=7, mat='brique', roofh=6.2, lit=1, roofm='slate')
+# le fond : deux ailes à galerie de part et d'autre du pavillon du Roi, qui a lui aussi son passage voûté
+for s_, x0, x1 in ((-1, -23, -4.2), (1, 4.2, 23)):
+    with G.at((x0+x1)/2, 15.4, 0): xs = galerie(x1-x0, 7, prof=4.0, shops=[6] if s_ < 0 else None, seed=3+s_)
+with G.at(0, 14.9, 0): galerie(8.4, 3, h1=4.6, h2=6.6, d=7, roofh=6.2, lit=1, prof=4.5, seed=9)
 for s in (-1, 1):
-    with G.at(s*18.6, 2.6, 0, rz=s*-1.32): palais(28, 11, h1=4.0, h2=4.9, d=6, mat='brique', roofh=4.4, lit=.7, roofm='slate')
-# la boutique de la Comtesse, sous les arcades du fond, juste à gauche de la grille ouverte : enseigne, vitrine éclairée, petit ballon peint
-with G.at(-6.39, 15.22, 0):
-    bx(-1.5, 1.5, -.1, .05, 0, 2.7, 'woodR', .03); bx(-1.3, -.15, -.13, -.08, .55, 2.3, 'win', .01); bx(.15, 1.25, -.13, -.08, 0, 2.3, 'woodG', .02)
-    E.bandeau('b_comt', 0, -.33, 3.97, .43, glow=0); E.potence_plat('p_comt', -1.86, -.14, 3.62, .86)
+    with G.at(s*18.6, 2.6, 0, rz=s*-1.32): galerie(28, 11, prof=4.0, seed=12+s)
+# la boutique de la Comtesse, au fond de la galerie, dans la travée la plus proche du pavillon du Roi
+BX = -23+18.8/7*6.5
+with G.at(BX, 15.4, 0):
+    E.bandeau('b_comt', 0, -.33, 3.97, .43, glow=0); E.potence_plat('p_comt', -1.92, -.1, 3.7, .8)
     M('soieV', '#d8483a', '#f0c050', scale=1.2, bump=.05, var=.6, rough=.5)
-    line((1.5, -.1, 3.0), (1.5, -.95, 3.0), .025, 'iron'); lathe(1.5, -.95, 2.35, [(.04, 0), (.22, .14), (.3, .4), (.26, .58), (.12, .7), (0, .72)], 'soieV', 18); lathe(1.5, -.95, 2.05, [(.08, 0), (.09, .12)], 'woodL', 10)
-    lamp_light(-.7, -.6, 1.4, None, 90, (1, .7, .4), .2); awning(.15, 3.95, 2.3, 1.0, .45)
-    for s_ in (-1, 1): lathe(s_*1.75, -.3, 2.0, [(.0, 0), (.11, .05), (.13, .28), (.08, .42), (0, .5)], 'brass', 12); lamp_light(s_*1.75, -.4, 2.24, None, 110, (1, .72, .38), .12)
-S['pts']['boutique'] = [-6.39, 14.5, 0]
+    with G.at(0, 4.0, 0):  # la devanture, contre le mur du fond
+        bx(-.95, .95, -.12, 0, 0, 2.75, 'woodR', .03); bx(-1.01, 1.01, -.2, 0, 2.75, 3.05, 'woodR', .03)
+        bx(-.85, -.1, -.14, -.09, .55, 2.4, 'win', .01); bx(.12, .82, -.15, -.1, 0, 2.3, 'woodG', .02); ball(.7, -.17, 1.1, .035, 'brass')
+        for s_ in (-1, 1): lathe(s_*1.15, -.15, 1.9, [(.0, 0), (.11, .05), (.13, .28), (.08, .42), (0, .5)], 'brass', 12); lamp_light(s_*1.15, -.3, 2.14, None, 70, (1, .72, .38), .12)
+        line((-.45, -.12, 3.05), (-.45, -.7, 3.05), .02, 'iron'); lathe(-.45, -.7, 2.45, [(.04, 0), (.2, .13), (.27, .37), (.23, .53), (.11, .64), (0, .66)], 'soieV', 18); lathe(-.45, -.7, 2.17, [(.07, 0), (.08, .11)], 'woodL', 10)
+        lamp_light(-.4, -.8, 1.4, None, 60, (1, .7, .4), .2)
+S['pts']['boutique'] = [BX, 18.7, 0]
 ville_fond(26, 60, 26)
 bouche(7.4, .4, -pi/2)
-S['walk'] += [[(-13, -9, 0), (13, -9, 0), (13, 11, 0), (-13, 11, 0)]]; S['pts'].update(start=[0, -6, 0])
+S['walk'] += [[(-13, -9, 0), (13, -9, 0), (13, 11, 0), (-13, 11, 0)], [(-20, 11.6, 0), (20, 11.6, 0), (20, 19.4, 0), (-20, 19.4, 0)]]; S['pts'].update(start=[0, -6, 0])
 go('vosges', dict(pos=(0, -22, 10.8), look=(0, 3.4, 3.6), fov=38), ['L0', 'L1', 'L2'], fog=('#d88f8c', 36, 130, .6, 0))

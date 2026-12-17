@@ -424,6 +424,7 @@ def walkgrid(name, c):
             if ok: Fz[j, i] = zf; Hd[j, i] = caché
     # derrière un objet mince (kiosque, réverbère, tronc) on passe : les cases cachées restent ouvertes si elles touchent
     # de près une case visible ; derrière un mur, seule une étroite lisière reste ouverte
+    if os.environ.get('WDUMP'): np.save('/tmp/wd_fz.npy', Fz); np.save('/tmp/wd_hd.npy', Hd)
     libre = ~np.isnan(Fz); V = libre & ~Hd
     for _ in range(5):
         D = V.copy(); D[1:] |= V[:-1]; D[:-1] |= V[1:]; D[:, 1:] |= V[:, :-1]; D[:, :-1] |= V[:, 1:]; V = D & libre
