@@ -1,6 +1,8 @@
 from kit import *; from mon import *; from deco import *
 # la serrurerie-forge de Boulon, sur la place du Moulin : forge rougeoyante, soufflet, enclume, tableau de clés, établi aux serrures démontées
 reset(61); std(); lampmat(); mats(); S = G.sem
+def cadenas(x, y, z, s=1, m='brass'):
+    bx(x - .07 * s, x + .07 * s, y - .03 * s, y + .03 * s, z, z + .12 * s, m, .02 * s); tube([(x - .045 * s, y, z + .12 * s), (x - .045 * s, y, z + .2 * s), (x + .045 * s, y, z + .2 * s), (x + .045 * s, y, z + .12 * s)], .012 * s, 'iron', 6); ball(x, y - .032 * s, z + .06 * s, .015 * s, 'black')
 sky('#1a2350', '#3a3a6a', '#5a4a6a', strength=.03, clouds=('#000000', 0))
 M('dalle', '#8a6a48', '#5e4630', scale=1.4, bump=.4, var=.15, hue=.0, grain=(6, .5), rough=.6, dirt=('#2a2018', .7, .3)); M('platre', '#d8bc8e', '#b0946a', scale=1.2, bump=.3, var=.08, hue=.0, dirt=('#5a4430', .8, .4)); M('brique', '#9a4a36', '#6a2e22', scale=2.4, bump=.7, var=.2, hue=.0, dirt=('#2a1a18', .9, .45))
 M('suie', '#2a2420', '#1a1612', scale=3, bump=.4, var=.2, rough=.9); M('cuirF', '#6a3a1c', '#4a2410', scale=4, bump=.5, var=.2, rough=.6)
@@ -60,7 +62,15 @@ for s in (-1, 1):
         mur(12.4, 5.4)
         if s < 0:
             door(-.6, 1.15, 2.4, 'woodB', 'wood', True); p = G.xf(np.array([[-.6, -.7, 0]]))[0]; S['exits']['butte'] = [p[0], p[1], 1.0]
-            window(2.4, 1.3, 1.0, 1.5, 'win', 'wood', 'woodL', None, True)
+            # la vitrine de la devanture, vue de l'intérieur : grande baie vitrée, présentoir de clés et de cadenas, la rue de nuit derrière
+            M('rueNuit', '#22305a', '#121a36', scale=2, bump=0, var=.3); bx(1.2, 4.6, .0, .06, .75, 3.15, 'rueNuit', .005)
+            for (xx, zz, r_) in ((1.8, 2.6, .25), (3.9, 2.2, .3), (2.9, 1.4, .18)): ball(xx, .02, zz, r_, 'ampoule', (1, .2, 1))
+            bx(1.1, 4.7, -.12, .02, .65, .78, 'woodG', .02); bx(1.1, 4.7, -.12, .02, 3.12, 3.3, 'woodG', .02); [bx(x - .06, x + .06, -.12, .02, .75, 3.15, 'woodG', .01) for x in (1.14, 2.32, 3.48, 4.66)]
+            bx(1.2, 4.6, -.04, -.02, .78, 3.12, 'glass', .002); bx(1.2, 4.6, -.08, -.05, 1.95, 2.0, 'woodG', .005)
+            bx(1.15, 4.65, -.55, -.08, .62, .7, 'woodL', .02)
+            for q in range(9): cadenas(1.4 + q * .38, -.3, .7, 1.2, R.choice(['brass', 'iron', 'copper', 'dore']))
+            for q in range(7): xx = 1.5 + q * .48; line((xx, -.12, 1.95), (xx, -.12, 1.75), .006, 'iron', 3); C_ = [(xx + .05 * math.cos(t), -.12, 1.7 + .05 * math.sin(t)) for t in np.linspace(0, 2 * pi, 13)]; tube(C_, .012, 'dore', 5); box(xx, -.12, 1.52, .025, .02, .28, 'dore', .005)
+            lamp_light(2.9, -.5, 2.9, None, 45, (1, .74, .42), .1)
         else:
             for k in range(3): barrel(-2.4+k*.8, -.5, 0); 
             p = G.xf(np.array([[-2.4, -.5, 0], [-1.6, -.5, 0], [-.8, -.5, 0]])); S['block'] += [(q[0], q[1], .5) for q in p]
@@ -87,8 +97,6 @@ with G.at(6.6, 3.8, 0): bx(-.55, .55, -.5, .5, 0, 1.2, 'iron', .06); bx(-.45, .4
 S['block'].append((6.6, 3.8, .7))
 
 # ---- la touche de magie : grande clé dorée suspendue, présentoirs de cadenas, appliques, bougies, guirlande, rideau
-def cadenas(x, y, z, s=1, m='brass'):
-    bx(x - .07 * s, x + .07 * s, y - .03 * s, y + .03 * s, z, z + .12 * s, m, .02 * s); tube([(x - .045 * s, y, z + .12 * s), (x - .045 * s, y, z + .2 * s), (x + .045 * s, y, z + .2 * s), (x + .045 * s, y, z + .12 * s)], .012 * s, 'iron', 6); ball(x, y - .032 * s, z + .06 * s, .015 * s, 'black')
 def grandecle(x, y, z, k=1):
     C = [(x - .55 * k + .26 * k * math.cos(t), y, z + .26 * k * math.sin(t)) for t in np.linspace(0, 2 * pi, 33)]; tube(C, .07 * k, 'dore', 10)
     C2 = [(x - .55 * k + .12 * k * math.cos(t), y, z + .12 * k * math.sin(t)) for t in np.linspace(0, 2 * pi, 25)]; tube(C2, .035 * k, 'dore', 8)
@@ -103,7 +111,7 @@ with G.at(0, 5.4, 0):
         lathe(x, -.15, 3.6 - k * .3, [(.0, -.02), (.16, -.02), (.16, .02), (0, .02)], 'iron', 20)
         for q in range(7): a = q * .5 - 1.5; line((x + .14 * math.sin(a), -.16, 3.6 - k * .3 - .14 * math.cos(a)), (x + .4 * math.sin(a), -.18, 3.6 - k * .3 - .4 * math.cos(a)), .014, R.choice(['brass', 'iron', 'copper']), 4)
 with G.at(-8.4, 0, 0, rz=pi / 2):
-    rideau(2.4, 1.3, 1.5, 1.95); applique(-2.2, 2.6, -.12, 45); applique(4.4, 2.6, -.12, 45)
+    applique(-2.2, 2.6, -.12, 45); applique(4.4, 2.6, -.12, 45)
 with G.at(8.4, 0, 0, rz=-pi / 2):
     etagere(-.2, 2.4, 1.25, 4, .52, 0, .3, 'boite', 7)
     for k in range(4):

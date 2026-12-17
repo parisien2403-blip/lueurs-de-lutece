@@ -80,8 +80,11 @@ with G.at(1.7, 2.4, 0): gear(-.1, 4.2, .8, 18, 'brass'); gear(1.35, 4.45, .55, 1
 for x, y, n in ((-1.2, 1.4, None), ): line((x, y, 5.4), (x, y, 4.15), .015, 'iron'); lathe(x, y, 3.7, [(.1, 0), (.2, .32)], 'lampG', 6, False); lathe(x, y, 4.0, [(.28, 0), (.08, .2)], 'brass', 12); lamp_light(x, y, 3.8, None, 260)
 # table, armchair, cat basket
 table(2.9, -1.4, 0, .75); S['block'].append((2.9, -1.4, 1.0)); chair(3.9, -1.3, rz=-1.6); chair(2.3, -2.4, rz=2.6); lathe(2.8, -1.5, .78, [(.1, 0), (.16, .08), (.14, .2), (.05, .24), (.03, .3)], 'copper', 14); S['block'].append((3.9, -1.3, .4))
-with G.at(-4.9, 1.9, 0, rz=-.5): bx(-.6, .6, -.5, .5, .15, .55, 'woodR', .12); bx(-.7, .7, .35, .62, .2, 1.4, 'clothR', .14); [bx(s*.68-.14, s*.68+.14, -.5, .5, .2, .85, 'clothR', .1) for s in (-1, 1)]; bx(-.5, .5, -.45, .35, .5, .68, 'clothR', .08)
-S['block'].append((-4.9, 1.9, .85)); crate(4.2, 3.9, 0, .6, .2, 'brass'); S['block'].append((4.2, 3.9, .6)); potplant(-5.6, 3.9, h=.8)
+with G.at(-2.3, 2.55, 0, rz=pi + .45): bx(-.6, .6, -.5, .5, .15, .55, 'woodR', .12); bx(-.7, .7, .35, .62, .2, 1.4, 'clothR', .14); [bx(s*.68-.14, s*.68+.14, -.5, .5, .2, .85, 'clothR', .1) for s in (-1, 1)]; bx(-.5, .5, -.45, .35, .5, .68, 'clothR', .08)
+S['block'].append((-2.3, 2.55, .85))
+# le repose-pied capitonné, entre le fauteuil et le feu
+with G.at(-2.75, 3.4, 0, rz=.45): [bx(x - .05, x + .05, y - .05, y + .05, 0, .16, 'woodR', .02) for x in (-.28, .28) for y in (-.2, .2)]; bx(-.36, .36, -.26, .26, .16, .36, 'clothR', .1); [ball(x, y, .37, .025, 'brass') for x in (-.18, 0, .18) for y in (-.1, .1)]
+S['block'].append((-2.75, 3.4, .4)); crate(4.2, 3.9, 0, .6, .2, 'brass'); S['block'].append((4.2, 3.9, .6)); potplant(-5.6, 3.9, h=.8)
 
 # ---- la touche de magie : appliques, bougies sur la cheminée, lustre, guirlande, vitrine de montres, horloge comtoise dorée
 with G.at(0, 5, 0):

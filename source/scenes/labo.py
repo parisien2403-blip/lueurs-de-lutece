@@ -19,11 +19,11 @@ def mur(w, h):
 with G.at(0, 5, 0):
     mur(12.4, 5.4)
     # tableau noir couvert de calculs et du croquis d'une tour
-    with G.at(3.6, -.06, 0):
-        bx(-1.6, 1.6, -.06, 0, 1.4, 3.4, 'tableau', .01); bx(-1.7, 1.7, -.1, 0, 1.3, 1.4, 'wood', .02); bx(-1.7, 1.7, -.1, 0, 3.4, 3.5, 'wood', .02)
+    with G.at(2.25, -.06, 0):
+        bx(-1.05, 1.05, -.06, 0, 1.4, 3.4, 'tableau', .01); bx(-1.15, 1.15, -.1, 0, 1.3, 1.4, 'wood', .02); bx(-1.15, 1.15, -.1, 0, 3.4, 3.5, 'wood', .02)
         for (a, b) in [((-.6, 1.6), (-.15, 3.1)), ((.3, 1.6), (-.15, 3.1)), ((-.45, 2.1), (.15, 2.1)), ((-.3, 2.6), (0, 2.6))]: line((a[0], -.08, a[1]), (b[0], -.08, b[1]), .012, 'craie', 4)
-        for q in range(7): line((.6, -.08, 3.1 - q * .2), (.6 + R.uniform(.4, .8), -.08, 3.1 - q * .2), .008, 'craie', 4)
-        for q in range(5): line((-1.4, -.08, 3.1 - q * .22), (-1.4 + R.uniform(.3, .6), -.08, 3.1 - q * .22), .008, 'craie', 4)
+        for q in range(7): line((.4, -.08, 3.1 - q * .2), (.4 + R.uniform(.3, .55), -.08, 3.1 - q * .2), .008, 'craie', 4)
+        for q in range(5): line((-.98, -.08, 3.1 - q * .22), (-.98 + R.uniform(.2, .35), -.08, 3.1 - q * .22), .008, 'craie', 4)
     # la grande bobine de Tesla
     with G.at(0, -1.6, 0):
         cyl(0, 0, 0, .85, .35, 'wood', 24); cyl(0, 0, .35, .55, .1, 'iron', 24); cyl(0, 0, .45, .34, 2.4, 'copper', 28)
@@ -98,10 +98,20 @@ S['block'] += [(1.8, -4.3, .6), (3.0, -4.3, .6)]
 with G.at(-5.4, -3.0, 0, rz=.3): bx(-.5, .5, -.3, .3, 0, .5, 'woodR', .05); bx(-.52, .52, -.32, .32, .45, .52, 'iron', .02); [bx(x-.04, x+.04, -.33, .33, 0, .52, 'brass', .01) for x in (-.3, .3)]
 S['block'].append((-5.4, -3.0, .5))
 
+# la porte du fond, forcée par les hommes du gaz : entrouverte, serrure arrachée, éclats de bois au sol
+with G.at(0, 5, 0):
+  with G.at(4.35, 0, 0):
+        bx(-.62, .62, -.12, .02, 2.45, 2.6, 'wood', .02); [bx(x - .07, x + .07, -.12, .02, 0, 2.6, 'wood', .02) for x in (-.62, .62)]
+        bx(-.55, .55, -.01, .06, 0, 2.45, 'black', .005)
+        with G.at(-.55, -.02, 0, rz=-.62):
+            bx(0, 1.08, -.06, 0, .02, 2.42, 'woodB', .02); [bx(.12, .96, -.08, -.06, z0, z0 + .9, 'wood', .02) for z0 in (.2, 1.35)]
+            bx(.9, 1.0, -.09, -.06, 1.0, 1.2, 'iron', .01); line((.95, -.1, 1.1), (1.02, -.16, .95), .01, 'iron', 4)
+        for q in range(7): box(.3 + R.uniform(-.3, .4), -.5 + R.uniform(-.4, .3), .01, R.uniform(.05, .16), .03, .02, 'woodL', .003, rz=R.uniform(0, 3))
+        lathe(.62, -.04, 1.1, [(.04, 0), (.04, .1)], 'brass', 8)
 # ---- la chambre d'un inventeur : bocaux et appareils sur les étagères, schémas encadrés, guirlande d'ampoules d'Edison, bougies, tapis
 with G.at(0, 5, 0):
-    for x in (-5.6, 5.9): applique(x, 2.7, -.12, 45)
-    cadre(-2.2, 3.3, 1.0, .7, 'plan', -.08); cadre(2.0, 3.6, .8, .55, 'plan', -.08)
+    applique(-5.6, 2.7, -.12, 45)
+    cadre(-2.2, 3.3, 1.0, .7, 'plan', -.08); cadre(-1.0, 3.9, .7, .45, 'plan', -.08)
     guirlande_int((-6.2, -.5, 5.0), (6.2, -.5, 5.0), 18, .6, 4)
 with G.at(-6.6, .2, 0, rz=1.28):
     etagere(2.45, 4.4, 1.3, 4, .55, 0, .3, 'bocal', 17); applique(-.3, 2.6, -.12, 40)
