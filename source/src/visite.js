@@ -271,7 +271,7 @@ export function makeStory(game) {
   };
   // la boutique de la Comtesse : la cachette de Tesla, un indice, puis la déduction du traître
   function boutiqueStory() {
-    const P = S.m.pts; F.thing(...F.snap(...S.m.exits.vosges.slice(0, 2)), 1.5, 'Sortir', () => go('vosges', [-3.8, 13.6]));
+    const P = S.m.pts; F.thing(...F.snap(...S.m.exits.vosges.slice(0, 2)), 1.5, 'Sortir', () => go('vosges', [-6.4, 13.6]));
     if (!G.f.cb) return; const c = pnj('comtesse', 'mamie', P.comtesse[0], P.comtesse[1], 'La Comtesse des Nuages', async a => {
       const m = parle(a, 'La Comtesse des Nuages', 'mamie'), h = moi('mamie');
       if (!G.f.tis) return m('La cachette de Nikola est là, au fond à droite, près de l’escalier du grenier. Regardez bien autour du lit.');
@@ -482,6 +482,10 @@ export function makeStory(game) {
     vosges: [['Caporal Biscuit', 'agent', -3.4, -2.6, 'Trente-six pavillons, quatre fontaines, et pas un papier par terre. Ma place préférée.']],
     butte: [],
     forge: [['Boulon', 'mecano', 1.0, -.25, 'Un coup de marteau, une goutte d’huile, et ça repart pour cent ans.']],
+    commissariat: [['Agent Pataud', 'agent', 5.0, -.9, 'Je garde la cellule. Elle est vide ce soir, mais à Paris, les filous poussent comme des champignons.', { fixe: 1, vers: [2, -4] }],
+      ['Brigadier Flair', 'agent', -6.3, 2.9, 'Les dossiers de la semaine : trois chats perdus, deux baguettes volées… et pas une ligne sur le Baron. Bizarre, non ?'],
+      ['Agent Croquette', 'agent', -2.2, 4.78, 'Ma pause café. Le Sergent dit que c’est la quatrième. Moi je dis la troisième et demie.', { brut: 1, assis: 1, vers: [-2.2, 1] }],
+      ['Agent Gamelle', 'agent', 2.6, -3.6, 'Bonsoir, Inspecteur ! Si vous cherchez le Sergent Médor, il est au comptoir, derrière sa machine à écrire.']],
     atelier: [['Maître Tocante', 'horloger', .6, 1, 'Quarante-deux pendules, aucune à l’heure. C’est tout un art.']],
     sacre: [['Vieux Mérinos', 'ermite', 4.6, -1.6, 'Je suis monté ici pour le silence. Et pour la vue, aussi.']],
     arc: [['Brigadier Rex', 'agent', 1.6, -3.8, 'Douze avenues, une seule place. Regarde bien avant de traverser.']],

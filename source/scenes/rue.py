@@ -1,12 +1,15 @@
-from kit import *; from mon import *; from far import *
+from kit import *; from mon import *; from far import *; import ens as E
 NAME = [a for a in sys.argv if a in ('rivoli', 'avenue', 'lepic', 'tertre', 'pont', 'pigalle')][0]
 reset(dict(rivoli=91, avenue=92, lepic=93, tertre=94, pont=95, pigalle=96)[NAME]); std(); lampmat(); S = G.sem
 CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.4, 3.3), fov=37); FOG = ('#8a7aa8', 34, 110, .5, 0)
 def nuit(): sky('#1a2864', '#7266a4', '#f0a078', sun=(.55, .5, .5), sunE=1.6, suncol=(.66, .72, 1), strength=.6, clouds=('#d090a0', .8), cscale=1.5, hor=.17, stars=2); arealight(-3, -16, 14, 14, 520, (.55, .62, 1), (0, 2, 0))
 def soir(): sky('#3d5cae', '#dc8a8c', '#ffb680', sun=(-.72, .36, .44), sunE=3.3, suncol=(1, .62, .36), strength=.52, clouds=('#ffc7a4', .85), cscale=1.6, hor=.2); arealight(0, -16, 12, 12, 420, (.6, .66, 1), (0, 2, 0))
 RUE = [[(-10, -7.6, 0), (10, -7.6, 0), (10, 5.6, 0), (-10, 5.6, 0)]]
-def immeuble(cx, w, fl, wall, sign, mat, aw=None, goods='bottle', doorx=None, y=6.9, balc=.6):
-    with G.at(cx, y, 0): house(w, 6, fl, wall, False, 'mansard', 'slate', 2.6, gh=3.25, shut=None, dorm=max(2, int(w/2.6)), jetty=0, balc=balc, chim=2, ground=lambda: shop(0, w-.5, 2.5, mat, sign, aw, doorx=doorx, goods=goods))
+def immeuble(cx, w, fl, wall, sign, mat, aw=None, goods='bottle', doorx=None, y=6.9, balc=.6, plus=None):
+    def gr():
+        shop(0, w-.5, 2.5, mat, None if plus else sign, aw, doorx=doorx, goods=goods)
+        if plus: plus()
+    with G.at(cx, y, 0): house(w, 6, fl, wall, False, 'mansard', 'slate', 2.6, gh=3.25, shut=None, dorm=max(2, int(w/2.6)), jetty=0, balc=balc, chim=2, ground=gr)
 
 if NAME == 'rivoli':
     nuit(); sol_rue()
@@ -23,7 +26,7 @@ if NAME == 'rivoli':
     # le commissariat, sous les arcades de droite : porte, plaque et lanterne bleue
     with G.at(6.8, 6.9, 0):
         bx(-.95, .95, -.12, -.04, 0, 2.55, 'woodB', .02); bx(-.03, .03, -.14, -.12, 0, 2.5, 'iron', .005); [ball(s*.22, -.16, 1.2, .04, 'brass') for s in (-1, 1)]
-        bx(-1.25, 1.25, -.26, -.14, 2.72, 3.3, 'clothB', .03); bx(-1.3, 1.3, -.25, -.13, 2.68, 3.34, 'brass', .02) if False else None; text('POLICE', 0, -.29, 2.84, .42, 'clothW')
+        E.bandeau('b_comm', 0, -.25, 3.47, .37); E.potence_plat('p_comm', 1.97, -.25, 3.42, .76, mur_gauche=False)
         Glow('bleuP', '#7ab4ff', 26, .2)
         for s in (-1, 1): line((s*1.35, -.1, 2.5), (s*1.35, -.6, 2.5), .025, 'iron'); lathe(s*1.35, -.6, 2.1, [(.07, 0), (.16, .1), (.17, .38), (.08, .48)], 'iron', 10); ball(s*1.35, -.6, 2.33, .11, 'bleuP')
     S['pts']['commissariat'] = [6.8, 5.3, 0]
@@ -33,7 +36,7 @@ if NAME == 'rivoli':
     S['walk'] += RUE+[[(-1.7, 5.6, 0), (1.7, 5.6, 0), (1.7, 11, 0), (-1.7, 11, 0)]]; S['pts'].update(fond=[0, 9.8, 0])
 elif NAME == 'avenue':
     nuit(); sol_rue(); G1, G2 = .9, 5.3
-    immeuble(-20.3, 9, 5, 'lime', 'CHAPELLERIE LUNE', 'woodP', goods='bottle'); immeuble(-11.3, 8.6, 4, 'plasterD', 'CAFÉ DU GRAND BAL', 'woodR', (1.3, .5), doorx=2.6)
+    immeuble(-20.3, 9, 5, 'lime', 'CHAPELLERIE LUNE', 'woodP', goods='bottle'); immeuble(-11.3, 8.6, 4, 'plasterD', 'CAFÉ DU GRAND BAL', 'woodR', (1.3, .5), doorx=2.6, plus=lambda: (E.bandeau('b_cafe', 0, -.295, 2.49, .56), E.potence('p_cafe', -3.7, -.02, 4.35, 1.15)))
     immeuble(-3.05, 7.7, 5, 'lime', 'LIBRAIRIE DES PASSAGES', 'woodG', goods='book', doorx=-2.4); immeuble(9.7, 8.6, 4, 'plasterA', 'PÂTISSERIE MIRABELLE', 'woodB', (1.3, .5), doorx=-2.8); immeuble(19.3, 10.4, 5, 'lime', 'FLEURS DE MINUIT', 'woodG', (1.2, .5))
     cobbles(G1, G2, 6.7, 30, 0, .38); bx(-60, 60, 7, 90, -.4, -.11, 'joint'); cobbles(-12, 18, 30, 37, 0, .4)
     for s, x in ((-1, G1), (1, G2)):

@@ -96,4 +96,13 @@ async function cine(L, voix, titre) {
     await fin(V[V.length - 1], .65); await fade(true, 600); } catch (e) { console.error('ERR cine', e); }
   c.remove(); musicDuck(1); return true;
 }
-game.title = title; title().catch(e => { console.error('ERR titre', e); const c = $('#charge'); if (c) c.innerHTML = '<p>Le décor n’a pas pu se charger. Vérifiez la connexion, puis rechargez la page.</p>'; });
+// logo de production « La Maison Bouks » au lancement : on touche l'écran (le son ne peut partir qu'après un geste), puis le logo joue ; un toucher le passe
+async function logo() {
+  if (window.__fast || window.__auto) return; const w = el('<div id="logo"><video playsinline preload="auto" src="a/logo.mp4"></video><p>Touchez l’écran</p></div>', document.body), v = w.querySelector('video'), p = w.querySelector('p');
+  await new Promise(r => w.addEventListener('pointerdown', r, { once: true })); initAudio(); p.remove(); v.muted = !soundOn();
+  const t0 = performance.now(); let saute = null; const passe = new Promise(r => { saute = r; w.addEventListener('pointerdown', () => { if (performance.now() - t0 > 1200) r(); }); });
+  const fini = new Promise(r => { v.addEventListener('ended', r, { once: true }); v.addEventListener('error', r, { once: true }); });
+  if (!(await v.play().then(() => true, () => false))) { v.muted = true; await v.play().catch(() => saute()); }
+  v.classList.add('vu'); await Promise.race([fini, passe]); w.classList.add('part'); await sleep(700); v.pause(); w.remove();
+}
+game.title = title; logo().catch(e => console.error('ERR logo', e)).then(() => title()).catch(e => { console.error('ERR titre', e); const c = $('#charge'); if (c) c.innerHTML = '<p>Le décor n’a pas pu se charger. Vérifiez la connexion, puis rechargez la page.</p>'; });

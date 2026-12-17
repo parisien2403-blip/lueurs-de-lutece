@@ -66,6 +66,15 @@ const CSS = `
 #gen .signe.go .emb .mono{animation:mont 1.4s ease 3.6s forwards}
 #gen .signe.go .maison span{animation:lettre 1.1s cubic-bezier(.2,.7,.2,1) forwards,brille 1.3s ease-in-out}
 @keyframes brille{45%{filter:brightness(1.9) drop-shadow(0 0 10px rgba(255,214,130,.9))}}
+#gen .mb{position:relative;width:min(84vw,100vmin,760px);aspect-ratio:1425/777;opacity:0;transform:translateY(2.5vh) scale(.94);filter:blur(10px)}
+#gen .mb img{position:relative;width:100%;height:100%;display:block;filter:drop-shadow(0 0 18px rgba(255,190,90,.35))}
+#gen .mb .halo{position:absolute;inset:-22% -12%;background:radial-gradient(closest-side,rgba(255,214,150,.30),rgba(255,180,90,.12) 55%,transparent);opacity:0}
+#gen .mb .eclat{position:absolute;inset:0;-webkit-mask:url(a/maisonbouks.webp) center/100% 100% no-repeat;mask:url(a/maisonbouks.webp) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 35%,rgba(255,246,214,.95) 48%,rgba(255,214,130,.6) 52%,transparent 65%) -160% 0/250% 100% no-repeat;mix-blend-mode:screen}
+#gen .signe.go .mb{animation:mbv 2.4s cubic-bezier(.2,.7,.2,1) 1.8s forwards}
+#gen .signe.go .mb .halo{animation:mont 3s ease 2.4s forwards}
+#gen .signe.go .mb .eclat{animation:eclat 1.8s ease-in-out 5.2s forwards}
+@keyframes mbv{to{opacity:1;transform:none;filter:none}}
+@keyframes eclat{to{background-position:160% 0}}
 #gen .devise{margin-top:2.6vh;font:italic 500 clamp(13px,2vmin,17px) 'Alegreya Sans',sans-serif;letter-spacing:.3em;color:#bfa57d;opacity:0}
 #gen .signe.go .devise{animation:mont 2s ease 8.6s forwards}
 @keyframes mont{to{opacity:1}}
@@ -77,7 +86,7 @@ const CSS = `
 export async function generique() {
   let st = document.getElementById('gen-css'); if (!st) { st = el(`<style id="gen-css">${CSS}</style>`, document.head); }
   const g = el(`<div id="gen"><div class="fonds"></div><div class="voile"></div><div class="grain"></div><canvas></canvas><div class="rouleau"></div><div class="lieu"></div><div class="bande h"></div><div class="bande b"></div>
-    <div class="signe"><div class="rai"></div><div class="prod">Une production</div>${EMBLEME}<div class="maison">${[...'LA MAISON BOUKS'].map((c, i) => `<span style="animation-delay:${(4.4 + i * .11).toFixed(2)}s,${(8 + i * .07).toFixed(2)}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</div><div class="devise">Paris, ses lueurs, ses histoires</div></div></div>`, document.body);
+    <div class="signe"><div class="rai"></div><div class="prod">Une production</div><div class="mb"><i class="halo"></i><img src="a/maisonbouks.webp" alt="La Maison Bouks, studio de jeux"><i class="eclat"></i></div><div class="devise">Paris, ses lueurs, ses histoires</div></div></div>`, document.body);
   const fonds = g.querySelector('.fonds'), lieu = g.querySelector('.lieu'), rou = g.querySelector('.rouleau'), signe = g.querySelector('.signe'), cv = g.querySelector('canvas');
   // la signature se joue dans le noir, sans balayage de lumière par-dessus le rouleau
   const med = (src, cl = '') => `<span class="med ${cl}"><img src="${src}" alt="" loading="eager"></span>`;

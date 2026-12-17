@@ -1,4 +1,5 @@
 from kit import *
+import ens as E
 reset(11); std(); lampmat()
 S = G.sem
 sky('#4565b4', '#e08a86', '#ffb27a', sun=(-.75, .35, .42), sunE=3.6, suncol=(1, .6, .34), strength=.5, clouds=('#ffc7a0', .85), cscale=1.7, hor=.2)
@@ -28,13 +29,10 @@ paving(-13, 13, 13.2, 19, 3.6, .9, .6, 'stone')
 cobbles(-2.7, 2.7, 18, 26, 3.6, .4)
 # --- cafe left
 def cafe():
-    shop(.2, 5.0, 2.45, 'woodG', 'SERRURERIE BOULON', None, doorx=1.9, goods='key', tcol='brass')
-    # enseigne de serrurier : une grosse clé dorée suspendue à une potence de fer forgé
-    line((-1.6, -.05, 3.55), (-1.6, -1.45, 3.55), .035, 'iron'); tube([(-1.6, -.05, 3.15), (-1.6, -.5, 3.25), (-1.6, -.9, 3.55)], .018, 'iron')
-    with G.at(-1.6, -1.05, 3.05, rz=pi/2, rx=pi/2, sc=2.1):
-        lathe(0, 0, -.03, [(.14, 0), (.26, 0), (.26, .06), (.14, .06)], 'brass', 24, smooth=False)
-        line((0, -.26, 0), (0, -1.0, 0), .05, 'brass', 10); box(.12, -.86, 0, .2, .07, .06, 'brass', .01); box(.1, -.98, 0, .16, .07, .06, 'brass', .01)
-    for q in range(2): line((-1.6, -1.0+q*.0, 3.55), (-1.6, -1.0, 3.32), .008, 'iron', 4)
+    shop(.2, 5.0, 2.45, 'woodG', None, None, doorx=1.9, goods='key', tcol='brass')
+    E.bandeau('b_serr', .2, -.295, 2.45, .5)
+    # enseigne suspendue du serrurier, sur sa potence de fer forgé
+    E.potence('p_serr', -1.75, -.02, 4.05, 1.3, mur_gauche=False)
     # étal devant la vitrine : cadenas, chaînes, petit coffre-fort
     bx(-2.3, -.6, -.75, -.3, .0, .7, 'woodG', .03); bx(-2.4, -.5, -.8, -.25, .7, .76, 'wood', .02)
     for q in range(5): xx = -2.15+q*.35; lathe(xx, -.52, .76, [(.07, 0), (.08, .03), (.08, .14), (.07, .16)], R.choice(['iron', 'brass']), 10); tube([(xx-.05, -.52, .92), (xx-.05, -.52, 1.02), (xx+.05, -.52, 1.02), (xx+.05, -.52, .92)], .014, 'iron', 6)
@@ -51,7 +49,8 @@ with G.at(-8.1, 1.2, 0, rz=.95):
     potplant(-2.7, -.6, fl='flower'); potplant(2.75, -.6, fl='flowerV')
 # --- clock shop right
 def horl():
-    shop(-.3, 4.6, 2.45, 'woodB', 'HORLOGERIE CADENCE', None, doorx=-1.6, goods='clock')
+    shop(-.3, 4.6, 2.45, 'woodB', None, None, doorx=-1.6, goods='clock')
+    E.bandeau('b_horl', -.3, -.295, 2.44, .52)
     masonry(-2.9, -2.6, 0, 3, 0); masonry(2.1, 2.9, 0, 3, 0)
 with G.at(8.3, 1.3, 0, rz=-.92):
     with G.warp(lean(-.025, -.012, .06, -.05, 9)):
@@ -62,7 +61,7 @@ with G.at(8.3, 1.3, 0, rz=-.92):
             for k in range(12): a = k*pi/6; box(.7*math.sin(a), -.165, .7*math.cos(a), .05, .03, .17 if k % 3 == 0 else .09, 'iron', .005, ry=a)
             box(.16, -.18, .2, .06, .03, .55, 'iron', .01, ry=.7); box(-.28, -.2, .22, .045, .03, .75, 'iron', .01, ry=-.9); ball(0, -.2, 0, .07, 'brass')
             for k in range(16): a = k*pi/8; box(1.02*math.sin(a), -.04, 1.02*math.cos(a), .16, .1, .13, 'brass', .02, ry=a)
-        hangsign(2.6, 3.4, None, 'woodP')
+        E.potence('p_horl', 2.6, -.05, 4.1, 1.35)
     with G.at(2.82, 2.5, 0, rz=pi/2): window(-.6, 1.0, .8, 1.25, False); ivy(-2.4, 2.4, 0, 7.5, 5200, -.04, lambda X, Z: np.clip(.95-Z/9-np.abs(X-.6)*.25+np.sin(Z*2)*.15, 0, 1))
     with G.at(3.05, 2.5, 0, rz=pi/2): window(-.6, 3.6, .8, 1.2, True, frame='woodL', flowers='flower'); window(-.6, 6.1, .8, 1.2, True, frame='woodL'); beams(-2.5, 2.5, 3.0, 5.5, y=.0); beams(-2.5, 2.5, 5.5, 8, y=.0)
     barrel(2.2, -.7); barrel(2.75, -1.1, r=.27, h=.7); potplant(-2.5, -.6, fl='flower')

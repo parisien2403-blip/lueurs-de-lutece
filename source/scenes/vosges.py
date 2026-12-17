@@ -1,4 +1,5 @@
-from kit import *; from mon import *; from far import *
+from kit import *
+import ens as E; from mon import *; from far import *
 reset(88); std(); lampmat(); S = G.sem
 sky('#3d5cae', '#dc8a8c', '#ffb680', sun=(-.72, .36, .44), sunE=3.3, suncol=(1, .62, .36), strength=.52, clouds=('#ffc7a4', .85), cscale=1.6, hor=.2); arealight(0, -16, 12, 12, 420, (.6, .66, 1), (0, 2, 0))
 M('gravier', '#cdb892', '#a08a66', scale=9, bump=.9, var=.1, bscale=40); M('gazon', '#6f9440', '#3f6a2c', scale=1.6, bump=.9, var=.1, bscale=30)
@@ -54,14 +55,14 @@ with G.at(0, 14.9, 0): top = palais(8.4, 3, h1=4.6, h2=6.6, d=7, mat='brique', r
 for s in (-1, 1):
     with G.at(s*18.6, 2.6, 0, rz=s*-1.32): palais(28, 11, h1=4.0, h2=4.9, d=6, mat='brique', roofh=4.4, lit=.7, roofm='slate')
 # la boutique de la Comtesse, sous les arcades du fond, juste à gauche de la grille ouverte : enseigne, vitrine éclairée, petit ballon peint
-with G.at(-3.83, 15.22, 0):
+with G.at(-6.39, 15.22, 0):
     bx(-1.5, 1.5, -.1, .05, 0, 2.7, 'woodR', .03); bx(-1.3, -.15, -.13, -.08, .55, 2.3, 'win', .01); bx(.15, 1.25, -.13, -.08, 0, 2.3, 'woodG', .02)
-    bx(-1.6, 1.6, -.3, -.05, 2.75, 3.35, 'woodG', .03); text('ANTIQUITÉS', 0, -.32, 2.88, .36, 'brass')
+    E.bandeau('b_comt', 0, -.33, 3.97, .43, glow=0); E.potence_plat('p_comt', -1.86, -.14, 3.62, .86)
     M('soieV', '#d8483a', '#f0c050', scale=1.2, bump=.05, var=.6, rough=.5)
     line((1.5, -.1, 3.0), (1.5, -.95, 3.0), .025, 'iron'); lathe(1.5, -.95, 2.35, [(.04, 0), (.22, .14), (.3, .4), (.26, .58), (.12, .7), (0, .72)], 'soieV', 18); lathe(1.5, -.95, 2.05, [(.08, 0), (.09, .12)], 'woodL', 10)
-    lamp_light(-.7, -.6, 1.4, None, 90, (1, .7, .4), .2); awning(0, 3.95, 3.4, 1.0, .45)
+    lamp_light(-.7, -.6, 1.4, None, 90, (1, .7, .4), .2); awning(.15, 3.95, 2.3, 1.0, .45)
     for s_ in (-1, 1): lathe(s_*1.75, -.3, 2.0, [(.0, 0), (.11, .05), (.13, .28), (.08, .42), (0, .5)], 'brass', 12); lamp_light(s_*1.75, -.4, 2.24, None, 110, (1, .72, .38), .12)
-S['pts']['boutique'] = [-3.83, 14.5, 0]
+S['pts']['boutique'] = [-6.39, 14.5, 0]
 ville_fond(26, 60, 26)
 bouche(7.4, .4, -pi/2)
 S['walk'] += [[(-13, -9, 0), (13, -9, 0), (13, 11, 0), (-13, 11, 0)]]; S['pts'].update(start=[0, -6, 0])

@@ -366,6 +366,8 @@ def preview(name):
     cv2.imwrite(f'{HERE}/out/{name}_off.jpg', tone(A)*255); cv2.imwrite(f'{HERE}/out/{name}_on.jpg', tone(L)*255)
 PREV = '--final' not in sys.argv
 def go(name, cam, groups=(), **k):
+    if os.environ.get('ZOOM'):  # vérif : gros plan sur un point (x,y,z,fov)
+        x, y, z, f = map(float, os.environ['ZOOM'].split(',')); cam = dict(cam, look=(x, y, z), fov=f); name = name+'_zoom'
     if PREV: render(name, cam, spp=20, prev=.42, groups=groups, **k)
     else: render(name, cam, spp=int(os.environ.get('SPP', 16)), groups=groups, **k)
 
