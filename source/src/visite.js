@@ -86,6 +86,18 @@ export function makeStory(game) {
   // la voix d'Hugo quand il raconte ce qui est arrivé à Tesla
   Object.assign(VOIX_LIGNE, { 'Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.': 'a/h_atelier1.mp3', 'Des hommes du gaz sont entrés par la fenêtre, sans un bruit. L’un d’eux a perdu ce gant.': 'a/h_atelier2.mp3', 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.': 'a/h_atelier3.mp3', 'Le temps qu’ils reprennent leurs esprits, il avait brûlé sa lettre et filé. Il est vivant, Gavroche. Il se cache.': 'a/h_atelier4.mp3',
     'Tesla dormait ici, à l’abri chez la Comtesse. Il se croyait en sécurité.': 'a/h_boutique1.mp3', 'Les hommes du Baron sont entrés au milieu de la nuit, avec une lanterne verte. Il n’a même pas eu le temps de se défendre.': 'a/h_boutique2.mp3', 'Ils l’ont tiré du lit et emmené de force. Et en se débattant, il a arraché ce morceau de manteau.': 'a/h_boutique3.mp3', 'Je te le promets, Gavroche.': 'a/h_boutique4.mp3',
+    // la rencontre sur le quai
+    "Inspecteur Hugo ? Enfin ! Agent Gavroche, pour vous servir.": 'a/r_quai1.mp3',
+    "Un chat… agent ? On m’avait promis un guide, pas un matou.": 'a/r_quai2.mp3',
+    "Le meilleur guide de Paris, monsieur. Je connais chaque toit, chaque pavé et chaque gouttière. C’est Monsieur Eiffel en personne qui m’envoie.": 'a/r_quai3.mp3',
+    "Sa lettre ne disait que trois mots : « Venez vite. Disparu. » Qui a disparu ?": 'a/r_quai4.mp3',
+    "Son ami, Monsieur Nikola Tesla. Le savant des éclairs. Il s’est volatilisé il y a trois nuits, sans laisser un mot.": 'a/r_quai5.mp3',
+    "Un savant qui s’évapore à quelques jours de la grande Exposition… Voilà qui ne me plaît pas du tout.": 'a/r_quai6.mp3',
+    "Monsieur Eiffel vous attend au pied de sa tour, au Champ-de-Mars. Tenez : le plan de Paris. Avec ça, impossible de vous perdre.": 'a/r_quai7.mp3',
+    "Et je note la mission en cours dans votre carnet d’enquête, au fond de la sacoche. Si vous oubliez quoi faire, jetez-y un œil.": 'a/r_quai8.mp3',
+    "Un chat qui tient les carnets… Paris commence fort. En route, Agent Gavroche.": 'a/r_quai9.mp3',
+    "Et vous, Agent Gavroche, vous venez avec moi.": 'a/r_quai10.mp3',
+    "Évidemment ! Un inspecteur sans son agent, c’est comme une baguette sans croûte. Je vous suis.": 'a/r_quai11.mp3',
     // et celle de Gavroche
     'Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?': 'a/g_atelier1.mp3', 'Il est malin, Monsieur Tesla. Il nous a laissé de quoi le suivre.': 'a/g_atelier2.mp3', 'Le lit défait, le panier vide… Inspecteur, qu’est-ce qui s’est passé ici cette nuit ?': 'a/g_boutique1.mp3', 'Pauvre Monsieur Tesla… On va le retrouver, hein, Inspecteur ?': 'a/g_boutique2.mp3' });
   const VOIX = { 'a/chap3.mp4': [['a/voix3.mp3', 3.4]], 'a/chap5.mp4': [['a/voix5.mp3', 7.0]], 'a/ballon.mp4': [['a/voixb.mp3', 4.8]], 'a/promenade.mp4': [['a/g_promenade.mp3', 2.4], ['a/voixp.mp3', 8.35]], 'a/fin.mp4': [['a/g_fin.mp3', 2.2], ['a/voixf.mp3', 5.7]] };
