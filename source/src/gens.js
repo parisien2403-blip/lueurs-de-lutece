@@ -484,3 +484,100 @@ export function baronParis() {
   canne(r, 'handR', '#2a1a12', OR, true);
   return fin(r, { pose: { armR: [-.15, 0, -.05], foreR: [-.5, 0, 0] } });
 }
+
+// ---------------------------------------------------------------- passants tirés au sort : jamais deux fois le même habitant
+// graine(n) fixe le tirage avant de construire un « passant » ; chaque graine donne une espèce, un pelage, une tenue, une coiffe et un accessoire différents
+let GRAINE = 1, DERNIER = {}; export const graine = n => { GRAINE = n; }; export const dernier = () => DERNIER;
+const alea = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const TISSUS = [['#3a4a6e', '#26324e'], ['#6e2a34', '#4a1822'], ['#2e5a46', '#1c3c2e'], ['#7a5a32', '#54391c'], ['#5a3a6a', '#3c2448'], ['#8a6a3a', '#5e4422'], ['#2f3d52', '#1d2838'], ['#9a4a2a', '#6a2e18'], ['#4a5a3a', '#303c24'], ['#7a6a8a', '#52465e'], ['#a8843e', '#7a5c24'], ['#3e6a7a', '#264a56'], ['#5c4a3c', '#3c2e24'], ['#8a3a5a', '#5e2440']];
+const CLAIRS = [['#f3e8d2', '#d8c6a2'], ['#e8eef2', '#c6d0d8'], ['#f2e0e0', '#d6bcbc'], ['#eef0dc', '#d2d6b4'], ['#f6ecd8', '#dccaa6']];
+const BAS = ['#3a3430', '#4a4a5a', '#5a4a34', '#2e3442', '#6a5a46', '#4e3a2c'], SOUL = [['#3a2418', '#1e120c'], ['#1e1a1c', '#0e0c0e'], ['#6a3c20', '#3a2012'], ['#4a4038', '#2a241e']];
+const CHATS = [{ c: '#e8963c', c2: '#c9702a' }, { c: '#6a6a74', c2: '#4a4a54' }, { c: '#2a2628', c2: '#141214' }, { c: '#fffaf0', c2: '#e6ddd0' }, { c: '#c8b49a', c2: '#a89474' }, { c: '#9a7a5a', c2: '#7a5a3a' }, { c: '#d8c8a8', c2: '#b8a684' }];
+const CHIENS = [{ c: '#d08a3c', c2: '#b06a28', ear: '#8a4a1c' }, { c: '#f4efe6', c2: '#dcd4c6', ear: '#a8703a' }, { c: '#5a3a24', c2: '#3a2414', ear: '#2a1a10' }, { c: '#2a2628', c2: '#161214', ear: '#161214' }, { c: '#c8a070', c2: '#a8804e', ear: '#7a5432' }, { c: '#8a8a92', c2: '#6a6a72', ear: '#4a4a52' }, { c: '#e6c48a', c2: '#c9a066', ear: '#9a6a36' }];
+const COCHONS = [{ c: '#f4aaa2', c2: '#e58b88' }, { c: '#f2c2b4', c2: '#dca092' }, { c: '#e8a090', c2: '#cf7f72' }, { c: '#d8b8a8', c2: '#bc9686' }];
+export function passant() {
+  const rnd = alea(GRAINE * 7919 + 17), pick = L => L[rnd() * L.length | 0], oui = p => rnd() < p;
+  const esp = pick(['chat', 'chat', 'chien', 'chien', 'chien', 'cochon', 'renard']), dame = oui(.45), [t1, t2] = pick(TISSUS), [c1, c2] = pick(CLAIRS), sl = pick(SOUL);
+  const base = esp === 'cochon' ? { ...COCHON, fat: 1.1 + rnd() * .25 } : esp === 'chien' ? { ...CHIEN } : esp === 'renard' ? { ...RENARD } : { leg: .18, tor: .34, R: .27 };
+  const peau = esp === 'chat' ? pick(CHATS) : esp === 'chien' ? pick(CHIENS) : esp === 'cochon' ? pick(COCHONS) : { c: '#ec7a2a', c2: '#cf5d1c' };
+  const r = corps({ ...base, leg: base.leg * (.94 + rnd() * .12), pants: dame ? c1 : pick(BAS), boots: sl[0], boots2: sl[1], hi: .05 + rnd() * .1, top: c1, top2: c2 });
+  DERNIER = { dame, esp }; const veste = !dame && oui(.75), robe = dame;
+  if (robe) { jupe(r, t1, t2, .27 + rnd() * .05, 1 + rnd() * .06); r.add('chest', loft([[-.03, .138, .123], [r.Y(.1), .15, .135], [r.Y(.2), .148, .124]], { seg: 26, cap: false }), t1, 'cloth', t2); if (oui(.5)) tablier(r, c1, c2, { len: .22 + rnd() * .05, w: .75 }); }
+  if (veste) manteau(r, t1, t2, { len: oui(.5) ? .3 + rnd() * .06 : .2, court: oui(.3), a: .36 + rnd() * .1, col: t2, galon: oui(.2) ? OR : undefined });
+  if (!veste && !robe) ceinture(r, CUIR, OR, .08);
+  bras(r, veste ? t1 : c1, veste ? t2 : c2, peau.c, { bouffant: robe && oui(.6), manchette: oui(.5) ? t2 : undefined });
+  if (oui(.35)) { const [e1, e2] = pick(TISSUS); echarpe(r, e1, e2, oui(.6)); }
+  if (esp === 'chat') { const deux = oui(.45); T.chat(r, r.R, { c: peau.c, c2: peau.c2, iris: pick(['#8ab84a', '#e8c030', '#5a9ad8', '#c98a3c']), taches: deux ? [[(x, y, z) => z > .1 && y < -.08 + .5 * x * x, '#fffaf0']] : [] }); QC(r, peau.c, peau.c2); }
+  else if (esp === 'chien') { T.chien(r, r.R, { c: peau.c, c2: peau.c2, muz: oui(.5) ? '#fff4e2' : peau.c, ear: peau.ear, ear2: peau.ear, iris: '#3a2414', blaze: oui(.4) ? .3 : 0, el: .9 + rnd() * .35, ew: .9 + rnd() * .3, jowl: oui(.2) }); QC(r, peau.c, peau.c2); }
+  else if (esp === 'cochon') T.cochon(r, r.R, { c: peau.c, c2: peau.c2 });
+  else { T.renard(r, r.R, {}); QR(r); }
+  const [h1, h2] = pick(TISSUS), coiffe = pick(dame ? ['aucune', 'beret', 'feutre', 'feutre', 'calotte'] : ['aucune', 'casquette', 'feutre', 'beret', 'tricorne', 'casquette', 'feutre']);
+  if (coiffe === 'casquette') C.casquette(r, r.R, h1, h2); else if (coiffe === 'beret') C.beret(r, r.R, h1, h2, { x: (rnd() - .5) * .1, tilt: (rnd() - .5) * .3 }); else if (coiffe === 'tricorne') C.tricorne(r, r.R, h1, h2); else if (coiffe === 'calotte') C.calotte(r, r.R, h1);
+  else if (coiffe === 'feutre') C.feutre(r, r.R, h1, h2, oui(.4) ? [pick(['#fff4e0', '#e8862a', '#7ab0d8', '#d84a5a']), '#fffaf0'] : null, { ruban: pick(TISSUS)[1], y: .66 });
+  const obj = pick(['rien', 'rien', 'canne', 'panier', 'livre']); let pose;
+  if (obj === 'canne') canne(r, 'handR', pick(['#3a2418', '#6b3a1c', '#1e1a1c']), OR); else if (obj === 'panier') { panier(r, 'handR'); pose = { armR: [-.2, 0, .15], foreR: [-.55, 0, 0] }; } else if (obj === 'livre') { livre(r, 'handR', 0, -.16, .05, pick(['#7a2a26', '#2a4a6a', '#3a5a2a'])); pose = { armR: [-.3, 0, .1], foreR: [-1.0, 0, 0] }; }
+  return fin(r, { pose, tete: .82 + rnd() * .08 });
+}
+
+// ---------------------------------------------------------------- la calèche : caisse laquée, roues rouges, lanternes, cheval bai harnaché
+// articulations animées : jambes du cheval (cuisse + canon), tête, queue, roues ; la caisse s'avance vers +z, le cheval devant
+export function caleche() {
+  const r = new Rig(); r.kind = 'caleche'; r.joint('hips', null, 0, 0, 0); const NOIR = '#221c26', NOIR2 = '#120e16', BORD = '#5e1826', BORD2 = '#3e0e18', ROUE = '#8a2a20', ROUE2 = '#5a1a14', BOIS = '#6a4426';
+  // caisse : plancher, côtés avec une grande fenêtre ouverte, avant, arrière, toit galbé
+  const Y0 = .62, H = 1.08, W = 1.08, L = 1.5, zc = -.2;
+  r.add('hips', tf(box(W, .08, L), 0, Y0, zc), NOIR, 'gloss'); r.add('hips', tf(box(W - .1, .04, L - .1), 0, Y0 + .06, zc), '#6a2a1e', 'cloth');
+  for (const q of [-1, 1]) { const x = q * W / 2;
+    r.add('hips', tf(box(.06, .44, L), x, Y0 + .26, zc), BORD, 'gloss', BORD2); // bas de caisse
+    r.add('hips', tf(box(.06, .1, L), x, Y0 + H - .05, zc), NOIR, 'gloss'); // haut
+    for (const z of [zc - L / 2 + .07, zc + L / 2 - .07, zc - .08]) r.add('hips', tf(box(.065, H - .5, .1), x, Y0 + .72, z), NOIR, 'gloss'); // montants
+    r.add('hips', tf(box(.07, .03, L + .02), x, Y0 + .48, zc), OR, 'metal'); r.add('hips', tf(box(.07, .03, L + .02), x, Y0 + .04, zc), OR, 'metal');
+    r.add('hips', tf(sphere(.05, 1, 1, .3), x + q * .03, Y0 + .26, zc - .4, 0, q * PI / 2, 0), OR, 'metal'); // blason
+  }
+  r.add('hips', tf(box(W, H, .06), 0, Y0 + H / 2, zc - L / 2), BORD, 'gloss', BORD2); r.add('hips', tf(box(W, H, .06), 0, Y0 + H / 2, zc + L / 2), BORD, 'gloss', BORD2);
+  r.add('hips', tf(sphere(1, 1, 1, 1, null, 28, 14), 0, Y0 + H, zc, 0, 0, 0, [W * .56, .16, L * .56]), NOIR, 'gloss'); r.add('hips', tf(ring(1, .03, 30), 0, Y0 + H + .01, zc, 0, 0, 0, [W * .56, 1, L * .56]), OR, 'metal');
+  r.add('hips', tf(box(.5, .06, .4), 0, Y0 + .42, zc + .3), '#7a2a22', 'cloth'); r.add('hips', tf(box(.5, .06, .4), 0, Y0 + .42, zc - .5), '#7a2a22', 'cloth'); // banquettes
+  // siège du cocher à l'avant, marchepied, garde-boue
+  r.add('hips', tf(box(.8, .08, .5), 0, Y0 + H - .2, zc + L / 2 + .28), NOIR, 'gloss'); r.add('hips', tf(box(.82, .18, .08), 0, Y0 + H - .06, zc + L / 2 + .06), NOIR, 'gloss');
+  r.add('hips', tf(box(.86, .06, .3), 0, Y0 + .2, zc + L / 2 + .55, -.5, 0, 0), BOIS, 'cloth'); r.add('hips', tube([[0, Y0 + H - .2, zc + L / 2 + .5], [0, Y0 + .25, zc + L / 2 + .62]], .03), NOIR, 'metal');
+  for (const q of [-1, 1]) { r.add('hips', tube([[q * .4, Y0 + H - .2, zc + L / 2 + .5], [q * .42, Y0 + .3, zc + L / 2 + .66]], .025), NOIR, 'metal');
+    // lanternes
+    r.add('hips', tube([[q * (W / 2 + .02), Y0 + H - .1, zc + L / 2 - .02], [q * (W / 2 + .12), Y0 + H - .05, zc + L / 2 + .06]], .014), OR, 'metal'); r.add('hips', tf(box(.14, .2, .14), q * (W / 2 + .14), Y0 + H - .08, zc + L / 2 + .08), '#ffd88a', 'gloss'); r.add('hips', tf(loft([[0, .1, .1], [.08, .02, .02]], { seg: 4 }), q * (W / 2 + .14), Y0 + H + .02, zc + L / 2 + .08, 0, PI / 4, 0), OR, 'metal');
+    // brancards jusqu'au cheval
+    r.add('hips', tube([[q * .36, Y0 + .1, zc + L / 2], [q * .38, Y0 + .32, zc + L / 2 + 1.2], [q * .34, Y0 + .55, zc + L / 2 + 2.35]], .028, { seg: 6 }), BOIS, 'cloth');
+    r.add('hips', tf(box(.08, .5, .08), q * .36, Y0 - .15, zc - .1), NOIR, 'metal'); }
+  // roues : arrière grandes, avant petites ; chacune sur sa propre articulation pour tourner
+  for (const [n, z, R0] of [['rAR', zc - .48, .5], ['rAV', zc + .55, .4]]) for (const q of [-1, 1]) { const k = n + (q < 0 ? 'G' : 'D'); r.joint(k, 'hips', q * (W / 2 + .08), R0, z);
+    r.add(k, tf(ring(R0 - .03, .035, 30), 0, 0, 0, 0, 0, PI / 2), ROUE2, 'gloss'); r.add(k, tf(ring(R0 - .03, .02, 30), q * .03, 0, 0, 0, 0, PI / 2), '#2a2228', 'metal');
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; r.add(k, tube([[0, 0, 0], [0, Math.sin(a) * (R0 - .05), Math.cos(a) * (R0 - .05)]], .016, { seg: 5 }), ROUE, 'gloss'); }
+    r.add(k, tf(sphere(.07, .6, 1, 1), 0, 0, 0), OR, 'metal'); }
+  r.add('hips', tube([[-W / 2 - .08, .4, zc + .55], [W / 2 + .08, .4, zc + .55]], .03), NOIR, 'metal'); r.add('hips', tube([[-W / 2 - .08, .5, zc - .48], [W / 2 + .08, .5, zc - .48]], .03), NOIR, 'metal');
+  // ---- le cheval bai
+  const BAI = '#7a4a26', BAI2 = '#5a3218', CRIN = '#1e1410', zH = zc + L / 2 + 2.0, yB = 1.12;
+  r.joint('cheval', 'hips', 0, 0, zH); r.add('cheval', tf(sphere(.32, 1, .95, 2.05, null, 30, 22), 0, yB, 0), BAI, 'hair', BAI2);
+  r.add('cheval', tf(sphere(.3, 1, 1, 1), 0, yB + .02, -.5), BAI, 'hair', BAI2); r.add('cheval', tf(sphere(.28, 1, 1, 1), 0, yB, .5), BAI, 'hair', BAI2);
+  r.joint('cou', 'cheval', 0, yB + .1, .55); r.add('cou', tube([[0, 0, 0], [0, .32, .22], [0, .56, .34]], [.22, .17, .13], { seg: 14 }), BAI, 'hair', BAI2);
+  r.add('cou', tube([[0, .1, -.08], [0, .4, .1], [0, .66, .26]], [.06, .07, .05], { seg: 8, flat: .5 }), CRIN, 'hair'); // crinière
+  r.joint('tete', 'cou', 0, .58, .36); r.add('tete', tube([[0, 0, -.05], [0, -.12, .22], [0, -.26, .42]], [.13, .11, .085], { seg: 14 }), BAI, 'hair', BAI2);
+  r.add('tete', tf(sphere(.09, 1, .8, 1), 0, -.27, .44), '#3a2418', 'skin'); r.add('tete', tube([[0, .02, .08], [0, -.22, .4]], .03, { seg: 6, flat: .4 }), '#f4ead8', 'hair'); // liste blanche
+  for (const q of [-1, 1]) { r.add('tete', tf(loft([[0, .04, .025], [.12, .02, .012], [.15, .002, .002]], { seg: 8 }), q * .07, .06, -.02, -.2, 0, q * -.2), BAI, 'hair', BAI2);
+    r.add('tete', tf(sphere(.026, 1, 1, .6), q * .1, -.02, .12, 0, q * .5, 0), '#140c10', 'gloss'); r.add('tete', tf(ring(.07, .012, 14), q * .0, -.08, .18, 0, 0, PI / 2, [1, 1, 1.4]), '#3a2418', 'cloth'); }
+  r.add('tete', tf(box(.03, .03, .04), 0, .1, -.03), CRIN, 'hair');
+  r.add('cou', tf(ring(.2, .045, 20), 0, .1, .06, -.9, 0, 0), '#3a2418', 'cloth'); r.add('cou', tf(ring(.2, .02, 20), 0, .1, .06, -.9, 0, 0), OR, 'metal'); // collier
+  r.add('cheval', tf(box(.7, .08, .26), 0, yB + .3, -.1, 0, 0, 0), '#3a2418', 'cloth'); r.sym('cheval', tube([[.3, yB + .25, -.1], [.33, yB - .2, -.1]], .025), '#3a2418', 'cloth'); // sellette et sangle
+  r.sym('cheval', tube([[.3, yB + .05, .4], [.34, yB, -.2], [.34, yB - .02, -.9]], .02, { seg: 6 }), '#3a2418', 'cloth'); // traits
+  r.joint('queue', 'cheval', 0, yB + .18, -.68); r.add('queue', tube([[0, 0, 0], [0, -.1, -.12], [0, -.45, -.18], [0, -.7, -.12]], [.06, .08, .07, .02], { seg: 8 }), CRIN, 'hair');
+  for (const [n, x, z] of [['jAVG', -.17, .5], ['jAVD', .17, .5], ['jARG', -.17, -.52], ['jARD', .17, -.52]]) { const av = n[2] === 'V'; r.joint(n, 'cheval', x, yB - .1, z); r.add(n, tube([[0, .05, 0], [0, -.35, av ? .02 : -.06]], [av ? .1 : .13, .065], { seg: 10 }), BAI, 'hair', BAI2);
+    r.joint(n + 'b', n, 0, -.36, av ? .02 : -.06); r.add(n + 'b', tube([[0, 0, 0], [0, -.4, 0]], [.05, .042], { seg: 8 }), BAI2, 'hair', '#3a2418'); r.add(n + 'b', tf(sphere(.06, 1, .5, 1.1), 0, -.43, .02), '#f2e8d6', 'hair'); r.add(n + 'b', tf(loft([[0, .058, .068], [.06, .05, .06]], { seg: 10 }), 0, -.55, .02), '#2a1e1a', 'gloss'); }
+  const R = r.build(); R.h = 2.2; return R;
+}
+// le cocher : chien en redingote verte à pèlerine, haut-de-forme, fouet
+export function cocher() {
+  const r = corps({ ...CHIEN, pants: '#3a3430', boots: '#1e1a1c', boots2: '#0e0c0e', hi: .2, top: CREME, top2: CREME2 }); manteau(r, '#2e4a3a', '#1c3024', { len: .3, a: .4, col: '#1c3024', galon: OR });
+  r.add('chest', loft([[.0, .2, .18], [.12, .17, .15], [.18, .1, .09]], { seg: 24 }).translate(0, r.Y(.2), 0), '#2e4a3a', 'cloth', '#1c3024'); // pèlerine
+  bras(r, '#2e4a3a', '#1c3024', '#fff4e2', { manchette: OR, mk: 'metal', gant: '#f4efe6' }); echarpe(r, '#8a2a2a', '#5e1818', false);
+  T.chien(r, r.R, { c: '#c8a070', c2: '#a8804e', muz: '#fff4e2', ear: '#7a5432', ear2: '#5a3a20', iris: '#3a2414', blaze: .3, el: 1.1 });
+  const R0 = r.R; r.add('head', tf(loft([[0, R0 * 1.15, R0 * 1.1], [R0 * .05, R0 * 1.15, R0 * 1.1], [R0 * .06, R0 * .66, R0 * .64], [R0 * .9, R0 * .7, R0 * .68], [R0 * .92, .02, .02]], { seg: 28 }), 0, R0 * .66, -R0 * .05, -.1, 0, 0), '#1c181e', 'gloss', '#0e0c10');
+  r.add('head', tf(ring(R0 * .66, R0 * .04, 24, 1.6), 0, R0 * .78, -R0 * .05, -.1, 0, 0), '#5e1826', 'cloth'); QC(r, '#c8a070', '#a8804e');
+  r.add('handR', tube([[0, 0, 0], [0, .1, .25], [0, .25, .6]], [.014, .008], { seg: 5 }), '#2a1e16', 'cloth'); r.add('handR', tube([[0, .25, .6], [0, .1, .85], [0, -.15, .95]], .004, { seg: 3, n: 8 }), '#3a2a20', 'cloth');
+  return fin(r, { pose: { armR: [-.6, 0, .1], foreR: [-.9, 0, 0], armL: [-.5, 0, -.1], foreL: [-.9, 0, 0] } });
+}
