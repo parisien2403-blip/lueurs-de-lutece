@@ -70,8 +70,13 @@ for s in (-1, 1):
             p = G.xf(np.array([[-1, -.4, 0], [2, -.3, 0], [-2.2, -.4, 0], [.3, -.4, 0]])); S['block'] += [(q[0], q[1], .7) for q in p]
             # la porte de l'arrière-boutique, à serrure électrique (boîtier de cuivre, voyant bleu, câbles)
             door(-4.0, 1.05, 2.3, 'woodR', 'wood', False); bx(-3.58, -3.3, -.16, -.06, 1.0, 1.45, 'copper', .02); bx(-3.52, -3.36, -.18, -.15, 1.32, 1.4, 'iron', .01)
-            Glow('voyant', '#5ab0ff', 12, .2)
-            ball(-3.44, -.18, 1.12, .045, 'voyant')
+            Glow('voyant', '#5ab0ff', 14, .2, '#d8ecff')
+            # la serrure électrique de Tesla : le boîtier brille d'un bleu vivant (groupe L1, éteint dans le jeu une fois la porte ouverte)
+            with G.grp('L1'):
+                ball(-3.44, -.18, 1.12, .05, 'voyant'); bx(-3.56, -3.32, -.165, -.155, 1.02, 1.04, 'voyant', .002); bx(-3.56, -3.32, -.165, -.155, 1.41, 1.43, 'voyant', .002)
+                for q in range(3): ball(-3.5 + q * .06, -.17, 1.25, .014, 'voyant')
+            lamp_light(-3.44, -.45, 1.2, 'L1', 60, (.35, .62, 1), .06)
+            p = G.xf(np.array([[-3.44, -.2, 1.22]]))[0]; S['pts']['serrure'] = [p[0], p[1], p[2]]
             for q in range(3): tube([(-3.44+q*.05, -.12, 1.45), (-3.4+q*.05, -.1, 2.6), (-3.0+q*.1, -.08, 3.4)], .014, 'black', 4)
             p = G.xf(np.array([[-4.0, -.9, 0]]))[0]; S['pts']['porte'] = [p[0], p[1], 0]
 # ceiling beams with hanging gears and lantern
@@ -109,4 +114,4 @@ for k in range(6): box(-5.6 + (k % 2) * .05, -3.9, .05 + k * .07, .36, .26, .065
 potplant(-5.9, -4.6, 0, .3, 'leaf', None, 1.6); S['block'].append((-5.9, -4.6, .5))
 S['walk'] += [[(-4.2, -5.6, 0), (4.2, -5.6, 0), (5.6, 0, 0), (-5.6, 0, 0)], [(-5.6, 0, 0), (5.6, 0, 0), (5.9, 3.6, 0), (-5.9, 3.6, 0)]]
 S['pts'].update(start=[-3.9, -.9, 0], mere=[1.6, 1.9, 0], coffre=[-4.6, 3.6, 0])
-go('atelier', dict(pos=(0, -14.6, 7.6), look=(0, 1.0, 1.55), fov=31), ['L0'], fog=('#c8843e', 13, 26, .16))
+go('atelier', dict(pos=(0, -14.6, 7.6), look=(0, 1.0, 1.55), fov=31), ['L0', 'L1'], fog=('#c8843e', 13, 26, .16))

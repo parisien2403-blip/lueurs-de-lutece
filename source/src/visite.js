@@ -90,20 +90,20 @@ export function makeStory(game) {
   // un indice qui scintille au sol, ramassable une seule fois
   const brille = (x, y, label, fn, quand = () => true) => { const p = F.snap(x, y), t = F.thing(p[0], p[1], 1.4, label, fn, quand); F.upd.push(dt => { if (!quand() || R() > dt * 9) return; const v = B(p[0], p[1], F.zOf(p[0], p[1]) + .3); S.fx.emit({ x: v.x + (R() - .5) * .5, y: v.y + R() * .4, z: v.z + (R() - .5) * .5, vy: .5, l: 1.2, s: .35, s1: .05, k: 1, c: [1, .85, .4], a: .9 }); }); return t; };
   // éclairs bleus vivants autour de la bobine de Tesla : redessinés sans cesse, ils claquent, bougent et font vaciller la lueur
-  function arcs() {
+  function arcs(o = {}) {
     // des rubans tournés vers la caméra : un cœur bleu très clair et un halo bleu profond, redessinés en zigzag plusieurs fois par seconde
-    const c = B(0, 3.4, 3.32), N = 6, K = 9, SEG = N * K, ruban = (col, op) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SEG * 18), 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; S.S.add(m); AJOUTS.push(m); return m; };
+    const c = o.c || B(0, 3.4, 3.32), N = o.n || 6, K = 9, kk = o.k || 1, r0 = .66 * kk, SEG = N * K, ruban = (col, op) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SEG * 18), 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; S.S.add(m); AJOUTS.push(m); return m; };
     const coeur = ruban('#cfe6ff', 1), halo = ruban('#2f78ff', .5), Pts = [], cam = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), a_ = new THREE.Vector3(), b_ = new THREE.Vector3();
-    const trace = () => { Pts.length = 0; for (let n = 0; n < N; n++) { const a = R() * PI * 2, d = .9 + R() * 1.6, dz = (R() - .6) * 1.8; const L = [[c.x + Math.cos(a) * .66, c.y + .06, c.z + Math.sin(a) * .66]];
-      for (let k = 1; k <= K; k++) { const s = k / K; L.push([c.x + Math.cos(a) * (.66 + d * s) + (R() - .5) * .3, c.y + .06 + dz * s + (R() - .5) * .32, c.z + Math.sin(a) * (.66 + d * s) + (R() - .5) * .3]); } Pts.push(L); } };
+    const trace = () => { Pts.length = 0; for (let n = 0; n < N; n++) { const a = R() * PI * 2, d = (.9 + R() * 1.6) * kk, dz = (R() - .6) * 1.8 * kk; const L = [[c.x + Math.cos(a) * r0, c.y + .06 * kk, c.z + Math.sin(a) * r0]];
+      for (let k = 1; k <= K; k++) { const s = k / K; L.push([c.x + Math.cos(a) * (r0 + d * s) + (R() - .5) * .3 * kk, c.y + .06 * kk + dz * s + (R() - .5) * .32 * kk, c.z + Math.sin(a) * (r0 + d * s) + (R() - .5) * .3 * kk]); } Pts.push(L); } };
     const pose = (m, lg) => { const P = m.geometry.attributes.position, A = P.array; let o = 0; S.cam.getWorldPosition(cam);
       for (const L of Pts) for (let k = 0; k < K; k++) { a_.set(...L[k]); b_.set(...L[k + 1]); u.subVectors(b_, a_); w.subVectors(a_, cam); w.cross(u).normalize().multiplyScalar(lg * (1 - k / K * .6));
         A.set([a_.x - w.x, a_.y - w.y, a_.z - w.z, a_.x + w.x, a_.y + w.y, a_.z + w.z, b_.x + w.x, b_.y + w.y, b_.z + w.z, a_.x - w.x, a_.y - w.y, a_.z - w.z, b_.x + w.x, b_.y + w.y, b_.z + w.z, b_.x - w.x, b_.y - w.y, b_.z - w.z], o); o += 18; }
       P.needsUpdate = true; };
     let t = 0, nx = 0; trace();
-    F.upd.push(dt => { t += dt; if (t > nx) { nx = t + .05 + R() * .08; trace(); coeur.material.opacity = .7 + R() * .3; halo.material.opacity = .3 + R() * .35; S.lamps([1, .5 + R() * .7, 1]); if (R() < .12) sfx('bolt'); }
-      pose(coeur, .018); pose(halo, .075);
-      if (R() < dt * 30) S.fx.emit({ x: c.x + (R() - .5) * 2.4, y: c.y + (R() - .5) * 1.2, z: c.z + (R() - .5) * 2.4, vy: .3, l: .35, s: .16, s1: .02, k: 1, c: [.45, .7, 1], a: 1 }); }); }
+    F.upd.push(dt => { t += dt; if (t > nx) { nx = t + .05 + R() * .08; trace(); coeur.material.opacity = .7 + R() * .3; halo.material.opacity = .3 + R() * .35; if (o.lampe) S.lamps(o.lampe()); else if (!o.c) S.lamps([1, .5 + R() * .7, 1]); if (R() < (o.son ?? .12)) sfx('bolt'); }
+      pose(coeur, .018 * Math.max(kk, .4)); pose(halo, .075 * Math.max(kk, .4));
+      if (R() < dt * 30 * kk) S.fx.emit({ x: c.x + (R() - .5) * 2.4 * kk, y: c.y + (R() - .5) * 1.2 * kk, z: c.z + (R() - .5) * 2.4 * kk, vy: .3, l: .35, s: .16, s1: .02, k: 1, c: [.45, .7, 1], a: 1 }); }); }
   const pnj = (id, kind, x, y, nom, fn, o = {}) => { const a = F.npc('h_' + id, kind, x, y, { ry: o.ry ?? 0, solid: .38 }); a.arm = false; if (o.sit) a.sit = o.sit; if (fn) F.things.push({ a, r: o.r || 1.6, label: o.label || 'Parler', fn: () => fn(a) }); return a; };
   const auto = () => !!(window.__auto || window.__fast);
   // ---- chapitre 2 : l'atelier de Montmartre
@@ -135,7 +135,7 @@ export function makeStory(game) {
     if (k === 'gant') { await seul('Un gant noir, plein de suie de gaz. Et sur le bouton, une lettre dorée : un « B ».'); donne('gant', 'Gant noir taché de suie'); G.f.l2 = 1; }
     if (k === 'lettre') { await seul('Des morceaux de papier, à moitié brûlés dans le poêle. On dirait une lettre déchirée…'); if (!(await lettre(LETTRE, auto()))) return; await seul('« Là où dorment les os »… un cimetière ? Et la clé est coupée en trois : la verrière, la rosace et les ailes.', 'smile'); donne('lettre', 'Lettre de Tesla'); G.f.l3 = 1; }
     if (G.f.l1 && G.f.l2 && G.f.l3 && !G.f.c2) { G.f.c2 = 1;
-      await raconte('Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?', ['Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.', 'Des hommes du gaz sont entrés par la porte du fond, sans un bruit. L’un d’eux a perdu ce gant.', 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.'], 'a/chap2.mp4',
+      await raconte('Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?', ['Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.', 'Des hommes du gaz sont entrés par la fenêtre, sans un bruit. L’un d’eux a perdu ce gant.', 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.'], 'a/chap2.mp4',
         [['h', 'Le temps qu’ils reprennent leurs esprits, il avait brûlé sa lettre et filé. Il est vivant, Gavroche. Il se cache.', 'smile'], ['g', 'Il est malin, Monsieur Tesla. Il nous a laissé de quoi le suivre.', 'smile']]);
       await seul('Un gant marqué d’un « B », une fuite précipitée… Et « là où dorment les os »… un cimetière ! Le Père-Lachaise, peut-être. Allons interroger le gardien.'); mission('Interroger le gardien du cimetière', 'Tesla se cache « là où dorment les os ». Ratichon, le gardien du Père-Lachaise, connaît chaque allée du cimetière.', 'lachaise'); await finChap(2, 'Le bal de l’Opéra'); }
   };
@@ -332,7 +332,8 @@ export function makeStory(game) {
   // ce que l'histoire ajoute à chaque lieu, selon l'avancée de l'enquête
   function histoire(id) {
     rouage(id); if (id === 'avenue') medaille(); if (id === 'louvre') verriere(); if (id === 'nef') rosace(); if (id === 'pigalle') ailes();
-    if (id === 'atelier') F.thing(...F.snap(...(S.m.pts.porte || [5.0, .8]).slice(0, 2)), 1.6, 'Porte du fond', async () => { if (!G.f.k3) return seul(G.f.e4 ? 'Fermée à clé. Il me faut quelqu’un qui s’y connaisse en serrures.' : 'Une porte au fond de l’horlogerie. Fermée.'); sfx('door'); await go('labo'); }, () => G.f.e4);
+    if (id === 'atelier') { const q = S.m.pts.serrure; if (q && !G.f.po) arcs({ c: B(q[0], q[1], q[2]), k: .16, n: 4, son: .015, lampe: () => [1, .55 + R() * .6, 0] }); else setTimeout(() => S.lamps([1, 0, 0], true), 0); }
+    if (id === 'atelier') F.thing(...F.snap(...(S.m.pts.porte || [5.0, .8]).slice(0, 2)), 1.6, 'Porte du fond', async () => { if (!G.f.k3) return seul(G.f.e4 ? 'Fermée à clé. Il me faut quelqu’un qui s’y connaisse en serrures.' : 'Une porte au fond de l’horlogerie. Fermée.'); G.f.po = 1; sfx('door'); await go('labo'); }, () => G.f.e4);
     if (id === 'labo') { const p = S.m.pts; for (const k of ['verre', 'gant', 'lettre']) brille(p[k][0], p[k][1] - .6, 'Examiner', () => bloque(() => indice(k)), () => !G.f[{ verre: 'l1', gant: 'l2', lettre: 'l3' }[k]]); }
     if (id === 'opint' && G.f.b1 && !G.f.b4) opintStory();
     if (id === 'bal') bal(); if (id === 'cata') cataStory();
