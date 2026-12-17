@@ -138,15 +138,18 @@ for s in (-1, 1):
 # la boutique de la Comtesse, au fond de la galerie, dans la travée la plus proche du pavillon du Roi
 BX = -23+18.8/7*6.5
 with G.at(BX, 15.4, 0):
-    E.bandeau('b_comt', 0, -.33, 3.97, .43, glow=0); E.potence_plat('p_comt', -1.92, -.1, 3.7, .8)
+    E.potence_plat('p_comt', -1.92, -.1, 3.7, .8)
     M('soieV', '#d8483a', '#f0c050', scale=1.2, bump=.05, var=.6, rough=.5)
     with G.at(0, 4.0, 0):  # la devanture, contre le mur du fond
-        bx(-.95, .95, -.12, 0, 0, 2.75, 'woodR', .03); bx(-1.01, 1.01, -.2, 0, 2.75, 3.05, 'woodR', .03)
-        bx(-.85, -.1, -.14, -.09, .55, 2.4, 'win', .01); bx(.12, .82, -.15, -.1, 0, 2.3, 'woodG', .02); ball(.7, -.17, 1.1, .035, 'brass')
-        for s_ in (-1, 1): lathe(s_*1.15, -.15, 1.9, [(.0, 0), (.11, .05), (.13, .28), (.08, .42), (0, .5)], 'brass', 12); lamp_light(s_*1.15, -.3, 2.14, None, 70, (1, .72, .38), .12)
-        line((-.45, -.12, 3.05), (-.45, -.7, 3.05), .02, 'iron'); lathe(-.45, -.7, 2.45, [(.04, 0), (.2, .13), (.27, .37), (.23, .53), (.11, .64), (0, .66)], 'soieV', 18); lathe(-.45, -.7, 2.17, [(.07, 0), (.08, .11)], 'woodL', 10)
+        # devanture en bois qui avance dans la galerie, l'enseigne peinte au-dessus de la porte et de la vitrine
+        bx(-1.0, 1.0, -.85, 0, 0, 2.6, 'woodR', .03); bx(-1.06, 1.06, -.93, 0, 2.27, 2.6, 'woodR', .03); bx(-1.1, 1.1, -.97, 0, 2.6, 2.68, 'woodL', .02)
+        E.bandeau('b_comt', 0, -.94, 1.99, .26, glow=0)
+        bx(-.9, -.08, -.87, -.83, .5, 1.92, 'win', .01); bx(.1, .88, -.88, -.84, 0, 1.94, 'woodG', .02); ball(.76, -.9, 1.0, .035, 'brass')
+        for q in (-.5, ): bx(q-.02, q+.02, -.89, -.85, .5, 1.92, 'woodR', .004)
+        for s_ in (-1, 1): lathe(s_*1.15, -.5, 1.9, [(.0, 0), (.11, .05), (.13, .28), (.08, .42), (0, .5)], 'brass', 12); lamp_light(s_*1.15, -.65, 2.14, None, 70, (1, .72, .38), .12)
+        line((-.45, -.95, 3.2), (-.45, -1.25, 3.2), .02, 'iron'); lathe(-.45, -1.25, 2.7, [(.04, 0), (.2, .13), (.27, .37), (.23, .53), (.11, .64), (0, .66)], 'soieV', 18); lathe(-.45, -1.25, 2.43, [(.07, 0), (.08, .11)], 'woodL', 10)
         lamp_light(-.4, -.8, 1.4, None, 60, (1, .7, .4), .2)
-S['pts']['boutique'] = [BX, 18.7, 0]
+S['pts']['boutique'] = [BX, 18.0, 0]
 ville_fond(26, 60, 26)
 bouche(7.4, .4, -pi/2)
 S['walk'] += [[(-13, -9, 0), (13, -9, 0), (13, 11, 0), (-13, 11, 0)], [(-20, 11.6, 0), (20, 11.6, 0), (20, 19.4, 0), (-20, 19.4, 0)]]; S['pts'].update(start=[0, -6, 0])

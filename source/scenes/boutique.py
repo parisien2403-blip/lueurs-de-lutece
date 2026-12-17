@@ -37,7 +37,7 @@ with G.at(0, 5.2, 0):
     for x, w_, h_ in ((-5.6, 1.4, 1.0), (-3.8, 1.0, 1.3), (-1.6, 1.9, 1.2)):
         bx(x-w_/2-.08, x+w_/2+.08, -.1, .02, 2.3-.08, 2.3+h_+.08, 'brass', .02); bx(x-w_/2, x+w_/2, -.13, -.08, 2.3, 2.3+h_, 'ciel', .01)
         for q in range(3): ball(x+R.uniform(-w_/3, w_/3), -.13, 2.3+R.uniform(.25, h_-.25), R.uniform(.12, .2), 'clothW', (1.6, .2, .8))
-    text('À LA COMTESSE DES NUAGES', -3.6, -.24, 4.55, .42, 'brass')
+    pass  # le nom de la boutique est sur la devanture, dehors
     # horloge comtoise
     with G.at(1.4, -.4, 0):
         bx(-.34, .34, -.22, .22, 0, 2.3, 'woodR', .04); lathe(0, -.24, 1.95, [(.25, 0), (.25, .03)], 'brass', 20); bx(-.2, .2, -.24, -.2, .6, 1.6, 'glass', .01)
