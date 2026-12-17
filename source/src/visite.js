@@ -402,7 +402,7 @@ export function makeStory(game) {
   function nacelle(b, SC, tous) { const L = tous ? [['aurele', -.16, .06, .5], ...(G.f.c1 ? [['acolyte', .17, .1, -.4]] : []), ['aviateur', 0, -.15, 0]] : [['aviateur', 0, 0, 0]], P = L.map(([k, x, z, ry]) => { const a = new Actor(C[k]()); a.arm = false; a.set('idle'); a.g.scale.setScalar(.92 / SC); a.g.position.set(x, -2.6 + .02, z); a.g.rotation.y = ry; b.g.add(a.g); return a; });
     return dt => P.forEach(a => a.update(dt)); }
   // ------------------------------------------------ promenade en ballon au-dessus de Paris
-  // la promenade en ballon : le ballon s'élève au-dessus des toits, vu de près, puis la cinématique de Paris vu du ciel (a/ballon.mp4)
+  // la promenade en ballon : le ballon s'élève au-dessus des toits, vu de près, puis la cinématique de Paris vu du ciel (a/promenade.mp4)
   async function vol() {
     await fade(true); $('#hud').hidden = true; clean(); A.g.visible = false; await S.plate('pano'); S.lamps([1], true); S.ease = .9; const b = new Actor(C.balloonModel()); b.g.scale.setScalar(1.25); const pax = nacelle(b, b.g.scale.x, true); S.S.add(b.g); let t = 0, T = window.__fast ? 1 : 9; F.clear();
     const pays = () => innerWidth > innerHeight;
@@ -411,7 +411,7 @@ export function makeStory(game) {
     t = 0; F.upd[0](0); S.view = { ...S.want }; await fade(false, 900); banner('Paris vu du ciel', 'Promenade en ballon'); sfx('fire'); sfx('wind');
     while (t < T) await sleep(100); await fade(true, 900); F.upd = []; S.S.remove(b.g);
     // la cinématique faite par Germain ; sans elle, le ballon continue sa promenade au-dessus de la ville comme avant
-    if (!(await film('a/ballon.mp4'))) { S.S.add(b.g); t = 0; T = window.__fast ? 1 : 18;
+    if (!(await film('a/promenade.mp4'))) { S.S.add(b.g); t = 0; T = window.__fast ? 1 : 18;
       F.upd = [dt => { t += dt; b.update(dt); pax(dt); const k = Math.min(1, t / T), e = k * k * (3 - 2 * k); b.g.position.copy(B(-10.5 + e * 26, 6.5 + Math.sin(e * PI) * 12 + e * 4, 19.5 + Math.sin(e * PI) * 3 + Math.sin(t * .8) * .25)); b.g.rotation.y = t * .12; const v = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 50) S.fx.flame(v.x, v.y, v.z, 1.1); S.look(b.g.position.clone(), pays() ? 1.9 : 1.6); }];
       F.upd[0](0); S.view = { ...S.want }; await fade(false, 900); while (t < T) await sleep(100); await fade(true, 900); F.upd = []; S.S.remove(b.g); }
     A.g.visible = true; S.ease = 10; $('#hud').hidden = false; await go('parvis', [4.4, -4.6]); if (!G.f.boussole) { G.f.boussole = 1; save(); $('#bB').hidden = false; const z = F.npcs.h_zephyr, zp = z ? parle(z, 'Zéphyr', 'aviateur') : (t, m) => say('Zéphyr', t, { mood: m, face: 'aviateur' }); if (z) { F.face(z, A); F.face(A, z); }
