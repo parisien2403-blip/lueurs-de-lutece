@@ -402,44 +402,19 @@ export function makeStory(game) {
   function nacelle(b, SC, tous) { const L = tous ? [['aurele', -.16, .06, .5], ...(G.f.c1 ? [['acolyte', .17, .1, -.4]] : []), ['aviateur', 0, -.15, 0]] : [['aviateur', 0, 0, 0]], P = L.map(([k, x, z, ry]) => { const a = new Actor(C[k]()); a.arm = false; a.set('idle'); a.g.scale.setScalar(.92 / SC); a.g.position.set(x, -2.6 + .02, z); a.g.rotation.y = ry; b.g.add(a.g); return a; });
     return dt => P.forEach(a => a.update(dt)); }
   // ------------------------------------------------ promenade en ballon au-dessus de Paris
-  // la promenade en ballon : une vraie visite guidée de Paris par Zéphyr, de monument en monument, au-dessus des décors du jeu
-  const VISITE = [
-    ['parvis', 'Notre-Dame de Paris', 'Sur l’île de la Cité', [-6.6, 3.0, 8.6], [-1.8, 7, 8], [['z', 'Voici Notre-Dame ! Monsieur Viollet-le-Duc lui a rendu sa flèche il y a vingt-cinq ans. Regardez la grande rose, toute illuminée !'], ['g', 'Les gargouilles me font des grimaces… je leur en fais aussi !', 'smile']]],
-    ['louvre', 'Le Louvre', 'Le palais des rois', [5.6, -1.0, 8.6], [1.4, 4, 5.6], [['z', 'Le Louvre ! Le palais des rois de France, devenu le plus grand musée du monde.'], ['h', 'Et cette pyramide de verre qui brille comme une lanterne… Paris ne cesse jamais de m’étonner.']]],
-    ['opera', 'L’Opéra', 'Le palais de Monsieur Garnier', [-6.2, 2.0, 10.2], [-1.6, 6, 8], [['z', 'L’Opéra de Monsieur Garnier ! Quatorze ans de travaux, de l’or partout, et le plus grand lustre de Paris.'], ['g', 'On dit qu’un fantôme vit sous la scène, Inspecteur…', 'sad'], ['h', 'Je n’enquête que sur les vivants, Gavroche.', 'smile']]],
-    ['sacre', 'Le Sacré-Cœur', 'En haut de la butte Montmartre', [6.0, 3.0, 11.2], [1.5, 8, 9.5], [['z', 'Là-haut, sur la butte Montmartre : le Sacré-Cœur. On le construit encore, tout en pierre blanche… il lui faudra des années pour être fini !'], ['g', 'Et juste derrière, les peintres de la place du Tertre !', 'smile']]],
-    ['arc', 'L’Arc de Triomphe', 'Place de l’Étoile', [-5.6, 6.0, 9.6], [-1.5, 11, 7], [['z', 'L’Arc de Triomphe, au bout des Champs-Élysées. Douze avenues partent de sa place, comme les rayons d’une étoile.'], ['h', 'C’est pour ça qu’on l’appelle la place de l’Étoile.']]],
-    ['champ', 'La tour Eiffel', 'La merveille de l’Exposition', [4.6, 6.0, 9.2], [1, 12, 8], [['z', 'Et voici la merveille de l’Exposition universelle : la tour de Monsieur Eiffel ! Trois cents mètres de fer, la plus haute du monde.'], ['g', 'Elle est encore plus grande vue d’ici !', 'smile'], ['z', 'Accrochez-vous, on rentre au parvis !', 'smile']]]];
+  // la promenade en ballon : le ballon s'élève au-dessus des toits, vu de près, puis la cinématique de Paris vu du ciel (a/ballon.mp4)
   async function vol() {
-    await fade(true); $('#hud').hidden = true; clean(); A.g.visible = false; F.clear();
-    const b = new Actor(C.balloonModel()); b.g.scale.setScalar(1.25); const pax = nacelle(b, b.g.scale.x, true); S.S.add(b.g);
-    let mv = () => 0, t = 0, fin = false;
-    const rentre = el('<button class="li jouer" style="position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:30"><span>Rentrer</span></button>', $('#ui')); rentre.onclick = () => { fin = true; rentre.disabled = true; };
-    const flamme = () => { const v = b.rig.flame.getWorldPosition(new THREE.Vector3()); return v; };
-    F.upd = [dt => { t += dt; b.update(dt); pax(dt); mv(dt); if (R() < dt * 50) { const v = flamme(); S.fx.flame(v.x, v.y, v.z, 1.1); } }];
-    const zp = (x, m = 'smile') => fin ? 0 : say('Zéphyr', x, { mood: m, face: 'aviateur' }), ga = (x, m = 'smile') => fin ? 0 : say('Agent Gavroche', x, { mood: m, face: 'acolyte' }), hu_ = (x, m = 'smile') => fin ? 0 : say(HUGO, x, { mood: m, face: 'solo', moi: 1 });
-    // le départ : le ballon s'élève au-dessus des toits
-    const traversee = async (dur, titre) => {
-      await S.plate('pano'); S.lamps([1], true); S.ease = .5; let u = 0; const x0 = -16 + R() * 6;
-      mv = dt => { u += dt; const k = Math.min(1, u / dur), e = k * k * (3 - 2 * k); b.g.position.copy(B(x0 + e * 22, 4 + e * 14, 15 + Math.sin(e * PI) * 5 + Math.sin(t * .8) * .25)); b.g.rotation.y = t * .12; S.look(b.g.position.clone(), innerWidth > innerHeight ? 2.1 : 1.7); };
-      mv(0); S.view = { ...S.want }; await fade(false, 700); if (titre) toast(`<b>${titre}</b>`, Math.min(2600, dur * 900));
-      const t0 = t; while (t - t0 < dur && !fin) await sleep(80); await fade(true, 700);
-    };
-    const rapide = window.__fast || window.__auto;
-    if (!rapide) {
-      await traversee(5, 'Zéphyr met le cap sur l’île de la Cité');
-      for (let i = 0; i < VISITE.length && !fin; i++) {
-        const [id, nom, sous, P, cible, L] = VISITE[i];
-        if (i) await traversee(4.2, 'Cap sur ' + nom);
-        if (fin) break;
-        await S.plate(id); S.lamps([1, 1, 1], true); S.ease = .35; let u = 0;
-        mv = dt => { u += dt; const d = Math.sin(u * .25) * .6; b.g.position.copy(B(P[0] + d, P[1] + Math.sin(u * .18) * .3, P[2] + Math.sin(u * .7) * .18)); b.g.rotation.y = .4 + Math.sin(u * .2) * .3; S.look(B((cible[0] + P[0]) / 2 + d * .5, (cible[1] + P[1]) / 2, (cible[2] + P[2]) / 2), innerWidth > innerHeight ? 1.25 : 1.05); };
-        mv(0); S.view = { ...S.want }; await fade(false, 900); banner(nom, sous); await sleep(1600);
-        for (const [q, x, m] of L) { if (fin) break; await (q === 'z' ? zp : q === 'g' ? ga : hu_)(x, m); }
-        if (!fin) await sleep(500); await fade(true, 800);
-      }
-    }
-    rentre.remove(); mv = () => 0; F.upd = []; S.S.remove(b.g); A.g.visible = true; S.ease = 10; $('#hud').hidden = false; await go('parvis', [4.4, -4.6]); if (!G.f.boussole) { G.f.boussole = 1; save(); $('#bB').hidden = false; const z = F.npcs.h_zephyr, zp = z ? parle(z, 'Zéphyr', 'aviateur') : (t, m) => say('Zéphyr', t, { mood: m, face: 'aviateur' }); if (z) { F.face(z, A); F.face(A, z); }
+    await fade(true); $('#hud').hidden = true; clean(); A.g.visible = false; await S.plate('pano'); S.lamps([1], true); S.ease = .9; const b = new Actor(C.balloonModel()); b.g.scale.setScalar(1.25); const pax = nacelle(b, b.g.scale.x, true); S.S.add(b.g); let t = 0, T = window.__fast ? 1 : 9; F.clear();
+    const pays = () => innerWidth > innerHeight;
+    // la montée : départ entre les toits, le ballon grandit dans le cadre puis file vers le ciel
+    F.upd = [dt => { t += dt; b.update(dt); pax(dt); const k = Math.min(1, t / T), e = k * k * (3 - 2 * k); b.g.position.copy(B(-2.5 + e * 2.5, 4 + e * 2.5, 6.5 + e * 13 + Math.sin(t * .8) * .2)); b.g.rotation.y = t * .1; const v = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * (k < .9 ? 70 : 30)) S.fx.flame(v.x, v.y, v.z, 1.2); const c = b.g.position.clone(); c.y += 1.2 - e * .8; S.look(c, (pays() ? 1.15 : .95) + e * .55); }];
+    t = 0; F.upd[0](0); S.view = { ...S.want }; await fade(false, 900); banner('Paris vu du ciel', 'Promenade en ballon'); sfx('fire'); sfx('wind');
+    while (t < T) await sleep(100); await fade(true, 900); F.upd = []; S.S.remove(b.g);
+    // la cinématique faite par Germain ; sans elle, le ballon continue sa promenade au-dessus de la ville comme avant
+    if (!(await film('a/ballon.mp4'))) { S.S.add(b.g); t = 0; T = window.__fast ? 1 : 18;
+      F.upd = [dt => { t += dt; b.update(dt); pax(dt); const k = Math.min(1, t / T), e = k * k * (3 - 2 * k); b.g.position.copy(B(-10.5 + e * 26, 6.5 + Math.sin(e * PI) * 12 + e * 4, 19.5 + Math.sin(e * PI) * 3 + Math.sin(t * .8) * .25)); b.g.rotation.y = t * .12; const v = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * 50) S.fx.flame(v.x, v.y, v.z, 1.1); S.look(b.g.position.clone(), pays() ? 1.9 : 1.6); }];
+      F.upd[0](0); S.view = { ...S.want }; await fade(false, 900); while (t < T) await sleep(100); await fade(true, 900); F.upd = []; S.S.remove(b.g); }
+    A.g.visible = true; S.ease = 10; $('#hud').hidden = false; await go('parvis', [4.4, -4.6]); if (!G.f.boussole) { G.f.boussole = 1; save(); $('#bB').hidden = false; const z = F.npcs.h_zephyr, zp = z ? parle(z, 'Zéphyr', 'aviateur') : (t, m) => say('Zéphyr', t, { mood: m, face: 'aviateur' }); if (z) { F.face(z, A); F.face(A, z); }
       await zp('Alors, Inspecteur ? Paris vu d’en haut, ça change tout, hein !', 'smile'); await zp('Tenez, prenez cette boussole de cuivre. Madame la Comtesse en confie une à tous les amis du ballon.');
       await zp('Quand vous serez dehors, touchez-la : je viendrai vous chercher, où que vous soyez, et je vous emmènerai où vous voudrez !', 'smile'); }
   }
