@@ -1,4 +1,6 @@
-import { sfx } from './audio.js';
+import { sfx, soundOn } from './audio.js';
+// répliques enregistrées : le texte exact → le fichier de voix ; la bulle s'écrit au rythme de la voix
+export const VOIX_LIGNE = {}; let voixEnCours = null;
 export const $ = s => document.querySelector(s); export const el = (h, p) => { const t = document.createElement('template'); t.innerHTML = h.trim(); const e = t.content.firstChild; p?.append(e); return e; };
 export const sleep = ms => new Promise(r => setTimeout(r, window.__fast ? ms / 8 : ms));
 export const ui = { stage: null, waiting: null, root: null };
@@ -18,9 +20,11 @@ export async function say(who, text, o = {}) {
   const g = document.createElement('span'); g.textContent = text; g.className = 'fant'; const s = document.createElement('span'); s.className = 'txt'; p.append(g, s); const a = o.actor;
   if (a) { a.talk = 9; a.mood = o.mood || null; }
   const place = () => { if (!b.isConnected || lay) return; const S = ui.stage; if (a && S.r && !o.narr) { const v = a.g.position.clone(); v.y += a.rig.h * a.g.scale.y + (a.rig.float ? .2 : .06); const q = S.screen(v), w = b.offsetWidth, h = b.offsetHeight, below = q.y - h - 26 < 8, x = Math.max(8, Math.min(innerWidth - w - 8, q.x - w / 2)), y = Math.max(8, Math.min(innerHeight - h - 12, below ? q.y + (a.rig.h * a.g.scale.y * 80 * S.r.s) + 30 : q.y - h - 18)); b.style.transform = `translate(${x}px,${y}px)`; b.style.setProperty('--q', Math.max(24, Math.min(w - 24, q.x - x)) + 'px'); b.classList.toggle('sous', below); } requestAnimationFrame(place); }; place();
+  const vf = !window.__auto && !window.__fast && soundOn() && VOIX_LIGNE[text]; let vx = null, vit = 24; voixEnCours?.pause(); voixEnCours = null;
+  if (vf) { vx = voixEnCours = new Audio(vf); vx.volume = 1; vx.play().catch(() => { }); vx.addEventListener('loadedmetadata', () => { if (vx.duration) vit = Math.max(24, vx.duration * 900 / text.length); }, { once: true }); }
   let i = 0, full = false; await new Promise(done => { adv = () => { if (!full) { full = true; return; } adv = null; sfx('ok'); done(); }; if (window.__auto) setTimeout(() => { full = true; setTimeout(() => adv?.(), 30); }, 20);
-    const t0 = performance.now(); const tk = () => { if (!b.isConnected) return; i = full ? text.length : Math.min(text.length, (performance.now() - t0) / 24 | 0); s.textContent = text.slice(0, i); if (!full && i % 3 === 0 && a) sfx('blip'); if (i >= text.length) { full = true; if (a) a.talk = 0; b.classList.add('fini'); return; } setTimeout(tk, 24); }; tk(); });
-  if (a) { a.talk = 0; a.mood = null; } b.remove(); if (lay) LAY.k = setTimeout(() => { if (LAY.el === lay) { lay.remove(); LAY.el = null; } }, 140);
+    const t0 = performance.now(); const tk = () => { if (!b.isConnected) return; i = full ? text.length : Math.min(text.length, (performance.now() - t0) / vit | 0); s.textContent = text.slice(0, i); if (!full && i % 3 === 0 && a && !vx) sfx('blip'); if (i >= text.length) { full = true; if (a) a.talk = 0; b.classList.add('fini'); return; } setTimeout(tk, 24); }; tk(); });
+  if (vx) { vx.pause(); if (voixEnCours === vx) voixEnCours = null; } if (a) { a.talk = 0; a.mood = null; } b.remove(); if (lay) LAY.k = setTimeout(() => { if (LAY.el === lay) { lay.remove(); LAY.el = null; } }, 140);
 }
 const LAY = { el: null, pf: null, k: 0 };
 export function choose(title, L, o = {}) { return new Promise(r => { const w = el(`<div class="win choix"><h3></h3><div></div></div>`, root()); w.querySelector('h3').textContent = title; const d = w.querySelector('div'); L.forEach((t, i) => { const b = el('<button class="li"></button>', d); b.textContent = t; b.onclick = e => { e.stopPropagation(); sfx('ok'); w.remove(); ui.list = null; r(i); }; }); kb(d); if (window.__auto) setTimeout(() => d.children[window.__pick ?? o.auto ?? 0]?.click(), 30); }); }
