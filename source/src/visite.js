@@ -593,12 +593,17 @@ export function makeStory(game) {
       F.thing(x + dx * .5, y + dy * .5, banc ? .95 : .7, 'S’asseoir', () => { if (dos) return lever(); dos = [F.pos[0], F.pos[1], F.h]; F.place(x + dx * (banc ? .06 : .04), y + dy * (banc ? .06 : .04), z, banc ? 0 : rz); A.sit = banc ? .47 : .45; }); } };
   const STA = { rivoli: 'Louvre', opera: 'Opéra', pigalle: 'Blanche', lepic: 'Abbesses', lachaise: 'Père-Lachaise', parvis: 'Cité', vosges: 'Saint-Paul', champ: 'Champ-de-Mars', arc: 'Étoile' };
   const bouche = id => { const p = S.m.pts.metro; if (p && STA[id]) F.thing(p[0], p[1], 1.2, 'Prendre le métro', async () => { sfx('door'); G.station = id; await go('metro'); }); };
+  // le contrôleur du métro, blasé : une phrase au hasard (avec sa voix) quand on lui parle, et « En voiture » au départ
+  const CTRL = ['En voituuure…', 'Attention au départ… comme d’habitude.', 'Billets, s’il vous plaît… Billets… Bon.', 'Ne vous penchez pas aux fenêtres. Ni ailleurs, d’ailleurs.', 'Prochaine rame dans deux minutes… ou trois… on verra.', 'Le métro, le progrès… quel progrès.'];
+  CTRL.forEach((t, i) => VOIX_LIGNE[t] = `a/ctrl${i + 1}.mp3`); let ctrlDer = -1;
+  const ctrlDit = (L, a = F.npcs['m_Contrôleur']) => { let i; do i = L[R() * L.length | 0]; while (L.length > 1 && i === ctrlDer); ctrlDer = i; return say('Contrôleur', CTRL[i], { actor: a, mood: null, face: 'agent' }); };
+  ENQ['Contrôleur'] = async (a, t) => { if (!G.f.ctl) { G.f.ctl = 1; return say('Contrôleur', t, { actor: a, mood: 'smile', face: 'agent' }); } return ctrlDit([2, 3, 4, 5], a); };
   // dans la rame, Hugo et Gavroche se rappellent ce qu'ils vont faire (sans voix)
   const recap = async k => { const m = G.mis; if (!m || !m.t || G.f.fin) return; const g = F.npcs['m_Agent Gavroche'], ga = (t, mo = 'smile') => say('Agent Gavroche', t, { actor: g, mood: mo, face: 'acolyte' }), h = t => say(HUGO, t, { face: 'acolyte', moi: 1 }); const n = G.mvis || 0;
     await h(['Récapitulons, Gavroche. Où en est-on ?', 'Rappelle-moi ce qu’on doit faire, Agent Gavroche.', 'Faisons le point avant d’arriver, Gavroche.'][n % 3]);
     await ga(`Direction ${STA[k]}, Inspecteur. Notre mission : ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}.`); if (m.d) await ga('C’est noté dans le carnet : ' + m.d.charAt(0).toLowerCase() + m.d.slice(1));
     await h(['Parfait. Ouvre l’œil, et le bon.', 'Bien. Ne perdons pas de temps.', 'Entendu. Paris compte sur nous.'][n % 3]); };
-  const trajet = async () => { const k = await planMetro(); if (!k) return; F.lock++; G.station = k; await go('rame'); banner('Métropolitain', 'Direction ' + STA[k]); const t0 = performance.now(); await sleep(1800); await recap(k); await sleep(Math.max(600, 7200 - (performance.now() - t0))); G.mvis = (G.mvis || 0) + 1; await go('metro'); F.lock--; };
+  const trajet = async () => { const k = await planMetro(); if (!k) return; F.lock++; if (F.npcs['m_Contrôleur']) await ctrlDit([0, 1]); G.station = k; await go('rame'); banner('Métropolitain', 'Direction ' + STA[k]); const t0 = performance.now(); await sleep(1800); await recap(k); await sleep(Math.max(600, 7200 - (performance.now() - t0))); G.mvis = (G.mvis || 0) + 1; await go('metro'); F.lock--; };
   // le plan de la ligne, façon métro parisien : un trait, des stations en pastilles ; on touche celle où l'on veut aller
   const LIGNE = ['champ', 'arc', 'rivoli', 'opera', 'pigalle', 'lepic', 'parvis', 'vosges', 'lachaise'];
   const planMetro = () => { if (window.__auto) return Promise.resolve(Object.keys(STA).find(k => k !== G.station)); F.lock++;
