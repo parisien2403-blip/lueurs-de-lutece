@@ -75,6 +75,8 @@ const CSS = `
 #gen .signe.go .mb .eclat{animation:eclat 1.8s ease-in-out 5.2s forwards}
 @keyframes mbv{to{opacity:1;transform:none;filter:none}}
 @keyframes eclat{to{background-position:160% 0}}
+#gen .ouv{height:100vh;display:flex;align-items:center;justify-content:center;margin:0;padding:0}
+#gen .ouv img{width:min(78vw,96vh);height:auto;filter:drop-shadow(0 0 26px rgba(255,190,90,.35)) drop-shadow(0 4px 10px rgba(0,0,0,.6))}
 #gen .devise{margin-top:2.6vh;font:italic 500 clamp(13px,2vmin,17px) 'Alegreya Sans',sans-serif;letter-spacing:.3em;color:#bfa57d;opacity:0}
 #gen .signe.go .devise{animation:mont 2s ease 8.6s forwards}
 @keyframes mont{to{opacity:1}}
@@ -91,7 +93,7 @@ export async function generique() {
   // la signature se joue dans le noir, sans balayage de lumière par-dessus le rouleau
   const med = (src, cl = '') => `<span class="med ${cl}"><img src="${src}" alt="" loading="eager"></span>`;
   rou.innerHTML = `
-    <div class="bloc"><div class="orne"></div><h1>Lueurs de Lutèce</h1><div class="sous">Une enquête dans le Paris de 1889</div><div class="orne"></div></div>
+    <div class="bloc ouv"><img src="a/titre.webp" alt="Lueurs de Lutèce, enquête dans Paris"></div>
     <div class="bloc"><h2>Avec</h2>${HEROS.map(([p, n, r]) => `<div class="role">${med(`p/${p}.webp`)}<div><b>${n}</b><i>${r}</i></div></div>`).join('')}</div>
     <div class="bloc"><h2>Et les habitants de Paris</h2><div class="grille">${GENS.map(([p, n]) => `<div>${med(`p/${p}.webp`)}${n}</div>`).join('')}</div></div>
     <div class="bloc"><h2>Les lieux</h2><div class="grille lx">${LIEUX.map(([p, n]) => `<div>${med(`v/${p}.webp`)}${n}</div>`).join('')}</div></div>
@@ -123,7 +125,7 @@ export async function generique() {
   await sleep(60); g.classList.add('on'); montre(0);
   const Hh = () => rou.offsetHeight; let fini = false, tl = performance.now(), signee = false;
   await new Promise(res => {
-    const pas = () => { if (!g.isConnected) return res(); const now = performance.now(), dt = Math.min(.05, (now - tl) / 1000); tl = now; const t = horloge(), k = Math.max(0, Math.min(1, (t - p0 - 5) / (dur - 5)));
+    const pas = () => { if (!g.isConnected) return res(); const now = performance.now(), dt = Math.min(.05, (now - tl) / 1000); tl = now; const t = horloge(), k = Math.max(0, Math.min(1, (t - p0 - 3) / (dur - 3)));
       lueurs(dt, now / 1000);
       const y0 = innerHeight * .5 - (rou.firstElementChild?.offsetHeight || 200) * .5; rou.style.transform = `translate(-50%,${y0 - k * (Hh() + y0)}px)`;
       if (k < 1) montre(Math.min(imgs.length - 1, Math.floor((t - p0) / parDecor)));
