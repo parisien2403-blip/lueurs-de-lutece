@@ -138,7 +138,7 @@ for s in (-1, 1):
 # la boutique de la Comtesse, au fond de la galerie, dans la travée la plus proche du pavillon du Roi
 BX = -23+18.8/7*6.5
 with G.at(BX, 15.4, 0):
-    E.potence_plat('p_comt', -1.92, -.1, 3.7, .8)
+    E.bandeau('b_comt', 0, -.33, 3.95, .45, glow=0); E.potence_plat('p_comt', -1.92, -.1, 3.7, .8)
     M('soieV', '#d8483a', '#f0c050', scale=1.2, bump=.05, var=.6, rough=.5)
     with G.at(0, 4.0, 0):  # la devanture, contre le mur du fond
         # devanture en bois qui avance dans la galerie, l'enseigne peinte au-dessus de la porte et de la vitrine

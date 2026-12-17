@@ -140,6 +140,17 @@ export function makeStory(game) {
       await seul('Un gant marqué d’un « B », une fuite précipitée… Et « là où dorment les os »… un cimetière ! Le Père-Lachaise, peut-être. Allons interroger le gardien.'); mission('Interroger le gardien du cimetière', 'Tesla se cache « là où dorment les os ». Ratichon, le gardien du Père-Lachaise, connaît chaque allée du cimetière.', 'lachaise'); await finChap(2, 'Le bal de l’Opéra'); }
   };
   // la fausse piste du cimetière : Ratichon explique que les os dont parle Tesla dorment sous la ville
+  // quand Hugo arrive devant une boutique, son enseigne peinte descend en gros plan, se balance sur ses chaînes, un reflet la traverse
+  function enseigneProche(p, src, nom) {
+    if (!p) return; let vu = false, w = null, t = 0;
+    const ferme = () => { if (!w) return; const e = w; w = null; e.classList.add('part'); setTimeout(() => e.remove(), 700); };
+    F.upd.push(dt => {
+      const d = Math.hypot(F.pos[0] - p[0], F.pos[1] - p[1]);
+      if (!vu && d < 2.6 && !F.lock && !$('#hud').hidden) { vu = true; t = performance.now(); w = el(`<div class="ensz" aria-label="${nom}"><i class="ch g"></i><i class="ch d"></i><div class="pl"><img src="${src}" alt="${nom}"><i class="ecl"></i></div></div>`, $('#ui')); sfx('tinte'); }
+      if (w && !window.__ensFige) { if (performance.now() - t > 4600 || d > 4.2 || $('#hud').hidden || !w.isConnected) ferme(); }
+      if (vu && d > 6) vu = false;
+    });
+  }
   // les pêcheurs des berges ont vu passer la barque du Baron, avec Tesla, vers l’usine à gaz
   const temoin = async (a, k, nom) => { const r = parle(a, nom, k), h = moi(k); F.face(A, a);
     await h('Bonsoir, monsieur. Inspecteur Hugo. Cette nuit, avez-vous vu passer une barque sur la Seine ?');
@@ -605,7 +616,7 @@ export function makeStory(game) {
       const g = new THREE.Group(), rouge = new THREE.MeshBasicMaterial({ color: '#9c1c22' }), amp = new THREE.MeshBasicMaterial({ color: '#ffd68a' }), bo = (w, h, d, x, y, m = rouge) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.set(x, y, 0); return q; };
       for (let i = 0; i < 4; i++) { const p = new THREE.Group(); p.rotation.z = i * PI / 2 + .3; p.add(bo(.12, 4.4, .1, 0, 2.2), bo(.07, 3.4, .06, .95, 2.7), bo(1.0, .07, .06, .48, 4.4), bo(1.0, .07, .06, .48, 1.0)); for (let k = 1; k < 9; k++) p.add(bo(.95, .04, .04, .48, 1.0 + k * .378)); for (let k = 0; k < 10; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), amp); s.position.set(.98, 1.0 + k * .378, .06); p.add(s); const s2 = s.clone(); s2.position.x = 0; p.add(s2); } g.add(p); }
       g.add(new THREE.Mesh(new THREE.SphereGeometry(.24, 12, 8), new THREE.MeshBasicMaterial({ color: '#d8a04a' }))); g.position.copy(B(...S.m.pts.ailes)); S.props.add(g); F.upd.push(dt => { g.rotation.z -= dt * .32; }); } },
-    vosges: { t: ['La place des Vosges', 'Arcades, tilleuls et fontaines'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(soir); bas(['parvis', BAS(4)], 'Notre-Dame', -99, 0); bas(['lachaise', BAS(0)], 'Le Père-Lachaise', 0, 99); } },
+    vosges: { t: ['La place des Vosges', 'Arcades, tilleuls et fontaines'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(soir); enseigneProche(S.m.pts.boutique, 'i/ens_comt.webp', 'À la Comtesse des Nuages'); bas(['parvis', BAS(4)], 'Notre-Dame', -99, 0); bas(['lachaise', BAS(0)], 'Le Père-Lachaise', 0, 99); } },
     labo: { t: ['L’atelier secret', 'La chambre de Tesla'], start: [-4.4, -1.0], set() { F.amb = motes([.6, .8, 1], 3, .08); arcs(); const f = B(-4.45, .95, .7); F.upd.push(dt => { if (R() < dt * 22) S.fx.flame(f.x + (R() - .5) * .3, f.y, f.z + (R() - .5) * .2, .35); }); F.thing(-5.4, -1.6, 1.5, 'Sortir', async () => { sfx('door'); await go('atelier', [4.4, .6]); }); } },
     forge: { t: ['Serrurerie Boulon', 'On ouvre tout, on répare tout'], start: [-7.0, -.6], set() { F.amb = dt => { const v = B(-4.2, 4.6, 1.1); if (R() < dt * 30) S.fx.flame(v.x + (R() - .5) * 1.4, v.y, v.z + (R() - .5) * .6, .5); motes([1, .6, .3], 3, .08)(dt); }; F.thing(...F.snap(...S.m.exits.butte.slice(0, 2)), 1.5, 'Sortir', () => go('butte', [-5.4, -1.4])); } },
     boutique: { t: ['À la Comtesse des Nuages', 'Antiquités, place des Vosges'], start: [-6.4, -.6], set() { F.amb = motes([1, .85, .6], 5, .07); } },
