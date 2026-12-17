@@ -2,7 +2,7 @@ from kit import *; from mon import *; from far import *
 reset(86); std(); lampmat(); S = G.sem
 sky('#16246a', '#6c62a6', '#f09a78', sun=(-.5, .5, .5), sunE=1.6, suncol=(.66, .72, 1), strength=.62, clouds=('#d090a4', .8), cscale=1.4, hor=.18, stars=2.5)
 arealight(-3, -16, 14, 14, 520, (.55, .62, 1), (0, 2, 0))
-M('fer', '#5d4740', '#37292a', scale=2, bump=.3, var=.22, rough=.45, metal=.45, dirt=('#8a4a2c', 1.6, .32)); M('gravier', '#cdb892', '#a08a66', scale=9, bump=.9, var=.1, bscale=40); M('gazon', '#6f9440', '#3f6a2c', scale=1.6, bump=.9, var=.1, bscale=30)
+M('fer', '#7a4630', '#4a281a', scale=2, bump=.3, var=.18, rough=.42, metal=.5, dirt=('#9a5a34', 1.6, .3)); M('gravier', '#cdb892', '#a08a66', scale=9, bump=.9, var=.1, bscale=40); M('gazon', '#6f9440', '#3f6a2c', scale=1.6, bump=.9, var=.1, bscale=30)
 bx(-80, 80, -12, 90, -.4, 0, 'gazon', 0); bx(-4.2, 4.2, -12, 30, -.2, .03, 'gravier', 0); bx(-30, -4.2, 9.5, 13, -.2, .03, 'gravier', 0); bx(4.2, 30, 9.5, 13, -.2, .03, 'gravier', 0)
 for s in (-1, 1):
     boxes([(s*4.3, y, .06) for y in np.arange(-11.5, 9.4, .9)], (.22, .86, .2), 'stone', .04)

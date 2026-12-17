@@ -297,7 +297,7 @@ export function makeStory(game) {
   }
   // le commissariat de la rue de Rivoli
   function commissariatStory() {
-    const P = S.m.pts; F.thing(...F.snap(...S.m.exits.rivoli.slice(0, 2)), 1.5, 'Sortir', () => go('rivoli', [6.8, 4.4]));
+    const P = S.m.pts; F.thing(...F.snap(...S.m.exits.rivoli.slice(0, 2)), 1.5, 'Sortir', () => go('rivoli', [6.8, 9.4]));
     const md = pnj('medor', 'agent', P.medor[0], P.medor[1], 'Sergent Médor', async a => {
       const s = parle(a, 'Sergent Médor', 'agent'), h = moi('agent');
       if (G.f.fin) return s('Le Baron dort au frais, et Paris brille. Belle enquête, Inspecteur !', 'smile');

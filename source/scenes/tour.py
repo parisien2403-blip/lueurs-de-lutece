@@ -3,7 +3,7 @@ reset(51); std(); lampmat()
 S = G.sem
 sky('#0b1030', '#2c2a66', '#7a3a7c', sun=(.4, -.5, .7), sunE=1.7, suncol=(.66, .68, 1), strength=.75, clouds=('#5a3f86', .9), cscale=1.3, hor=.2, stars=3)
 arealight(0, -16, 12, 12, 620, (.62, .6, 1), (0, 2, 0)); arealight(0, 12, 12, 8, 500, (.8, .35, 1), (0, 2, 0))
-M('fer', '#5d4740', '#37292a', scale=2, bump=.3, var=.22, rough=.45, metal=.45, dirt=('#8a4a2c', 1.6, .32)); M('ferP', '#6d5a56', '#463839', scale=1.6, bump=.4, var=.2, rough=.42, metal=.5, dirt=('#7a4630', 1.2, .35))
+M('fer', '#7a4630', '#4a281a', scale=2, bump=.3, var=.18, rough=.42, metal=.5, dirt=('#9a5a34', 1.6, .3)); M('ferP', '#6d5a56', '#463839', scale=1.6, bump=.4, var=.2, rough=.42, metal=.5, dirt=('#7a4630', 1.2, .35))
 paving(-11, 11, -10, 8, 0, 1.5, 1.5, 'ferP', h=.1, gap=.03, mask=lambda x, y: math.hypot(x, (y-.5)) > 4.3); bx(-11.5, 11.5, -10.5, 8.3, -.8, -.1, 'fer')
 # rivets
 X, Y = np.meshgrid(np.arange(-10.8, 11, .5), np.arange(-9.8, 8, 1.5)); k = np.hypot(X, Y-.5) > 4.5; blobs(np.stack([X[k], Y[k]+.1, np.full(k.sum(), .005)], 1), .075, 'fer')
@@ -39,6 +39,12 @@ for s in (-1, 1):
 # decorative arch between legs
 for rr in (1.0, .9): tube([(7.2*rr*math.cos(t), 5.4, 3.4+5.4*rr*math.sin(t)) for t in np.linspace(0, pi, 40)], .12, 'fer', 8)
 for t in np.linspace(.05, pi-.05, 34): line((7.2*math.cos(t), 5.4, 3.4+5.4*math.sin(t)), (6.48*math.cos(t+.06), 5.4, 3.4+4.86*math.sin(t+.06)), .04, 'fer', 6); line((7.2*math.cos(t), 5.4, 3.4+5.4*math.sin(t)), (6.48*math.cos(t-.06), 5.4, 3.4+4.86*math.sin(t-.06)), .04, 'fer', 6)
+# la lanterne sommitale comme sur la vraie tour : quatre arcs de treillis qui se croisent au-dessus du phare
+for rz_ in (0, pi/2):
+    with G.at(0, 5.0, 0, rz=rz_):
+        for rr in (1.0, .93): tube([(6.2*rr*math.cos(t), 0, 6.5+5.0*rr*math.sin(t)) for t in np.linspace(0, pi, 30)], .1, 'fer', 6)
+        for t in np.linspace(.08, pi-.08, 20): line((6.2*math.cos(t), 0, 6.5+5.0*math.sin(t)), (5.77*math.cos(t+.07), 0, 6.5+4.65*math.sin(t+.07)), .035, 'fer', 4)
+lathe(0, 5.0, 11.4, [(.7, 0), (.7, .6), (.45, .9), (.12, 2.2), (0, 2.6)], 'fer', 12); line((0, 5.0, 13.9), (0, 5.0, 15.0), .04, 'fer', 4)
 # the Great Beacon
 with G.at(0, 5.0, 0):
     lathe(0, 0, 0, [(2.1, 0), (2.1, .2), (1.85, .24), (1.85, .5), (1.5, .55), (1.3, .9), (.75, 1.3), (.6, 2.0), (.8, 2.2), (1.2, 2.4), (1.25, 2.6), (.9, 2.65)], 'brass', 32)

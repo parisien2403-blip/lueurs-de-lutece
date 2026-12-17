@@ -62,8 +62,9 @@ def chevalet(x, y, rz=0, k=0):
     with G.at(x, y, 0, rz):
         for p in ((-.3, -.12), (.3, -.12), (0, .35)): line((p[0], p[1], 0), (0, .02, 1.75), .02, 'woodL', 5)
         box(0, -.1, .72, .7, .05, .05, 'woodL', .01); box(0, -.11, 1.15, .62, .03, .8, 'clothW', .008, rx=-.12)
-        cs = [['clothB', 'leaf', 'flower'], ['flowerV', 'clothR', 'brass'], ['leafA', 'clothB', 'clothW']][k % 3]
-        for q in range(7): blobs([(R.uniform(-.22, .22), -.145-.012*q*0, 1.15+R.uniform(-.28, .28))], [(R.uniform(.12, .3), .012, R.uniform(.1, .26))], cs[q % 3], rx=-.12)
+        import ens as E_  # les aquarelles de Montmartre peintes sur la toile
+        nm = 'tab%d' % (k % 3+1)
+        with G.at(0, -.128, 1.15, rx=-.12): E_._quad(nm, [(-.29, 0, -.38), (.29, 0, -.38), (.29, 0, .38), (-.29, 0, .38)], .18)
         lathe(.55, .1, 0, [(.14, 0), (.14, .42), (.12, .45)], 'wood', 8)
     G.sem['block'].append((x, y, .5))
 def sol_rue(pave=True):
@@ -80,19 +81,130 @@ def ville_fond(y0=30, y1=70, n=40, skip=None, z=0):
         if skip and skip(x): continue
         with G.at(x, R.uniform(y0, y1), z): h = R.uniform(7, 12); bx(-4, 4, 0, 5, 0, h, R.choice(['lime', 'plasterD', 'plasterA'])); tiled((-4.2, -.2, h), (4.2, -.2, h), (4.2, 2.5, h+2.5), (-4.2, 2.5, h+2.5), 'slate', .6, .6); [bx(-3+q*1.2, -2.5+q*1.2, -.05, 0, h-1.4-f*1.7, h-.6-f*1.7, 'win') for q in range(6) for f in range(4) if R.random() < .5]
 
-def pyramide(PX, PY, PB=2.5, PH=3.5):
-    Glow('pyr', '#ffb86a', .38, .7, '#ffd9a0'); ap = (PX, PY, PH); C4 = [(PX-PB, PY-PB, .12), (PX+PB, PY-PB, .12), (PX+PB, PY+PB, .12), (PX-PB, PY+PB, .12)]
-    bx(PX-PB-.3, PX+PB+.3, PY-PB-.3, PY+PB+.3, 0, .12, 'stoneD', .04)
+def pyramide(PX, PY, PB=3.1, PH=3.9, grille=12):
+    """la pyramide de verre : faces vitrées éclairées de l'intérieur, résille d'acier en losanges, arêtes et socle de granit"""
+    Glow('pyr', '#ffc27a', .32, .5, '#ffe2b0'); M('acier', '#3a3e44', '#22262a', metal=1, rough=.35, scale=3, bump=.05, var=.05)
+    ap = np.array((PX, PY, PH+.12)); C4 = [np.array(c) for c in ((PX-PB, PY-PB, .12), (PX+PB, PY-PB, .12), (PX+PB, PY+PB, .12), (PX-PB, PY+PB, .12))]
+    bx(PX-PB-.35, PX+PB+.35, PY-PB-.35, PY+PB+.35, 0, .12, 'stoneD', .03)
     for i in range(4):
-        a, b = np.array(C4[i]), np.array(C4[(i+1) % 4]); G.add([a, b, ap], [np.array([[0, 1, 2]])], 'pyr'); line(a, ap, .045, 'brass', 6); line(a, b, .05, 'brass', 6)
-        for k in range(1, 7): t = k/7; line(a+(np.array(ap)-a)*t, b+(np.array(ap)-b)*t, .018, 'brass', 4); p = a+(b-a)*t; line(p, np.array(ap), .012, 'brass', 4)
+        a, b = C4[i], C4[(i+1) % 4]; G.add([a, b, ap], [np.array([[0, 1, 2]])], 'pyr')
+        line(a, ap, .05, 'acier', 6); line(a, b, .06, 'acier', 6)
+        n = grille
+        for k in range(1, n):  # deux familles de barres parallèles aux arêtes inclinées : des losanges
+            t = k/n
+            line(a+(b-a)*t, a+(b-a)*t+(ap-b)*(1-t), .012, 'acier', 4)
+            line(b+(a-b)*t, b+(a-b)*t+(ap-a)*(1-t), .012, 'acier', 4)
+            line(a+(ap-a)*t, b+(ap-b)*t, .009, 'acier', 4)
+    lamp_light(PX, PY, PH*.45, None, 260, (1, .72, .42), .8)
+
+def pyramidion(PX, PY, PB=.8, PH=1.0):
+    pyramide(PX, PY, PB, PH, grille=4)
+
+def bassin_tri(P, z=0):
+    """bassin triangulaire au ras du sol, margelle de granit, eau sombre ; jet animé au centre"""
+    Water('waterB', '#1d4350'); P = [np.array(p, float) for p in P]; c = sum(P)/3
+    for i in range(3):
+        a, b = P[i], P[(i+1) % 3]; d = b-a; L = np.linalg.norm(d); ang = math.atan2(d[1], d[0]); m = (a+b)/2
+        box(m[0], m[1], z+.25, L+.3, .3, .5, 'stoneD', .03, rz=ang)
+    G.add([(p[0], p[1], z+.42) for p in P], [np.array([[0, 1, 2]])], 'waterB')
+    G.sem['pts']['eau%d' % len([k for k in G.sem['pts'] if k.startswith('eau')])] = [float(c[0]), float(c[1]), z+.95, 1.2]
+    G.sem['block'].append((float(c[0]), float(c[1]), 1.6))
+
+def pavillon_louvre(w=7.4):
+    """pavillon central façon Sully : arcades, cariatides, fronton sculpté, dôme carré à l'impériale, cheminées"""
+    M('zincB', '#3c4658', '#262e3c', metal=.4, rough=.4, scale=2, bump=.15, var=.1); M('doreL', '#e8b44c', '#8e5c1c', metal=1, rough=.3, scale=2, bump=.1, var=.15)
+    h1, h2 = 4.7, 4.4; bx(-w/2, w/2, 0, 6, 0, h1+h2+1.4, 'lime', .04)
+    for c in (-2.3, 0, 2.3):  # rez-de-chaussée : trois arcades
+        ring(1.5, 3.6, .22, -.25, .02, 'stone', c, 0, n=9); plate(arch(1.5, 3.6, x=c), -.03, 0, 'win' if c == 0 else 'winS')
+        box(c, -.2, 3.7, .3, .2, .4, 'stone', .02)
+    for x in (-3.45, -1.15, 1.15, 3.45): col(x-.16, -.3, 0, .14, h1-.2, 'lime'); col(x+.16, -.3, 0, .14, h1-.2, 'lime')
+    bx(-w/2-.2, w/2+.2, -.55, .1, h1-.2, h1+.15, 'stone', .04)
+    z = h1+.15
+    for c in (-2.3, 0, 2.3):  # étage noble : hautes fenêtres à fronton, cariatides de part et d'autre
+        window(c, z+.6, 1.0, 2.5, True, frame='stone', arched=True, sill=True)
+        for q in (-.85, .85): bx(c+q-.17, c+q+.17, -.45, -.1, z+.2, z+.5, 'stone', .02); statue(c+q, -.3, z+.5, .95, 'lime', False)
+        P = [(c-.75, z+3.35), (c+.75, z+3.35), (c, z+3.8)]; plate(P, -.4, -.1, 'stone')
+    bx(-w/2-.2, w/2+.2, -.5, .1, z+h2-.3, z+h2, 'stone', .05); z += h2
+    # attique et grand fronton cintré sculpté
+    bx(-w/2+.4, w/2-.4, -.3, .2, z, z+1.4, 'lime', .03)
+    for x in (-2.9, -1.45, 1.45, 2.9): statue(x, -.45, z, .7, 'lime', False)
+    P = [(2.6*math.cos(t), z+1.4+1.6*math.sin(t)) for t in np.linspace(0, pi, 21)]; plate(P, -.42, .1, 'stone'); plate([(2.2*math.cos(t), z+1.5+1.25*math.sin(t)) for t in np.linspace(0, pi, 21)], -.48, -.42, 'lime')
+    for k, x in enumerate((-1.3, -.55, .2, .95)): statue(x, -.52, z+1.5, .55+.08*(k % 2), 'lime', k == 1)
+    statue(0, -.2, z+3.0, .8, 'doreL', True)
+    # dôme carré à l'impériale, couverture de zinc, arêtes et crête dorées, oculus
+    zb = z+1.4; prof = [(3.3, 0), (3.3, .35), (3.05, 1.3), (2.6, 2.2), (1.9, 2.9), (1.1, 3.35), (.6, 3.5)]; cy = 2.8
+    Q = lambda r, zz: [(-r, cy-r, zb+zz), (r, cy-r, zb+zz), (r, cy+r, zb+zz), (-r, cy+r, zb+zz)]
+    for (r0, z0), (r1, z1_) in zip(prof[:-1], prof[1:]):
+        A_, B_ = Q(r0, z0), Q(r1, z1_)
+        for i in range(4): G.add([A_[i], A_[(i+1) % 4], B_[(i+1) % 4], B_[i]], [np.array([[0, 1, 2, 3]])], 'zincB')
+    for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)): tube([(sx*r, cy+sy*r, zb+zz) for r, zz in prof], .07, 'doreL', 6)
+    plate([(.38*math.cos(t), zb+1.8+.38*math.sin(t)) for t in np.linspace(0, 2*pi, 17)[:-1]], cy-2.95, cy-2.8, 'win')
+    lathe(0, cy, zb+3.5, [(.6, 0), (.45, .3), (.5, .55), (.2, .9), (.25, 1.2), (0, 1.6)], 'doreL', 12)
+    for s in (-1, 1):  # hautes cheminées sculptées
+        with G.at(s*3.0, cy-1.6, zb):
+            bx(-.35, .35, -.3, .3, 0, 3.4, 'lime', .03); bx(-.45, .45, -.4, .4, 3.4, 3.6, 'stone', .02); bx(-.42, .42, -.37, .37, 0, .3, 'stone', .02)
+            statue(0, -.35, .4, .5, 'lime', False)
+
+def arcades_rivoli(w, n, h1=4.0, prof=4.0, d=8, lit=.75, seed=0, sauf=()):
+    """immeuble de la rue de Rivoli : galerie couverte à piliers carrés et lanternes suspendues, boutiques au fond,
+    deux étages de hautes fenêtres, balcon filant, corniche, attique et comble cintré à lucarnes rondes"""
+    Glow('lantG', '#ffcf86', 9, .2, '#fff0d0'); r = random.Random(seed); bw = w/n; xs = [-w/2+bw*(i+.5) for i in range(n)]; aw = bw*.7; ah = h1*.82; ep = .7
+    bords = [-w/2]+[v for c in xs for v in (c-aw/2, c+aw/2)]+[w/2]
+    for a, b in zip(bords[::2], bords[1::2]):
+        bx(a, b, 0, ep, 0, ah+.1, 'lime', .02); bx(a-.04, b+.04, -.06, ep+.04, 0, .35, 'stone', .03); bx(a-.05, b+.05, -.08, ep+.05, ah-aw/2-.2, ah-aw/2, 'stone', .03)
+        for zz in np.arange(.8, ah-aw/2-.2, .55): bx(a, b, -.015, .0, zz-.015, zz+.015, 'stoneD', .003)
+    for c in xs:
+        ring(aw, ah, .2, -.06, .02, 'stone', c, 0, n=11); ring(aw, ah, .12, .02, ep, 'lime', c, 0, n=11)
+        line((c, .3, ah+.02), (c, .3, ah-.35), .012, 'iron', 4)
+        lathe(c, .3, ah-.95, [(.0, 0), (.08, .02), (.1, .1)], 'iron', 8); lathe(c, .3, ah-.85, [(.1, 0), (.13, .3), (.1, .32)], 'lantG', 8, cap=False); lathe(c, .3, ah-.53, [(.15, 0), (.04, .14)], 'iron', 8)
+        if xs.index(c) % 2 == 0: lamp_light(c, .3, ah-.75, None, 60, (1, .7, .4), .1)
+    bx(-w/2, w/2, 0, ep, ah+.1, h1, 'lime', .02)
+    paving(-w/2, w/2, 0, prof, 0, 1.0, .7, 'stone'); bx(-w/2, w/2, ep, prof+.1, h1-.2, h1+.3, 'lime', .02)
+    for i in range(n+1): xp = min(max(-w/2+bw*i, -w/2+.25), w/2-.25); bx(xp-.2, xp+.2, ep, prof, h1-.5, h1-.2, 'stone', .02)
+    masonry(-w/2, w/2, 0, h1, prof, 'lime', .8, .42); bx(-w/2, w/2, prof+.08, d, 0, h1, 'lime')
+    for k, c in enumerate(xs):
+        if k in sauf: continue
+        bwd = bw*.78; wm = r.choice(['woodR', 'woodG', 'woodB', 'woodP'])
+        with G.at(c, prof, 0):
+            bx(-bwd/2, bwd/2, -.12, 0, 0, 2.7, wm, .03); dx = r.choice([-1, 1])*bwd*.28
+            bx(dx-.38, dx+.38, -.15, -.1, 0, 2.3, wm, .02); ball(dx+.26, -.17, 1.1, .035, 'brass')
+            wx0, wx1 = (-bwd/2+.12, dx-.48) if dx > 0 else (dx+.48, bwd/2-.12)
+            bx(wx0, wx1, -.13, -.09, .6, 2.4, 'win' if r.random() < lit else 'glass', .005)
+    # étages
+    bx(-w/2-.15, w/2+.15, -.25, .1, h1, h1+.25, 'stone', .04); z = h1+.25
+    H2 = 3.0; bx(-w/2, w/2, 0, d, z, z+3*H2+1.0, 'lime', .03)
+    for f in range(3):
+        zf = z+f*H2
+        for c in xs: window(c, zf+.45, bw*.42, H2*.66 if f < 2 else H2*.5, r.random() < lit, frame='stone', bar='woodL', ped=f == 0)
+        if f == 1: bx(-w/2, w/2, -.55, .0, zf+.25, zf+.35, 'stone', .02); railing([(-w/2, -.5, zf+.35), (w/2, -.5, zf+.35)], .85, 'iron', .12, .012)
+    zc = z+2*H2+.1; bx(-w/2-.3, w/2+.3, -.6, .1, zc-.1, zc+.25, 'stone', .05)
+    boxes([(x, -.45, zc-.2) for x in np.arange(-w/2+.2, w/2, .4)], (.12, .2, .18), 'stone', .02)
+    railing([(-w/2, -.55, zc+.25), (w/2, -.55, zc+.25)], .8, 'iron', .12, .012)
+    zt = z+3*H2+1.0; bx(-w/2-.2, w/2+.2, -.35, .1, zt-.2, zt, 'stone', .04)
+    # comble cintré de zinc et ses lucarnes rondes
+    prof_c = [(0, 0), (.9, 1.0), (1.5, 2.2), (1.8, 3.0)]
+    for (y0, z0), (y1, z1) in zip(prof_c[:-1], prof_c[1:]): G.add([(-w/2, y0, zt+z0), (w/2, y0, zt+z0), (w/2, y1, zt+z1), (-w/2, y1, zt+z1)], [np.array([[0, 1, 2, 3]])], 'slate')
+    bx(-w/2, w/2, 1.8, d, zt, zt+3.0, 'slate')
+    for c in xs:
+        with G.at(c, .7, zt+1.0):
+            lathe(0, 0, 0, [(.4, 0), (.4, .05)], 'stone', 16, rx=pi/2) if False else plate([(.42*math.cos(t), .55+.42*math.sin(t)) for t in np.linspace(0, 2*pi, 17)[:-1]], -.25, .2, 'stone')
+            plate([(.3*math.cos(t), .55+.3*math.sin(t)) for t in np.linspace(0, 2*pi, 17)[:-1]], -.27, -.25, 'win' if r.random() < .5 else 'glass')
+    P = G.xf(np.array([[(a+b)/2, ep*.5, 0] for a, b in zip(bords[::2], bords[1::2])]))
+    for p_ in P: G.sem['block'].append((p_[0], p_[1], .5))
+    return xs
+
 def cour_louvre(y0=0):
     """la cour telle qu'on la voit dans le décor du Louvre, décalée de y0"""
     with G.at(0, y0+9.2, 0): palais(34, 13, lit=.7)
-    with G.at(0, y0+8.4, 0): z = palais(7.4, 3, h1=4.7, h2=4.4, d=6, roofh=4.6, lit=1, dorm=False)
+    with G.at(0, y0+9.2, 0):  # statues dans l'axe des pilastres de l'étage
+        for i in range(1, 13):
+            x = -17+34/13*i
+            if abs(x) > 4.2: statue(x, -.34, 4.4+.3+.55, .52, 'lime', False)
+    with G.at(0, y0+8.0, 0): pavillon_louvre()
     for s in (-1, 1):
         with G.at(s*13.6, y0+1.2, 0, rz=s*-1.32): palais(18, 7, lit=.6)
-    pyramide(0, y0+1.6); bassin(-5.6, y0-1.6, 1.5); bassin(5.6, y0-1.6, 1.5)
+    pyramide(0, y0+1.6)
+    for s in (-1, 1): pyramidion(s*6.4, y0+2.4); bassin_tri([(s*3.9, y0-2.2), (s*8.8, y0-2.2), (s*8.8, y0+.6)])
 def rosace(x, y, z, r, yd=-.12):
     """rosace en vitrail : pétales colorés sur pierre sombre"""
     Glow('rose1', '#5a7cff', 1.5, .7, '#b04cff'); Glow('rose2', '#ff5a6a', 1.6, .7, '#ffb04c')
@@ -109,10 +221,23 @@ def bouche(x, y, rz=0, nom='metro'):
         for k in range(6): bx(-1.12, 1.12, .16+k*.5, .6+k*.5, .01, .05-k*.004, ['stone', 'stone', 'stoneD', 'stoneD', 'joint', 'joint'][k], .01)
         bx(-1.36, -1.22, 0, 3.56, 0, .16, 'stoneD', .02); bx(1.22, 1.36, 0, 3.56, 0, .16, 'stoneD', .02); bx(-1.36, 1.36, 3.42, 3.56, 0, .16, 'stoneD', .02)
         railing([(-1.29, .1, .16), (-1.29, 3.49, .16), (1.29, 3.49, .16), (1.29, .1, .16)], 1.0, 'ironG', .16, .016)
+        # l'édicule d'Hector Guimard : poteaux de fonte verte, verrière inclinée, auvent en éventail, enseigne et deux lanternes
+        import ens as E_
+        Glow('verreG', '#eef2dc', .45, .2, '#d8e8c8')
         for s in (-1, 1):
-            tube([(s*1.29, 0, 0), (s*1.3, 0, 1.4), (s*1.34, 0, 2.5), (s*1.2, 0, 3.25), (s*.92, 0, 3.62), (s*.78, 0, 3.5)], [.075, .06, .05, .04, .032, .028], 'ironG', 10)
-            lathe(s*1.29, 0, 0, [(.16, 0), (.15, .1), (.09, .2), (.08, .5)], 'ironG', 10); ball(s*.76, 0, 3.36, .17, 'metroL', (1, 1, 1.25)); lamp_light(s*.76, -.15, 3.3, None, 160, (1, .5, .22))
-            tube([(s*1.3, 0, 2.2), (s*1.0, 0, 2.52), (s*.9, 0, 2.5)], .03, 'ironG', 8)
-        bx(-1.02, 1.02, -.05, .05, 2.36, 2.94, 'ironG', .04); bx(-.94, .94, -.075, .0, 2.44, 2.86, 'metroP', .02); bx(-.94, .94, .0, .075, 2.44, 2.86, 'metroP', .02); text('MÉTROPOLITAIN', 0, -.085, 2.65, .21, 'ironG')
-        tube([(-1.02, 0, 2.94), (-.5, 0, 3.06), (0, 0, 3.1), (.5, 0, 3.06), (1.02, 0, 2.94)], .03, 'ironG', 8)
+            for yy in (0, 1.75, 3.49):
+                zt = 2.55+.3*yy/3.49
+                tube([(s*1.29, yy, 0), (s*1.3, yy, 1.2), (s*1.32, yy, zt-.4), (s*1.2, yy, zt-.1), (s*1.0, yy, zt)], [.07, .055, .05, .04, .03], 'ironG', 10)
+                lathe(s*1.29, yy, 0, [(.15, 0), (.14, .1), (.08, .22), (.07, .5)], 'ironG', 10)
+            ball(s*1.3, -.08, 2.2, .14, 'metroL', (1, 1, 1.35)); lathe(s*1.3, -.08, 2.36, [(.08, 0), (.04, .1)], 'ironG', 8); lamp_light(s*1.3, -.3, 2.2, None, 150, (1, .5, .22))
+        G.add([(-1.32, 0, 2.55), (1.32, 0, 2.55), (1.32, 3.49, 2.85), (-1.32, 3.49, 2.85)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'verreG')
+        for q in np.linspace(-1.32, 1.32, 8): line((q, 0, 2.57), (q, 3.49, 2.87), .016, 'ironG', 4)
+        for yy in (0, 1.75, 3.49): line((-1.34, yy, 2.56+.3*yy/3.49), (1.34, yy, 2.56+.3*yy/3.49), .025, 'ironG', 5)
+        # l'éventail de verre au-dessus de l'entrée
+        C = np.array((0, .05, 2.45)); Rf = 1.7; T = np.linspace(.05, pi-.05, 13)
+        P = [np.array((Rf*math.cos(t), .05-Rf*.62*math.sin(t), 2.45+.55)) for t in T]
+        for p0, p1 in zip(P[:-1], P[1:]): G.add([C, p0, p1], [np.array([[0, 1, 2], [2, 1, 0]])], 'verreG')
+        for p in P: line(C, p, .016, 'ironG', 4)
+        tube([tuple(p) for p in P], .03, 'ironG', 6)
+        E_.bandeau('metro', 0, -.03, 2.02, .25, glow=.25)
     c, s_ = math.cos(rz), math.sin(rz); G.sem['pts'][nom] = [x-.5*s_, y+.5*c, 0]; G.sem['pts'][nom+'F'] = [x+1.5*s_, y-1.5*c, 0]
