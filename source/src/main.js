@@ -55,7 +55,7 @@ const OBJ = {
   invit: [ICO('invit'), 'Invitation au bal', 'Pour le bal de l’Opéra', 'Une invitation au grand bal du Baron de Paris, à l’Opéra.'],
   cle: [ICO('cle'), 'Tranche de clé', 'Il en faut trois', 'Une des trois tranches de la clé des catacombes, cachée par Tesla. Les trois s’emboîtent pour n’en faire qu’une.'],
   pain: [ICO('pain'), 'Pain au chocolat', 'Pour Boulon', 'Un pain au chocolat tout chaud de chez Père Miche. Rien ne console mieux Boulon.'],
-  tissu: [ICO('tissu'), 'Tissu à carreaux', 'Accroché au lit de Tesla', 'Un morceau de tweed à carreaux, arraché à un manteau. Il était accroché au lit de camp de Tesla, dans la boutique de la Comtesse.'],
+  tissu: [ICO('tissu'), 'Tissu à carreaux', 'Accroché au lit de Tesla', 'Un morceau de tweed à carreaux, accroché au lit de camp de Tesla, dans la boutique de la Comtesse. Ce n’est pas à Tesla, toujours vêtu de noir : il l’a arraché au manteau d’un de ses ravisseurs.'],
   billet: [ICO('billet'), 'Billet du Baron', 'Trouvé chez Truffe', '« Pour vos bons services, cher Truffe : une lanterne en or vous attend, quand la tour sera à moi. — B. »'],
   cleC: [ICO('cleC'), 'Clé des catacombes', 'Les trois tranches emboîtées', 'La clé reconstituée, ses trois tranches emboîtées, qui ouvre la grille des catacombes, sur les quais.'],
 };
