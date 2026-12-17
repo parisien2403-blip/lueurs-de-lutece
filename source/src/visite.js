@@ -98,6 +98,7 @@ export function makeStory(game) {
     "Un chat qui tient les carnets… Paris commence fort. En route, Agent Gavroche.": 'a/r_quai9.mp3',
     "Et vous, Agent Gavroche, vous venez avec moi.": 'a/r_quai10.mp3',
     "Évidemment ! Un inspecteur sans son agent, c’est comme une baguette sans croûte. Je vous suis.": 'a/r_quai11.mp3',
+    'Mais attendez… Monsieur Tesla s’habille toujours en noir. Ce tissu à carreaux, ce n’est pas le sien !': 'a/g_boutique3.mp3', 'Exactement, Gavroche. En se débattant, il l’a arraché au manteau d’un de ses ravisseurs. Celui qui porte un manteau à carreaux était ici cette nuit.': 'a/h_boutique5.mp3',
     // et celle de Gavroche
     'Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?': 'a/g_atelier1.mp3', 'Il est malin, Monsieur Tesla. Il nous a laissé de quoi le suivre.': 'a/g_atelier2.mp3', 'Le lit défait, le panier vide… Inspecteur, qu’est-ce qui s’est passé ici cette nuit ?': 'a/g_boutique1.mp3', 'Pauvre Monsieur Tesla… On va le retrouver, hein, Inspecteur ?': 'a/g_boutique2.mp3' });
   const VOIX = { 'a/chap2.mp4': [['a/explosion.mp3', 4.4]], 'a/chap3.mp4': [['a/voix3.mp3', 3.4]], 'a/chap5.mp4': [['a/voix5.mp3', 7.0]], 'a/ballon.mp4': [['a/voixb.mp3', 4.8]], 'a/promenade.mp4': [['a/g_promenade.mp3', 2.4], ['a/voixp.mp3', 8.35]], 'a/fin.mp4': [['a/g_fin.mp3', 2.2], ['a/voixf.mp3', 5.7]] };
