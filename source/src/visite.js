@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import { lettre, enigme, suite, moulin, lanternes, vannes, circuit } from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
+import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import { sfx, jingle } from './audio.js'; import { G, save } from './data.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -83,10 +83,13 @@ export function makeStory(game) {
     const ga = (t, m) => say('Agent Gavroche', t, { actor: g, mood: m, face: 'acolyte' });
     await ga(question); for (const r of recit) await hu(r, 'acolyte');
     if (await film(src)) await fade(false, 700); for (const [qui, t, m] of apres) await (qui === 'g' ? ga(t, m) : hu(t, 'acolyte', m)); };
-  const VOIX = { 'a/chap3.mp4': ['a/voix3.mp3', 3.4], 'a/chap5.mp4': ['a/voix5.mp3', 7.0], 'a/ballon.mp4': ['a/voixb.mp3', 4.8], 'a/fin.mp4': ['a/voixf.mp3', 5.7] };
+  const VOIX = { 'a/chap3.mp4': ['a/voix3.mp3', 3.4], 'a/chap5.mp4': ['a/voix5.mp3', 7.0], 'a/ballon.mp4': ['a/voixb.mp3', 4.8], 'a/promenade.mp4': ['a/voixp.mp3', 8.35], 'a/fin.mp4': ['a/voixf.mp3', 5.7] };
   // une musique par ambiance : Montmartre, les intérieurs, les repaires du Baron, le ciel ; ailleurs, Paris le soir
   const AMB = { lepic: 'montmartre', butte: 'montmartre', tertre: 'montmartre', sacre: 'montmartre', pigalle: 'montmartre', atelier: 'interieur', forge: 'interieur', boutique: 'interieur', commissariat: 'interieur', cafe: 'interieur', opint: 'interieur', nef: 'interieur', labo: 'interieur', bal: 'danger', repaire: 'danger', souterrain: 'danger', cata: 'danger', tour: 'ciel' };
   const ambiance = () => musicScene(AMB[G.scene] || true);
+  // les énigmes et les indices de l'enquête ont leur propre musique, puis on retrouve celle du lieu
+  const E = f => async (...a) => { musicScene('enquete'); try { return await f(...a); } finally { ambiance(); } };
+  const lettre = E(MJ.lettre), enigme = E(MJ.enigme), suite = E(MJ.suite), moulin = E(MJ.moulin), lanternes = E(MJ.lanternes), vannes = E(MJ.vannes), circuit = E(MJ.circuit);
   const film = async (src, mu) => { if (!src || auto()) return false; musicScene(mu || (src === 'a/fin.mp4' ? 'fin' : 'cine')); const vx = VOIX[src]; const ok = await game.cine([src], vx && { i: 0, t: vx[1], src: vx[0] }); if (src !== 'a/fin.mp4') ambiance(); return ok; };
   const chap = async (n, titre, sous) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu) await fade(false, 700); }); };
   const finChap = async () => { }; // pas de carte « fin de chapitre » : seule la carte du chapitre suivant s'affiche
