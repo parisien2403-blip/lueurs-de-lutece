@@ -111,7 +111,23 @@ export function makeStory(game) {
   const chap = async (n, titre, sous) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu) await fade(false, 700); }); };
   const finChap = async () => { }; // pas de carte « fin de chapitre » : seule la carte du chapitre suivant s'affiche
   // un indice qui scintille au sol, ramassable une seule fois
-  const brille = (x, y, label, fn, quand = () => true) => { const p = F.snap(x, y), t = F.thing(p[0], p[1], 1.4, label, fn, quand); F.upd.push(dt => { if (!quand() || R() > dt * 9) return; const v = B(p[0], p[1], F.zOf(p[0], p[1]) + .3); S.fx.emit({ x: v.x + (R() - .5) * .5, y: v.y + R() * .4, z: v.z + (R() - .5) * .5, vy: .5, l: 1.2, s: .35, s1: .05, k: 1, c: [1, .85, .4], a: .9 }); }); return t; };
+  // un objet qui brille au sol, la nuit : un cœur de lumière qui palpite, un halo doré, un éclat en étoile de temps en temps,
+  // et son reflet chaud étalé sur les pavés mouillés, comme les lumières de Paris
+  const TXB = {}; const tx = (k, f) => TXB[k] ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 128; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const rond = (g, st) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); st.forEach(([o, c]) => r.addColorStop(o, c)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); };
+  const brille = (x, y, label, fn, quand = () => true) => { const p = F.snap(x, y), t = F.thing(p[0], p[1], 1.4, label, fn, quand), z0 = F.zOf(p[0], p[1]), v = B(p[0], p[1], z0 + .16);
+    const add = (o, c) => { const m = new THREE.SpriteMaterial({ map: o, color: c, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending }); const sp = new THREE.Sprite(m); sp.position.copy(v); sp.renderOrder = 21; S.S.add(sp); AJOUTS.push(sp); return sp; };
+    const coeur = add(tx('coeur', g => rond(g, [[0, 'rgba(255,255,245,1)'], [.18, 'rgba(255,236,170,.95)'], [.45, 'rgba(255,190,90,.35)'], [1, 'rgba(255,160,60,0)']])), 0xffffff);
+    const halo = add(tx('halo', g => rond(g, [[0, 'rgba(255,224,150,.9)'], [.25, 'rgba(255,180,90,.45)'], [.6, 'rgba(255,150,60,.12)'], [1, 'rgba(255,140,50,0)']])), 0xffffff);
+    const etoile = add(tx('etoile', g => { g.translate(64, 64); for (const [a, l, w] of [[0, 62, 3], [Math.PI / 2, 62, 3], [Math.PI / 4, 34, 1.6], [-Math.PI / 4, 34, 1.6]]) { g.save(); g.rotate(a); const r = g.createLinearGradient(-l, 0, l, 0); r.addColorStop(0, 'rgba(255,240,200,0)'); r.addColorStop(.5, 'rgba(255,250,230,1)'); r.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = r; g.beginPath(); g.ellipse(0, 0, l, w, 0, 0, Math.PI * 2); g.fill(); g.restore(); } }), 0xfff4dc);
+    const reflet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx('reflet', g => rond(g, [[0, 'rgba(255,210,120,1)'], [.3, 'rgba(255,170,80,.5)'], [.7, 'rgba(230,130,60,.14)'], [1, 'rgba(200,110,50,0)']])), transparent: true, depthWrite: false, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+    reflet.rotation.x = -PI / 2; reflet.position.copy(B(p[0], p[1], z0 + .03)); reflet.scale.set(2.6, 1.8, 1); reflet.renderOrder = 20; S.S.add(reflet); AJOUTS.push(reflet);
+    let u = R() * 6, pr = 1 + R() * 2; const L = [coeur, halo, etoile, reflet];
+    F.upd.push(dt => { const on = !!quand(); L.forEach(o => o.visible = on); if (!on) return; u += dt; const k = .82 + Math.sin(u * 3.1) * .12 + Math.sin(u * 7.3) * .06;
+      coeur.scale.setScalar(.42 * k); coeur.material.opacity = .9 + .1 * k; halo.scale.setScalar(1.9 + .3 * Math.sin(u * 1.7)); halo.material.opacity = .7 + .3 * k; reflet.material.opacity = .65 + .35 * k;
+      pr -= dt; const e = pr < 0 ? Math.max(0, 1 + pr / .45) : 0; if (pr < -.45) pr = 1.6 + R() * 2.4; const f = e > 0 ? Math.sin((1 - e) * PI) : 0; etoile.visible = f > .01; etoile.scale.setScalar(.4 + 1.0 * f); etoile.material.rotation = u * .6; etoile.material.opacity = f;
+      if (R() < dt * 3) S.fx.emit({ x: v.x + (R() - .5) * .3, y: v.y + .05, z: v.z + (R() - .5) * .3, vy: .35 + R() * .3, vx: (R() - .5) * .1, l: 1.4, s: .12, s1: .02, k: 1, c: [1, .88, .55], a: .9 }); });
+    return t; };
   // éclairs bleus vivants autour de la bobine de Tesla : redessinés sans cesse, ils claquent, bougent et font vaciller la lueur
   function arcs(o = {}) {
     // des rubans tournés vers la caméra : un cœur bleu très clair et un halo bleu profond, redessinés en zigzag plusieurs fois par seconde
@@ -151,7 +167,8 @@ export function makeStory(game) {
     return b(t);
   };
   const ROUAGES = { tertre: [2.2, -2.4], sacre: [-2.6, -1.6], lepic: [-2.2, -2.2] };
-  const rouage = id => ROUAGES[id] && brille(...ROUAGES[id], 'Ramasser', async () => { G.f['rg_' + id] = 1; donne('rouage', 'Rouage de laiton'); sfx('ok'); if (a_('rouage') >= 3) mission('Rapporter les rouages', 'Les trois rouages sont dans la sacoche. Les rapporter à Boulon, dans sa serrurerie de la place du Moulin, sur la Butte.', 'butte'); else G.mis.d = `Encore ${3 - a_('rouage')} rouage(s) à trouver : place du Tertre, devant le Sacré-Cœur, rue Lepic.`; }, () => G.f.k2 && !G.f.k3 && !G.f['rg_' + id]);
+  const gtrouve = (t, m = 'smile') => { const g = F.npcs.gavroche; if (g) F.face(g, A); return bloque(() => say('Agent Gavroche', t, { actor: g, mood: m, face: 'acolyte' })); };
+  const rouage = id => ROUAGES[id] && brille(...ROUAGES[id], 'Ramasser', async () => { G.f['rg_' + id] = 1; donne('rouage', 'Rouage de laiton'); sfx('ok'); await gtrouve(['Un rouage de laiton ! Tout propre, tout brillant… Boulon va être ravi, Inspecteur.', 'Et de deux ! Mon flair de chat ne me trompe jamais. Plus qu’un !', 'Le troisième ! On a tout, Inspecteur. Filons chez Boulon avant qu’il ne s’impatiente.'][Math.min(2, a_('rouage') - 1)]); if (a_('rouage') >= 3) mission('Rapporter les rouages', 'Les trois rouages sont dans la sacoche. Les rapporter à Boulon, dans sa serrurerie de la place du Moulin, sur la Butte.', 'butte'); else G.mis.d = `Encore ${3 - a_('rouage')} rouage(s) à trouver : place du Tertre, devant le Sacré-Cœur, rue Lepic.`; }, () => G.f.k2 && !G.f.k3 && !G.f['rg_' + id]);
   const LETTRE = ['Gustave, s’ils ont trouvé cette lettre,', 'c’est que les hommes du gaz sont venus.', 'Je pars me cacher là où dorment les os.', 'La clé de la grille, je l’ai coupée en trois :', 'la verrière, la rosace et les ailes.', 'Garde la tour allumée dans ton cœur. — N.T.'];
   const indice = async k => {
     if (k === 'verre') { await seul('Des éclats de verre… et ils sont encore tièdes. Le grand éclair bleu, c’était ici.'); G.f.l1 = 1; }
@@ -197,7 +214,7 @@ export function makeStory(game) {
     if (G.f.b2 && !G.f.b3) { if (!a_('medaille')) return l('Ma médaille brille comme un petit soleil. Cherchez sur les pavés de l’avenue !'); await l('Ma médaille ! Merci, merci ! Tenez, voici mon invitation. Et si vous croisez le Baron… méfiez-vous de son sourire.'); donne('medaille', 'Médaille', -1); donne('invit', 'Invitation au bal'); G.f.b3 = 1; mission('Entrer au bal de l’Opéra', 'Monter le grand escalier de l’Opéra et entrer dans la salle de bal avec l’invitation.', 'opera'); return; }
     return l(t);
   };
-  const medaille = () => brille(3.4, -3.6, 'Ramasser', () => { G.f.md = 1; donne('medaille', 'Médaille de Monsieur de Lardon'); }, () => G.f.b2 && !G.f.b3 && !G.f.md);
+  const medaille = () => brille(3.4, -3.6, 'Ramasser', async () => { G.f.md = 1; donne('medaille', 'Médaille de Monsieur de Lardon'); await gtrouve('La médaille de Monsieur de Lardon ! Il avait raison, elle brille comme un petit soleil sur les pavés.'); }, () => G.f.b2 && !G.f.b3 && !G.f.md);
   // la discrétion : le Baron regarde autour de lui ; il faut s'approcher en restant caché derrière les colonnes
   // le grand escalier de l'Opéra : un agent garde la montée vers la salle de réception ; ce soir, c'est un bal masqué
   function opintStory() {
@@ -576,7 +593,12 @@ export function makeStory(game) {
       F.thing(x + dx * .5, y + dy * .5, banc ? .95 : .7, 'S’asseoir', () => { if (dos) return lever(); dos = [F.pos[0], F.pos[1], F.h]; F.place(x + dx * (banc ? .06 : .04), y + dy * (banc ? .06 : .04), z, banc ? 0 : rz); A.sit = banc ? .47 : .45; }); } };
   const STA = { rivoli: 'Louvre', opera: 'Opéra', pigalle: 'Blanche', lepic: 'Abbesses', lachaise: 'Père-Lachaise', parvis: 'Cité', vosges: 'Saint-Paul', champ: 'Champ-de-Mars', arc: 'Étoile' };
   const bouche = id => { const p = S.m.pts.metro; if (p && STA[id]) F.thing(p[0], p[1], 1.2, 'Prendre le métro', async () => { sfx('door'); G.station = id; await go('metro'); }); };
-  const trajet = async () => { const k = await planMetro(); if (!k) return; F.lock++; G.station = k; await go('rame'); banner('Métropolitain', 'Direction ' + STA[k]); await sleep(7200); G.mvis = (G.mvis || 0) + 1; await go('metro'); F.lock--; };
+  // dans la rame, Hugo et Gavroche se rappellent ce qu'ils vont faire (sans voix)
+  const recap = async k => { const m = G.mis; if (!m || !m.t || G.f.fin) return; const g = F.npcs['m_Agent Gavroche'], ga = (t, mo = 'smile') => say('Agent Gavroche', t, { actor: g, mood: mo, face: 'acolyte' }), h = t => say(HUGO, t, { face: 'acolyte', moi: 1 }); const n = G.mvis || 0;
+    await h(['Récapitulons, Gavroche. Où en est-on ?', 'Rappelle-moi ce qu’on doit faire, Agent Gavroche.', 'Faisons le point avant d’arriver, Gavroche.'][n % 3]);
+    await ga(`Direction ${STA[k]}, Inspecteur. Notre mission : ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}.`); if (m.d) await ga('C’est noté dans le carnet : ' + m.d.charAt(0).toLowerCase() + m.d.slice(1));
+    await h(['Parfait. Ouvre l’œil, et le bon.', 'Bien. Ne perdons pas de temps.', 'Entendu. Paris compte sur nous.'][n % 3]); };
+  const trajet = async () => { const k = await planMetro(); if (!k) return; F.lock++; G.station = k; await go('rame'); banner('Métropolitain', 'Direction ' + STA[k]); const t0 = performance.now(); await sleep(1800); await recap(k); await sleep(Math.max(600, 7200 - (performance.now() - t0))); G.mvis = (G.mvis || 0) + 1; await go('metro'); F.lock--; };
   // le plan de la ligne, façon métro parisien : un trait, des stations en pastilles ; on touche celle où l'on veut aller
   const LIGNE = ['champ', 'arc', 'rivoli', 'opera', 'pigalle', 'lepic', 'parvis', 'vosges', 'lachaise'];
   const planMetro = () => { if (window.__auto) return Promise.resolve(Object.keys(STA).find(k => k !== G.station)); F.lock++;
