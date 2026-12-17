@@ -1,12 +1,12 @@
-from kit import *
+from kit import *; from deco import *
 # le laboratoire secret de Tesla, dans l'arrière-boutique de l'horloger : grande bobine, établi, éclats de verre, tableau noir
-reset(71); std(); lampmat()
+reset(71); std(); lampmat(); mats()
 S = G.sem
 sky('#1a2350', '#3a3a6a', '#5a4a6a', strength=.03, clouds=('#000000', 0))
 M('parq', '#7a5032', '#5a3820', scale=1.5, bump=.5, var=.12, hue=.0, grain=(6, .6), rough=.5); M('brique', '#9a4a36', '#6a2e22', scale=2.4, bump=.7, var=.25, dirt=('#2a1a18', .9, .4))
 M('tableau', '#1e2a24', '#141c18', scale=3, bump=.2, var=.1); M('craie', '#e8e6dc', rough=.9, bump=0, var=0)
 Glow('arc', '#9ac8ff', 14, .3, '#d8b8ff'); Glow('ampoule', '#ffc870', 7, .3, '#ffe0a0'); Glow('bleu', '#5aa0ff', 5, .3); Glow('feu', '#ff7a1c', 9, .4, '#ffc04a')
-arealight(-1, -12, 9, 6, 300, (1, .78, .55), (0, 1, 0)); arealight(4, -4, 8, 4, 90, (.5, .6, 1), (0, 1, 0))
+arealight(-1, -12, 9, 6, 240, (1, .7, .45), (0, 1, 0)); arealight(4, -4, 8, 4, 70, (.55, .62, 1), (0, 1, 0))
 y = -6.5; k = 0
 while y < 5:
     x = -8 - (k % 3) * .6
@@ -97,8 +97,21 @@ with G.at(2.4, -4.3, 0):
 S['block'] += [(1.8, -4.3, .6), (3.0, -4.3, .6)]
 with G.at(-5.4, -3.0, 0, rz=.3): bx(-.5, .5, -.3, .3, 0, .5, 'woodR', .05); bx(-.52, .52, -.32, .32, .45, .52, 'iron', .02); [bx(x-.04, x+.04, -.33, .33, 0, .52, 'brass', .01) for x in (-.3, .3)]
 S['block'].append((-5.4, -3.0, .5))
+
+# ---- la chambre d'un inventeur : bocaux et appareils sur les étagères, schémas encadrés, guirlande d'ampoules d'Edison, bougies, tapis
+with G.at(0, 5, 0):
+    for x in (-5.6, 5.9): applique(x, 2.7, -.12, 45)
+    cadre(-2.2, 3.3, 1.0, .7, 'plan', -.08); cadre(2.0, 3.6, .8, .55, 'plan', -.08)
+    guirlande_int((-6.2, -.5, 5.0), (6.2, -.5, 5.0), 18, .6, 4)
+with G.at(-6.6, .2, 0, rz=1.28):
+    etagere(2.45, 4.4, 1.3, 4, .55, 0, .3, 'bocal', 17); applique(-.3, 2.6, -.12, 40)
+with G.at(6.6, .2, 0, rz=-1.28):
+    cadre(-3.0, 2.6, .7, .9, 'plan', -.08); applique(-1.6, 2.7, -.12, 40)
+for k in range(5): box(3.4, 3.9 - k * .02, .05 + k * .08, .4, .3, .075, 'book', .01, rz=R.uniform(-.4, .4))
+tapis(-.6, -.9, 4.2, 2.6, 'veloursV', 'dore', 'clothW', .05)
+suspendue(4.6, 1.0, 3.6, 5.4)
 S['walk'] += [[(-4.2, -5.6, 0), (4.2, -5.6, 0), (5.6, 0, 0), (-5.6, 0, 0)], [(-5.6, 0, 0), (5.6, 0, 0), (5.9, 3.6, 0), (-5.9, 3.6, 0)]]
 S['pts'].update(start=[-4.4, -1.0, 0], verre=[2.4, -1.6, 0], gant=[-1.6, -2.6, 0], lettre=[-4.2, .6, 0], bobine=[0, 2.4, 0])
 bx(-10, 10, -8, 6, 5.4, 5.4+.25, 'wood', .02)
 for x in np.arange(-8, 8.1, 2.0): bx(x-.16, x+.16, -8, 6, 5.4-.32, 5.4, 'wood', .03)
-go('labo', dict(pos=(0, -12.4, 4.4), look=(0, 1.8, 2.0), fov=40), ['L0', 'L1', 'L2'])
+go('labo', dict(pos=(0, -12.4, 4.4), look=(0, 1.8, 2.0), fov=40), ['L0', 'L1', 'L2'], fog=('#b07a4a', 11, 24, .14))

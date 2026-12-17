@@ -1,14 +1,14 @@
-from kit import *; from mon import *
+from kit import *; from mon import *; import deco as D
 # la boutique d'antiquités de Mamie Cadence, la Comtesse des Nuages, sous les arcades de la place des Vosges :
 # vieux ballon en maquette au plafond, cartes des nuages, horloge comtoise, gramophone, comptoir, escalier du grenier (la cachette de Tesla)
-reset(77); std(); lampmat(); S = G.sem
+reset(77); std(); lampmat(); D.mats(); S = G.sem
 sky('#1a2350', '#3a3a6a', '#5a4a6a', strength=.03, clouds=('#000000', 0))
 M('parqB', '#8a5a36', '#6a3e22', scale=1.5, bump=.5, var=.12, hue=.0, grain=(6, .6), rough=.45); M('noyer', '#6a3e24', '#4a2814', scale=2, bump=.3, var=.1, hue=.0, grain=(5, .5), rough=.5)
 M('papier', '#7a8e6a', '#5a6e4e', scale=3.5, bump=.15, var=.12, dirt=('#3a3020', .8, .35)); M('velours', '#6a2a3e', '#3e1424', scale=4, bump=.3, var=.1, rough=.6)
 M('tapis', '#8a2a24', '#3e1a30', scale=2.5, bump=.3, var=.5, hue=.08, rough=.9); M('ciel', '#a8c8e8', '#e8d8c0', scale=2, bump=.05, var=.4)
 M('soie', '#d8483a', '#f0c050', scale=1.2, bump=.05, var=.6, hue=.06, rough=.5); M('osier', '#b08a50', '#7a5a2a', scale=6, bump=.8, var=.2)
 Glow('ampoule', '#ffc870', 7, .3, '#ffe0a0'); Glow('feu', '#ff8a2c', 8, .4, '#ffc04a')
-arealight(-1, -12, 9, 7, 420, (1, .78, .55), (0, 1, 0)); arealight(5, -3, 8, 4, 120, (.6, .66, 1), (1, 1, 0))
+arealight(-1, -12, 9, 7, 300, (1, .72, .48), (0, 1, 0)); arealight(5, -3, 8, 4, 60, (1, .74, .54), (1, 1, 0))
 # parquet en point de Hongrie simplifié, grand tapis
 y = -6.8; k = 0
 while y < 5.2:
@@ -90,8 +90,24 @@ for x, y_, n in ((-4.2, -.8, 'L0'), (2.6, -1.6, 'L1')):
     lamp_light(x, y_, 3.9, n, 260, (1, .74, .45), .2)
 with G.grp('L2'): ball(-5.6, -3.0, 1.15, .13, 'ampoule')
 lathe(-5.6, -3.0, .78, [(.1, 0), (.03, .2), (.03, .3), (.16, .32), (.09, .5)], 'brass', 12); lamp_light(-5.6, -3.0, 1.15, 'L2', 60, (1, .74, .45), .1)
+
+# ---- la caverne aux merveilles de la Comtesse : lustre, appliques, guirlande, rideau de velours, vitrines, ballons miniatures, bougies
+with G.at(0, 5.2, 0):
+    for x in (-6.9, -.4, 3.0): D.applique(x, 3.1, -.12, 55)
+    D.guirlande_int((-8.0, -.5, 5.0), (8.0, -.5, 5.0), 24, .55, 3)
+with G.at(-8.2, 0, 0, rz=pi / 2):
+    D.applique(1.0, 2.7, -.12, 40); D.applique(4.6, 2.7, -.12, 40)
+with G.at(8.2, 0, 0, rz=-pi / 2):
+    D.applique(-3.9, 2.7, -.12, 40); D.cadre(1.4, 2.7, .9, .7, 'toileB', -.08)
+D.chandelier(-3.4, -.6, 3.9, 8, .6, 26, None, 5.4)
+D.vitrine(-1.6, 3.9, 1.6, .55, 1.4, 0, 31); S['block'] += [(-2.2, 3.9, .8), (-1.0, 3.9, .8)]
+for k, (x, y, z, c) in enumerate(((2.6, -1.8, 3.6, 'soie'), (-6.0, .8, 3.4, 'velours'), (4.0, .4, 3.8, 'soie'))):
+    line((x, y, 5.4), (x, y, z + .6), .006, 'woodL', 4); lathe(x, y, z, [(.04, 0), (.22, .14), (.28, .38), (.24, .54), (.11, .64), (0, .66)], c, 16); lathe(x, y, z - .28, [(.08, 0), (.09, .1)], 'osier', 10)
+    for q in range(4): line((x + .08 * math.cos(q * 1.57), y + .08 * math.sin(q * 1.57), z - .18), (x + .2 * math.cos(q * 1.57), y + .2 * math.sin(q * 1.57), z + .1), .004, 'woodL', 3)
+for x in (-5.9, -3.0): D.bougie(x, 2.45, 1.07, .14, 7)
+D.suspendue(-7.2, -3.6, 3.5, 5.4)
 S['walk'] += [[(-7.4, -6.2, 0), (7.4, -6.2, 0), (7.4, 4.2, 0), (-7.4, 4.2, 0)]]
 S['pts'].update(start=[-6.6, -.6, 0], comtesse=[-4.4, 3.4, 0], cachette=[5.6, -3.4, 0], escalier=[5.2, 2.6, 0], ballon=[-.6, -.4, 0])
 bx(-10, 10, -8, 6, 5.4, 5.4+.25, 'woodL', .02)
 for x in np.arange(-8, 8.1, 2.0): bx(x-.16, x+.16, -8, 6, 5.4-.32, 5.4, 'wood', .03)
-go('boutique', dict(pos=(0, -12.6, 4.4), look=(0, 1.8, 2.05), fov=42), ['L0', 'L1', 'L2'])
+go('boutique', dict(pos=(0, -12.6, 4.4), look=(0, 1.8, 2.05), fov=42), ['L0', 'L1', 'L2'], fog=('#c8843e', 11, 24, .14))

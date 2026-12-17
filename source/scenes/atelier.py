@@ -1,10 +1,10 @@
-from kit import *
-reset(61); std(); lampmat()
+from kit import *; from deco import *
+reset(61); std(); lampmat(); mats()
 S = G.sem
 sky('#2a3a70', '#8a5a7a', '#c07a5a', strength=.03, clouds=('#000000', 0))
 M('parq', '#9a6236', '#633a1f', scale=1.5, bump=.4, var=.3, grain=(6, .6), rough=.42); M('mur', '#b0614a', '#8a4438', scale=1.1, bump=.4, dirt=('#5a2c28', .7, .35), var=.04); M('tapis', '#a3302f', '#7a1f2a', scale=6, bump=.4, var=.05)
 Glow('feu', '#ff7a1c', 9, .4, '#ffc04a')
-arealight(-1, -12, 9, 6, 430, (1, .74, .5), (0, 1, 0)); arealight(5, -3, 8, 4, 120, (.5, .6, 1), (1, 1, 0))
+arealight(-1, -12, 9, 6, 300, (1, .7, .45), (0, 1, 0)); arealight(5, -3, 8, 4, 60, (1, .72, .5), (1, 1, 0))
 # floor
 y = -6.5; k = 0
 while y < 5: 
@@ -12,8 +12,7 @@ while y < 5:
     while x < 8: w = R.uniform(1.6, 2.6); a, b = max(x, -8), min(x+w, 8); (b-a > .1) and bx(a+.008, b-.008, y, y+.27, -.08, R.gauss(0, .004), 'parq', .012); x += w
     y += .28; k += 1
 bx(-8, 8, -6.6, 5, -.3, -.08, 'joint')
-lathe(0, -.6, .0, [(2.6, 0), (2.6, .03)], 'tapis', 40); 
-for i_, (r, m_) in enumerate(((2.45, 'brass'), (2.35, 'tapis'), (1.75, 'clothB'), (1.45, 'tapis'), (.85, 'brass'), (.75, 'clothB'))): lathe(0, -.6, .03, [(r, 0), (r, .01+.008*i_)], m_, 40)
+
 def gear(x, z, r, n, m='brass', y=-.1, t=.09):
     an = np.linspace(0, 2*pi, 29)
     for a, b in zip(an[:-1], an[1:]): plate([(x+r*.74*math.cos(a), z+r*.74*math.sin(a)), (x+r*math.cos(a), z+r*math.sin(a)), (x+r*math.cos(b), z+r*math.sin(b)), (x+r*.74*math.cos(b), z+r*.74*math.sin(b))], y-t/2, y+t/2, m)
@@ -83,6 +82,28 @@ for x, y, n in ((-1.2, 1.4, None), ): line((x, y, 5.4), (x, y, 4.15), .015, 'iro
 table(2.9, -1.4, 0, .75); S['block'].append((2.9, -1.4, 1.0)); chair(3.9, -1.3, rz=-1.6); chair(2.3, -2.4, rz=2.6); lathe(2.8, -1.5, .78, [(.1, 0), (.16, .08), (.14, .2), (.05, .24), (.03, .3)], 'copper', 14); S['block'].append((3.9, -1.3, .4))
 with G.at(-4.9, 1.9, 0, rz=-.5): bx(-.6, .6, -.5, .5, .15, .55, 'woodR', .12); bx(-.7, .7, .35, .62, .2, 1.4, 'clothR', .14); [bx(s*.68-.14, s*.68+.14, -.5, .5, .2, .85, 'clothR', .1) for s in (-1, 1)]; bx(-.5, .5, -.45, .35, .5, .68, 'clothR', .08)
 S['block'].append((-4.9, 1.9, .85)); crate(4.2, 3.9, 0, .6, .2, 'brass'); S['block'].append((4.2, 3.9, .6)); potplant(-5.6, 3.9, h=.8)
+
+# ---- la touche de magie : appliques, bougies sur la cheminée, lustre, guirlande, vitrine de montres, horloge comtoise dorée
+with G.at(0, 5, 0):
+    for x in (-5.4, -1.3, 5.7): applique(x, 2.6, -.12, 60)
+    for x in (-4.1, -3.7, -2.7, -2.3): bougie(x, -.45, 1.95, .14 + .05 * (x % 2), 6)
+    cadre(-3.2, 2.35, .9, .55, 'toileA', -.5)
+    guirlande_int((-6.0, -.4, 5.0), (6.0, -.4, 5.0), 22, .55, 3)
+with G.at(-6.6, .2, 0, rz=1.28):
+    rideau(1.6, 1.15, 1.6, 2.2)
+    applique(-.2, 2.5, -.12, 45); applique(3.0, 2.5, -.12, 45)
+    etagere(2.6, 4.6, 1.35, 3, .5, 0, .3, 'mix', 3)
+with G.at(6.6, .2, 0, rz=-1.28):
+    applique(-.95, 2.75, -.12, 40); applique(3.1, 2.6, -.12, 40)
+chandelier(0, .3, 3.9, 8, .6, 30, None, 5.5)
+suspendue(-4.6, -2.6, 3.7, 5.5)
+tapis(0, -.7, 5.0, 3.4, 'velours', 'dore', 'clothW')
+bougie(2.75, -1.35, .78, .14, 8); bougie(3.05, -1.5, .78, .1, 6)
+# gramophone et piles de livres près de la bibliothèque, palmier en pot, échelle de bibliothèque
+with G.at(5.1, -1.9, 0): bx(-.3, .3, -.25, .25, 0, .7, 'woodR', .03); bx(-.26, .26, -.22, .22, .7, .82, 'wood', .02); lathe(0, 0, .82, [(.18, 0), (.18, .02)], 'black', 18); tube([(.15, .05, .86), (.1, .05, 1.05), (-.05, .05, 1.2)], .025, 'dore', 6); lathe(-.2, .05, 1.2, [(.03, 0), (.12, .15), (.3, .38)], 'dore', 18, cap=False)
+S['block'].append((5.1, -1.9, .6))
+for k in range(6): box(-5.6 + (k % 2) * .05, -3.9, .05 + k * .07, .36, .26, .065, 'book', .01, rz=random.uniform(-.4, .4))
+potplant(-5.9, -4.6, 0, .3, 'leaf', None, 1.6); S['block'].append((-5.9, -4.6, .5))
 S['walk'] += [[(-4.2, -5.6, 0), (4.2, -5.6, 0), (5.6, 0, 0), (-5.6, 0, 0)], [(-5.6, 0, 0), (5.6, 0, 0), (5.9, 3.6, 0), (-5.9, 3.6, 0)]]
 S['pts'].update(start=[-3.9, -.9, 0], mere=[1.6, 1.9, 0], coffre=[-4.6, 3.6, 0])
-go('atelier', dict(pos=(0, -14.6, 7.6), look=(0, 1.0, 1.55), fov=31), ['L0'])
+go('atelier', dict(pos=(0, -14.6, 7.6), look=(0, 1.0, 1.55), fov=31), ['L0'], fog=('#c8843e', 13, 26, .16))
