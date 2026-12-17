@@ -50,14 +50,14 @@ const OBJ = {
   rouage: [ICO('rouage'), 'Rouage de laiton', 'Pour Boulon', 'Un petit rouage de laiton, tombé de la poche de Boulon le forgeron.'],
   passe: [ICO('passe'), 'Passe-partout', 'Ouvre la porte de Tesla', 'Fabriqué par Boulon avec les trois rouages : il ouvre la serrure électrique de l’arrière-boutique.'],
   gant: [ICO('gant'), 'Gant noir', 'Taché de suie', 'Un gant noir plein de suie de gaz, avec un bouton doré marqué d’un « B ». Trouvé dans l’atelier de Tesla.'],
-  lettre: [ICO('lettre'), 'Lettre de Tesla', 'À relire', 'Gustave, s’ils ont trouvé cette lettre, c’est que les hommes du gaz sont venus. Je pars me cacher là où dorment les os. La clé de la grille, je l’ai coupée en trois : la verrière, la rosace et les ailes. Garde la tour allumée dans ton cœur. — N.T.'],
+  lettre: [ICO('lettre'), 'Lettre de Tesla', 'À relire', 'Gustave, s’ils ont trouvé cette lettre, c’est que les hommes du gaz sont venus. Je pars me cacher là où dorment les os. Ne cherche pas à me suivre : ils te surveillent. Garde la tour allumée dans ton cœur. — N.T.'],
   medaille: [ICO('medaille'), 'Médaille', 'Pour Monsieur de Lardon', 'La médaille perdue de Monsieur de Lardon.'],
   invit: [ICO('invit'), 'Invitation au bal', 'Pour le bal de l’Opéra', 'Une invitation au grand bal du Baron de Paris, à l’Opéra.'],
-  cle: [ICO('cle'), 'Morceau de clé', 'Il en faut trois', 'Un morceau de la clé des catacombes, caché par Tesla.'],
+  cle: [ICO('cle'), 'Tranche de clé', 'Il en faut trois', 'Une des trois tranches de la clé des catacombes, cachée par Tesla. Les trois s’emboîtent pour n’en faire qu’une.'],
   pain: [ICO('pain'), 'Pain au chocolat', 'Pour Boulon', 'Un pain au chocolat tout chaud de chez Père Miche. Rien ne console mieux Boulon.'],
   tissu: [ICO('tissu'), 'Tissu à carreaux', 'Accroché au lit de Tesla', 'Un morceau de tweed à carreaux, arraché à un manteau. Il était accroché au lit de camp de Tesla, dans la boutique de la Comtesse.'],
   billet: [ICO('billet'), 'Billet du Baron', 'Trouvé chez Truffe', '« Pour vos bons services, cher Truffe : une lanterne en or vous attend, quand la tour sera à moi. — B. »'],
-  cleC: [ICO('cleC'), 'Clé des catacombes', 'Les trois morceaux réunis', 'La clé reconstituée qui ouvre la grille des catacombes, sur les quais.'],
+  cleC: [ICO('cleC'), 'Clé des catacombes', 'Les trois tranches emboîtées', 'La clé reconstituée, ses trois tranches emboîtées, qui ouvre la grille des catacombes, sur les quais.'],
 };
 function sacoche() {
   if (F.lock || battle.tick || $('.modal')) return; F.lock++; F.input.x = F.input.y = 0; sfx('ok'); const w = el('<div class="modal"><div class="sac"><header><button class="dos rond" aria-label="Retour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h3>Sacoche</h3><button class="ret rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></header><div class="vue"></div></div></div>', $('#ui')), vue = w.querySelector('.vue'), h3 = w.querySelector('h3'), dos = w.querySelector('.dos'), boite = w.querySelector('.sac'); const close = () => { w.remove(); ui.list = null; F.lock--; };
