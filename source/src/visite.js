@@ -425,7 +425,7 @@ export function makeStory(game) {
       ei.g.add(corde);
       const b = parle(ba, 'Le Baron de Paris', 'baronParis'), e = parle(ei, 'Monsieur Eiffel', 'eiffel'), n = parle(ts, 'Nikola Tesla', 'tesla');
       await sleep(600); await b('Encore vous, Inspecteur ? Trop tard ! La bobine est en place. Regardez bien : Paris va m’obéir.', 'angry'); await e('Inspecteur ! Il ne sait pas ce qu’il fait !', 'sad');
-      sfx('off'); await fade(true, 250); S.lamps([0, 0, 1]); F.amb = null; await fade(false, 900); await seul('Toutes les lumières de Paris… éteintes !', 'sad'); await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry');
+      // la tour est encore illuminée (comme dans la cinématique de l'arrivée de Gavroche) : Tesla avertit le Baron
       await n('Vous ne comprenez rien, Baron ! Sans l’étincelle, ma bobine ne fait que voler la lumière. Elle ne peut pas la rendre !', 'sad');
       // les répliques de la fin sont dites sur les cinématiques (RECIT) ; sans vidéo, elles se jouent ici comme avant
       // Gavroche tombe du ciel : « Une étincelle ? » — « Celle-ci, Baron ! » ; au retour en jeu il est déjà posé entre Hugo et le Baron
@@ -433,6 +433,8 @@ export function makeStory(game) {
       if (vu1) await fade(false, 500); else { await b('Une étincelle ? Quelle étincelle ?', 'angry'); await F.walk(g, 1.2, -2.4, 'run', 2.6); g.set('idle'); F.face(g, A); await ga('Celle-ci, Baron !'); await hu('Gavroche ?! Comment es-tu arrivé ici ?', 'acolyte'); await ga('Un chat trouve toujours le chemin des toits, Inspecteur. Et j’ai un aveu à vous faire…'); }
       // l'aveu de Gavroche (Mačak) et l'étincelle remise à Tesla
       if (await film('a/fin3.mp4', 'garde')) await fade(false, 500); else { await ga('Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 'smile'); await n('Mon fidèle compagnon ! Je savais que tu viendrais.', 'smile'); }
+      // le Baron, furieux, abaisse le levier : tout Paris s'éteint, seule sa machine reste allumée
+      sfx('off'); await fade(true, 250); S.lamps([0, 0, 1]); F.amb = null; await fade(false, 900); await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry'); await seul('Toutes les lumières de Paris… éteintes !', 'sad');
       await e('Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.', 'smile'); await ga('À vous de jouer, Inspecteur : reliez les fils, et rendez la lumière à Paris !');
       while (!(await circuit(auto()))) await seul('Je ne peux pas abandonner maintenant. Paris compte sur nous !');
       const vuL = await film('a/fin.mp4'); if (vuL) { S.lamps([1, 1, 1]); await fade(false, 900); } else { musicScene('fin'); sfx('trans'); for (let i = 0; i < 4; i++) { await fade(true, 80, '#fff6d8'); await fade(false, 160, '#fff6d8'); } } S.lamps([1, 1, 1]);
