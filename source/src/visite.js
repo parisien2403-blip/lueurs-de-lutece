@@ -123,12 +123,13 @@ export function makeStory(game) {
     "Bonsoir, Brigadier. Inspecteur Hugo. Voici mon invitation.": 'a/h_bri1.mp3', "Un masque ? Où vais-je en trouver un à cette heure-ci ?": 'a/h_bri2.mp3', "Un loup de velours noir, brodé d’or… parfait pour un inspecteur incognito.": 'a/h_bri3.mp3', "Méconnaissable. Allons voir le Brigadier.": 'a/h_bri4.mp3', "Et pour moi, celui avec la plume ! Alors, Inspecteur, comment je suis ?": 'a/g_bri1.mp3',
     "Halte ! Ce soir, le bal du Baron est réservé à ses invités. Pas d’invitation, pas de bal.": 'a/br_1.mp3', "Invitation en règle… mais ce soir, c’est un bal masqué ! Sans masque, entrée interdite, même avec ça.": 'a/br_2.mp3', "Il y a un panier de masques contre le mur, sur le côté. Servez-vous, et revenez me voir.": 'a/br_3.mp3', "Sans masque, on ne monte pas. Le panier est là-bas, contre le mur.": 'a/br_4.mp3', "Ah, voilà qui est mieux ! Bonne soirée, euh… monsieur le masque.": 'a/br_5.mp3',
     "Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.": 'a/e_fin2.mp3',
+    "Vu mon âge, je vais rester garder le ballon.": 'a/c_tour.mp3',
     // et celle de Gavroche
     'Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?': 'a/g_atelier1.mp3', 'Il est malin, Monsieur Tesla. Il nous a laissé de quoi le suivre.': 'a/g_atelier2.mp3', 'Le lit défait, le panier vide… Inspecteur, qu’est-ce qui s’est passé ici cette nuit ?': 'a/g_boutique1.mp3', 'Pauvre Monsieur Tesla… On va le retrouver, hein, Inspecteur ?': 'a/g_boutique2.mp3' });
   // récit d'Hugo dit pendant la cinématique : [début, texte de la réplique, durée] ; la voix vient de VOIX_LIGNE, le texte s'affiche en sous-titre
   const RECIT = {
     // départ de l'usine : Gavroche reste à terre et parle à Hugo dans la cinématique
-    'a/chap7.mp4': [[5.4, 'Partez devant, Inspecteur ! J’ai une petite chose à aller chercher… Je vous rejoins là-haut.', 5.2, 'Agent Gavroche'], [10.7, 'Maintenant ? Gavroche, attends !', 2.9, HUGO], [35.8, 'À mon âge, je ne grimpe plus aux tours, mes enfants. Je reste en bas veiller sur mon ballon. Filez !', 5.0, 'La Comtesse des Nuages', 1]],
+    'a/chap7.mp4': [[5.4, 'Partez devant, Inspecteur ! J’ai une petite chose à aller chercher… Je vous rejoins là-haut.', 5.2, 'Agent Gavroche'], [10.7, 'Maintenant ? Gavroche, attends !', 2.9, HUGO], [36.0, 'Vu mon âge, je vais rester garder le ballon.', 3.8, 'La Comtesse des Nuages']],
     // la tour : Gavroche tombe du ciel devant le Baron
     'a/fin1.mp4': [[.4, 'Une étincelle ? Quelle étincelle ?', 3.7, 'Le Baron de Paris'], [8.3, 'Celle-ci, Baron !', 1.5, 'Agent Gavroche'], [10.4, 'Gavroche ?! Comment es-tu arrivé ici ?', 3.4, HUGO], [14.2, 'Un chat trouve toujours le chemin des toits, Inspecteur. Et j’ai un aveu à vous faire…', 6.3, 'Agent Gavroche']],
     // Gavroche avoue qui il est et remet l'étincelle à Tesla
