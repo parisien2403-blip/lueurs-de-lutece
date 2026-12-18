@@ -14,7 +14,7 @@ export class Field {
   place(x, y, z, ry) { this.pos = [x, y]; this.h = z ?? this.height(x, y, 0); this.hero.g.position.copy(B(x, y, this.h)); if (ry != null) this.hero.g.rotation.y = ry; this.follow(true); }
   // la caméra regarde un peu devant le héros, dans le sens où il marche, pour qu'on voie où l'on va
   follow(now) { const h = this.hero.g.position, p = h.clone(), t = performance.now(), L = this._lead ||= { x: h.x, z: h.z, t, ax: 0, az: 0 }, dt = Math.min(.1, (t - L.t) / 1000) || .016;
-    const vx = (h.x - L.x) / dt, vz = (h.z - L.z) / dt, sp = Math.hypot(vx, vz), k = 1 - Math.exp(-dt * 6), far = sp > .4 && sp < 12 ? 3.6 / Math.max(sp, 1) : 0;
+    const vx = (h.x - L.x) / dt, vz = (h.z - L.z) / dt, sp = Math.hypot(vx, vz), k = 1 - Math.exp(-dt * 6), far = sp > .4 && sp < 12 ? 1.5 / Math.max(sp, 1) : 0;
     L.ax += ((far ? vx * far : 0) - L.ax) * k; L.az += ((far ? vz * far : 0) - L.az) * k; L.x = h.x; L.z = h.z; L.t = t; if (now) L.ax = L.az = 0;
     p.x += L.ax; p.z += L.az; p.y += 1.0; this.S.focus.copy(h); this.S.look(p, innerWidth / innerHeight < .8 ? 1.04 : this.z, now); }
   can(x, y) { if (this.gr) { const c = this.cell(x, y); return !!c && Math.abs((c - 1) / 50 - .5 - this.h) < .5; } const P = this.polys(x, y); if (!P.length) return false; const z = this.height(x, y); return Math.abs(z - this.h) < .5; }
