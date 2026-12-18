@@ -99,7 +99,6 @@ export function makeStory(game) {
     "Monsieur Eiffel vous attend au pied de sa tour, au Champ-de-Mars. Tenez : le plan de Paris. Avec ça, impossible de vous perdre.": 'a/r_quai7.mp3',
     "Et je note la mission en cours dans votre carnet d’enquête, au fond de la sacoche. Si vous oubliez quoi faire, jetez-y un œil.": 'a/r_quai8.mp3',
     "Un chat qui tient les carnets… Paris commence fort. En route, Agent Gavroche.": 'a/r_quai9.mp3',
-    "Et vous, Agent Gavroche, vous venez avec moi.": 'a/r_quai10.mp3',
     "Évidemment ! Un inspecteur sans son agent, c’est comme une baguette sans croûte. Je vous suis.": 'a/r_quai11.mp3',
     'Mais attendez… Monsieur Tesla s’habille toujours en noir. Ce tissu à carreaux, ce n’est pas le sien !': 'a/g_boutique3.mp3', 'Exactement, Gavroche. En se débattant, il l’a arraché au manteau d’un de ses ravisseurs. Celui qui porte un manteau à carreaux était ici cette nuit.': 'a/h_boutique5.mp3',
     'Partez devant, Inspecteur ! J’ai une petite chose à aller chercher… Je vous rejoins là-haut.': 'a/g_tour.mp3', 'Maintenant ? Gavroche, attends !': 'a/h_tour.mp3',
@@ -507,7 +506,7 @@ export function makeStory(game) {
       await ga('Et je note la mission en cours dans votre carnet d’enquête, au fond de la sacoche. Si vous oubliez quoi faire, jetez-y un œil.');
       await hu('Un chat qui tient les carnets… Paris commence fort. En route, Agent Gavroche.', 'smile');
       mission('Rejoindre Monsieur Eiffel', 'Monsieur Eiffel attend l’Inspecteur Hugo au pied de sa tour, au Champ-de-Mars. Le plus court : prendre le métro rue de Rivoli, jusqu’à la station Champ-de-Mars.', 'champ');
-      await hu('Et vous, Agent Gavroche, vous venez avec moi.'); await ga('Évidemment ! Un inspecteur sans son agent, c’est comme une baguette sans croûte. Je vous suis.', 'smile');
+      await ga('Évidemment ! Un inspecteur sans son agent, c’est comme une baguette sans croûte. Je vous suis.', 'smile');
       suiveur(g);
     } finally { F.lock--; }
   }

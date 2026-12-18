@@ -23,7 +23,10 @@ export class Field {
     const I = this.input, m = Math.min(1, Math.hypot(I.x, I.y)), H = this.hero; if (this.lock || m < .15) { if (!this.lock || H.st === 'run') if (H.st === 'walk' || H.st === 'run') H.set('idle'); this.mv = false; return; }
     const sp = (m > .6 ? 3.9 : 1.9), a = Math.atan2(I.x, -I.y); let nx = this.pos[0] + I.x / m * sp * dt, ny = this.pos[1] + I.y / m * sp * dt; const ok = (x, y) => this.can(x, y);
     for (const [bx, by, r] of this.blocks()) { const dx = nx - bx, dy = ny - by, d = Math.hypot(dx, dy); if (d < r && d > 1e-4) { nx = bx + dx / d * r; ny = by + dy / d * r; } }
-    if (!ok(nx, ny)) { if (ok(nx, this.pos[1])) ny = this.pos[1]; else if (ok(this.pos[0], ny)) nx = this.pos[0]; else { nx = this.pos[0]; ny = this.pos[1]; } }
+    if (!ok(nx, ny)) { const [px, py] = this.pos, L = Math.hypot(nx - px, ny - py), d0 = Math.atan2(ny - py, nx - px); let t = null; const q = this.gr ? this.gr.q : .25, petit = [2.5, 3.5].some(k => ok(px + Math.cos(d0) * q * k, py + Math.sin(d0) * q * k));
+      // un petit obstacle (lampadaire, ossements, pierre) : on le contourne en glissant de côté au lieu de rester collé
+      if (petit) for (const da of [.45, -.45, .9, -.9, 1.3, -1.3]) { const qx = px + Math.cos(d0 + da) * L, qy = py + Math.sin(d0 + da) * L; if (ok(qx, qy)) { t = [qx, qy]; break; } }
+      if (t) [nx, ny] = t; else if (ok(nx, py)) ny = py; else if (ok(px, ny)) nx = px; else { nx = px; ny = py; } }
     const mv = Math.hypot(nx - this.pos[0], ny - this.pos[1]); this.pos = [nx, ny]; this.h = this.height(nx, ny); H.g.position.copy(B(nx, ny, this.h)); const t = Math.atan2(I.x, -I.y), q = H.g.rotation; let d = t - q.y; d = Math.atan2(Math.sin(d), Math.cos(d)); q.y += d * (1 - Math.exp(-dt * 14)); H.set(m > .6 ? 'run' : 'walk'); this.mv = mv > .001; this.steps += mv; this.foot = (this.foot || 0) + mv; if (this.foot > (m > .6 ? 1.15 : .7)) { this.foot = 0; sfx('pas'); }
     for (const e of this.exits) if (e.test ? e.test(nx, ny) : Math.hypot(nx - e.x, ny - e.y) < e.r) { if (!e.in) { e.in = true; this.trigger(e.fn); } } else e.in = false;
     if (this.enc && this.steps > this.next) { this.steps = 0; this.next = 17 + Math.random() * 16; const E = this.enc(); if (E) this.trigger(E); }
