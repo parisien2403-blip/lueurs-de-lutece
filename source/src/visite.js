@@ -125,6 +125,7 @@ export function makeStory(game) {
     "Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.": 'a/e_fin2.mp3',
     "Vu mon âge, je vais rester garder le ballon.": 'a/c_tour.mp3',
     "Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.": 'a/h_calin.mp3',
+    "Alors c’est vous, la vieille amie de Monsieur Tesla. Son journal dit qu’il se cache chez une amie qui connaît les nuages.": 'a/h_com2.mp3', "Monsieur Eiffel m’a tout raconté : la grande bobine, la tour, la lumière offerte à tout Paris.": 'a/h_com3.mp3', "Se cachait ? Il n’y est plus ?": 'a/h_com4.mp3', "Le Baron l’a trouvé avant nous…": 'a/h_com5.mp3', "Monsieur Eiffel aussi ? Alors il n’y a plus une minute à perdre.": 'a/h_com6.mp3',
     // et celle de Gavroche
     'Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?': 'a/g_atelier1.mp3', 'Il est malin, Monsieur Tesla. Il nous a laissé de quoi le suivre.': 'a/g_atelier2.mp3', 'Le lit défait, le panier vide… Inspecteur, qu’est-ce qui s’est passé ici cette nuit ?': 'a/g_boutique1.mp3', 'Pauvre Monsieur Tesla… On va le retrouver, hein, Inspecteur ?': 'a/g_boutique2.mp3' });
   // récit d'Hugo dit pendant la cinématique : [début, texte de la réplique, durée] ; la voix vient de VOIX_LIGNE, le texte s'affiche en sous-titre
