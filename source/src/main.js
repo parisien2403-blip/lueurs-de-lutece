@@ -1,14 +1,29 @@
 import { penderie } from './garde.js'; import CHAPS from './chapitres.json';
 import { Stage } from './stage.js'; import * as CH from './chars.js'; import * as MINI from './mini.js'; import { carteSVG, surCarte, PT_ICI } from './carte.js'; import { Field } from './field.js'; import { Battle } from './battle.js'; import { makeStory } from './visite.js'; import { chapitre, missionPop, $, el, ui, advance, sleep, fade, toast, kb, bar, choose } from './ui.js'; import { musicLevel, setMusicLevel, musicDuck, musicScene, initAudio, setMusic, musicOn, sfx, setSound, soundOn, music, pauseAudio } from './audio.js'; import { G, join, give, stats, HERO, SK, ITEMS, GEAR, skills, need, load, restore, save } from './data.js'; import { B } from './stage.js'; import * as THREE from 'three';
-const S = new Stage($('#jeu')); ui.stage = S; const F = new Field(S), battle = new Battle(S), game = { S, F, battle }, FRESH = JSON.stringify(G); game.cine = (...a) => cine(...a); const story = makeStory(game); game.story = story; battle.game = game; window.__g = { mini: MINI, missionPop, chapitre, G, S, F, battle, story, game, CH };
+const S = new Stage($('#jeu')); ui.stage = S; const F = new Field(S), battle = new Battle(S), game = { S, F, battle }, FRESH = JSON.stringify(G); game.cine = (...a) => cine(...a); const story = makeStory(game); game.story = story; battle.game = game; window.__g = { ui, mini: MINI, missionPop, chapitre, G, S, F, battle, story, game, CH };
 let last = 0, low = 0, fr = 0; function loop(t) { requestAnimationFrame(loop); const d = Math.min(.05, (t - last) / 1000 || .016), raw = t - last; last = t; pad(t); if (window.__pause) return; try { if (battle.tick) battle.tick(d * (window.__fast ? 2 : 1)); else if (S.m) F.update(d); S.frame(d); } catch (e) { console.error('ERR boucle', e); } if (S.m && !$('#ui .titre')) G.time += d;
   if (raw < 200) { fr = fr * .97 + raw * .03; if (fr > 27 && ++low > 120 && (S.dpr || 2) > 1) { S.dpr = Math.max(1, (S.dpr || Math.min(2, devicePixelRatio)) - .25); S.resize(); low = 0; } else if (fr <= 27) low = 0; } }
 // ------------------------------------------------------------- manette (Gamepad API)
+// navigation « au toucher » sans écran tactile : le bouton choisi brille, on le déplace à la croix
+const NAVSEL = '.pz button, .ligne button, button.dest, .titre .inst button, #carteFin button';
+let navEl = null;
+const navCands = () => { const L = [...document.querySelectorAll(NAVSEL)].filter(b => !b.disabled && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden'), fin = b => b.matches('.pz-x, .pz-ind, .reste') ? 1 : 0; return L.sort((a, b) => fin(a) - fin(b)); };
+const navMark = () => { document.querySelectorAll('.pad').forEach(e => e.classList.remove('pad')); navEl?.classList.add('pad'); navEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
+function navMove(d) { const L = navCands(); if (!L.length) return; if (!navEl || !L.includes(navEl)) { navEl = L[0]; navMark(); sfx('move'); return; }
+  const a = navEl.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2, dx = d === 'd' ? 1 : d === 'g' ? -1 : 0, dy = d === 'b' ? 1 : d === 'h' ? -1 : 0; let best = null, bs = 1e9;
+  for (const b of L) { if (b === navEl) continue; const r = b.getBoundingClientRect(), x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay, p = dx ? x * dx : y * dy, q = dx ? Math.abs(y) : Math.abs(x); if (p <= 4) continue; const sc = p + q * 2.2; if (sc < bs) { bs = sc; best = b; } }
+  if (best) { navEl = best; navMark(); sfx('move'); } }
+function navOk() { const L = navCands(); if (!navEl || !L.includes(navEl)) { navEl = L[0]; navMark(); return; } const k = L.indexOf(navEl), e = navEl; e.click(); requestAnimationFrame(() => { if (!document.contains(e)) { const L2 = navCands(); navEl = L2[Math.min(k, L2.length - 1)] || null; navMark(); } }); }
 const pb = {}; let padT = 0, padMove = false;
 function pad(t) {
   let g = null; try { for (const p of navigator.getGamepads?.() || []) if (p && p.connected) { g = p; break; } } catch { } if (!g) { if (padMove) { padMove = false; F.input.x = F.input.y = 0; } return; }
   const b = i => !!g.buttons[i]?.pressed, dz = v => Math.abs(v) < .25 ? 0 : v, hit = i => { const d = b(i), w = pb[i]; pb[i] = d; return d && !w; };
   let x = dz(g.axes[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0), y = -dz(g.axes[1] || 0) + (b(12) ? 1 : 0) - (b(13) ? 1 : 0); const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; }
+  // énigmes, métro, carte du ballon, installation : la croix ou le stick passent d'un bouton à l'autre, A appuie, B ferme
+  if (!ui.list && !battle.tick && navCands().length) { if (padMove) { padMove = false; F.input.x = F.input.y = 0; }
+    if (hit(0)) { initAudio(); if (!advance()) navOk(); } if (hit(1)) ($('.pz-x') || $('.ligne .reste'))?.click(); hit(9);
+    const nd = Math.abs(x) > Math.abs(y) ? (x > .5 ? 'd' : x < -.5 ? 'g' : '') : (y > .5 ? 'h' : y < -.5 ? 'b' : ''); if (nd && (nd !== pb.nd || t > padT)) { navMove(nd); padT = t + (nd !== pb.nd ? 380 : 170); } pb.nd = nd; return; }
+  pb.nd = ''; if (b(0) && !pb[0] && $('.accoster:not([hidden])') && !$('.bulle')) { pb[0] = true; $('.accoster').click(); return; }
   if (hit(0)) { initAudio(); if (!advance()) { if (ui.list) ui.list.ok(); else F.act(); } }
   if (hit(1)) $('#ui .ret')?.click(); if (hit(9)) { const r = $('#ui .ret'); r ? r.click() : menu(); }
   const d = !ui.list ? 0 : y > .5 || x < -.5 ? -1 : y < -.5 || x > .5 ? 1 : 0; if (d && (d !== pb.d || t > padT)) { ui.list.mv(d); padT = t + (d !== pb.d ? 380 : 150); } pb.d = d;
