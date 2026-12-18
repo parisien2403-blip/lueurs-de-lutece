@@ -143,6 +143,7 @@ export function makeStory(game) {
     // Gavroche avoue qui il est et remet l'étincelle à Tesla
     'a/fin3.mp4': [[.3, 'Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 13.8, 'Agent Gavroche'], [15.8, 'Mon fidèle compagnon ! Je savais que tu viendrais.', 3.6, 'Nikola Tesla']],
     // Paris s'illumine
+    'a/combat.mp4': [[11.6, 'Vous… vous allez me le payer !', 3.0, 'Le Baron de Paris', 1], [14.8, 'Si je ne peux pas avoir Paris, personne ne l’aura !', 3.4, 'Le Baron de Paris', 1]],
     'a/fin_a.mp4': [[14.0, 'Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 6.4, HUGO]],
     // le câlin d'Hugo et Gavroche, au ralenti : le dernier mot d'Hugo
     'a/fin_b.mp4': [[3.0, 'Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.', 6.3, 'Hugo, en pensée']],
@@ -472,9 +473,10 @@ export function makeStory(game) {
       const vu1 = await film('a/fin1.mp4', 'garde'); const g = pnj('gavroche', 'acolyte', vu1 ? .6 : 2.6, vu1 ? -1.1 : -4.6, '', null, { ry: 0 }); const ga = parle(g, 'Agent Gavroche', 'acolyte'); regard(); F.face(g, ba);
       if (!vu1) { await b('Une étincelle ? Quelle étincelle ?', 'angry'); await F.walk(g, .6, -1.1, 'run', 2.6); g.set('idle'); F.face(g, ba); await ga('Celle-ci, Baron !'); await hu('Gavroche ?! Comment es-tu arrivé ici ?', 'acolyte'); await ga('Un chat trouve toujours le chemin des toits, Inspecteur. Et j’ai un aveu à vous faire…'); }
       // l'aveu de Gavroche (Mačak) et l'étincelle remise à Tesla
-      const vu3 = await film('a/fin3.mp4', 'garde'); if (vu1 || vu3) await fade(false, 500); if (!vu3) { await ga('Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 'smile'); await n('Mon fidèle compagnon ! Je savais que tu viendrais.', 'smile'); }
+      const vu3 = await film('a/fin3.mp4', 'garde'); if (!vu3) { if (vu1) await fade(false, 500); await ga('Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 'smile'); await n('Mon fidèle compagnon ! Je savais que tu viendrais.', 'smile'); }
       // le Baron, furieux, abaisse le levier : tout Paris s'éteint, seule sa machine reste allumée
-      sfx('off'); await fade(true, 250); S.lamps([0, 0, 1]); F.amb = null; await fade(false, 900); await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry'); await seul('Toutes les lumières de Paris… éteintes !', 'sad');
+      // Gavroche met le Baron à terre ; furieux, il se relève et abaisse le levier : la cinématique s'achève sur Paris qui s'éteint
+      const vuC = await film('a/combat.mp4', 'garde'); if (!vuC) { if (vu3) await fade(false, 500); await b('Assez ! Rendez-moi cette étincelle, sale matou !', 'angry'); sfx('off'); await fade(true, 250); } S.lamps([0, 0, 1]); F.amb = null; await fade(false, 900); await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry'); await seul('Toutes les lumières de Paris… éteintes !', 'sad');
       await e('Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.', 'smile'); await ga('À vous de jouer, Inspecteur : reliez les fils, et rendez la lumière à Paris !');
       while (!(await circuit(auto()))) await seul('Je ne peux pas abandonner maintenant. Paris compte sur nous !');
       const vuL = await film('a/fin_a.mp4'); if (vuL) S.lamps([1, 1, 1]); else { musicScene('fin'); sfx('trans'); for (let i = 0; i < 4; i++) { await fade(true, 80, '#fff6d8'); await fade(false, 160, '#fff6d8'); } } S.lamps([1, 1, 1]);
