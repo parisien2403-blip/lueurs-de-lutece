@@ -1,7 +1,7 @@
 # usage: python3 sprite.py nom_fichier "id|début du texte" ... : plusieurs voix dans un seul fichier (limite de fichiers du lien Claude)
 import glob,subprocess,json,re,sys
 G='/home/claude/game/'; nom=sys.argv[1]
-s=open(G+'src/visite.js').read(); toutes=set(re.findall(r"\w\('([^'\n]{3,})'",s))
+s=open(G+'src/visite.js').read(); toutes=set(re.findall(r"\w\('([^'\n]{3,})'",s))|set(re.findall(r"\[[\d.]+, '([^'\n]{3,})'",s))
 parts=[];ent=[];t=0.0
 for i,arg in enumerate(sys.argv[2:]):
     idd,deb=arg.split('|',1); c=[x for x in toutes if x.startswith(deb)]; assert len(c)==1,(deb,c); txt=c[0]
