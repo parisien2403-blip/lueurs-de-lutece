@@ -378,7 +378,7 @@ export function makeStory(game) {
   async function cap() { await bloque(async () => { await say('La Comtesse des Nuages', 'Accrochez-vous, Inspecteur ! Cap sur l’usine à gaz !', { face: 'mamie' }); if (!G.f.fb) { G.f.fb = 1; await film('a/ballon.mp4'); } }); await go('repaire'); }
   function ballonStory() { const [bx, by] = S.m.pts.ballon; if (!(G.f.t1 && !G.f.r1)) return;
     const c = pnj('comtesse', 'mamie', bx + .9, by - 1.2, 'La Comtesse des Nuages', async a => { const m = parle(a, 'La Comtesse des Nuages', 'mamie'); let go_ = 0;
-      await bloque(async () => { await m('Vous voilà, Inspecteur ! Zéphyr a tout préparé. L’usine à gaz du Baron est au bord de la Seine : par les airs, ses hommes ne nous verront pas venir.');
+      await bloque(async () => { await m('Vous voilà, Inspecteur ! Le Sergent Médor m’a fait porter un message : il paraît que vous auriez besoin de mon ballon.'); await m('Zéphyr a tout préparé. L’usine à gaz du Baron est au bord de la Seine : par les airs, ses hommes ne nous verront pas venir.');
         go_ = !(await choose('Que répond Hugo ?', ['En route, Comtesse !', 'Un instant, je ne suis pas prêt.'])); if (!go_) await m('Ne tardez pas trop : Nikola compte sur nous.', 'sad'); });
       if (go_) await cap(); }, { ry: PI }); F.face(c, A); }
   function repaireStory() {
