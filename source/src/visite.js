@@ -417,10 +417,14 @@ export function makeStory(game) {
     await fade(true, 0); await sleep(60); w.classList.add('vu'); await sleep(window.__fast ? 100 : 5200); w.classList.remove('vu'); await sleep(1400); w.remove(); }
   async function finale() {
     if (G.f.fin || !G.f.r1) return; const P = S.m.pts, [x0, y0] = P.baron; await bloque(async () => {
-      const ba = pnj('baron', 'baronParis', x0, y0 + 1.2, '', null, { ry: PI }), ei = pnj('eiffel', 'eiffel', x0 - 2.2, y0 + 1.6, '', null, { ry: PI }), ts = pnj('tesla', 'tesla', -1.6, -3.6, '', null, { ry: 0 });
+      // placés comme dans les cinématiques : Hugo et Tesla à gauche, Eiffel ligoté au milieu, le Baron devant sa machine de cuivre à droite
+      const ba = pnj('baron', 'baronParis', 3.1, .9, '', null, { ry: PI }), ei = pnj('eiffel', 'eiffel', 1.2, 1.8, '', null, { ry: PI }), ts = pnj('tesla', 'tesla', -1.7, -3.2, '', null, { ry: 0 });
+      const corde = new THREE.Group(), hE = ei.rig?.h || 1.6, mC = new THREE.MeshStandardMaterial({ color: '#9a7444', roughness: .9 });
+      for (const [f, r] of [[.42, .2], [.52, .21], [.62, .2]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r * hE * .62, .018 * hE, 6, 20), mC); t.rotation.x = PI / 2; t.position.y = f * hE; corde.add(t); }
+      ei.g.add(corde);
       const b = parle(ba, 'Le Baron de Paris', 'baronParis'), e = parle(ei, 'Monsieur Eiffel', 'eiffel'), n = parle(ts, 'Nikola Tesla', 'tesla');
       await sleep(600); await b('Encore vous, Inspecteur ? Trop tard ! La bobine est en place. Regardez bien : Paris va m’obéir.', 'angry'); await e('Inspecteur ! Il ne sait pas ce qu’il fait !', 'sad');
-      sfx('off'); await fade(true, 250); S.lamps([0, 0, 0]); F.amb = null; await fade(false, 900); await seul('Toutes les lumières de Paris… éteintes !', 'sad'); await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry');
+      sfx('off'); await fade(true, 250); S.lamps([0, 0, 1]); F.amb = null; await fade(false, 900); await seul('Toutes les lumières de Paris… éteintes !', 'sad'); await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry');
       await n('Vous ne comprenez rien, Baron ! Sans l’étincelle, ma bobine ne fait que voler la lumière. Elle ne peut pas la rendre !', 'sad');
       // les répliques de la fin sont dites sur les cinématiques (RECIT) ; sans vidéo, elles se jouent ici comme avant
       // Gavroche tombe du ciel : « Une étincelle ? » — « Celle-ci, Baron ! » ; au retour en jeu il est déjà posé entre Hugo et le Baron
@@ -434,9 +438,9 @@ export function makeStory(game) {
       const ph = P.phare ? B(...P.phare) : B(0, 5, 3.6); F.upd.push(dt => { for (let k = 0; k < 3; k++) if (R() < dt * 40) S.fx.emit({ x: ph.x + (R() - .5) * 2, y: ph.y + R(), z: ph.z + (R() - .5) * 2, vx: (R() - .5) * 6, vy: 2 + R() * 4, vz: (R() - .5) * 6, l: 2.5, s: .5, s1: .05, k: 1, c: [1, .8 + R() * .2, .4 + R() * .4], a: 1 }); });
       if (!vuL) { await seul('Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 'smile'); await n('Ma lumière, offerte à chaque maison. Gratuitement, pour tout le monde. Merci, Inspecteur Hugo.', 'smile'); }
       // l'arrestation : Médor passe les menottes au Baron dans la cinématique
-      const ag = pnj('medor', 'agent', x0 + 1.2, y0 + .2, '', null); const sm = parle(ag, 'Sergent Médor', 'agent'); F.face(ag, ba);
+      const ag = pnj('medor', 'agent', 4.3, -.4, '', null); const sm = parle(ag, 'Sergent Médor', 'agent'); F.face(ag, ba);
       if (await film('a/fin4.mp4', 'garde')) await fade(false, 500); else { await sm('Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.'); await b('Grrr… Battu par un gamin et un chat !', 'angry'); }
-      await fade(true, 600); for (const k of ['h_baron', 'h_medor']) if (F.npcs[k]) { S.actors.remove(F.npcs[k].g); delete F.npcs[k]; } await fade(false, 600);
+      await fade(true, 600); for (const k of ['h_baron', 'h_medor']) if (F.npcs[k]) { S.actors.remove(F.npcs[k].g); delete F.npcs[k]; } ei.g.remove(corde); F.face(ei, A); F.face(ts, A); F.face(g, A); await fade(false, 600);
       await e('Inspecteur Hugo, Paris vous doit ses lueurs. Et moi, je vous dois mon ami.', 'smile'); await hu('Je n’ai fait que suivre les indices… avec le meilleur des guides.', 'acolyte', 'smile'); await ga('Le meilleur guide de Paris, monsieur. Je vous l’avais bien dit !', 'smile');
       G.f.fin = 1; G.chap = 8; G.mis = { t: 'Profiter de Paris illuminé', d: 'L’enquête est résolue ! Paris brille de mille lueurs. Promène-toi où tu veux, et va saluer tes amis.', lieu: null }; (G.journal ||= []).unshift({ t: 'Rendre la lumière à Paris', fait: 1 });
       // Hugo se retourne et sourit, puis « Fin », puis le générique qui défile
