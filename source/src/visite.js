@@ -417,6 +417,8 @@ export function makeStory(game) {
   }
   // ce que l'histoire ajoute à chaque lieu, selon l'avancée de l'enquête
   function histoire(id) {
+    // la première fois qu'Hugo et Gavroche viennent parler à la vieille dame : la cinématique de l'arrivée au café
+    if (id === 'cafe' && G.f.j1 && !G.f.cb && !G.f.fca) { G.f.fca = 1; setTimeout(() => bloque(async () => { if (await film('a/cafe.mp4')) await fade(false, 600); }).catch(e => console.error('ERR film café', e)), 700); }
     rouage(id); if (id === 'avenue') medaille(); if (id === 'louvre') verriere(); if (id === 'nef') rosace(); if (id === 'pigalle') ailes();
     if (id === 'atelier') { const q = S.m.pts.serrure; if (q && !G.f.po) arcs({ c: B(q[0], q[1], q[2]), k: .16, n: 4, son: .015, lampe: () => [1, .55 + R() * .6, 0] }); else setTimeout(() => S.lamps([1, 0, 0], true), 0); }
     if (id === 'atelier') F.thing(...F.snap(...(S.m.pts.porte || [5.0, .8]).slice(0, 2)), 1.6, 'Porte du fond', async () => { if (!G.f.k3) return seul(G.f.e4 ? 'Fermée à clé. Il me faut quelqu’un qui s’y connaisse en serrures.' : 'Une porte au fond de l’horlogerie. Fermée.'); G.f.po = 1; sfx('door'); await go('labo'); }, () => G.f.e4);
@@ -658,7 +660,20 @@ export function makeStory(game) {
     rivoli: [['Madame Taupinette', 'taupe', 0.8, 3.2, ''], ['Sergent Médor', 'agent', 4.6, -1.6, 'Circulez ! … Non, je plaisante. Bonne promenade, petit.']],
     louvre: [['Monsieur Grisard', 'blaireau', 3.6, -2.4, ''], ['Noisette', 'ecureuil', -3.6, -2.2, 'Ma boussole indique toujours la pyramide. Bizarre, non ?']],
     avenue: [['Inspecteur Truffe', 'detective', -13.8, 4.7, 'Un café bien serré, et l’affaire de la statue s’éclaircit toute seule.', { assis: 1, vers: [-13.2, 4.6], brut: 1 }], ['Monsieur Colvert', 'canard', -10.65, 4.4, 'Message urgent pour l’avenue ! … Zut, c’est ici. Alors, un café.', { assis: 1, vers: [-11.2, 4.6], brut: 1 }]],
-    cafe: [['Mamie Cadence', 'mamie', 's0', 0, 'Dans ce coffret, il y a le tic-tac de toute une vie, mon petit. Et dans ma tasse, un nuage de lait.', { assis: 1 }], ['Monsieur de Lardon', 'notable', 's1', 0, 'Le chocolat du Grand Bal ! On en parle jusqu’à Versailles, jeune homme.', { assis: 1 }], ['Grignotin', 'hamster', 'bar', 0, 'Un café, un chocolat, un sirop ? C’est moi qui sers, ce soir !', { r: 3 }]],
+    cafe: [['Mamie Cadence', 'mamie', 5.06, -4.9, 'Dans ce coffret, il y a le tic-tac de toute une vie, mon petit. Et dans ma tasse, un nuage de lait.', { assis: 1, brut: 1, vers: [4.4, -4.9] }],
+      // les habitués du café, placés comme dans la cinématique de Germain
+      ['Maître Blairot', 'blaireau', -7.0, 3.85, 'Derrière ce zinc, j’en ai entendu, des secrets. Mais un bon patron ne répète rien… ou presque.', { brut: 1, vers: [-7.0, 0] }],
+      ['Colonel Cocorico', 'coq', -4.8, 1.25, 'Garde-à-vous, jeune homme ! Ah, pardon. L’habitude du régiment.', { brut: 1, vers: [-4.8, 3] }],
+      ['Père Anatole', 'vieillard', -1.55, .3, 'Quarante ans qu’on se serre la main ici, Barnabé et moi. Tous les soirs à la même heure !', { brut: 1, vers: [-.75, .3] }],
+      ['Père Barnabé', 'vieillard', -.75, .3, 'Et tous les soirs, c’est lui qui oublie de payer sa tournée.', { brut: 1, vers: [-1.55, .3] }],
+      ['Mirabelle', 'ecureuil', -3.2, -2.14, 'Le chocolat d’ici, avec une pointe de noisette… le paradis !', { assis: 1, brut: 1, vers: [-3.2, -2.8] }],
+      ['Monsieur Piquant', 'herisson', -3.88, -2.9, 'Ne vous approchez pas trop, je pique. Mais je suis très aimable.', { assis: 1, brut: 1, vers: [-3.2, -2.8] }],
+      ['Loulou', 'loutre', 2.6, -1.94, 'On sort de la Seine, mon cousin et moi. Rien de tel qu’un café brûlant après la baignade.', { assis: 1, brut: 1, vers: [2.6, -2.6] }],
+      ['Bastien', 'castor', 1.92, -2.7, 'Trois barrages cette semaine, et pas une fuite ! Ça s’arrose.', { assis: 1, brut: 1, vers: [2.6, -2.6] }],
+      ['Capitaine Plouf', 'canard', 3.45, -1.35, 'Je raconte mes traversées à ces deux-là. Ils font semblant de ne pas me croire.', { brut: 1, vers: [2.6, -2.6] }],
+      ['Dame Blanchette', 'oie', 8.5, 1.55, 'Une petite tisane, un bout de banquette, et la soirée est parfaite.', { assis: 1, brut: 1, vers: [7.75, .6] }],
+      ['Monsieur Barbichon', 'bouc', 8.5, -.35, 'J’ai lu tous les journaux du café. Deux fois. Rien sur votre savant, désolé.', { assis: 1, brut: 1, vers: [7.75, .6] }],
+      ['Mémé Rosalie', 'vieilledame', -7.6, -2.3, 'Je viens écouter le piano, le jeudi. Mais on est mardi, je crois ?', { brut: 1, vers: [0, -2.3] }], ['Monsieur de Lardon', 'notable', 's1', 0, 'Le chocolat du Grand Bal ! On en parle jusqu’à Versailles, jeune homme.', { assis: 1 }], ['Grignotin', 'hamster', 'bar', 0, 'Un café, un chocolat, un sirop ? C’est moi qui sers, ce soir !', { r: 3 }]],
     opera: [['Chantecler', 'coq', -3.4, -1.6, 'C’est moi qui joue pour l’Opéra. Enfin… devant l’Opéra.']],
     lepic: [['Pique', 'herisson', 3.4, 1.2, ''], ['Marguerite', 'laitiere', -5, 1, 'Du lait frais de ce matin. Les chats du quartier me suivent partout.']],
     tertre: [['Maître Croassant', 'crapaud', -2.6, 1.6, 'Une chanson pour la route ? Celle-ci parle d’un bateau sur la Seine.']],
