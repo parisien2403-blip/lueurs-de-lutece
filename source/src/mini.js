@@ -127,6 +127,37 @@ const CSS = `
 .pz-cg{padding:14px 10px!important}.pz-cg .bo{display:grid;place-items:center}.pz-cg .bo i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid #2a1606}
 .pz-cg .so i{background:radial-gradient(circle at 35% 30%,#bfe8ff,#2f7ad0 60%,#0a2a5a);box-shadow:0 0 14px #6ac0ff}
 .pz-cg .ci i{background:radial-gradient(circle at 35% 30%,#fff2c0,#8a6a30 60%,#2a1a08)}.pz-cg .ci.on i{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd060 55%,#c07a10);box-shadow:0 0 18px #ffd060}
+/* ===== énigme plein écran : la rosace de Notre-Dame ===== */
+.rz{position:absolute;inset:0;z-index:9;overflow:hidden;color:#f6e6c4;pointer-events:auto!important;background:#07050c;animation:pzF .4s ease}
+.rz-f{position:absolute;inset:-40px;background:url(i/pzf_nef.webp) center 30%/cover;filter:blur(7px) brightness(.32) saturate(1.2)}
+.rz-f::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 25%,rgba(4,2,10,.85) 75%)}
+.rz-rai{position:absolute;left:50%;top:0;width:150vmax;height:150vmax;margin-left:-75vmax;margin-top:-30vmax;background:conic-gradient(from 180deg at 50% 40%,transparent 0 40%,rgba(255,226,160,.07) 44%,transparent 47%,rgba(160,200,255,.06) 51%,transparent 54%,rgba(255,200,240,.06) 57%,transparent 60% 100%);pointer-events:none;animation:rzR 18s linear infinite}
+@keyframes rzR{50%{transform:rotate(3deg)}}
+.rz-in{position:relative;height:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:clamp(10px,3vw,40px);padding:max(10px,env(safe-area-inset-top)) clamp(12px,4vw,44px) 10px}
+.rz-ro{position:relative;justify-self:center;width:min(88vh,62vw);aspect-ratio:1}
+.rz-ro svg{width:100%;height:100%;overflow:visible}
+.rz-ro .an{cursor:pointer;transition:transform .6s cubic-bezier(.3,1.25,.5,1);transform-origin:0 0}
+.rz-ro .an:active{filter:brightness(1.25)}
+.rz-ro .seam{transition:opacity .5s,stroke-width .5s;opacity:0}.rz-ro .seam.on{opacity:1}
+.rz.fin .rz-ro svg{animation:rzG 2.2s ease forwards}@keyframes rzG{to{filter:brightness(1.7) saturate(1.3) drop-shadow(0 0 40px #fff2c0)}}
+.rz-ha{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,180,.35),rgba(255,200,120,.08) 45%,transparent 68%);opacity:.5;pointer-events:none;transition:opacity 1s}.rz.fin .rz-ha{opacity:1}
+.rz-co{display:grid;gap:clamp(8px,2vh,16px);justify-items:center;width:min(250px,34vw)}
+.rz-ti{text-align:center}.rz-ti small{display:block;font:700 11px 'Alegreya Sans',sans-serif;letter-spacing:.4em;text-transform:uppercase;color:#d8b46a}
+.rz-ti h3{margin:2px 0 0;font:700 clamp(20px,3.4vh,28px)/1.05 Almendra,Georgia,serif;color:#fff0cc;text-shadow:0 2px 10px rgba(0,0,0,.8),0 0 18px rgba(255,190,90,.35)}
+.rz-q{margin:0;font:500 italic calc(clamp(13px,2.2vh,16px)*var(--tx,1))/1.35 'Alegreya Sans',sans-serif;color:#efe0c0;text-align:center;text-shadow:0 1px 4px #000}
+.rz-q.cache{display:none}
+.rz-bt{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.5vw,12px);width:100%}
+.rz-bt button{display:grid;justify-items:center;gap:4px;padding:6px 2px 8px;border:0;background:none;color:#fbe6b5;font:700 calc(13px*var(--tx,1)) 'Alegreya Sans',sans-serif;letter-spacing:.06em}
+.rz-bt button svg{width:clamp(46px,9vh,64px);height:clamp(46px,9vh,64px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.rz-bt button:active svg{transform:scale(.92)}
+.rz-pi{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.rz-pi button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px 0 5px;border-radius:20px;font:700 calc(13px*var(--tx,1)) 'Alegreya Sans',sans-serif;color:#fbe6b5;background:rgba(30,18,40,.75);border:1.5px solid #b8893c}
+.rz-pi img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:2px solid #c99a48}
+.rz-m{min-height:1.3em;margin:0;font:700 calc(14px*var(--tx,1))/1.35 'Alegreya Sans',sans-serif;color:#ffd890;text-align:center;text-shadow:0 1px 4px #000}
+.rz-x{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:3;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f6dc96,#c58e34 55%,#7a4a14);border:2px solid #4a2a0c;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.rz-x svg{width:18px;height:18px;stroke:#3a1e08;stroke-width:3.2;stroke-linecap:round}
+.rz-ok{display:none;padding:8px 24px;border-radius:30px;font:700 clamp(18px,3vh,24px) Almendra,Georgia,serif;color:#3a1e08;background:linear-gradient(180deg,#fff2c4,#e8b858);box-shadow:0 0 30px rgba(255,210,120,.8);animation:pzF .8s .5s both}.rz.fin .rz-ok{display:block}.rz.fin .rz-q,.rz.fin .rz-bt,.rz.fin .rz-pi,.rz.fin .rz-m{display:none}
+@media (orientation:portrait){.rz-in{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;align-content:center}.rz-ro{width:min(92vw,56vh)}.rz-co{width:min(420px,92vw)}.rz-ti{grid-row:1}}
 `;
 const style = () => { if (!document.getElementById('pz-css')) el(`<style id="pz-css">${CSS}</style>`, document.head); };
 let numero = 0;
@@ -179,20 +210,41 @@ export function cryptex(titre, question, mot, indices, auto) {
 
 // 4. la rosace à anneaux : trois couronnes de vitraux à faire tourner jusqu'à ce que chaque rayon n'ait qu'une couleur.
 //    La couronne du milieu entraîne celle du cœur avec elle.
-export function rosace(auto) {
-  const P = panneau('Les anneaux de la rosace', 'Touche une couronne pour la faire tourner d’un cran. La rosace ne s’allume que si chacun des six rayons porte une seule couleur, du cœur jusqu’au bord.', { indices: ['La couronne du milieu entraîne celle du cœur ! Règle d’abord le cœur avec le bord… puis le milieu.', 'Fixe le bord : fais tourner le milieu jusqu’à ce que son rayon rouge touche le rouge du bord, puis tourne seulement le cœur.'] });
-  const C = ['#c8402e', '#f0b830', '#2f6ad0', '#3a9a5a', '#8a3ab0', '#e07a2a'], N = 6; let o = [0, 4, 2]; const sol = () => o.every(x => x % N === o[0] % N);
-  if (auto) o = [0, 0, 0];
-  const arc = (a0, a1, ra, rb) => { const p = (a, r) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; return `M${p(a0, ra)}A${ra} ${ra} 0 0 1 ${p(a1, ra)}L${p(a1, rb)}A${rb} ${rb} 0 0 0 ${p(a0, rb)}Z`; };
-  const RA = [[24, 48], [50, 74], [76, 100]]; let s = `<svg viewBox="-110 -110 220 220"><circle r="108" fill="#2a1e1a" stroke="#c9a46a" stroke-width="4"/>`;
-  RA.forEach(([ra, rb], k) => { s += `<g class="an" data-k="${k}">`; for (let i = 0; i < N; i++) { const a0 = -Math.PI / 2 + (i - .5) * 2 * Math.PI / N + .04, a1 = a0 + 2 * Math.PI / N - .08; s += `<path d="${arc(a0, a1, rb, ra)}" fill="${C[i]}" stroke="#1a1014" stroke-width="3"/><path d="${arc(a0 + .06, a1 - .06, rb - 4, rb - 9)}" fill="#fff" opacity=".22"/>`; } s += `<circle r="${rb + 1}" fill="none" stroke="#c9a46a" stroke-width="1.6"/></g>`; });
-  s += `<circle r="22" fill="#d8a84a" stroke="#1a1014" stroke-width="3"/><path d="M0 -12 L3.5 -3.5 12 0 3.5 3.5 0 12 -3.5 3.5 -12 0 -3.5 -3.5Z" fill="#7a4a18"/>${[...Array(N)].map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return `<path d="M${(Math.cos(a) * 22).toFixed(1)} ${(Math.sin(a) * 22).toFixed(1)}L${(Math.cos(a) * 104).toFixed(1)} ${(Math.sin(a) * 104).toFixed(1)}" stroke="#e8d4a8" stroke-width=".8" opacity=".5" pointer-events="none"/>`; }).join('')}</svg>`;
-  const w = el(`<div class="pz-ra">${s}<div class="bt"><button class="pz-b" data-k="0">Cœur</button><button class="pz-b" data-k="1">Milieu</button><button class="pz-b" data-k="2">Bord</button></div></div>`, P.z), G_ = [...w.querySelectorAll('g.an')], deg = [0, 0, 0];
-  const rend = (anim) => G_.forEach((g, k) => { g.style.transition = anim ? '' : 'none'; g.style.transform = `rotate(${deg[k]}deg)`; });
-  o.forEach((x, k) => { deg[k] = x * 60; }); rend(false);
-  const tourne = k => { if (sol()) return; const L = k === 1 ? [1, 0] : [k]; for (const j of L) { o[j] = (o[j] + 1) % N; deg[j] += 60; } sfx('move'); rend(true); if (sol()) { g_.forEach(b => b.disabled = true); setTimeout(() => gagne(P, 'Chaque rayon s’embrase : la rosace s’illumine !'), 500); } };
-  const g_ = [...w.querySelectorAll('.bt button')]; g_.forEach(b => b.onclick = () => tourne(+b.dataset.k)); G_.forEach(g => g.addEventListener('click', () => tourne(+g.dataset.k)));
-  if (auto) setTimeout(() => gagne(P, 'La rosace s’illumine !'), 50); return P.fin;
+export function rosace(auto) { style();
+  // trois couronnes de vitraux à faire tourner ; celle du milieu entraîne le cœur. Résolu quand chaque rayon n'a qu'une couleur.
+  const C = [['#d8452f', '#7a1408'], ['#f2c040', '#8a5a08'], ['#3f7ae0', '#0e2a6a'], ['#3fb06a', '#0c4a24'], ['#a24ad0', '#3a0c5a'], ['#f08a30', '#7a3008']], N = 6;
+  const IND = ['La couronne du milieu entraîne celle du cœur ! Accorde d’abord le cœur avec le milieu… puis le milieu avec le bord.', 'Ne touche plus au bord : fais tourner le milieu jusqu’à ce qu’il soit accordé au bord, puis rattrape le cœur tout seul.'];
+  let o = auto ? [0, 0, 0] : [0, 4, 2]; const sol = () => o.every(x => x % N === o[0] % N);
+  const arc = (a0, a1, ra, rb) => { const p = (a, r) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`; return `M${p(a0, ra)}A${ra} ${ra} 0 0 1 ${p(a1, ra)}L${p(a1, rb)}A${rb} ${rb} 0 0 0 ${p(a0, rb)}Z`; };
+  const RA = [[20, 43], [46, 71], [74, 98]];
+  let defs = '<defs><filter id="rzv" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="overlay"/></filter>';
+  C.forEach(([c, d], i) => { defs += `<radialGradient id="rzc${i}" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>`; });
+  defs += '<radialGradient id="rzp" r="60%"><stop offset="0" stop-color="#e8d9b8"/><stop offset=".8" stop-color="#a8946e"/><stop offset="1" stop-color="#6a5a40"/></radialGradient><radialGradient id="rzk"><stop offset="0" stop-color="#fff8d8"/><stop offset=".5" stop-color="#f0c050"/><stop offset="1" stop-color="#8a5a10"/></radialGradient></defs>';
+  let svg = `<svg viewBox="-112 -112 224 224">${defs}<circle r="111" fill="url(#rzp)" stroke="#3a3020" stroke-width="1.5"/>`;
+  for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; svg += `<circle cx="${(Math.cos(a) * 105).toFixed(1)}" cy="${(Math.sin(a) * 105).toFixed(1)}" r="4.2" fill="${k % 2 ? '#3f7ae0' : '#d8452f'}" stroke="#2a2418" stroke-width="1.6" filter="url(#rzv)"/>`; }
+  svg += '<circle r="100" fill="#120c14"/>';
+  RA.forEach(([ra, rb], k) => { svg += `<g class="an" data-k="${k}">`; for (let i = 0; i < N; i++) { const a0 = -Math.PI / 2 + (i - .5) * 2 * Math.PI / N, a1 = a0 + 2 * Math.PI / N; svg += `<path d="${arc(a0 + .015, a1 - .015, rb, ra)}" fill="url(#rzc${i})" filter="url(#rzv)"/>`;
+      const am = (a0 + a1) / 2, rm = (ra + rb) / 2; svg += `<path d="M${(Math.cos(am) * ra).toFixed(1)} ${(Math.sin(am) * ra).toFixed(1)}L${(Math.cos(am) * rb).toFixed(1)} ${(Math.sin(am) * rb).toFixed(1)}" stroke="#1a1418" stroke-width="1.2" opacity=".7"/><circle cx="${(Math.cos(am) * rm).toFixed(1)}" cy="${(Math.sin(am) * rm).toFixed(1)}" r="${((rb - ra) * .2).toFixed(1)}" fill="#fff" opacity=".22"/>`;
+      svg += `<path d="M${(Math.cos(a0) * ra).toFixed(1)} ${(Math.sin(a0) * ra).toFixed(1)}L${(Math.cos(a0) * rb).toFixed(1)} ${(Math.sin(a0) * rb).toFixed(1)}" stroke="#16101a" stroke-width="3.4" stroke-linecap="round"/>`; }
+    svg += `<circle r="${ra}" fill="none" stroke="#16101a" stroke-width="3.2"/><circle r="${rb}" fill="none" stroke="#16101a" stroke-width="3.2"/></g>`; });
+  svg += `<circle class="seam" data-s="0" r="44.5" fill="none" stroke="#fff3c0" stroke-width="2.4" filter="drop-shadow(0 0 3px #ffd27a)"/><circle class="seam" data-s="1" r="72.5" fill="none" stroke="#fff3c0" stroke-width="2.4"/>`;
+  svg += `<circle r="18" fill="url(#rzk)" stroke="#3a2410" stroke-width="2.5"/><path d="M0 -11 L3 -3 11 0 3 3 0 11 -3 3 -11 0 -3 -3Z" fill="#7a4a18"/><circle r="100" fill="none" stroke="#2a2418" stroke-width="3"/></svg>`;
+  const bouton = (k, nom) => { const r = RA[k]; return `<button data-k="${k}" aria-label="Faire tourner : ${nom}"><svg viewBox="-34 -34 68 68"><circle r="32" fill="url(#rzb)" stroke="#2a1606" stroke-width="2.5"/><circle r="${8 + k * 7}" fill="none" stroke="#fff3c0" stroke-width="${k === 1 ? 7 : 6}" opacity=".95"/>${k === 1 ? '<circle r="8" fill="none" stroke="#fff3c0" stroke-width="3" stroke-dasharray="3 3" opacity=".8"/>' : ''}<path d="M18 -24 a28 28 0 0 1 10 14 l4 -6 m-4 6 l-7 -2" fill="none" stroke="#2a1606" stroke-width="3" stroke-linecap="round"/><defs><radialGradient id="rzb" cx="35%" cy="30%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#c58e34"/><stop offset="1" stop-color="#6a3a10"/></radialGradient></defs></svg>${nom}</button>`; };
+  const w = el(`<div class="jeu rz"><div class="rz-f"></div><div class="rz-rai"></div><button class="rz-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="rz-in"><div class="rz-ro"><div class="rz-ha"></div>${svg}</div>
+      <div class="rz-co"><div class="rz-ti"><small>Notre-Dame · la grande rosace</small><h3>Les anneaux de la rosace</h3></div>
+        <div class="rz-ok">La rosace s’illumine !</div><p class="rz-q">Fais tourner les couronnes de vitraux. La rosace ne s’allumera que lorsque chacun des six rayons portera une seule couleur, du cœur jusqu’au bord.</p>
+        <div class="rz-bt">${bouton(0, 'Cœur')}${bouton(1, 'Milieu')}${bouton(2, 'Bord')}</div><p class="rz-m"></p>
+        <div class="rz-pi"><button class="rz-ind"><img src="p/adjoint.webp" alt="">Un indice, Gavroche ?</button><button class="rz-aide">Consigne</button></div></div></div></div>`, $('#ui'));
+  w.addEventListener('pointerdown', e => e.stopPropagation());
+  const G_ = [...w.querySelectorAll('g.an')], SE = [...w.querySelectorAll('.seam')], M = w.querySelector('.rz-m'), deg = o.map(x => x * 60); let ni = 0, fini = false, res;
+  const rend = () => { G_.forEach((g, k) => { g.style.transform = `rotate(${deg[k]}deg)`; }); SE[0].classList.toggle('on', o[0] % N === o[1] % N); SE[1].classList.toggle('on', o[1] % N === o[2] % N); };
+  const tourne = k => { if (fini) return; for (const j of (k === 1 ? [1, 0] : [k])) { o[j] = (o[j] + 1) % N; deg[j] += 60; } sfx('move'); M.textContent = ''; rend();
+    if (sol()) { fini = true; setTimeout(async () => { sfx('heal'); w.classList.add('fin'); await sleep(window.__fast ? 50 : 2800); w.remove(); res(true); }, 650); } };
+  w.querySelectorAll('.rz-bt button').forEach(b => b.onclick = () => tourne(+b.dataset.k)); G_.forEach(g => g.addEventListener('click', () => tourne(+g.dataset.k)));
+  w.querySelector('.rz-ind').onclick = () => { sfx('ok'); M.textContent = '« ' + IND[Math.min(ni, IND.length - 1)] + ' »'; ni++; };
+  w.querySelector('.rz-aide').onclick = () => { sfx('move'); w.querySelector('.rz-q').classList.toggle('cache'); };
+  rend(); return new Promise(r => { res = r; w.querySelector('.rz-x').onclick = () => { sfx('no'); w.remove(); r(false); }; if (auto) setTimeout(() => { fini = true; w.remove(); r(true); }, 50); });
 }
 export const suite = (titre, aide, pions, bonne, auto) => rosace(auto);
 

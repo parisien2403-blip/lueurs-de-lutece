@@ -5,9 +5,9 @@ let last = 0, low = 0, fr = 0; function loop(t) { requestAnimationFrame(loop); c
   if (raw < 200) { fr = fr * .97 + raw * .03; if (fr > 27 && ++low > 120 && (S.dpr || 2) > 1) { S.dpr = Math.max(1, (S.dpr || Math.min(2, devicePixelRatio)) - .25); S.resize(); low = 0; } else if (fr <= 27) low = 0; } }
 // ------------------------------------------------------------- manette (Gamepad API)
 // navigation « au toucher » sans écran tactile : le bouton choisi brille, on le déplace à la croix
-const NAVSEL = '.pz button, .ligne button, button.dest, .titre .inst button, #carteFin button';
+const NAVSEL = '.rz button, .pz button, .ligne button, button.dest, .titre .inst button, #carteFin button';
 let navEl = null;
-const navCands = () => { const L = [...document.querySelectorAll(NAVSEL)].filter(b => !b.disabled && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden'), fin = b => b.matches('.pz-x, .pz-ind, .reste') ? 1 : 0; return L.sort((a, b) => fin(a) - fin(b)); };
+const navCands = () => { const L = [...document.querySelectorAll(NAVSEL)].filter(b => !b.disabled && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden'), fin = b => b.matches('.pz-x, .rz-x, .pz-ind, .rz-ind, .rz-aide, .reste') ? 1 : 0; return L.sort((a, b) => fin(a) - fin(b)); };
 const navMark = () => { document.querySelectorAll('.pad').forEach(e => e.classList.remove('pad')); navEl?.classList.add('pad'); navEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
 function navMove(d) { const L = navCands(); if (!L.length) return; if (!navEl || !L.includes(navEl)) { navEl = L[0]; navMark(); sfx('move'); return; }
   const a = navEl.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2, dx = d === 'd' ? 1 : d === 'g' ? -1 : 0, dy = d === 'b' ? 1 : d === 'h' ? -1 : 0; let best = null, bs = 1e9;
@@ -21,7 +21,7 @@ function pad(t) {
   let x = dz(g.axes[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0), y = -dz(g.axes[1] || 0) + (b(12) ? 1 : 0) - (b(13) ? 1 : 0); const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; }
   // énigmes, métro, carte du ballon, installation : la croix ou le stick passent d'un bouton à l'autre, A appuie, B ferme
   if (!ui.list && !battle.tick && navCands().length) { if (padMove) { padMove = false; F.input.x = F.input.y = 0; }
-    if (hit(0)) { initAudio(); if (!advance()) navOk(); } if (hit(1)) ($('.pz-x') || $('.ligne .reste'))?.click(); hit(9);
+    if (hit(0)) { initAudio(); if (!advance()) navOk(); } if (hit(1)) ($('.pz-x') || $('.rz-x') || $('.ligne .reste'))?.click(); hit(9);
     const nd = Math.abs(x) > Math.abs(y) ? (x > .5 ? 'd' : x < -.5 ? 'g' : '') : (y > .5 ? 'h' : y < -.5 ? 'b' : ''); if (nd && (nd !== pb.nd || t > padT)) { navMove(nd); padT = t + (nd !== pb.nd ? 380 : 170); } pb.nd = nd; return; }
   pb.nd = ''; if (b(0) && !pb[0] && $('.accoster:not([hidden])') && !$('.bulle')) { pb[0] = true; $('.accoster').click(); return; }
   if (hit(0)) { initAudio(); if (!advance()) { if (ui.list) ui.list.ok(); else F.act(); } }
