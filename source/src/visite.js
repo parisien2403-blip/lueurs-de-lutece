@@ -515,7 +515,7 @@ export function makeStory(game) {
     if (G.f.vol) { G.f.vol = 0; await vol(); } }, { ry: PI * .15 }); return z; }
   // ------------------------------------------------ la boussole : le ballon vient nous chercher, on grimpe à l'échelle de corde, on choisit son quartier du ciel
   const EXT = new Set(['lachaise', 'quais', 'rivoli', 'louvre', 'avenue', 'opera', 'arc', 'champ', 'lepic', 'butte', 'tertre', 'sacre', 'pont', 'parvis', 'vosges', 'berges', 'pigalle', 'marais']);
-  const DEST = [['quais', 'Les quais', 4, 27, 0], ['parvis', 'Notre-Dame', -16, 44, 0], ['louvre', 'Le Louvre', -30, 59, 0], ['vosges', 'Place des Vosges', -52, 68, 0], ['opera', 'L’Opéra', -6, 88, 0], ['pigalle', 'Le Moulin Rouge', -24, 108, 0], ['sacre', 'Le Sacré-Cœur', -46, 112, 9], ['lachaise', 'Le Père-Lachaise', -64, 92, 0], ['arc', 'L’Arc de Triomphe', 30, 104, 0], ['champ', 'La tour Eiffel', 22, 70, 0]];
+  const DEST = [['quais', 'Les quais', 4, 27, 0], ['parvis', 'Notre-Dame', -16, 44, 0], ['louvre', 'Le Louvre', -30, 59, 0], ['vosges', 'Place des Vosges', -52, 68, 0], ['marais', 'Le Marais · vêtements', -42, 48, 0], ['opera', 'L’Opéra', -6, 88, 0], ['pigalle', 'Le Moulin Rouge', -24, 108, 0], ['sacre', 'Le Sacré-Cœur', -46, 112, 9], ['lachaise', 'Le Père-Lachaise', -64, 92, 0], ['arc', 'L’Arc de Triomphe', 30, 104, 0], ['champ', 'La tour Eiffel', 22, 70, 0]];
   async function appel() {
     if (G.scene === 'parvis') { await bloque(() => seul('Pas besoin de la boussole ici : le ballon est posé juste là, sur le parvis. Allons voir Zéphyr.')); return; }
     $('#hud').hidden = true; A.sit = false; const [hx, hy] = F.pos, h0 = F.h, SC = 2.4, L = 4.7, V = window.__fast ? 12 : 1, gx = hx, gy = hy + 1.0, top = h0 + L + .05;
@@ -635,18 +635,33 @@ export function makeStory(game) {
     // d'autres barques remontent la Seine avec leurs promeneurs, sur d'autres files
     const flot = [[11.6, 1, 1.2, -18], [13.6, 1, 1.7, 10], [10.0, -1, 1.6, 26], [12.8, -1, 1.2, -32]].map(([y, d, v, x], i) => { const o = new Actor(C.barque()); o.g.scale.setScalar(1.35); const pp = []; for (let k = 0; k < (i % 2 ? 1 : 2); k++) { C.graine(GPASS++); const q = new Actor(C.passant()); q.sit = true; q.g.position.set(k ? .95 : -.85, .3, .42 * d); q.g.rotation.y = (k ? -1 : 1) * PI / 2; o.g.add(q.g); pp.push(q); } o.g.rotation.y = d > 0 ? 0 : PI; S.S.add(o.g); return { o, pp, y, d, v, x }; });
     const X0 = sens > 0 ? -14.5 : 14.5, X1 = -X0, YW = -.85, P = S.m.pts; let x = X0, y = 3.8, vx = 0, t = 0, fini = false, tr = 0;
+    // le ponton d'arrivée, au bout de la traversée : planches, pieux, lanterne et pancarte ; on accoste le long, côté eau
+    const XD = sens > 0 ? 14 : -15, pon = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: '#7a5232', roughness: .8 }), sombre = new THREE.MeshStandardMaterial({ color: '#3e2a1a', roughness: .9 });
+    const pb = (sx, sy, sz, gx, gy, gz, m = bois) => { const o = new THREE.Mesh(new THREE.BoxGeometry(sx, sz, sy), m); o.position.copy(B(gx, gy, gz)); pon.add(o); return o; };
+    for (let k = 0; k < 13; k++) pb(1.9, .42, .08, XD, -3.1 + k * .47, -.42);
+    for (const dx of [-.85, .85]) for (const gy of [-2.6, -.2, 2.3]) pb(.16, .16, 1.3, XD + dx, gy, -.95, sombre);
+    for (const dx of [-.9, .9]) pb(.08, 5.6, .08, XD + dx, -.3, -.05);
+    for (const dx of [-.9, .9]) for (const gy of [-2.8, -.3, 2.2]) pb(.08, .08, .5, XD + dx, gy, -.2);
+    pb(.12, .12, 1.9, XD + .75, 2.45, .45, sombre); const lan = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 10), new THREE.MeshStandardMaterial({ color: '#ffd080', emissive: '#ffb050', emissiveIntensity: 2.6 })); lan.position.copy(B(XD + .75, 2.45, 1.45)); pon.add(lan);
+    const pl = new THREE.PointLight('#ffb860', 6, 7); pl.position.copy(lan.position); pon.add(pl);
+    pb(.9, .06, .5, XD + .75, 2.45, .95); S.S.add(pon);
+    const quai = sens > 0 ? 'Berges des pêcheurs' : 'Quais des bouquinistes', bt = el(`<button class="accoster" hidden>Accoster<small>${quai}</small></button>`, document.body);
+    const accoster = () => { if (fini) return; fini = true; bt.remove(); sfx('pas'); };
+    bt.onclick = accoster;
     const pays = () => innerWidth > innerHeight;
     F.lock = 0; F.input.x = F.input.y = 0;
     F.upd = [dt => { t += dt; const ix = window.__auto ? sens : F.input.x, iy = window.__auto ? 0 : F.input.y; const cible = Math.max(-.4, ix * sens) * 3.4 * sens; vx += (cible - vx) * Math.min(1, dt * 1.6); if (Math.abs(ix) < .1) vx *= Math.exp(-dt * .5); vx += sens * .35 * dt * (Math.abs(vx) < .5 ? 1 : 0);
-      x += vx * dt; y = Math.max(2.5, Math.min(8.2, y + iy * dt * 2.2)); const sw = Math.sin(t * 1.4) * .04; bq.g.position.copy(B(x, y, YW + sw)); bq.g.rotation.y = (sens > 0 ? 0 : PI) + iy * .3 * sens; bq.g.rotation.z = Math.sin(t * 1.1) * .03;
+      x += vx * dt; x = sens > 0 ? Math.min(x, XD - 2.95) : Math.max(x, XD + 2.95); if (x * sens < X0 * sens) { x = X0; vx = Math.max(0, vx * sens) * sens; } y = Math.max(.9, Math.min(8.2, y + iy * dt * 2.2));
+      // près du ponton, côté quai : le bouton « Accoster » apparaît
+      const pres = Math.abs(x - (XD - 2.95 * sens)) < 1.8 && y < 5.6; bt.hidden = !pres || fini; if (pres && !fini && window.__auto && !window.__noDock) accoster(); if (pres && y > 1.6 && Math.abs(iy) < .1) y += (1.6 - y) * Math.min(1, dt * 1.5); const sw = Math.sin(t * 1.4) * .04; bq.g.position.copy(B(x, y, YW + sw)); bq.g.rotation.y = (sens > 0 ? 0 : PI) + iy * .3 * sens; bq.g.rotation.z = Math.sin(t * 1.1) * .03;
       rame.rotation.z = Math.sin(t * 3.2) * Math.min(1, Math.abs(vx) / 2) * .5; h.rig.pose.armL[0] = h.rig.pose.armR[0] = -1.1 + Math.sin(t * 3.2) * .35 * Math.min(1, Math.abs(vx) / 2); bq.update(dt); h.update(dt); g.update(dt);
       if ((tr += dt) > .12 && Math.abs(vx) > .4) { tr = 0; const v = bq.g.position; S.fx.emit({ x: v.x - Math.sign(vx) * 1.3, y: v.y + .12, z: v.z + (R() - .5) * .3, vx: -Math.sign(vx) * .2, vy: .02, vz: 0, l: 1.6, s: .16, s1: .55, c: [.78, .84, 1], a: .22 }); }
       for (const f of flot) { f.x += f.d * f.v * dt; if (f.x > 42) f.x = -42; if (f.x < -42) f.x = 42; f.o.g.position.copy(B(f.x, f.y, YW + Math.sin(t * 1.2 + f.y) * .04)); f.o.update(dt); f.pp.forEach(q => q.update(dt)); }
       // vue large sur Paris : tout le décor en paysage ; en portrait, le cadre suit la barque
-      const c = bq.g.position.clone(); c.y += 2.4; S.look(c, 1); if (!fini && (x - X1) * sens > 0) fini = true; }];
-    F.upd[0](0); S.view = { ...S.want }; await fade(false, 1000); banner('La Seine au crépuscule', sens > 0 ? 'Glisse vers la droite pour ramer' : 'Glisse vers la gauche pour ramer'); musicScene('ciel');
+      const c = bq.g.position.clone(); c.y += 2.4; S.look(c, 1); }];
+    F.upd[0](0); S.view = { ...S.want }; await fade(false, 1000); banner('La Seine au crépuscule', (sens > 0 ? 'Glisse vers la droite pour ramer' : 'Glisse vers la gauche pour ramer') + ', puis accoste au ponton'); musicScene('ciel');
     const MOTS = sens > 0 ? ['Quelle vue, Inspecteur… Paris s’allume rien que pour nous.', 'Regardez les reflets des réverbères sur l’eau !', 'Attention au pont… baissez la tête !', 'Les pêcheurs ne sont plus très loin.'] : ['On rentre aux quais ? Ramez doucement, je profite du paysage.', 'Le soir, la Seine est encore plus belle.', 'Je sens déjà l’odeur des bouquins des quais.']; MOTS.forEach((m, i) => sleep(3500 + i * 7000).then(() => { if (!fini) crie(g, m, 4.5); }));
-    while (!fini) await sleep(100); enBarque = false; BUL.forEach(e => e.remove()); await fade(true, 900); F.upd = []; S.S.remove(bq.g); flot.forEach(f => S.S.remove(f.o.g)); F.lock = 1; A.g.visible = true; S.ease = 10; $('#hud').hidden = false;
+    while (!fini) await sleep(100); bt.remove(); enBarque = false; BUL.forEach(e => e.remove()); await fade(true, 900); F.upd = []; S.S.remove(bq.g); S.S.remove(pon); flot.forEach(f => S.S.remove(f.o.g)); F.lock = 1; A.g.visible = true; S.ease = 10; $('#hud').hidden = false;
     if (sens > 0) await go('berges', [-11.0, 1.6]); else await go('quais', [QB[0] - 1.6, QB[1] - 3.0]);
   }
   // les habitants bavards : une anecdote ou une question sur le vieux Paris à chaque visite
@@ -767,7 +782,7 @@ export function makeStory(game) {
   const sieges = () => { A.sit = false; let dos = null; const lever = () => { if (!dos) return; A.sit = false; F.place(dos[0], dos[1], dos[2]); dos = null; }; F.upd.push(() => { if (dos && Math.hypot(F.input.x, F.input.y) > .35) lever(); });
     for (const k in S.m.pts) { const banc = k.startsWith('banc'); if (!banc && !k.startsWith('chaise')) continue; const [x, y, z = 0, rz = 0] = S.m.pts[k], dx = Math.sin(rz), dy = -Math.cos(rz); if (Object.values(F.npcs).some(a => Math.hypot(a.x - x, a.y - y) < .55)) continue;
       F.thing(x + dx * .5, y + dy * .5, banc ? .95 : .7, 'S’asseoir', () => { if (dos) return lever(); dos = [F.pos[0], F.pos[1], F.h]; F.place(x + dx * (banc ? .06 : .04), y + dy * (banc ? .06 : .04), z, banc ? 0 : rz); A.sit = banc ? .47 : .45; }); } };
-  const STA = { rivoli: 'Louvre', opera: 'Opéra', pigalle: 'Blanche', lepic: 'Abbesses', lachaise: 'Père-Lachaise', parvis: 'Cité', vosges: 'Saint-Paul', champ: 'Champ-de-Mars', arc: 'Étoile' };
+  const STA = { marais: 'Rambuteau', rivoli: 'Louvre', opera: 'Opéra', pigalle: 'Blanche', lepic: 'Abbesses', lachaise: 'Père-Lachaise', parvis: 'Cité', vosges: 'Saint-Paul', champ: 'Champ-de-Mars', arc: 'Étoile' };
   const bouche = id => { const p = S.m.pts.metro; if (p && STA[id]) F.thing(p[0], p[1], 1.2, 'Prendre le métro', async () => { sfx('door'); G.station = id; await go('metro'); }); };
   // le contrôleur du métro, blasé : une phrase au hasard (avec sa voix) quand on lui parle, et « En voiture » au départ
   const CTRL = ['En voituuure…', 'Attention au départ… comme d’habitude.', 'Billets, s’il vous plaît… Billets… Bon.', 'Ne vous penchez pas aux fenêtres. Ni ailleurs, d’ailleurs.', 'Prochaine rame dans deux minutes… ou trois… on verra.', 'Le métro, le progrès… quel progrès.'];
@@ -789,7 +804,7 @@ export function makeStory(game) {
     await h(['Parfait. Ouvre l’œil, et le bon.', 'Bien. Ne perdons pas de temps.', 'Entendu. Paris compte sur nous.'][n % 3]); };
   const trajet = async () => { const k = await planMetro(); if (!k) return; F.lock++; if (F.npcs['m_Contrôleur']) await ctrlDit([0, 1]); G.station = k; await go('rame'); banner('Métropolitain', 'Direction ' + STA[k]); const t0 = performance.now(); await sleep(1800); await recap(k); await sleep(Math.max(600, 7200 - (performance.now() - t0))); G.mvis = (G.mvis || 0) + 1; await go('metro'); F.lock--; };
   // le plan de la ligne, façon métro parisien : un trait, des stations en pastilles ; on touche celle où l'on veut aller
-  const LIGNE = ['champ', 'arc', 'rivoli', 'opera', 'pigalle', 'lepic', 'parvis', 'vosges', 'lachaise'];
+  const LIGNE = ['champ', 'arc', 'rivoli', 'opera', 'pigalle', 'lepic', 'parvis', 'marais', 'vosges', 'lachaise'];
   const planMetro = () => { if (window.__auto) return Promise.resolve(Object.keys(STA).find(k => k !== G.station)); F.lock++;
     if (!document.getElementById('ligne-css')) el(`<style id="ligne-css">
 .ligne{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(8,5,16,.62);backdrop-filter:blur(3px)}

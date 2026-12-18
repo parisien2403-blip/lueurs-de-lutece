@@ -45,6 +45,17 @@ export class Stage {
   tint(r, g, b) { this.u.tint.value.set(r, g, b); }
   lamps(a, now) { for (let i = 0; i < 3; i++) { this.lampT[i] = a[i] || 0; if (now) this.lampW[i] = this.lampT[i]; } }
   px(v) { const p = v.clone().project(this.full); return { x: (p.x * .5 + .5) * W0, y: (.5 - p.y * .5) * H0 }; }
+  // portrait d'un personnage sans image dessinée : son modèle 3D en buste, de trois quarts vers Hugo, sur fond transparent
+  portrait(a) { if (a._pf) return a._pf; try {
+    const W = 360, H = 560, R = this.R; let P = this._por; if (!P) { const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#fff2dc', '#5a4a6a', 1.5)); const d = new THREE.DirectionalLight('#ffe6c4', 2.4); d.position.set(-2.5, 3, 4); sc.add(d); const r = new THREE.DirectionalLight('#a8b8ff', 1.1); r.position.set(3, 2, -2.5); sc.add(r);
+      P = this._por = { sc, cam: new THREE.PerspectiveCamera(24, W / H, .05, 50), rt: new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }), buf: new Uint16Array(W * H * 4), cv: Object.assign(document.createElement('canvas'), { width: W, height: H }) }; }
+    const c = a.g.clone(true); c.position.set(0, 0, 0); c.rotation.set(0, -.55, 0); c.scale.setScalar(1); c.traverse(o => { o.castShadow = o.receiveShadow = false; }); c.updateMatrixWorld(true); P.sc.add(c);
+    const bx = new THREE.Box3().setFromObject(c), hr = a.rig?.h, h = hr && hr < (bx.max.y - bx.min.y) * 1.3 ? hr : bx.max.y - bx.min.y, y0 = hr ? Math.max(bx.min.y, 0) : bx.min.y, top = y0 + h * 1.06, bas = y0 + h * .3, cy = (top + bas) / 2, half = (top - bas) / 2, dist = half / Math.tan(THREE.MathUtils.degToRad(12));
+    P.cam.position.set(0, cy, dist + .3); P.cam.lookAt(0, cy, 0);
+    const old = R.getRenderTarget(), cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(), sm = R.shadowMap.enabled; R.shadowMap.enabled = false; R.setRenderTarget(P.rt); R.setClearColor(0, 0); R.clear(); R.render(P.sc, P.cam); R.readRenderTargetPixels(P.rt, 0, 0, W, H, P.buf); R.setRenderTarget(old); R.setClearColor(cc, ca); R.shadowMap.enabled = sm; P.sc.remove(c);
+    const g = P.cv.getContext('2d'), img = g.createImageData(W, H), e = R.toneMappingExposure || 1, f = THREE.DataUtils.fromHalfFloat, tm = x => { x = Math.max(0, x) * e; x = Math.min(1, Math.max(0, (x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14))); return 255 * (x <= .0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - .055); };
+    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const i = ((H - 1 - yy) * W + xx) * 4, o = (yy * W + xx) * 4, al = Math.min(1, f(P.buf[i + 3])); if (al <= 0) continue; for (let k = 0; k < 3; k++) img.data[o + k] = tm(f(P.buf[i + k]) / al); img.data[o + 3] = al * 255; }
+    g.putImageData(img, 0, 0); return (a._pf = P.cv.toDataURL('image/png')); } catch (e) { console.warn('portrait', e); return null; } }
   screen(v) { const p = this.px(v), r = this.r; return { x: (p.x - r.x) * r.s, y: (p.y - r.y) * r.s }; }
   look(v, z, now) { const p = this.px(v); this.want = { x: p.x, y: p.y, z }; if (now) this.view = { ...this.want }; }
   frame(dt) {

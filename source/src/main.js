@@ -73,7 +73,9 @@ function sacoche() {
   const accueil = () => { h3.textContent = 'Sacoche'; dos.hidden = true; boite.classList.remove('grand'); vue.innerHTML = '<div class="cases"></div><p class="note"></p>'; const g = vue.querySelector('.cases'), note = vue.querySelector('.note'), L = objets(); note.textContent = dernier();
     for (const o of L) { const c = el(`<button class="case plein">${o.ic}<b>${o.n}</b><small>${o.s}</small></button>`, g); c.onclick = () => { sfx('ok'); if (!o.carnet) return o.f();
       if (G.scene === 'rame') { sfx('no'); note.textContent = 'La rame secoue trop pour écrire. Attends d’être descendu.'; return; } G.at = [...F.pos]; G.quand = Date.now(); G.ou = story.Z[G.scene]?.t[0] || ''; if (save(true)) { sfx('heal'); c.classList.add('ecrit'); setTimeout(() => c.classList.remove('ecrit'), 900); note.textContent = 'C’est noté. ' + dernier(); toast('<b>Partie sauvegardée</b>'); } else { sfx('no'); note.textContent = 'Impossible d’écrire : la mémoire de l’appareil refuse.'; } }; }
-    for (let i = L.length; i < Math.max(6, Math.ceil(L.length / 3) * 3); i++) el('<div class="case"></div>', g); kb(w); };
+    // tout tient sur une page : plus d'objets = plus de colonnes et des cases plus basses, sans jamais faire défiler
+    const court = innerHeight < 600 && innerWidth > innerHeight * 1.3, col = court ? Math.max(3, Math.min(6, Math.ceil(L.length / 2))) : L.length > 9 ? 4 : 3, rang = Math.max(2, Math.ceil(L.length / col)); boite.classList.toggle('large', col > 3); boite.classList.toggle('xl', col > 4); g.style.setProperty('--col', col); g.style.setProperty('--rang', rang);
+    for (let i = L.length; i < rang * col; i++) el('<div class="case"></div>', g); kb(w); };
   const t0 = performance.now(); dos.onclick = () => { sfx('move'); accueil(); }; w.querySelector('.ret').onclick = () => { sfx('no'); close(); }; w.onclick = e => { if (e.target === w && performance.now() - t0 > 500) close(); }; accueil();
 }
 $('#bS').addEventListener('click', e => { e.preventDefault(); initAudio(); sacoche(); });
