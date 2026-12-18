@@ -1,7 +1,7 @@
 // Générique de fin : sur fond clair, l'image de Paris derrière, des lueurs dorées montent, les noms passent,
 // puis la signature « Une production La Maison Bouks ». Tout est calé sur Golden Light over the Seine.
 import { el, sleep } from './ui.js';
-import { musicFin, musicSaut } from './audio.js';
+import { musicFin, musicScene } from './audio.js';
 
 const FOND = 'a/accueil_l.webp'; // l'image de Paris derrière tout le générique
 const HEROS = [['inspecteur', 'Inspecteur Hugo', 'Le héros de l’enquête'], ['adjoint', 'Agent Gavroche', 'Alias Mačak, le chat de Tesla'], ['tesla', 'Nikola Tesla', 'L’inventeur disparu'], ['eiffel', 'Monsieur Eiffel', 'Le bâtisseur de la tour'], ['antiquaire', 'Mamie Cadence', 'La Comtesse des Nuages'], ['aviateur', 'Zéphyr', 'L’aéronaute de la Comtesse'], ['baron', 'Le Baron de Paris', 'Le voleur de lumière'], ['archiviste', 'Inspecteur Truffe', 'L’homme au manteau à carreaux'], ['policier', 'Sergent Médor', 'Le commissariat de Rivoli']];
@@ -10,7 +10,8 @@ const BRIGADE = ['Brigadier Flair', 'Agent Pataud', 'Agent Croquette', 'Agent Ga
 const MUSIQUES = [['Midnight in Lutèce', 'L’écran titre'], ['The Midnight Ledger', 'Les rues de Paris'], ['Sunrise over the Square', 'Montmartre'], ['The Count’s Pocket Watch', 'Les boutiques et les intérieurs'], ['Gears and Ink', 'L’enquête et les énigmes'], ['The Baron’s Calculating Waltz', 'Les repaires du Baron'], ['Above the Iron Spire', 'Le ciel de Paris'], ['The Pendulum Study', 'Les cinématiques'], ['Golden Light over the Seine', 'Le final']];
 
 // moments de la musique (en secondes)
-const FIN_DEFILE = 148, SIGNE = 151, FIN = 177.5, REPRISE = 78;
+// calé sur la musique du générique (a/generique.mp3, 2 min 39) : le défilé finit après le grand final, le logo arrive quand la musique s'apaise
+const FIN_DEFILE = 132, SIGNE = 135, FIN = 152;
 
 const EMBLEME = `<svg class="emb" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#e2b45a"/><stop offset="1" stop-color="#9a6a24"/></linearGradient></defs>
 <g fill="none" stroke="url(#gor)" stroke-linecap="round" stroke-linejoin="round"><circle class="tr" cx="60" cy="60" r="55" stroke-width="2.2"/><circle class="tr" cx="60" cy="60" r="49" stroke-width="1"/>
@@ -86,8 +87,7 @@ export async function generique() {
     <div class="bloc" style="margin-bottom:0"><div class="orne"></div><div class="merci">Merci d’avoir joué</div><div class="sous" style="margin-top:12px">Paris vous doit ses lueurs.</div><div class="orne"></div></div>`;
 
   // l'horloge : la musique si elle joue, sinon le temps qui passe
-  const m = musicFin(); let p0 = m ? m.currentTime : 0;
-  if (!m || p0 > FIN_DEFILE - 60) { p0 = REPRISE; await musicSaut(REPRISE); }
+  musicScene('generique'); const p0 = 0;
   const t0 = performance.now(), horloge = () => { const mm = musicFin(); return mm && mm.currentTime >= p0 - .5 ? mm.currentTime : p0 + (performance.now() - t0) / 1000; };
   const dur = FIN_DEFILE - p0;
 

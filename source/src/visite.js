@@ -445,6 +445,7 @@ export function makeStory(game) {
 </style>`, document.head);
     const w = el(`<div id="carteFin" style="background-image:url(a/fin_b_fin.webp)"><div class="mot"><img class="g" src="a/volute_g.webp" alt=""><b>Fin</b><img class="d" src="a/volute_d.webp" alt=""><i style="left:-6%;top:8%">✦</i><i style="right:-4%;bottom:6%;animation-delay:1.1s">✦</i></div></div>`, document.body);
     await fade(true, 0); await sleep(60); w.classList.add('vu'); await sleep(window.__fast ? 100 : 5200); w.classList.remove('vu'); await sleep(1400); w.remove(); }
+  let retourTitre = false;
   async function finale() {
     if (G.f.fin || !G.f.r1) return; const P = S.m.pts, [x0, y0] = P.baron; await bloque(async () => {
       // placés comme dans les cinématiques : Hugo et Tesla à gauche, Eiffel ligoté au milieu, le Baron devant sa machine de cuivre à droite
@@ -479,8 +480,10 @@ export function makeStory(game) {
       await n('Ma lumière, offerte à chaque maison. Gratuitement, pour tout le monde. Merci, Inspecteur Hugo.', 'smile'); await e('Inspecteur Hugo, Paris vous doit ses lueurs. Et moi, je vous dois mon ami.', 'smile'); await hu('Je n’ai fait que suivre les indices… avec le meilleur des guides.', 'acolyte', 'smile'); await ga('Le meilleur guide de Paris, monsieur. Je vous l’avais bien dit !', 'smile');
       F.z = zoom0; F.camFix = null; G.f.fin = 1; G.chap = 8; G.mis = { t: 'Profiter de Paris illuminé', d: 'L’enquête est résolue ! Paris brille de mille lueurs. Promène-toi où tu veux, et va saluer tes amis.', lieu: null }; (G.journal ||= []).unshift({ t: 'Rendre la lumière à Paris', fait: 1 });
       // Hugo se retourne et sourit, puis « Fin », puis le générique qui défile
-      if (!auto()) { await film('a/fin_b.mp4', 'garde'); await carteFin(); const gn = await generique(); await fade(true, 0); gn.remove(); ambiance(); await fade(false, 1500); } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
+      if (!auto()) { await film('a/fin_b.mp4', 'garde'); await carteFin(); const gn = await generique(); await fade(true, 0); gn.remove(); save(); retourTitre = true; } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
     });
+    // après le générique : retour à l'écran-titre (la partie est sauvegardée, « Continuer » ramène au sommet de la tour)
+    if (retourTitre) { retourTitre = false; await game.title(); }
   }
   // ce que l'histoire ajoute à chaque lieu, selon l'avancée de l'enquête
   // une cinématique d'entrée dans un lieu : elle passe pendant que l'écran est encore noir, avant qu'on voie la salle
