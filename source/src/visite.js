@@ -611,19 +611,22 @@ export function makeStory(game) {
   async function traversee(sens) { enBarque = true;
     await fade(true); $('#hud').hidden = true; clean(); F.clear(); A.g.visible = false; await S.plate('seine'); S.lamps([1], true); S.ease = 3;
     const bq = new Actor(C.barque()); bq.g.scale.setScalar(1.6); const h = new Actor(C.aurele()), g = new Actor(C.acolyte()); h.sit = true; g.sit = true; bq.g.add(h.g); bq.g.add(g.g); S.S.add(bq.g);
-    h.g.position.set(-.62, .28, 0); h.g.rotation.y = PI / 2; g.g.position.set(.72, .3, 0); g.g.rotation.y = -PI / 2; h.rig.pose = { armL: [-1.1, 0, .25], armR: [-1.1, 0, -.25], foreL: [-.6, 0, 0], foreR: [-.6, 0, 0] };
-    const rame = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 2.6, 6), new THREE.MeshStandardMaterial({ color: '#8a5a30', roughness: .7 })); rame.rotation.x = PI / 2; rame.position.set(-.45, .72, 0); bq.g.add(rame);
+    h.g.position.set(-.85, .28, .42 * sens); h.g.rotation.y = PI / 2; g.g.position.set(.95, .3, .4 * sens); g.g.rotation.y = -PI / 2; h.rig.pose = { armL: [-1.1, 0, .25], armR: [-1.1, 0, -.25], foreL: [-.6, 0, 0], foreR: [-.6, 0, 0] };
+    const rame = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 2.6, 6), new THREE.MeshStandardMaterial({ color: '#8a5a30', roughness: .7 })); rame.rotation.x = PI / 2; rame.position.set(-.7, .72, .42 * sens); bq.g.add(rame);
+    // d'autres barques remontent la Seine avec leurs promeneurs, sur d'autres files
+    const flot = [[11.6, 1, 1.2, -18], [13.6, 1, 1.7, 10], [10.0, -1, 1.6, 26], [12.8, -1, 1.2, -32]].map(([y, d, v, x], i) => { const o = new Actor(C.barque()); o.g.scale.setScalar(1.35); const pp = []; for (let k = 0; k < (i % 2 ? 1 : 2); k++) { C.graine(GPASS++); const q = new Actor(C.passant()); q.sit = true; q.g.position.set(k ? .95 : -.85, .3, .42 * d); q.g.rotation.y = (k ? -1 : 1) * PI / 2; o.g.add(q.g); pp.push(q); } o.g.rotation.y = d > 0 ? 0 : PI; S.S.add(o.g); return { o, pp, y, d, v, x }; });
     const X0 = sens > 0 ? -36 : 36, X1 = -X0, YW = -.85, P = S.m.pts; let x = X0, y = 6, vx = 0, t = 0, fini = false, tr = 0;
     const pays = () => innerWidth > innerHeight;
     F.lock = 0; F.input.x = F.input.y = 0;
     F.upd = [dt => { t += dt; const ix = window.__auto ? sens : F.input.x, iy = window.__auto ? 0 : F.input.y; const cible = Math.max(-.4, ix * sens) * 3.4 * sens; vx += (cible - vx) * Math.min(1, dt * 1.6); if (Math.abs(ix) < .1) vx *= Math.exp(-dt * .5); vx += sens * .35 * dt * (Math.abs(vx) < .5 ? 1 : 0);
-      x += vx * dt; y = Math.max(2.5, Math.min(13, y + iy * dt * 2.2)); const sw = Math.sin(t * 1.4) * .04; bq.g.position.copy(B(x, y, YW + sw)); bq.g.rotation.y = (sens > 0 ? 0 : PI) + iy * .3 * sens; bq.g.rotation.z = Math.sin(t * 1.1) * .03;
+      x += vx * dt; y = Math.max(2.5, Math.min(8.2, y + iy * dt * 2.2)); const sw = Math.sin(t * 1.4) * .04; bq.g.position.copy(B(x, y, YW + sw)); bq.g.rotation.y = (sens > 0 ? 0 : PI) + iy * .3 * sens; bq.g.rotation.z = Math.sin(t * 1.1) * .03;
       rame.rotation.z = Math.sin(t * 3.2) * Math.min(1, Math.abs(vx) / 2) * .5; h.rig.pose.armL[0] = h.rig.pose.armR[0] = -1.1 + Math.sin(t * 3.2) * .35 * Math.min(1, Math.abs(vx) / 2); bq.update(dt); h.update(dt); g.update(dt);
       if ((tr += dt) > .12 && Math.abs(vx) > .4) { tr = 0; const v = bq.g.position; S.fx.emit({ x: v.x - Math.sign(vx) * 1.3, y: v.y + .12, z: v.z + (R() - .5) * .3, vx: -Math.sign(vx) * .2, vy: .02, vz: 0, l: 1.6, s: .16, s1: .55, c: [.78, .84, 1], a: .22 }); }
+      for (const f of flot) { f.x += f.d * f.v * dt; if (f.x > 42) f.x = -42; if (f.x < -42) f.x = 42; f.o.g.position.copy(B(f.x, f.y, YW + Math.sin(t * 1.2 + f.y) * .04)); f.o.update(dt); f.pp.forEach(q => q.update(dt)); }
       const c = bq.g.position.clone(), pr = Math.min(1, t / 6) * Math.min(1, Math.max(0, (X1 - x) * sens / 8)), ez = pr * pr * (3 - 2 * pr); c.y += 2.4 + (1 - ez) * 3; S.look(c, (pays() ? 2.0 : 1.6) * (.5 + .5 * ez)); if (!fini && (x - X1) * sens > 0) fini = true; }];
     F.upd[0](0); S.view = { ...S.want }; await fade(false, 1000); banner('La Seine au crépuscule', sens > 0 ? 'Glisse vers la droite pour ramer' : 'Glisse vers la gauche pour ramer'); musicScene('ciel');
     const MOTS = sens > 0 ? ['Quelle vue, Inspecteur… Paris s’allume rien que pour nous.', 'Regardez les reflets des réverbères sur l’eau !', 'Attention au pont… baissez la tête !', 'Les pêcheurs ne sont plus très loin.'] : ['On rentre aux quais ? Ramez doucement, je profite du paysage.', 'Le soir, la Seine est encore plus belle.', 'Je sens déjà l’odeur des bouquins des quais.']; MOTS.forEach((m, i) => sleep(3500 + i * 7000).then(() => { if (!fini) crie(g, m, 4.5); }));
-    while (!fini) await sleep(100); enBarque = false; BUL.forEach(e => e.remove()); await fade(true, 900); F.upd = []; S.S.remove(bq.g); F.lock = 1; A.g.visible = true; S.ease = 10; $('#hud').hidden = false;
+    while (!fini) await sleep(100); enBarque = false; BUL.forEach(e => e.remove()); await fade(true, 900); F.upd = []; S.S.remove(bq.g); flot.forEach(f => S.S.remove(f.o.g)); F.lock = 1; A.g.visible = true; S.ease = 10; $('#hud').hidden = false;
     if (sens > 0) await go('berges', [-11.0, 1.6]); else await go('quais', [QB[0] - 1.6, QB[1] - 3.0]);
   }
   // les habitants bavards : une anecdote ou une question sur le vieux Paris à chaque visite

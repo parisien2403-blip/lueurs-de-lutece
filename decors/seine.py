@@ -19,7 +19,8 @@ with G.at(0, 22, 0):
     for k, x in enumerate(np.arange(-99, 100, 9)):
         with G.at(x, 7, 4.3): house(8.6, 6, 3+k % 3 % 2, ['lime', 'plasterD', 'plasterA'][k % 3], False, 'mansard', 'slate', 2.6, shut=None, dorm=3, jetty=0, balc=.6)
 city(-130, 130, 40, 110, 4.3, 4.8, lambda x, y: 30 < x < 58 and y < 100, 41, .65, 1.25)
-eiffel(-46, 105, 4.3, 64, 'iron', 1.0)
+Glow('ferOr', '#e8862a', .9, .2, '#ffb050'); Glow('lumE', '#ffc060', 7, .2, '#ffe0a0')
+eiffel(-36, 108, 4.3, 74, 'ferOr', 1.4, 'lumE'); lamp_light(-38, 100, 40, None, 2500, (1, .62, .26)); lamp_light(-38, 100, 12, None, 2500, (1, .62, .26))
 with G.at(44, 78, 4.3, rz=-.25): ND.notre_dame(0, 0, .6)
 # le pont de pierre à arches que la barque passe en dessous, avec ses réverbères
 for BX in (-27, 25):
