@@ -1,7 +1,7 @@
 let ac, master, rev, sfxG, on = true;
 // musiques fournies par Germain, en boucle : Midnight in Lutèce sur la page d'accueil, The Midnight Ledger dès l'arrivée en bateau, The Pendulum Study pendant les cinématiques de chapitre
 let mu = null, muOn = true; try { muOn = localStorage.getItem('lueurs-musique') !== '0'; } catch { }
-const PISTE = { titre: 'a/accueil.mp3', jeu: 'a/jeu.mp3', cine: 'a/cine.mp3', fin: 'a/fin.mp3', montmartre: 'a/montmartre.mp3', interieur: 'a/interieur.mp3', danger: 'a/danger.mp3', ciel: 'a/ciel.mp3', enquete: 'a/enquete.mp3' }, MU = {}, GAIN = {}; let scene = 'titre', duck = 1, rampe = null;
+const PISTE = { titre: 'a/accueil.mp3', jeu: 'a/jeu.mp3', cine: 'a/cine.mp3', fin: 'a/fin.mp3', montmartre: 'a/montmartre.mp3', interieur: 'a/interieur.mp3', danger: 'a/danger.mp3', ciel: 'a/ciel.mp3', enquete: 'a/enquete.mp3', marais: 'a/marais.mp3' }, MU = {}, GAIN = {}; let scene = 'titre', duck = 1, rampe = null;
 // la musique reste toujours un cran sous les voix (enregistrées plus fort) : doux .18, normal .3, fort .45
 let niv = .3; try { niv = +(localStorage.getItem('lueurs-vol2') || .3) || .3; } catch { }
 export const musicLevel = () => niv, setMusicLevel = v => { niv = v; try { localStorage.setItem('lueurs-vol2', v); } catch { } vol(); };

@@ -2,7 +2,8 @@ const S = Math.sin, C = Math.cos, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.m
 const key = (p, K) => { // K : [[t, value],...]
   let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const [a, x] = K[i], [b, y] = K[i + 1]; return x + (y - x) * ez(cl((p - a) / (b - a))); };
 export class Actor {
-  constructor(rig, o = {}) { this.rig = rig; this.g = rig.g; this.st = 'idle'; this.t = Math.random() * 9; this.p = 0; this.dur = 1; this.cur = {}; this.off = [0, 0, 0]; this.lean = [0, 0, 0]; this.seed = Math.random() * 9; this.blink = 2; this.talk = 0; this.mood = null; this.speed = 1; this.dir = 0; this.base = { y: 0 }; this.armed = o.armed ?? false; if (rig.j.weapon) rig.j.weapon.visible = this.armed; this.baseScale = rig.g.scale.x; }
+  constructor(rig, o = {}) { this.rig = rig; this.g = rig.g; this.kids = [...rig.g.children]; this.st = 'idle'; this.t = Math.random() * 9; this.p = 0; this.dur = 1; this.cur = {}; this.off = [0, 0, 0]; this.lean = [0, 0, 0]; this.seed = Math.random() * 9; this.blink = 2; this.talk = 0; this.mood = null; this.speed = 1; this.dir = 0; this.base = { y: 0 }; this.armed = o.armed ?? false; if (rig.j.weapon) rig.j.weapon.visible = this.armed; this.baseScale = rig.g.scale.x; }
+  reskin(rig) { const g = this.g; for (const k of this.kids || []) g.remove(k); this.kids = [...rig.g.children]; for (const k of this.kids) g.add(k); rig.g = g; this.rig = rig; this.cur = {}; if (rig.j.weapon) rig.j.weapon.visible = this.armed; }
   set arm(v) { this.armed = v; if (this.rig.j.weapon) this.rig.j.weapon.visible = v; }
   play(st, dur = 1) { this.st = st; this.p = 0; this.dur = dur; return new Promise(r => { this.done?.(); this.done = r; }); }
   set(st) { if (this.st !== st) { this.st = st; this.p = 0; this.dur = 0; } }

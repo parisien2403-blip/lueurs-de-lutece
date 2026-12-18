@@ -1,32 +1,44 @@
-from kit import *; from mon import *; from far import *
-NAME = [a for a in sys.argv if a in ('rivoli', 'avenue', 'lepic', 'tertre', 'pont', 'pigalle')][0]
-reset(dict(rivoli=91, avenue=92, lepic=93, tertre=94, pont=95, pigalle=96)[NAME]); std(); lampmat(); S = G.sem
+from kit import *; from mon import *; from far import *; import ens as E
+NAME = [a for a in sys.argv if a in ('rivoli', 'avenue', 'lepic', 'tertre', 'pont', 'pigalle', 'marais')][0]
+reset(dict(rivoli=91, avenue=92, lepic=93, tertre=94, pont=95, pigalle=96, marais=97)[NAME]); std(); lampmat(); S = G.sem
 CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.4, 3.3), fov=37); FOG = ('#8a7aa8', 34, 110, .5, 0)
 def nuit(): sky('#1a2864', '#7266a4', '#f0a078', sun=(.55, .5, .5), sunE=1.6, suncol=(.66, .72, 1), strength=.6, clouds=('#d090a0', .8), cscale=1.5, hor=.17, stars=2); arealight(-3, -16, 14, 14, 520, (.55, .62, 1), (0, 2, 0))
 def soir(): sky('#3d5cae', '#dc8a8c', '#ffb680', sun=(-.72, .36, .44), sunE=3.3, suncol=(1, .62, .36), strength=.52, clouds=('#ffc7a4', .85), cscale=1.6, hor=.2); arealight(0, -16, 12, 12, 420, (.6, .66, 1), (0, 2, 0))
 RUE = [[(-10, -7.6, 0), (10, -7.6, 0), (10, 5.6, 0), (-10, 5.6, 0)]]
-def immeuble(cx, w, fl, wall, sign, mat, aw=None, goods='bottle', doorx=None, y=6.9, balc=.6):
-    with G.at(cx, y, 0): house(w, 6, fl, wall, False, 'mansard', 'slate', 2.6, gh=3.25, shut=None, dorm=max(2, int(w/2.6)), jetty=0, balc=balc, chim=2, ground=lambda: shop(0, w-.5, 2.5, mat, sign, aw, doorx=doorx, goods=goods))
+def immeuble(cx, w, fl, wall, sign, mat, aw=None, goods='bottle', doorx=None, y=6.9, balc=.6, plus=None):
+    def gr():
+        shop(0, w-.5, 2.5, mat, None if plus else sign, aw, doorx=doorx, goods=goods)
+        if plus: plus()
+    with G.at(cx, y, 0): house(w, 6, fl, wall, False, 'mansard', 'slate', 2.6, gh=3.25, shut=None, dorm=max(2, int(w/2.6)), jetty=0, balc=balc, chim=2, ground=gr)
 
 if NAME == 'rivoli':
     nuit(); sol_rue()
     for x0, x1 in ((-25, -2.6), (2.6, 25)):
-        with G.at((x0+x1)/2, 6.9, 0): palais(x1-x0, 8, lit=.8)
+        with G.at((x0+x1)/2, 6.9, 0): arcades_rivoli(x1-x0, 8, seed=int(x0), sauf=(1,) if x0 > 0 else ())
     with G.at(0, 6.9, 0):  # le guichet vers la cour du Louvre
         ring(4.2, 6.3, .5, -.35, 5.2, 'stone', 0, 0, n=14); bx(-2.6, 2.6, -.1, 5, 6.55, 9.2, 'lime', .05); bx(-2.9, 2.9, -.45, .1, 9.2, 9.6, 'stone', .06); plate([(-2.9, 9.6), (2.9, 9.6), (0, 11.3)], -.4, .2, 'lime')
         Glow('cad', '#fff0c0', 3, 0); plate([(.62*math.cos(a), 7.9+.62*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.2, -.1, 'stone'); plate([(.5*math.cos(a), 7.9+.5*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.24, -.2, 'cad')
         for s in (-1, 1): statue(s*2.35, -.5, 0, .8, 'lime', False); wall_lantern(s*1.95, 3.2, 1.0, 'iron', None, 50)
     paving(-16, 16, 12.2, 38.6, 0, 1.3, .9, 'stone'); paving(-2.1, 2.1, 6.9, 12.2, 0, 1.2, .9, 'stone'); bx(-40, 40, 7, 60, -.4, -.11, 'joint'); cour_louvre(30.5)
-    lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(6.4, 3.4, 0, 3.3, 'L1', 600); lamppost(-2.6, -6.9, 0, 3.3, 'L2', 600)
+    lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(4.9, 3.4, 0, 3.3, 'L1', 600); lamppost(-2.6, -6.9, 0, 3.3, 'L2', 600)
     for x in (-14, 14): lamppost(x, 3.4, 0, 3.3, None, 500)
-    morris(4.2, -6.9); bench(-7.2, 4.9, pi); bench(8.6, 4.9, pi)
+    morris(4.2, -6.9); bench(-3.9, 4.9, pi); bench(9.4, 4.9, pi)
+    # le commissariat, sous les arcades de droite : porte, plaque et lanterne bleue
+    with G.at(6.8, 6.9, 0):
+        E.bandeau('b_comm', 0, -.25, 3.45, .37); E.potence_plat('p_comm', 1.97, -.25, 3.42, .76, mur_gauche=False)
+        Glow('bleuP', '#7ab4ff', 26, .2)
+        with G.at(0, 4.0, 0):  # la porte du commissariat au fond de la galerie, ses deux lanternes bleues
+            bx(-1.0, 1.0, -.14, 0, 0, 2.85, 'woodB', .03); bx(-.75, .75, -.18, -.12, 0, 2.4, 'woodB', .02); bx(-.03, .03, -.2, -.17, 0, 2.35, 'iron', .005); [ball(s*.22, -.21, 1.2, .04, 'brass') for s in (-1, 1)]
+            bx(-.6, .6, -.2, -.16, 2.45, 2.75, 'clothB', .01)
+            for s in (-1, 1): line((s*1.2, -.1, 2.4), (s*1.2, -.5, 2.4), .025, 'iron'); lathe(s*1.2, -.5, 2.0, [(.07, 0), (.16, .1), (.17, .38), (.08, .48)], 'iron', 10); ball(s*1.2, -.5, 2.23, .11, 'bleuP')
+    S['pts']['commissariat'] = [6.8, 10.1, 0]
     # grille et jardin côté caméra
     railing([(-25, -9.6, 0), (25, -9.6, 0)], 1.3, 'ironG', .22, .02)
     for x in (-12, -4, 4, 12): bush(x, -11, .6, 1.2, 'leaf', s=(1.6, 1, .6), fl='flower' if x % 8 else 'flowerV')
     S['walk'] += RUE+[[(-1.7, 5.6, 0), (1.7, 5.6, 0), (1.7, 11, 0), (-1.7, 11, 0)]]; S['pts'].update(fond=[0, 9.8, 0])
 elif NAME == 'avenue':
     nuit(); sol_rue(); G1, G2 = .9, 5.3
-    immeuble(-20.3, 9, 5, 'lime', 'CHAPELLERIE LUNE', 'woodP', goods='bottle'); immeuble(-11.3, 8.6, 4, 'plasterD', 'CAFÉ DU GRAND BAL', 'woodR', (1.3, .5), doorx=2.6)
+    immeuble(-20.3, 9, 5, 'lime', 'CHAPELLERIE LUNE', 'woodP', goods='bottle'); immeuble(-11.3, 8.6, 4, 'plasterD', 'CAFÉ DU GRAND BAL', 'woodR', (1.3, .5), doorx=2.6, plus=lambda: (E.bandeau('b_cafe', 0, -.295, 2.49, .56), E.potence('p_cafe', -3.7, -.02, 4.35, 1.15)))
     immeuble(-3.05, 7.7, 5, 'lime', 'LIBRAIRIE DES PASSAGES', 'woodG', goods='book', doorx=-2.4); immeuble(9.7, 8.6, 4, 'plasterA', 'PÂTISSERIE MIRABELLE', 'woodB', (1.3, .5), doorx=-2.8); immeuble(19.3, 10.4, 5, 'lime', 'FLEURS DE MINUIT', 'woodG', (1.2, .5))
     cobbles(G1, G2, 6.7, 30, 0, .38); bx(-60, 60, 7, 90, -.4, -.11, 'joint'); cobbles(-12, 18, 30, 37, 0, .4)
     for s, x in ((-1, G1), (1, G2)):
@@ -91,14 +103,14 @@ elif NAME == 'tertre':
     soir(); cobbles(-17, 17, -12, 11, 0, .36); bx(-19, 19, -14, 12, -.4, -.12, 'joint'); FOG = ('#d88f8c', 30, 120, .6, 0)
     def maison(cx, w, wall, sign, mat, aw=None, tim=True, rk='gable', rm='tile', fl=2, sh='woodG', lx=.015, doorx=None):
         with G.warp(lean(lx, 0, .045, 0, 9)): house(w, 5, fl, wall, tim, rk, rm, 3.0, 2.45, 3.0, ground=lambda: shop(0, w-.6, 2.4, mat, sign, aw, doorx=doorx, goods='bottle'), dorm=1, chim=2, shut=sh, flowers=.9)
-    for cx, w, a in ((-11.5, 6.4, ('plasterB', 'LA BONNE PALETTE', 'woodB', (1.3, .5))), (-5.15, 6.1, ('plasterA', 'AU CHAT QUI PEINT', 'woodR', (1.3, .5))), (5.3, 6.4, ('plasterD', 'CAFÉ DES ARTISTES', 'woodG', (1.3, .5))), (11.8, 6.4, ('plasterE', 'CHEZ MARCELINE', 'woodP', (1.3, .5)))):
+    for cx, w, a in ((-11.5, 6.4, ('plasterB', 'LA BONNE PALETTE', 'woodR', (1.4, .5, 'clothR', 'clothR'))), (-5.15, 6.1, ('plasterA', 'AU CHAT QUI PEINT', 'woodR', (1.4, .5, 'clothR', 'clothR'))), (5.3, 6.4, ('plasterD', 'CAFÉ DES ARTISTES', 'woodG', (1.3, .5))), (11.8, 6.4, ('plasterE', 'CHEZ MARCELINE', 'woodP', (1.3, .5)))):
         with G.at(cx, 8.6, 0): maison(0, w, *a, lx=R.choice([-.015, .015]), tim=cx*cx > 40, rk='gable' if abs(cx) < 8 else 'mansard', rm='tile' if abs(cx) < 8 else 'slate')
     for s in (-1, 1):
-        with G.at(s*11.2, 1.6, 0, rz=s*-1.05): maison(0, 6.6, ['plasterC', 'plasterA'][s > 0], ['LE PETIT ZINC', 'À LA BUTTE'][s > 0], ['woodR', 'woodB'][s > 0], (1.3, .5), lx=s*.02)
+        with G.at(s*11.2, 1.6, 0, rz=s*-1.05): maison(0, 6.6, ['plasterC', 'plasterA'][s > 0], ['LE PETIT ZINC', 'À LA BUTTE'][s > 0], ['woodR', 'woodB'][s > 0], (1.4, .5, 'clothR', 'clothR') if s < 0 else (1.3, .5), lx=s*.02)
         with G.at(s*14.4, -6.2, 0, rz=s*-1.3): maison(0, 6.4, ['plasterD', 'plasterB'][s > 0], ['GALERIE', 'TABAC'][s > 0], ['woodG', 'woodR'][s > 0], tim=False, rm='slate')
-    # le Sacré-Cœur au-dessus des toits
-    M('white', '#efe8de', '#d2c4b6', scale=.6, bump=.25, var=.08)
-    with G.at(0, 40, 2.5): cyl(0, 0, 0, 5, 8, 'white', 28); lathe(0, 0, 8, [(4.6, 0), (4.6, 3.6), (4.1, 6.4), (3, 8.6), (1.6, 10), (.9, 10.5), (.9, 11.8), (.6, 12.4), (0, 14)], 'white', 28); [(cyl(q*6.4, -2, 0, 2, 7.5, 'white', 16), lathe(q*6.4, -2, 7.5, [(1.9, 0), (1.6, 2.7), (.9, 3.9), (.25, 5), (0, 5.6)], 'white', 16)) for q in (-1, 1)]
+    # le Sacré-Cœur, au-dessus des toits, au bout de la rue
+    import sacrecoeur as SC
+    with G.at(0, 44, 5.6, sc=.72): SC.basilique()
     cobbles(-1.9, 1.9, 11, 26, 0, .36); bx(-60, 60, 12, 80, -.4, -.04, 'joint'); bx(-60, 60, 13.7, 80, -.04, .0, 'grass', 0)
     for s in (-1, 1):
         bx(s*2.1-.2, s*2.1+.2, 13.6, 26, 0, 2.3, 'stone', .04); bx(s*2.1-.26, s*2.1+.26, 13.6, 26, 2.3, 2.45, 'stoneD', .03)
@@ -109,14 +121,18 @@ elif NAME == 'tertre':
     ville_fond(30, 60, 24, lambda x: abs(x) < 16)
     # arbres, guirlandes, peintres et terrasses
     T = [(-3.3, 3.0), (3.3, 3.0), (-3.9, -2.6), (3.9, -2.6)]
-    for k, (x, y) in enumerate(T): tree(x, y, 0, 5.2, 1.9, 'leafA', 7000, 110+k); S['block'].append((x, y, 1.1))
+    for k, (x, y) in enumerate(T):
+        tree(x, y, 0, 5.2, 1.9, 'leafA', 7000, 110+k, ring_=False); S['block'].append((x, y, 1.1))
+        lathe(x, y, 0, [(1.05, 0), (1.05, .03), (.18, .03)], 'ironG', 28)  # grille d'arbre en fonte
+        for q in range(16): a_ = q*pi/8; line((x+.22*math.cos(a_), y+.22*math.sin(a_), .04), (x+1.0*math.cos(a_), y+1.0*math.sin(a_), .04), .015, 'ironG', 4)
+        for rr in (.45, .75): lathe(x, y, .03, [(rr+.02, 0), (rr+.02, .02), (rr-.02, .02)], 'ironG', 24)
     for a, b in ((0, 1), (0, 2), (1, 3), (2, 3)): guirlande((*T[a], 3.3), (*T[b], 3.3), 18, .5)
-    for k, (x, y, rz) in enumerate(((-1.3, 1.0, .5), (1.4, 1.6, -.6), (-.2, -2.0, .1), (-5.9, -4.9, 1.0), (5.6, -5.2, -1.0), (1.9, -3.6, -.4))): chevalet(x, y, rz, k)
-    for x, y, a in ((-6.4, 5.5, 'clothR'), (-4.2, 6.3, 'clothR'), (4.3, 6.3, 'clothB'), (6.5, 5.4, 'clothB'), (-7.0, 1.6, 'woodG'), (7.0, 1.6, 'clothR'), (-7.4, -1.2, 'woodG')): parasol(x, y, a if a.startswith('cloth') else 'leaf', 'clothW')
+    for k, (x, y, rz) in enumerate(((-1.3, 1.0, .5), (1.4, 1.6, -.6), (-.2, -2.0, .1), (-5.9, -4.9, 1.0), (5.6, -5.2, -1.0), (1.9, -3.6, -.4), (-2.6, -.6, .8), (2.8, .2, -.9), (-4.6, 3.9, .3), (4.8, 3.6, -.3))): chevalet(x, y, rz, k)
+    for x, y, a in ((-6.4, 5.5, 'clothR'), (-4.2, 6.3, 'clothR'), (4.3, 6.3, 'clothR'), (6.5, 5.4, 'clothB'), (-7.0, 1.6, 'clothR'), (7.0, 1.6, 'clothR'), (-7.4, -1.2, 'clothR')): parasol(x, y, a, a)
     lamppost(-2.4, 6.1, 0, 3.1, 'L0', 520); lamppost(2.4, 6.1, 0, 3.1, 'L1', 520); lamppost(0, -4.4, 0, 3.1, 'L2', 520)
     for x in (-8.4, 8.4): potplant(x*.92, 7.9, 0, .3, 'leaf', 'flower', .8); barrel(x, 4.9, 0, .28, .72); S['block'].append((x, 4.9, .45))
     S['walk'] += [[(-6.6, -8.2, 0), (6.6, -8.2, 0), (8.4, -1, 0), (-8.4, -1, 0)], [(-8.4, -1, 0), (8.4, -1, 0), (8.0, 7.2, 0), (-8.0, 7.2, 0)], [(-1.5, 7.2, 0), (1.5, 7.2, 0), (1.5, 11.5, 0), (-1.5, 11.5, 0)]]; S['pts'].update(fond=[0, 10.2, 0])
-    CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.2, 3.5), fov=37)
+    CAM = dict(pos=(0, -22.5, 9.2), look=(0, 4.5, 6.4), fov=40)
 elif NAME == 'pigalle':
     nuit(); sol_rue(); CAM = dict(pos=(0, -24, 11.6), look=(0, 4, 5.6), fov=40)
     M('mrouge', '#b4262c', '#74131a', scale=1.4, bump=.3, var=.12, dirt=('#3a0a0e', .8, .3)); Glow('neonR', '#ff2420', 3.4, .15, '#ff5a30'); Glow('ampoule', '#ffd27a', 3.2, .3, '#ffb04a')
@@ -182,6 +198,26 @@ elif NAME == 'pont':
     with G.at(-13, 14, -4.6, rz=.25): bx(-5, 5, -1.3, 1.3, 0, 1.0, 'woodG', .2); bx(-2, 3.4, -1, 1, 1.0, 2.1, 'woodR', .06); [bx(-1.4+q*1.2, -.8+q*1.2, -1.03, -1.0, 1.3, 1.8, 'win') for q in range(4)]; lathe(-3.6, 0, 1, [(.14, 0), (.14, 1.2), (.2, 1.25)], 'iron', 10)
     S['walk'] += [[(-10, -3.0, 0), (10, -3.0, 0), (10, 2.9, 0), (-10, 2.9, 0)]]
     CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.6, 2.6), fov=37)
+elif NAME == 'marais':
+    # la rue des Francs-Bourgeois, au Marais : les boutiques de vêtements, guirlandes et vitrines éclairées
+    soir(); sol_rue(); FOG = ('#c88a8c', 32, 120, .55, 0)
+    M('clothY', '#e8b830', '#b88a1a', scale=2, bump=.3, var=.1); M('velours', '#8e1c26', '#4a0a12', scale=3, bump=.35, var=.1, rough=.92)
+    immeuble(-20.3, 8.6, 4, 'plasterA', 'MERCERIE', 'woodB', (1.2, .5, 'clothB', 'clothW'), goods='habit')
+    immeuble(-11.6, 8.8, 5, 'lime', 'TAILLEUR FIL-D’OR', 'woodP', (1.3, .5, 'velours', 'clothW'), goods='habit', doorx=0)
+    immeuble(-2.6, 9.2, 4, 'plasterD', 'AUX MILLE AVENTURES', 'woodG', (1.3, .5, 'leafA', 'clothW'), goods='chapeau', doorx=0)
+    immeuble(6.8, 9.6, 5, 'plasterA', 'LE CIRÉ PARISIEN', 'woodR', (1.3, .5, 'clothY', 'clothW'), goods='habit', doorx=0)
+    immeuble(16.4, 9.6, 4, 'lime', 'CHAPELLERIE', 'woodB', (1.2, .5), goods='chapeau')
+    S['pts'].update(mag1=[-11.6, 5.9, 0], mag2=[-2.6, 5.9, 0], mag3=[6.8, 5.9, 0])
+    for x, s_ in ((-11.6, 'p_tail'), (-2.6, 'p_av'), (6.8, 'p_cire')): pass
+    ville_fond(40, 80, 30)
+    lamppost(-7.0, 3.6, 0, 3.3, 'L0', 600); lamppost(2.2, 3.6, 0, 3.3, 'L1', 600); lamppost(11.6, 3.6, 0, 3.3, 'L2', 600)
+    for x in (-16.2, 20.5): lamppost(x, 3.6, 0, 3.3, None, 500)
+    for x in (-20, -8, 4, 16): guirlande((x, 6.6, 6.2), (x+3, -9.5, 6.0), 26, 1.0)
+    for x in (-14.6, 0.6, 12.0): potplant(x, 6.0, 0, .3, 'leaf', 'flower', .7)
+    bench(-4.6, -7.0, 0); bench(8.6, -7.0, 0); morris(-14.0, -7.0)
+    for x in (-21, 21): tree(x, -9.6, 0, 5.4, 1.9, 'leafA', 6000, 70+x, ring_=True)
+    railing([(-18, -9.8, 0), (18, -9.8, 0)], 1.1, 'ironG', .22, .02)
+    S['walk'] += RUE
 S['pts'].update(start=[-8.4, -1, 0])
 if NAME == 'rivoli': bouche(-9.5, 4.1, pi/2)
 if NAME == 'pigalle': bouche(-9.5, 4.1, pi/2)

@@ -99,7 +99,8 @@ def shop(x, w, h=2.5, mat='woodG', sign=None, aw=None, doorx=None, goods='book',
         if b-a < .25: 
             bx(a, b, -.2, 0, z, z+h, mat, .02); continue
         for p in (a, b): bx(p-.06, p+.06, -.22, 0, z, z+h, mat, .02); bx(p-.09, p+.09, -.26, 0, z+h-.18, z+h, mat, .03)
-        z0 = z+.55; bx(a, b, -.06, -.04, z0, z+h, 'winS', 0)
+        z0 = z+.55; bx(a, b, -.06, -.04, z0, z+h, 'glass' if goods == 'key' else 'winS', 0)
+        if goods == 'key': bx(a, b, .02, .04, z0, z+h, 'woodG', 0); lamp_light((a+b)/2, .3, z+h-.4, None, 35, (1, .75, .45), .2)
         if isd:
             bx(a+.06, b-.06, -.12, -.02, z+.02, z+.8, mat, .03); 
             for p in (a+.1, b-.1): bx(p-.05, p+.05, -.12, -.03, z+.6, z+h, mat, .02)
@@ -115,6 +116,13 @@ def shop(x, w, h=2.5, mat='woodG', sign=None, aw=None, doorx=None, goods='book',
                     if R.random() < .82:
                         hh = R.uniform(.14, .42); xx = a+(i+.5)*(b-a)/k
                         if goods == 'book': bx(xx-.05, xx+.05, -.1, -.065, zz+.03, zz+.03+hh, 'book', .005)
+                        elif goods == 'key':
+                            if i % 3 == 0: lathe(xx, -.1, zz+.05, [(.05, 0), (.06, .02), (.06, .1), (.05, .12)], 'iron', 10); tube([(xx-.035, -.1, zz+.12), (xx-.035, -.1, zz+.19), (xx+.035, -.1, zz+.19), (xx+.035, -.1, zz+.12)], .012, 'iron', 6)
+                            else: line((xx, -.1, zz+.36), (xx, -.1, zz+.36-hh*.6), .006, 'iron', 4); lathe(xx, -.1, zz+.36-hh*.6-.02, [(.012, 0), (.03, 0), (.03, .02), (.012, .02)], R.choice(['brass', 'iron']), 8); line((xx, -.1, zz+.33-hh*.6), (xx, -.1, zz+.2-hh*.6), .008, R.choice(['brass', 'iron']), 4)
+                        elif goods == 'habit':
+                            if i % 3 == 1: lathe(xx, -.1, zz+.03, [(.012, 0), (.012, .18), (.07, .2), (.09, .3), (.07, .4), (.09, .5), (.06, .56), (.02, .6)], R.choice(['clothR', 'clothB', 'clothW', 'woodG']), 10)
+                        elif goods == 'chapeau':
+                            if i % 2 == 0: line((xx, -.1, zz+.03), (xx, -.1, zz+.22), .008, 'woodL', 4); lathe(xx, -.1, zz+.22, [(.11, 0), (.11, .015), (.06, .02), (.06, .14), (.0, .15)], R.choice(['black', 'clothB', 'woodG', 'clothR']), 12)
                         elif goods == 'clock': lathe(xx, -.1, zz+.03, [(.05, 0), (.06, .05), (.035, .1), (.07, .2), (.03, .28)], 'brass', 8)
                         else: lathe(xx, -.1, zz+.03, [(.04, 0), (.05, hh*.5), (.02, hh*.7), (.02, hh)], R.choice(['woodG', 'pot', 'woodR', 'brass']), 8)
     if aw: awning(x, z+h+.05, w+.2, *aw)
@@ -252,7 +260,7 @@ def table(x, y, z=0, r=.42, set_=True):
     if set_:
         lathe(x+.1, y+.05, z+.76, [(.05, 0), (.055, .2), (.02, .27), (.02, .36)], 'woodG', 10); lathe(x-.14, y-.08, z+.76, [(.035, 0), (.01, .02), (.01, .07), (.045, .1), (.04, .17)], 'clothW', 10)
 def chair(x, y, z=0, rz=0):
-    G.sem['pts']['chaise%d' % len([k for k in G.sem['pts'] if k.startswith('chaise')])] = [x, y, z, rz]
+    P = G.xf(np.array([[x, y, z], [x + math.cos(rz), y + math.sin(rz), z]])); G.sem['pts']['chaise%d' % len([k for k in G.sem['pts'] if k.startswith('chaise')])] = [P[0][0], P[0][1], P[0][2], math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0])]
     with G.at(x, y, z, rz):
         lathe(0, 0, .42, [(.2, 0), (.21, .02), (.2, .045)], 'woodL', 14)
         for a in (.8, 2.35, 3.93, 5.5): line((.15*math.cos(a), .15*math.sin(a), .43), (.2*math.cos(a), .2*math.sin(a), 0), .016, 'iron')
@@ -362,6 +370,8 @@ def preview(name):
     cv2.imwrite(f'{HERE}/out/{name}_off.jpg', tone(A)*255); cv2.imwrite(f'{HERE}/out/{name}_on.jpg', tone(L)*255)
 PREV = '--final' not in sys.argv
 def go(name, cam, groups=(), **k):
+    if os.environ.get('ZOOM'):  # vérif : gros plan sur un point (x,y,z,fov)
+        x, y, z, f = map(float, os.environ['ZOOM'].split(',')); cam = dict(cam, look=(x, y, z), fov=f); name = name+'_zoom'
     if PREV: render(name, cam, spp=20, prev=.42, groups=groups, **k)
     else: render(name, cam, spp=int(os.environ.get('SPP', 16)), groups=groups, **k)
 
@@ -418,6 +428,7 @@ def walkgrid(name, c):
             if ok: Fz[j, i] = zf; Hd[j, i] = caché
     # derrière un objet mince (kiosque, réverbère, tronc) on passe : les cases cachées restent ouvertes si elles touchent
     # de près une case visible ; derrière un mur, seule une étroite lisière reste ouverte
+    if os.environ.get('WDUMP'): np.save('/tmp/wd_fz.npy', Fz); np.save('/tmp/wd_hd.npy', Hd)
     libre = ~np.isnan(Fz); V = libre & ~Hd
     for _ in range(5):
         D = V.copy(); D[1:] |= V[:-1]; D[:-1] |= V[1:]; D[:, 1:] |= V[:, :-1]; D[:, :-1] |= V[:, 1:]; V = D & libre
