@@ -128,26 +128,28 @@ export function makeStory(game) {
   // récit d'Hugo dit pendant la cinématique : [début, texte de la réplique, durée] ; la voix vient de VOIX_LIGNE, le texte s'affiche en sous-titre
   const RECIT = {
     // départ de l'usine : Gavroche reste à terre et parle à Hugo dans la cinématique
-    'a/chap7.mp4': [[5.4, 'Partez devant, Inspecteur ! J’ai une petite chose à aller chercher… Je vous rejoins là-haut.', 5.2, 'Agent Gavroche'], [10.7, 'Maintenant ? Gavroche, attends !', 2.9, HUGO]],
+    'a/chap7.mp4': [[5.4, 'Partez devant, Inspecteur ! J’ai une petite chose à aller chercher… Je vous rejoins là-haut.', 5.2, 'Agent Gavroche'], [10.7, 'Maintenant ? Gavroche, attends !', 2.9, HUGO], [35.8, 'À mon âge, je ne grimpe plus aux tours, mes enfants. Je reste en bas veiller sur mon ballon. Filez !', 5.0, 'La Comtesse des Nuages', 1]],
     // la tour : Gavroche tombe du ciel devant le Baron
     'a/fin1.mp4': [[.4, 'Une étincelle ? Quelle étincelle ?', 3.7, 'Le Baron de Paris'], [8.3, 'Celle-ci, Baron !', 1.5, 'Agent Gavroche'], [10.4, 'Gavroche ?! Comment es-tu arrivé ici ?', 3.4, HUGO], [14.2, 'Un chat trouve toujours le chemin des toits, Inspecteur. Et j’ai un aveu à vous faire…', 6.3, 'Agent Gavroche']],
     // Gavroche avoue qui il est et remet l'étincelle à Tesla
     'a/fin3.mp4': [[.3, 'Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 13.8, 'Agent Gavroche'], [15.8, 'Mon fidèle compagnon ! Je savais que tu viendrais.', 3.6, 'Nikola Tesla']],
     // Paris s'illumine
-    'a/fin.mp4': [[14.0, 'Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 6.4, HUGO], [20.8, 'Ma lumière, offerte à chaque maison. Gratuitement, pour tout le monde. Merci, Inspecteur Hugo.', 6.7, 'Nikola Tesla']],
+    'a/fin_a.mp4': [[14.0, 'Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 6.4, HUGO]],
+    // le câlin d'Hugo et Gavroche, au ralenti : le dernier mot d'Hugo
+    'a/fin_b.mp4': [[3.4, 'Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.', 6.2, HUGO, 1]],
     // l'arrestation
     'a/fin4.mp4': [[.5, 'Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.', 7.2, 'Sergent Médor'], [7.75, 'Grrr… Battu par un gamin et un chat !', 4.3, 'Le Baron de Paris']],
     'a/chap2.mp4': [[.1, 'Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.', 6.8], [6.95, 'Des hommes du gaz sont entrés par la fenêtre, sans un bruit. L’un d’eux a perdu ce gant.', 5.9], [12.85, 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.', 9.15], [22.2, 'Le temps qu’ils reprennent leurs esprits, il avait brûlé sa lettre et filé. Il est vivant, Gavroche. Il se cache.', 7.85]],
     'a/chap6.mp4': [[.3, 'Tesla dormait ici, à l’abri chez la Comtesse. Il se croyait en sécurité.', 5.25], [5.75, 'Les hommes du Baron sont entrés au milieu de la nuit, avec une lanterne verte. Il n’a même pas eu le temps de se défendre.', 7.8], [13.75, 'Ils l’ont tiré du lit et emmené de force. Et en se débattant, il a arraché ce morceau de manteau.', 6.7]] };
-  const VOIX = { 'a/chap2.mp4': [['a/explosion.mp3', 13.9, { vol: .45 }]], 'a/chap3.mp4': [['a/voix3.mp3', 14.0]], 'a/chap5.mp4': [['a/voix5.mp3', 7.0]], 'a/ballon.mp4': [['a/voixb.mp3', 13.0]], 'a/promenade.mp4': [['a/g_promenade.mp3', 9.2], ['a/voixp.mp3', 25.8]], 'a/fin.mp4': [['a/g_fin.mp3', 9.0]] };
+  const VOIX = { 'a/chap2.mp4': [['a/explosion.mp3', 13.9, { vol: .45 }]], 'a/chap3.mp4': [['a/voix3.mp3', 14.0]], 'a/chap5.mp4': [['a/voix5.mp3', 7.0]], 'a/ballon.mp4': [['a/voixb.mp3', 13.0]], 'a/promenade.mp4': [['a/g_promenade.mp3', 9.2], ['a/voixp.mp3', 25.8]], 'a/fin_a.mp4': [['a/g_fin.mp3', 9.0]] };
   // une musique par ambiance : Montmartre, les intérieurs, les repaires du Baron, le ciel ; ailleurs, Paris le soir
   const AMB = { marais: 'marais', tailleur: 'marais', aventure: 'marais', cire: 'marais', lepic: 'montmartre', butte: 'montmartre', tertre: 'montmartre', sacre: 'montmartre', pigalle: 'montmartre', atelier: 'interieur', forge: 'interieur', boutique: 'interieur', commissariat: 'interieur', cafe: 'interieur', opint: 'interieur', nef: 'interieur', labo: 'interieur', bal: 'danger', repaire: 'danger', souterrain: 'danger', cata: 'danger', tour: 'ciel' };
   const ambiance = () => musicScene(AMB[G.scene] || true);
   // les énigmes et les indices de l'enquête ont leur propre musique, puis on retrouve celle du lieu
   const E = f => async (...a) => { musicScene('enquete'); try { return await f(...a); } finally { ambiance(); } };
   const lettre = E(MJ.lettre), enigme = E(MJ.enigme), suite = E(MJ.suite), moulin = E(MJ.moulin), lanternes = E(MJ.lanternes), vannes = E(MJ.vannes), circuit = E(MJ.circuit);
-  const film = async (src, mu) => { if (!src || auto()) return false; if (mu !== 'garde') musicScene(mu || (src === 'a/fin.mp4' ? 'fin' : 'cine')); const vx = [...(VOIX[src] || []).map(([v, t, o]) => ({ i: 0, t, src: v, ...o })), ...(RECIT[src] || []).filter(([, x]) => VOIX_LIGNE[x]).map(([t, x, dur, qui]) => ({ i: 0, t, src: VOIX_LIGNE[x], txt: x, dur, qui: qui || HUGO }))]; const ok = await game.cine([src], vx.length ? vx : null); if (src !== 'a/fin.mp4' && mu !== 'garde') ambiance(); return ok; };
-  const chap = async (n, titre, sous) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu) await fade(false, 700); }); };
+  const film = async (src, mu) => { if (!src || auto()) return false; if (mu !== 'garde') musicScene(mu || (src === 'a/fin_a.mp4' ? 'fin' : 'cine')); const vx = [...(VOIX[src] || []).map(([v, t, o]) => ({ i: 0, t, src: v, ...o })), ...(RECIT[src] || []).filter(([, x, , , seul]) => VOIX_LIGNE[x] || seul).map(([t, x, dur, qui]) => ({ i: 0, t, src: VOIX_LIGNE[x] || null, txt: x, dur, qui: qui || HUGO }))]; const ok = await game.cine([src], vx.length ? vx : null); if (src !== 'a/fin_a.mp4' && mu !== 'garde') ambiance(); return ok; };
+  const chap = async (n, titre, sous, noir) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu && !noir) await fade(false, 700); }); };
   const finChap = async () => { }; // pas de carte « fin de chapitre » : seule la carte du chapitre suivant s'affiche
   // un indice qui scintille au sol, ramassable une seule fois
   // un objet qui brille au sol, la nuit : un cœur de lumière qui palpite, un halo doré, un éclat en étoile de temps en temps,
@@ -394,16 +396,40 @@ export function makeStory(game) {
       donne('billet', 'Billet du Baron'); G.f.tb = 1; G.mis.d = 'Le billet du Baron était dans le tiroir de Truffe. Le montrer au Sergent Médor.'; }));
     if (G.f.fin) pnj('prisonnier', 'baronParis', P.cellule[0], P.cellule[1], 'Le Baron de Paris', a => say('Le Baron de Paris', 'Grrr… Un gamin et un chat. Battu par un gamin et un chat !', { actor: a, face: 'baronParis', mood: 'angry' }), { ry: PI });
   }
-  async function cap() { await bloque(async () => { await say('La Comtesse des Nuages', 'Accrochez-vous, Inspecteur ! Cap sur l’usine à gaz !', { face: 'mamie' }); if (!G.f.fb) { G.f.fb = 1; await film('a/ballon.mp4'); } }); await go('repaire'); }
+  async function cap() { await bloque(async () => { await say('La Comtesse des Nuages', 'Accrochez-vous, Inspecteur ! Cap sur l’usine à gaz !', { face: 'mamie' }); }); await go(auto() ? 'repaire' : 'usine'); }
   function ballonStory() { const [bx, by] = S.m.pts.ballon; if (!(G.f.t1 && !G.f.r1)) return;
     const c = pnj('comtesse', 'mamie', bx + .9, by - 1.2, 'La Comtesse des Nuages', async a => { const m = parle(a, 'La Comtesse des Nuages', 'mamie'); let go_ = 0;
       await bloque(async () => { await m('Vous voilà, Inspecteur ! Le Sergent Médor m’a fait porter un message : il paraît que vous auriez besoin de mon ballon.'); await m('Zéphyr a tout préparé. L’usine à gaz du Baron est au bord de la Seine : par les airs, ses hommes ne nous verront pas venir.');
         go_ = !(await choose('Que répond Hugo ?', ['En route, Comtesse !', 'Un instant, je ne suis pas prêt.'])); if (!go_) await m('Ne tardez pas trop : Nikola compte sur nous.', 'sad'); });
       if (go_) await cap(); }, { ry: PI }); F.face(c, A); }
+  // ---- l'usine à gaz vue de dehors : la cour où le ballon de la Comtesse se pose, la double porte qui mène à Tesla
+  function usineStory() {
+    const P = S.m.pts, [bx, by] = P.ballon || [-6.2, -3.4], SC = 1.25, b = new Actor(C.balloonModel()); b.g.scale.setScalar(SC); S.props.add(b.g); const sol = F.height(bx, by, 0), bp = B(bx, by, 0);
+    const pose = h => b.g.position.set(bp.x, sol + h + 2.6 * SC, bp.z); pose(0); b.g.rotation.y = .4; let cine = null;
+    F.upd.push(dt => { b.update(dt); cine?.(dt); const f = b.rig.flame.getWorldPosition(new THREE.Vector3()); if (R() < dt * (cine ? 40 : 6)) S.fx.flame(f.x, f.y, f.z, 1.2); });
+    // la porte : on entre en touchant le bouton, ou simplement en se collant contre les battants
+    F.thing(...F.snap(0, 4.7), 1.7, 'Entrer dans l’usine', () => go('repaire')); fond(0, 5.6, ['repaire'], '', 1.6, 1);
+    F.thing(...F.snap(bx + .4, by - 1.6), 1.7, 'Repartir en ballon', () => go('parvis', [4.4, -4.6]), () => G.f.r1 || G.f.fin);
+    if (G.f.r1) return;
+    const c = pnj('comtesse', 'mamie', bx + 1.5, by - 1.0, 'La Comtesse des Nuages', async a => { const m = parle(a, 'La Comtesse des Nuages', 'mamie'); await bloque(() => m('Je garde le ballon prêt à repartir. Allez-y, Inspecteur : Nikola est derrière cette grande porte !')); }, { ry: PI }); F.face(c, A);
+    if (G.f.ua || auto()) { G.f.ua = 1; return; } G.f.ua = 1;
+    // petite cinématique : le ballon descend du ciel et se pose dans la cour, Hugo, Gavroche et la Comtesse à bord
+    const gv = F.npcs.gavroche, pax = [['aurele', -.3, .1, .5], ['acolyte', .3, .12, -.4], ['mamie', 0, -.2, 0]].map(([k, x, z, ry]) => { const a = new Actor(C[k]()); a.arm = false; a.set('idle'); a.g.scale.setScalar(.92 / SC); a.g.position.set(x, -2.6 + .02, z); a.g.rotation.y = ry; b.g.add(a.g); return a; });
+    A.g.visible = false; c.g.visible = false; if (gv) { gv.libre = 1; gv.g.visible = false; gv.g.position.y = -50; } $('#hud').hidden = true; F.lock++; let t = 0; const T = 6.5;
+    cine = dt => { t += dt; pax.forEach(a => a.update(dt)); const k = Math.min(1, t / T), e = 1 - (1 - k) ** 3; pose((1 - e) * 15 + Math.sin(t * 1.2) * .06 * (1 - k)); b.g.rotation.y = .4 + (1 - e) * .8; const v = b.g.position.clone(); v.y -= 2.6 * SC - 1.2; S.focus.copy(v); S.look(v, 1.5 - (1 - e) * .5); };
+    bloque(async () => { sfx('fire'); sfx('wind'); while (t < T + .6) await sleep(60); await fade(true, 450); cine = null;
+      pax.slice(0, 2).forEach(a => b.g.remove(a.g)); b.g.remove(pax[2].g); c.g.visible = true; A.g.visible = true; const q = F.snap(bx + 2.3, by - .2); F.place(q[0], q[1], 0, 0); if (gv) { const r = F.snap(bx + 2.9, by - 1.1); gv.x = r[0]; gv.y = r[1]; gv.g.position.copy(B(r[0], r[1], F.height(r[0], r[1], 0))); gv.g.visible = true; gv.libre = 0; F.face(gv, A); } $('#hud').hidden = false; F.face(A, c); F.face(c, A); F.follow(true); F.lock--;
+      await fade(false, 600); const m = parle(c, 'La Comtesse des Nuages', 'mamie');
+      await m('Nous y voilà, Inspecteur : l’usine à gaz du Baron. Quelle fumée… on n’y voit pas à trois mètres.', 'sad');
+      await hu('Monsieur Tesla est enfermé là-dedans. Gavroche, avec moi : on passe par la grande porte.', 'acolyte');
+      if (gv) await say('Agent Gavroche', 'Toujours derrière vous, Inspecteur. Cette fumée verte ne me dit rien qui vaille…', { actor: gv, face: 'acolyte' });
+      await m('Moi, je garde le ballon prêt à repartir. Faites vite, et soyez prudents !');
+      mission('Délivrer Monsieur Tesla', 'Tesla est enfermé dans l’usine à gaz du Baron. La grande double porte de la cour mène à l’intérieur.', 'usine'); }).catch(e => console.error('ERR usine', e));
+  }
   function repaireStory() {
-    F.thing(...F.snap(0, -7.6), 1.6, G.f.r1 ? 'Sortir' : 'Repartir en ballon', () => go(G.f.r1 ? 'berges' : 'parvis')); if (G.f.r1) return; const P = S.m.pts, ts = pnj('tesla', 'tesla', P.tesla[0], P.tesla[1], 'Nikola Tesla', async a => { const n = parle(a, 'Nikola Tesla', 'tesla'); await n('Inspecteur ! Les vannes, là-bas, contre le mur ! Elles bloquent ma chaise. Les chiffres sont écrits à la craie.', 'sad'); }, { ry: PI, sit: .5 }); F.face(ts, A);
+    F.thing(...F.snap(0, -7.6), 1.6, 'Sortir', () => go('usine', [0, 3.4])); if (G.f.r1) return; const P = S.m.pts, ts = pnj('tesla', 'tesla', P.tesla[0], P.tesla[1], 'Nikola Tesla', async a => { const n = parle(a, 'Nikola Tesla', 'tesla'); await n('Inspecteur ! Les vannes, là-bas, contre le mur ! Elles bloquent ma chaise. Les chiffres sont écrits à la craie.', 'sad'); }, { ry: PI, sit: .5 }); F.face(ts, A);
     F.thing(...F.snap(P.vannes[0], P.vannes[1] - 1.2), 1.6, 'Les vannes', async () => { if (!(await vannes([3, 1, 4], auto()))) return; await bloque(async () => { const n = parle(ts, 'Nikola Tesla', 'tesla'), h = moi('tesla'); ts.sit = false; await n('Merci, Inspecteur ! Nikola Tesla. Gustave avait raison de vous faire confiance.', 'smile'); await h('Où est le Baron ?'); await n('Au sommet de la tour, avec Gustave et ma bobine. Mais il ne sait pas une chose : sans l’étincelle, ma bobine ne peut que plonger Paris dans le noir !', 'sad'); await n('Et l’étincelle… elle est en sécurité, avec mon plus fidèle compagnon. Vite, au ballon : direction la tour !'); G.f.r1 = 1; mission('Monter au sommet de la tour', 'Le Baron a emmené Monsieur Eiffel et la bobine au sommet de la tour Eiffel. Le ballon de la Comtesse vous y emmène.', 'champ');
-      const gv = F.npcs.gavroche; if (gv && !auto()) { delete F.npcs.gavroche; S.actors.remove(gv.g); } else if (gv) { F.face(gv, A); F.face(A, gv); await say('Agent Gavroche', 'Partez devant, Inspecteur ! J’ai une petite chose à aller chercher… Je vous rejoins là-haut.', { actor: gv, mood: 'smile', face: 'acolyte' }); await say(HUGO, 'Maintenant ? Gavroche, attends !', { actor: A, mood: 'sad', face: 'acolyte', moi: 1 }); delete F.npcs.gavroche; const q = F.snap(0, -7.6); await F.walk(gv, q[0], q[1], 'run', 3); S.actors.remove(gv.g); } }); await chap(7, 'Le Grand Phare', 'La nuit de l’inauguration'); await go('tour'); });
+      const gv = F.npcs.gavroche; if (gv && !auto()) { delete F.npcs.gavroche; S.actors.remove(gv.g); } else if (gv) { F.face(gv, A); F.face(A, gv); await say('Agent Gavroche', 'Partez devant, Inspecteur ! J’ai une petite chose à aller chercher… Je vous rejoins là-haut.', { actor: gv, mood: 'smile', face: 'acolyte' }); await say(HUGO, 'Maintenant ? Gavroche, attends !', { actor: A, mood: 'sad', face: 'acolyte', moi: 1 }); delete F.npcs.gavroche; const q = F.snap(0, -7.6); await F.walk(gv, q[0], q[1], 'run', 3); S.actors.remove(gv.g); } }); await chap(7, 'Le Grand Phare', 'La nuit de l’inauguration', true); await go('tour'); });
   }
   // ---- chapitre 7 : le Grand Phare
   // « Fin » sur la dernière image d'Hugo qui sourit, dans le style du titre du jeu (lettres crème bordées de brun, volutes dorées)
@@ -415,40 +441,43 @@ export function makeStory(game) {
 #carteFin img{width:min(16vw,170px);filter:drop-shadow(0 0 10px rgba(255,200,120,.4))}#carteFin img.d{transform:scaleX(1)}
 #carteFin i{position:absolute;color:#fff4cf;font-style:normal;font-size:min(4vw,30px);text-shadow:0 0 10px #ffd58a;animation:scin 2.2s ease-in-out infinite}@keyframes scin{50%{opacity:.25;transform:scale(.7)}}
 </style>`, document.head);
-    const w = el(`<div id="carteFin" style="background-image:url(a/fin5_fin.webp)"><div class="mot"><img class="g" src="a/volute_g.webp" alt=""><b>Fin</b><img class="d" src="a/volute_d.webp" alt=""><i style="left:-6%;top:8%">✦</i><i style="right:-4%;bottom:6%;animation-delay:1.1s">✦</i></div></div>`, document.body);
+    const w = el(`<div id="carteFin" style="background-image:url(a/fin_b_fin.webp)"><div class="mot"><img class="g" src="a/volute_g.webp" alt=""><b>Fin</b><img class="d" src="a/volute_d.webp" alt=""><i style="left:-6%;top:8%">✦</i><i style="right:-4%;bottom:6%;animation-delay:1.1s">✦</i></div></div>`, document.body);
     await fade(true, 0); await sleep(60); w.classList.add('vu'); await sleep(window.__fast ? 100 : 5200); w.classList.remove('vu'); await sleep(1400); w.remove(); }
   async function finale() {
     if (G.f.fin || !G.f.r1) return; const P = S.m.pts, [x0, y0] = P.baron; await bloque(async () => {
       // placés comme dans les cinématiques : Hugo et Tesla à gauche, Eiffel ligoté au milieu, le Baron devant sa machine de cuivre à droite
-      const ba = pnj('baron', 'baronParis', 3.1, .9, '', null, { ry: PI }), ei = pnj('eiffel', 'eiffel', 1.2, 1.8, '', null, { ry: PI }), ts = pnj('tesla', 'tesla', -1.7, -3.2, '', null, { ry: 0 });
+      // gros plan : tout le monde rapproché, face à face, la caméra cadrée sur le groupe
+      const placeH = () => { const q = F.snap(-.8, -.3); F.pos = [...q]; F.h = F.height(q[0], q[1], F.h); A.g.position.copy(B(q[0], q[1], F.h)); F.follow(true); };
+      const ba = pnj('baron', 'baronParis', 2.3, -.5, '', null, { ry: PI }), ei = pnj('eiffel', 'eiffel', .8, .9, '', null, { ry: PI }), ts = pnj('tesla', 'tesla', -2.1, .5, '', null, { ry: 0 });
+      const zoom0 = F.z; F.z = 2.7; F.camFix = B(.1, -1.5, 0); F.follow(true); const regard = () => { F.face(A, ba); F.face(ts, ba); F.face(ba, A); F.face(ei, A); }; regard();
       const corde = new THREE.Group(), hE = ei.rig?.h || 1.6, mC = new THREE.MeshStandardMaterial({ color: '#9a7444', roughness: .9 });
       for (const [f, r] of [[.42, .2], [.52, .21], [.62, .2]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r * hE * .62, .018 * hE, 6, 20), mC); t.rotation.x = PI / 2; t.position.y = f * hE; corde.add(t); }
       ei.g.add(corde);
       const b = parle(ba, 'Le Baron de Paris', 'baronParis'), e = parle(ei, 'Monsieur Eiffel', 'eiffel'), n = parle(ts, 'Nikola Tesla', 'tesla');
-      await sleep(600); await b('Encore vous, Inspecteur ? Trop tard ! La bobine est en place. Regardez bien : Paris va m’obéir.', 'angry'); await e('Inspecteur ! Il ne sait pas ce qu’il fait !', 'sad');
+      await sleep(60); placeH(); regard(); await sleep(540); await b('Encore vous, Inspecteur ? Trop tard ! La bobine est en place. Regardez bien : Paris va m’obéir.', 'angry'); await e('Inspecteur ! Il ne sait pas ce qu’il fait !', 'sad');
       // la tour est encore illuminée (comme dans la cinématique de l'arrivée de Gavroche) : Tesla avertit le Baron
       await n('Vous ne comprenez rien, Baron ! Sans l’étincelle, ma bobine ne fait que voler la lumière. Elle ne peut pas la rendre !', 'sad');
       // les répliques de la fin sont dites sur les cinématiques (RECIT) ; sans vidéo, elles se jouent ici comme avant
       // Gavroche tombe du ciel : « Une étincelle ? » — « Celle-ci, Baron ! » ; au retour en jeu il est déjà posé entre Hugo et le Baron
-      const vu1 = await film('a/fin1.mp4', 'garde'); const g = pnj('gavroche', 'acolyte', vu1 ? 1.2 : 2.6, vu1 ? -2.4 : -4.6, '', null, { ry: 0 }); const ga = parle(g, 'Agent Gavroche', 'acolyte'); F.face(g, A);
-      if (vu1) await fade(false, 500); else { await b('Une étincelle ? Quelle étincelle ?', 'angry'); await F.walk(g, 1.2, -2.4, 'run', 2.6); g.set('idle'); F.face(g, A); await ga('Celle-ci, Baron !'); await hu('Gavroche ?! Comment es-tu arrivé ici ?', 'acolyte'); await ga('Un chat trouve toujours le chemin des toits, Inspecteur. Et j’ai un aveu à vous faire…'); }
+      const vu1 = await film('a/fin1.mp4', 'garde'); const g = pnj('gavroche', 'acolyte', vu1 ? .6 : 2.6, vu1 ? -1.1 : -4.6, '', null, { ry: 0 }); const ga = parle(g, 'Agent Gavroche', 'acolyte'); regard(); F.face(g, ba);
+      if (!vu1) { await b('Une étincelle ? Quelle étincelle ?', 'angry'); await F.walk(g, .6, -1.1, 'run', 2.6); g.set('idle'); F.face(g, ba); await ga('Celle-ci, Baron !'); await hu('Gavroche ?! Comment es-tu arrivé ici ?', 'acolyte'); await ga('Un chat trouve toujours le chemin des toits, Inspecteur. Et j’ai un aveu à vous faire…'); }
       // l'aveu de Gavroche (Mačak) et l'étincelle remise à Tesla
-      if (await film('a/fin3.mp4', 'garde')) await fade(false, 500); else { await ga('Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 'smile'); await n('Mon fidèle compagnon ! Je savais que tu viendrais.', 'smile'); }
+      const vu3 = await film('a/fin3.mp4', 'garde'); if (vu1 || vu3) await fade(false, 500); if (!vu3) { await ga('Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 'smile'); await n('Mon fidèle compagnon ! Je savais que tu viendrais.', 'smile'); }
       // le Baron, furieux, abaisse le levier : tout Paris s'éteint, seule sa machine reste allumée
       sfx('off'); await fade(true, 250); S.lamps([0, 0, 1]); F.amb = null; await fade(false, 900); await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry'); await seul('Toutes les lumières de Paris… éteintes !', 'sad');
       await e('Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.', 'smile'); await ga('À vous de jouer, Inspecteur : reliez les fils, et rendez la lumière à Paris !');
       while (!(await circuit(auto()))) await seul('Je ne peux pas abandonner maintenant. Paris compte sur nous !');
-      const vuL = await film('a/fin.mp4'); if (vuL) { S.lamps([1, 1, 1]); await fade(false, 900); } else { musicScene('fin'); sfx('trans'); for (let i = 0; i < 4; i++) { await fade(true, 80, '#fff6d8'); await fade(false, 160, '#fff6d8'); } } S.lamps([1, 1, 1]);
+      const vuL = await film('a/fin_a.mp4'); if (vuL) S.lamps([1, 1, 1]); else { musicScene('fin'); sfx('trans'); for (let i = 0; i < 4; i++) { await fade(true, 80, '#fff6d8'); await fade(false, 160, '#fff6d8'); } } S.lamps([1, 1, 1]);
       const ph = P.phare ? B(...P.phare) : B(0, 5, 3.6); F.upd.push(dt => { for (let k = 0; k < 3; k++) if (R() < dt * 40) S.fx.emit({ x: ph.x + (R() - .5) * 2, y: ph.y + R(), z: ph.z + (R() - .5) * 2, vx: (R() - .5) * 6, vy: 2 + R() * 4, vz: (R() - .5) * 6, l: 2.5, s: .5, s1: .05, k: 1, c: [1, .8 + R() * .2, .4 + R() * .4], a: 1 }); });
-      if (!vuL) { await seul('Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 'smile'); await n('Ma lumière, offerte à chaque maison. Gratuitement, pour tout le monde. Merci, Inspecteur Hugo.', 'smile'); }
+      if (!vuL) await seul('Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 'smile');
       // l'arrestation : Médor passe les menottes au Baron dans la cinématique
-      const ag = pnj('medor', 'agent', 4.3, -.4, '', null); const sm = parle(ag, 'Sergent Médor', 'agent'); F.face(ag, ba);
-      if (await film('a/fin4.mp4', 'garde')) await fade(false, 500); else { await sm('Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.'); await b('Grrr… Battu par un gamin et un chat !', 'angry'); }
-      await fade(true, 600); for (const k of ['h_baron', 'h_medor']) if (F.npcs[k]) { S.actors.remove(F.npcs[k].g); delete F.npcs[k]; } ei.g.remove(corde); F.face(ei, A); F.face(ts, A); F.face(g, A); await fade(false, 600);
-      await e('Inspecteur Hugo, Paris vous doit ses lueurs. Et moi, je vous dois mon ami.', 'smile'); await hu('Je n’ai fait que suivre les indices… avec le meilleur des guides.', 'acolyte', 'smile'); await ga('Le meilleur guide de Paris, monsieur. Je vous l’avais bien dit !', 'smile');
-      G.f.fin = 1; G.chap = 8; G.mis = { t: 'Profiter de Paris illuminé', d: 'L’enquête est résolue ! Paris brille de mille lueurs. Promène-toi où tu veux, et va saluer tes amis.', lieu: null }; (G.journal ||= []).unshift({ t: 'Rendre la lumière à Paris', fait: 1 });
+      const ag = pnj('medor', 'agent', 3.4, -1.3, '', null); const sm = parle(ag, 'Sergent Médor', 'agent'); F.face(ag, ba);
+      const vu4 = await film('a/fin4.mp4', 'garde'); if (!vu4) { if (vuL) await fade(false, 700); await sm('Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.'); await b('Grrr… Battu par un gamin et un chat !', 'angry'); }
+      if (!vu4) await fade(true, 600); for (const k of ['h_baron', 'h_medor']) if (F.npcs[k]) { S.actors.remove(F.npcs[k].g); delete F.npcs[k]; } ei.g.remove(corde); F.face(ei, A); F.face(ts, A); F.face(g, A); await fade(false, 600);
+      await n('Ma lumière, offerte à chaque maison. Gratuitement, pour tout le monde. Merci, Inspecteur Hugo.', 'smile'); await e('Inspecteur Hugo, Paris vous doit ses lueurs. Et moi, je vous dois mon ami.', 'smile'); await hu('Je n’ai fait que suivre les indices… avec le meilleur des guides.', 'acolyte', 'smile'); await ga('Le meilleur guide de Paris, monsieur. Je vous l’avais bien dit !', 'smile');
+      F.z = zoom0; F.camFix = null; G.f.fin = 1; G.chap = 8; G.mis = { t: 'Profiter de Paris illuminé', d: 'L’enquête est résolue ! Paris brille de mille lueurs. Promène-toi où tu veux, et va saluer tes amis.', lieu: null }; (G.journal ||= []).unshift({ t: 'Rendre la lumière à Paris', fait: 1 });
       // Hugo se retourne et sourit, puis « Fin », puis le générique qui défile
-      if (!auto()) { await film('a/fin5.mp4', 'garde'); await carteFin(); const gn = await generique(); await fade(true, 0); gn.remove(); ambiance(); await fade(false, 1500); } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
+      if (!auto()) { await film('a/fin_b.mp4', 'garde'); await carteFin(); const gn = await generique(); await fade(true, 0); gn.remove(); ambiance(); await fade(false, 1500); } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
     });
   }
   // ce que l'histoire ajoute à chaque lieu, selon l'avancée de l'enquête
@@ -472,7 +501,7 @@ export function makeStory(game) {
     if (id === 'boutique') boutiqueStory(); if (id === 'commissariat') commissariatStory();
     if (id === 'vosges' && S.m.pts.boutique) F.thing(...F.snap(S.m.pts.boutique[0], S.m.pts.boutique[1]), 1.6, 'Entrer dans la boutique', async () => { if (!G.f.cb) return seul('« À la Comtesse des Nuages — Antiquités ». Une pancarte sur la porte : « Partie prendre mon chocolat au Café du Grand Bal. »'); sfx('door'); await go('boutique'); });
     if (id === 'rivoli' && S.m.pts.commissariat) F.thing(...F.snap(S.m.pts.commissariat[0], S.m.pts.commissariat[1]), 1.5, 'Entrer au commissariat', async () => { sfx('door'); await go('commissariat'); });
-    if (id === 'parvis') ballonStory(); if (id === 'repaire') repaireStory(); if (id === 'tour') finale().catch(e => console.error('ERR finale', e));
+    if (id === 'parvis') ballonStory(); if (id === 'repaire') repaireStory(); if (id === 'usine') usineStory(); if (id === 'tour') finale().catch(e => console.error('ERR finale', e));
   }
   // l'Agent Gavroche accompagne Hugo partout ; on peut lui parler pour se rappeler la piste en cours
   function suiveur(g) {
@@ -699,7 +728,7 @@ export function makeStory(game) {
     F.upd[0](0); S.view = { ...S.want }; await fade(false, 1000); banner('La Seine au crépuscule', (sens > 0 ? 'Glisse vers la droite pour ramer' : 'Glisse vers la gauche pour ramer') + ', puis accoste au ponton'); musicScene('ciel');
     const MOTS = sens > 0 ? ['Quelle vue, Inspecteur… Paris s’allume rien que pour nous.', 'Regardez les reflets des réverbères sur l’eau !', 'Attention au pont… baissez la tête !', 'Les pêcheurs ne sont plus très loin.'] : ['On rentre aux quais ? Ramez doucement, je profite du paysage.', 'Le soir, la Seine est encore plus belle.', 'Je sens déjà l’odeur des bouquins des quais.']; MOTS.forEach((m, i) => sleep(3500 + i * 7000).then(() => { if (!fini) crie(g, m, 4.5); }));
     while (!fini) await sleep(100); bt.remove(); enBarque = false; BUL.forEach(e => e.remove()); await fade(true, 900); F.upd = []; S.S.remove(bq.g); S.S.remove(pon); flot.forEach(f => S.S.remove(f.o.g)); F.lock = 1; A.g.visible = true; S.ease = 10; $('#hud').hidden = false;
-    if (sens > 0) await go('berges', [-11.0, 1.6]); else await go('quais', [QB[0] - 1.6, QB[1] - 3.0]);
+    if (sens > 0) await go('berges', [-7.4, 2.0]); else await go('quais', [QB[0] - 1.6, QB[1] - 3.0]);
   }
   // les habitants bavards : une anecdote ou une question sur le vieux Paris à chaque visite
   async function causerie(a, k) { const c = CAUSE[k], st = ((G.cause ||= {})[k] ||= { n: 0, vu: 0 }), m = (x, md = 'smile') => say(c.nom, x, { actor: a, mood: md, face: k });
@@ -902,7 +931,7 @@ export function makeStory(game) {
       for (const [n, k, x, y, rz, t] of E) { const lx = n === 'Gaspard' ? -1.95 : 1.95, ly = -.75, p = n === 'Père Miche' ? F.snap(-1.7, 5.2) : F.snap(x + lx * Math.cos(rz) - ly * Math.sin(rz), y + lx * Math.sin(rz) + ly * Math.cos(rz)); dit(n, k, p[0], p[1], t); } } },
     nef: { t: ['Notre-Dame', 'La nef'], start: BAS(0), set() { F.amb = motes([.8, .7, 1], 4, .08); F.upd.push(dt => S.m.lamps.forEach(l => { const v = B(...l.p); for (let k = 0; k < 2; k++) if (R() < dt * 30) S.fx.flame(v.x + (R() - .5) * .7, v.y - .3, v.z + (R() - .5) * .7, .28); })); bas(['parvis', [0, 7.4]], 'Sortir', -1.6, 1.6); porte(S.m.pts.tours, 'Monter aux tours', ['galerie'], 1.7); } },
     galerie: { t: ['Notre-Dame', 'Galerie des Chimères'], start: [-5.4, -2.6], set() { glowLamps(); F.amb = motes([.8, .7, 1], 3); F.thing(-6.6, -2.6, 1.6, 'Redescendre', () => go('nef', [-6.4, -7.4])); } },
-    berges: { t: ['Les berges de la Seine', 'Pêcheurs, péniches et reflets'], start: [-8.8, -1], set() { glowLamps(); F.amb = motes([.7, .8, 1], 2); sortie((x, y) => x < -11.4 && y < .8 && y > -2.7, ['pont', [8.9, -2.5]]); F.thing(...F.snap(-11.0, 2.2), 1.9, 'Prendre la barque', () => traversee(-1)); const p = S.m.pts, zw = p.bateau[2];
+    berges: { t: ['Les berges de la Seine', 'Pêcheurs, péniches et reflets'], start: [-8.8, -1], set() { glowLamps(); F.amb = motes([.7, .8, 1], 2); sortie((x, y) => x < -11.4 && y < .8 && y > -2.7, ['pont', [8.9, -2.5]]); F.thing(...F.snap(-7.4, 2.2), 1.9, 'Prendre la barque', () => traversee(-1)); const p = S.m.pts, zw = p.bateau[2];
       dit('Père Moustache', 'pecheurChat', p.peche0[0], p.peche0[1] + .35, 'Chut… ça mord. Enfin, ça va mordre. Ça fait trois heures que ça va mordre.', { assis: .16, vers: [p.peche0[0], 30], brut: 1, r: 1.9 }); dit('Tonton Bouchon', 'pecheurChien', p.peche1[0], p.peche1[1] + .35, 'La Seine, petit, c’est comme la soupe : faut la regarder longtemps pour voir ce qu’il y a dedans.', { assis: .16, vers: [p.peche1[0], 30], brut: 1, r: 1.9 });
       const b = F.npc('peniche', 'peniche', 34, p.bateau[1], { z: zw + .62, solid: 0, noblob: 1, ry: PI }); let k = R() * 20; const f = B(...p.fumee);
       F.upd.push(dt => { k += dt; const x = 34 - ((k * 1.5) % 78); b.x = x; b.g.position.x = x; b.g.position.y = zw + .62 + Math.sin(k * 1.3) * .03; if (R() < dt * 9) S.fx.smoke(x + 4.4, zw + 3.2, -p.bateau[1] - .3, .9, [.5, .5, .56], .22); if (R() < dt * 30) { const v = B(x + 6.4 + R() * 3, p.bateau[1] + (R() - .5) * 2.6, zw + .05); S.fx.emit({ x: v.x, y: v.y, z: v.z, vx: .5 + R() * .5, l: 1.4, s: .12, s1: .5, k: 1, c: [.75, .85, 1], a: .16 }); }
@@ -922,6 +951,7 @@ export function makeStory(game) {
     commissariat: { t: ['Le commissariat', 'Rue de Rivoli'], start: [-6.8, -.4], set() { F.amb = motes([1, .9, .7], 2, .06); } },
     souterrain: { t: ['Le labo secret', 'Sous la terre de Paris'], start: [-6.4, .4], set() { glowLamps(); F.amb = motes([.3, 1, .85], 6, .1); F.thing(-7.2, .6, 1.5, 'Remonter', () => go('cata', [0, 3.6])); } },
     bal: { t: ['Le bal de l’Opéra', 'Chez le Baron de Paris'], start: [0, -7.0], set() { F.amb = motes([1, .85, .5], 4, .08); F.thing(0, -7.8, 1.4, 'Sortir', () => go('opint', [0, -3])); } },
+    usine: { t: ['L’usine à gaz', 'La cour du Baron'], start: [0, -3.0], set() { glowLamps(); F.amb = motes([.5, 1, .6], 3, .08); const P = S.m.pts; F.upd.push(dt => { for (const k of ['fum0', 'fum1', 'fum2']) { const q = P[k]; if (!q || R() > dt * 2.5) continue; const v = B(...q); S.fx.emit({ x: v.x + (R() - .5), y: v.y, z: v.z + (R() - .5), vx: .9 + R() * .5, vy: .7 + R() * .4, w: 1.6, l: 6, s: 1.6, s1: 4.5, c: [.35, .95, .5], a: .28 }); } }); } },
     repaire: { t: ['L’usine à gaz', 'Le repaire du Baron'], start: [0, -7.0], set() { F.amb = motes([.5, 1, .5], 5, .08); glowLamps(); } },
     lachaise: { t: ['Le Père-Lachaise', 'Allées, tombeaux et veilleuses'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(motes([.7, .7, 1], 4, .1)); bas(['vosges', BAS(5)], 'Place des Vosges'); F.upd.push(dt => S.m.lamps.forEach(l => { if (R() < dt * 3) { const q = B(...l.p); S.fx.emit({ x: q.x + (R() - .5) * 6, y: q.y - 1.5 - R(), z: q.z + (R() - .5) * 6, vy: .15, l: 2.5, s: .6, s1: 1.6, k: 1, c: [.6, .62, .8], a: .05 }); } })); } },
     cafe: { t: ['Café du Grand Bal', 'Zinc, damier et chocolat chaud'], start: BAS(0), set() { F.amb = motes([1, .8, .5], 5, .07); bas(['avenue', [-8.7, 4.6]], 'Sortir', -1.8, 1.8); } },
