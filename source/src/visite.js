@@ -74,7 +74,7 @@ export function makeStory(game) {
   const a_ = k => (G.inv || {})[k] || 0;
   const parle = (a, nom, kind) => (x, m = 'smile') => say(nom, x, { actor: a, mood: m, face: kind });
   const moi = kind => (x, m) => hu(x, kind, m);
-  const seul = (x, m) => say(HUGO, x, { actor: A, mood: m, face: 'solo', moi: 1 });
+  const seul = (x, m) => say(HUGO, x, { actor: A, mood: m, face: 'solo', moi: 1, pense: 1 }); // Hugo pense : c'est écrit dans la bulle
   const bloque = async f => { F.lock++; try { return await f(); } finally { F.lock--; } };
   // les cinématiques de chapitre : The Pendulum Study pendant la vidéo, puis retour en fondu à la musique du jeu
   const FILM = { 4: 'a/chap4.mp4', 7: 'a/chap7.mp4' };
