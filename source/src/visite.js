@@ -422,6 +422,8 @@ export function makeStory(game) {
     if (id === 'cafe' && G.f.j1 && !G.f.cb && !G.f.fca) { G.f.fca = 1; setTimeout(() => bloque(async () => { if (await film('a/cafe.mp4')) await fade(false, 600); }).catch(e => console.error('ERR film café', e)), 700); }
     // la première fois qu'Hugo vient parler au Sergent Médor : la cinématique de l'arrivée au commissariat
     if (id === 'commissariat' && G.f.t0 && !G.f.tb && !G.f.fco) { G.f.fco = 1; setTimeout(() => bloque(async () => { if (await film('a/commissariat.mp4')) await fade(false, 600); }).catch(e => console.error('ERR film commissariat', e)), 700); }
+    // quand Hugo vient confondre le traître : la cinématique de l'arrivée sur l'avenue, jusqu'à Truffe attablé en terrasse
+    if (id === 'avenue' && G.f.tm && !G.f.tf && !G.f.ta && !G.f.fte) { G.f.fte = 1; setTimeout(() => bloque(async () => { if (await film('a/terrasse.mp4')) await fade(false, 600); }).catch(e => console.error('ERR film terrasse', e)), 700); }
     rouage(id); if (id === 'avenue') medaille(); if (id === 'louvre') verriere(); if (id === 'nef') rosace(); if (id === 'pigalle') ailes();
     if (id === 'atelier') { const q = S.m.pts.serrure; if (q && !G.f.po) arcs({ c: B(q[0], q[1], q[2]), k: .16, n: 4, son: .015, lampe: () => [1, .55 + R() * .6, 0] }); else setTimeout(() => S.lamps([1, 0, 0], true), 0); }
     if (id === 'atelier') F.thing(...F.snap(...(S.m.pts.porte || [5.0, .8]).slice(0, 2)), 1.6, 'Porte du fond', async () => { if (!G.f.k3) return seul(G.f.e4 ? 'Fermée à clé. Il me faut quelqu’un qui s’y connaisse en serrures.' : 'Une porte au fond de l’horlogerie. Fermée.'); G.f.po = 1; sfx('door'); await go('labo'); }, () => G.f.e4);
