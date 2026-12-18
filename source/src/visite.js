@@ -400,7 +400,7 @@ export function makeStory(game) {
     F.thing(...F.snap(P.bureau[0] + .9, P.bureau[1] - 1.0), 1.5, 'Fouiller le bureau', () => bloque(async () => {
       if (!G.f.t0) return seul('Le bureau de l’Inspecteur Truffe. Tout est très bien rangé… presque trop.');
       if (G.f.tb) return seul('Il n’y a plus rien d’intéressant dans ce bureau.');
-      await seul('Le tiroir est entrouvert. Sous une pile de dossiers… un billet plié, avec un cachet doré.'); await say('Billet', '« Pour vos bons services, cher Truffe : une lanterne en or vous attend, quand la tour sera à moi. — B. »', { narr: 1 });
+      await seul('Le tiroir est entrouvert. Sous une pile de dossiers… un billet plié, avec un cachet doré.'); { const pp = el('<div class="papier"><img src="i/billet_grand.webp" alt="Le billet du Baron"></div>', document.body); sfx('swing'); await sleep(350); await say('Billet', '« Pour vos bons services, cher Truffe : une lanterne en or vous attend, quand la tour sera à moi. — B. »', { narr: 1 }); pp.classList.add('part'); setTimeout(() => pp.remove(), 450); }
       donne('billet', 'Billet du Baron'); G.f.tb = 1; G.mis.d = 'Le billet du Baron était dans le tiroir de Truffe. Le montrer au Sergent Médor.'; }));
     if (G.f.fin) pnj('prisonnier', 'baronParis', P.cellule[0], P.cellule[1], 'Le Baron de Paris', a => say('Le Baron de Paris', 'Grrr… Un gamin et un chat. Battu par un gamin et un chat !', { actor: a, face: 'baronParis', mood: 'angry' }), { ry: PI });
   }
