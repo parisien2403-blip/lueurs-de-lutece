@@ -15,8 +15,8 @@ export async function say(who, text, o = {}) {
   // face à face : la scène reste en place d'une réplique à l'autre (seuls le texte et celui qui parle changent), sans clignoter
   // sans image dessinée (passants, pêcheurs, chaton…), le personnage a quand même son portrait : son modèle 3D en buste
   let pf = !o.narr && o.face ? FACE[o.face] : null, src = pf && `p/${pf}.webp`, k3d = false; let lay = null;
-  if (!pf && !o.narr && o.actor?.pdraw) { pf = o.actor.pdraw; src = `p/${pf}.webp`; }
-  if (!pf && !o.narr && o.face && o.actor && ui.stage?.portrait) { src = ui.stage.portrait(o.actor); if (src) { pf = '3d:' + (o.actor._pid ||= Math.random().toString(36).slice(2)); k3d = true; } }
+  if (!pf && !o.narr && !o.moi && o.actor?.pdraw) { pf = o.actor.pdraw; src = `p/${pf}.webp`; }
+  if (!pf && !o.narr && !o.moi && o.face && o.face !== 'solo' && o.actor && ui.stage?.portrait) { src = ui.stage.portrait(o.actor); if (src) { pf = '3d:' + (o.actor._pid ||= Math.random().toString(36).slice(2)); k3d = true; } }
   if (!o.narr && o.face) { clearTimeout(LAY.k); if (LAY.el && LAY.el.isConnected && LAY.pf === pf) { lay = LAY.el; lay.dataset.vu = 1; } else { LAY.el?.remove(); lay = el(`<div class="layton"><div class="lrang"><img class="g" src="p/inspecteur.webp" alt="">${pf ? `<img class="d${!k3d && DROITE.has(pf) ? ' f' : ''}" style="--k:${k3d ? .92 : TAILLE[pf] || 1}" src="${src}" alt="">` : ''}</div></div>`, root()); lay.addEventListener('pointerdown', e => { e.stopPropagation(); advance(); }); LAY.el = lay; LAY.pf = pf; }
     lay.classList.toggle('moi', !!o.moi); lay.querySelector('img.g').classList.toggle('muet', !o.moi); lay.querySelector('img.d')?.classList.toggle('muet', !!o.moi); lay.querySelector('.bulle')?.remove(); }
   const b = el(`<div class="win bulle ${o.narr ? 'narr' : ''}${lay ? ' lay' : ''}${lay && lay.dataset.vu ? ' reste' : ''}"><div class="nom"></div><p></p><i class="queue"></i><b class="suite"></b></div>`, lay || root()), p = b.querySelector('p'), nm = b.querySelector('.nom'); if (who) nm.textContent = who; else nm.remove();

@@ -91,6 +91,8 @@ elif NAME == 'lepic':
         with G.at(0, 6.8, 0): hangsign(x, 3.5, None, m)
     for k, (a, b) in enumerate((((-12, 6.6, 5.6), (-6, -9, 5.2)), ((4, 6.6, 5.8), (10, -9, 5.4)))):
         P = [tuple(np.array(a)*(1-t)+np.array(b)*t-np.array([0, 0, 1.2*4*t*(1-t)])) for t in np.linspace(0, 1, 30)]; tube(P, .012, 'iron', 4)
+        # le mât de fonte qui tient la guirlande côté rue, posé sur le muret
+        bx_, by_, bz_ = b; line((bx_, by_-.4, 1.0), (bx_, by_-.4, bz_+.35), .06, 'ironG', 8); lathe(bx_, by_-.4, 1.0, [(.14, 0), (.1, .25), (.07, .4)], 'ironG', 10); ball(bx_, by_-.4, bz_+.42, .09, 'brass'); line((bx_, by_-.4, bz_), (bx_, by_, bz_), .025, 'ironG', 6)
         for i, p in enumerate(P[1:-1]):
             if i % 2: ball(p[0], p[1], p[2]-.09, .05, 'winS')
             else: G.add([(p[0]-.14, p[1], p[2]), (p[0]+.14, p[1], p[2]), (p[0], p[1]+.02, p[2]-.36)], [np.array([[0, 2, 1], [0, 1, 2]])], ['clothR', 'clothW', 'clothB', 'brass'][(i//2) % 4])

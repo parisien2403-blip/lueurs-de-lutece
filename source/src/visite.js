@@ -242,7 +242,7 @@ export function makeStory(game) {
   ENQ['Monsieur Eiffel'] = async (a, t, k) => {
     const e = parle(a, 'Monsieur Eiffel', k), h = moi(k);
     if (G.f.c2 && !G.f.pl2 && !G.f.b1) return e('Le Père-Lachaise ? Bonne idée, Inspecteur. Allez voir le gardien, et revenez me raconter.');
-    if (G.f.c2 && !G.f.b1) { F.face(a, A); await h('Monsieur Eiffel, regardez : ce gant était dans l’atelier de Monsieur Tesla. Et cette lettre…'); await e('Ce « B » doré… ce sont les armes du Baron de Paris ! Le roi du gaz d’éclairage. Toutes les lanternes de la ville lui rapportent une fortune.', 'sad'); await e('Si Nikola offrait la lumière à tout Paris, le Baron perdrait tout. Et justement, il donne un grand bal ce soir, à l’Opéra.'); await h('Alors j’y serai. Mais comment entrer sans invitation ?'); await e('Monsieur de Lardon ne manque jamais un bal… mais il déteste danser ! Vous le trouverez au Café du Grand Bal, avenue de l’Opéra.'); G.f.b1 = 1; mission('Obtenir une invitation', 'Monsieur de Lardon a une invitation pour le bal du Baron. On le trouve au Café du Grand Bal, avenue de l’Opéra.', 'avenue'); await chap(3, 'Le bal de l’Opéra', 'Le soir même'); return; }
+    if (G.f.c2 && !G.f.b1) { F.face(a, A); await h('Monsieur Eiffel, regardez : ce gant était dans l’atelier de Monsieur Tesla. Et cette lettre…'); await e('Ce « B » doré… ce sont les armes du Baron de Paris ! Le roi du gaz d’éclairage. Toutes les lanternes de la ville lui rapportent une fortune.', 'sad'); await e('Je peux bien vous le dire, à présent : Nikola et moi préparions un secret. Sa grande bobine, posée au sommet de ma tour, pourrait offrir la lumière à tout Paris. Gratuitement.'); await h('Gratuitement ? Alors plus personne n’aurait besoin du gaz du Baron…'); await e('Il perdrait tout. Et justement, il donne un grand bal ce soir, à l’Opéra.'); await h('Alors j’y serai. Mais comment entrer sans invitation ?'); await e('Monsieur de Lardon ne manque jamais un bal… mais il déteste danser ! Vous le trouverez au Café du Grand Bal, avenue de l’Opéra.'); G.f.b1 = 1; mission('Obtenir une invitation', 'Monsieur de Lardon a une invitation pour le bal du Baron. On le trouve au Café du Grand Bal, avenue de l’Opéra.', 'avenue'); await chap(3, 'Le bal de l’Opéra', 'Le soir même'); return; }
     if (G.f.fin) return e('Grâce à vous, Inspecteur, ma tour sert enfin à ce pour quoi nous l’avons construite. Merci.');
     return enq0['Monsieur Eiffel'](a, t, k);
   };
@@ -260,6 +260,8 @@ export function makeStory(game) {
   // le grand escalier de l'Opéra : un agent garde la montée vers la salle de réception ; ce soir, c'est un bal masqué
   function opintStory() {
     const ag = pnj('sifflet', 'agent', 1.35, .5, 'Brigadier Sifflet', a => entrer(a), { ry: -.35 });
+    // tant que le Brigadier n'a pas laissé passer, on ne monte pas : il intercepte Hugo au pied des marches
+    let stop = 0; F.upd.push(dt => { stop -= dt; if (G.f.mbal || F.lock || stop > 0 || G.scene !== 'opint') return; if (F.pos[1] > -1.25 && Math.abs(F.pos[0]) < 3.6) { stop = 2; F.place(F.pos[0], -1.9, undefined, PI); sfx('no'); entrer(ag); } });
     const entrer = a => bloque(async () => { F.face(a, A); F.face(A, a); const s_ = parle(a, 'Brigadier Sifflet', 'agent'), h = moi('agent');
       if (!G.f.b3) return s_('Halte ! Ce soir, le bal du Baron est réservé à ses invités. Pas d’invitation, pas de bal.');
       if (!G.f.masque) { if (!G.f.mq) { await h('Bonsoir, Brigadier. Inspecteur Hugo. Voici mon invitation.'); await s_('Invitation en règle… mais ce soir, c’est un bal masqué ! Sans masque, entrée interdite, même avec ça.'); await h('Un masque ? Où vais-je en trouver un à cette heure-ci ?', 'sad'); await s_('Il y a un panier de masques contre le mur, sur le côté. Servez-vous, et revenez me voir.'); G.f.mq = 1; mission('Trouver un masque', 'Le bal du Baron est un bal masqué. Un panier de masques attend sur le côté du grand escalier de l’Opéra.', 'opera'); return; }
@@ -339,7 +341,7 @@ export function makeStory(game) {
     await n('« Mais le Baron de Paris l’a appris. S’il s’empare de la bobine, il pourra éteindre la ville quand il voudra, et vendre chaque lueur au prix fort. »');
     await n('« Je me cache chez une vieille amie qui connaît les nuages. Elle boit son chocolat au Café du Grand Bal. »');
     await n('« Ma bobine ne sert à rien sans l’étincelle. L’étincelle, je l’ai confiée à mon plus fidèle compagnon. Il la gardera, quoi qu’il arrive. »');
-    await seul('La tour Eiffel… une antenne pour offrir la lumière à tout Paris ! Voilà pourquoi le Baron veut Tesla.', 'smile'); await seul('Une amie qui connaît les nuages, et qui boit son chocolat au Café du Grand Bal… Je crois savoir qui c’est.');
+    await seul('C’est écrit de sa main : la tour Eiffel, une antenne pour la lumière de tout Paris. Monsieur Eiffel disait vrai… et le Baron ne reculera devant rien.', 'smile'); await seul('Une amie qui connaît les nuages, et qui boit son chocolat au Café du Grand Bal… Je crois savoir qui c’est.');
     G.f.j1 = 1; mission('Trouver l’amie qui connaît les nuages', 'Tesla se cache chez une vieille amie « qui connaît les nuages » et boit son chocolat au Café du Grand Bal, avenue de l’Opéra.', 'avenue'); }); await finChap(5, 'La traque'); await chap(6, 'La traque', 'Une course contre la montre'); };
   // ---- chapitre 6 : la traque
   ENQ['Mamie Cadence'] = async (a, t, k) => {
@@ -746,7 +748,7 @@ export function makeStory(game) {
     sacre: [['Monsieur Barbichu', 'bouc', 4.6, -1.6, 'Je suis monté ici pour le silence. Et pour la vue, aussi.']],
     arc: [['Monsieur Lentin', 'tortue', 1.6, -3.8, 'Douze avenues, une seule place. Regarde bien avant de traverser.']],
     champ: [['Monsieur Eiffel', 'eiffel', -2.4, -1.2, 'Avez-vous du nouveau, Inspecteur ? Votre carnet d’enquête vous rappellera où chercher.', { fixe: 1, vers: [0, -5] }], ['Professeur Ramure', 'cerf', 7.2, -1.4, 'D’ici, la tour pointe droit sur l’étoile Polaire. J’ai vérifié trois fois.']],
-    nef: [['Mère Berthe', 'vieilledame', 1.3, 9.6, 'Entre, mon enfant. Les vitraux sont plus beaux quand on prend son temps.', { fixe: 1 }]],
+    nef: [['Mère Berthe', 'vieilledame', .4, 7.4, 'Entre, mon enfant. Les vitraux sont plus beaux quand on prend son temps.', { fixe: 1 }]],
     parvis: [['Maître Corvus', 'corbeau', 2.4, -3.2, 'Je garde le ballon. Personne ne s’envole sans dire bonjour.']],
     pont: [['Bûchette', 'castor', -1.2, 1.8, '']],
   };
@@ -834,10 +836,18 @@ export function makeStory(game) {
     F.upd.push(dt => { if (occ || F.lock || $('#hud').hidden) return; t -= dt; if (t <= 0) tour(); }); };
   ENQ['Contrôleur'] = async (a, t) => { if (!G.f.ctl) { G.f.ctl = 1; return say('Contrôleur', t, { actor: a, mood: 'smile', face: 'agent' }); } return ctrlDit([2, 3, 4, 5], a); };
   // dans la rame, Hugo et Gavroche se rappellent ce qu'ils vont faire (sans voix)
-  const recap = async k => { const m = G.mis; if (!m || !m.t || G.f.fin) return; const g = F.npcs['m_Agent Gavroche'], ga = (t, mo = 'smile') => say('Agent Gavroche', t, { actor: g, mood: mo, face: 'acolyte' }), h = t => say(HUGO, t, { face: 'acolyte', moi: 1 }); const n = G.mvis || 0;
-    await h(['Récapitulons, Gavroche. Où en est-on ?', 'Rappelle-moi ce qu’on doit faire, Agent Gavroche.', 'Faisons le point avant d’arriver, Gavroche.'][n % 3]);
-    await ga(`Direction ${STA[k]}, Inspecteur. Notre mission : ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}.`); if (m.d) await ga('C’est noté dans le carnet : ' + m.d.charAt(0).toLowerCase() + m.d.slice(1));
-    await h(['Parfait. Ouvre l’œil, et le bon.', 'Bien. Ne perdons pas de temps.', 'Entendu. Paris compte sur nous.'][n % 3]); };
+  // dans la rame : un petit échange court, une inquiétude de Gavroche ou une remarque sur l'enquête du moment, jamais deux fois de suite le même
+  const RAME = {
+    1: [['Vous croyez que Monsieur Eiffel nous a vraiment tout dit, Inspecteur ?', 'Pas tout. Mais assez pour commencer.'], ['Ça secoue, ces wagons ! Mes moustaches en tremblent.', 'Accroche-toi, on arrive bientôt.']],
+    2: [['Ce gant noir… il sentait le charbon, vous avez remarqué ?', 'Le charbon, ou le gaz. Retiens-le.'], ['Et si Monsieur Tesla avait froid, là où il se cache ?', 'Il est malin. Il a sûrement prévu.']],
+    3: [['Un bal masqué… je n’ai jamais dansé, moi.', 'On n’y va pas pour danser, Gavroche.'], ['Le Baron me donne la chair de poule.', 'À moi aussi. Raison de plus pour le surveiller.']],
+    4: [['Les catacombes… vous êtes sûr qu’on en ressort ?', 'Avec une lanterne et un bon chat, oui.'], ['Des os partout, Inspecteur. Partout !', 'Ils ne mordent plus, promis.']],
+    5: [['La Comtesse a l’air si triste depuis l’enlèvement…', 'On le lui ramènera, son pensionnaire.'], ['Ce tissu à carreaux, je l’ai déjà vu quelque part…', 'Moi aussi. Ça va nous revenir.']],
+    6: [['Truffe, un traître… je n’arrive pas à y croire.', 'Moi non plus. Mais les indices ne mentent pas.'], ['Et si le Baron savait déjà qu’on le suit ?', 'Alors il faudra être plus rapides que lui.']],
+    7: [['L’usine à gaz… j’ai le ventre noué, Inspecteur.', 'Reste près de moi. On y va ensemble.'], ['Vous pensez que Monsieur Tesla nous attend ?', 'J’en suis sûr. Tiens bon, Gavroche.']]
+  }, RAME0 = [['Vous entendez ? Les rails chantent.', 'Paris a mille voix, Gavroche.'], ['On arrive bientôt ?', 'Deux stations. Patience.']];
+  const recap = async k => { if (!G.mis || !G.mis.t || G.f.fin) return; const g = F.npcs['m_Agent Gavroche'], ga = (t, mo = 'sad') => say('Agent Gavroche', t, { actor: g, mood: mo, face: 'acolyte' }), h = t => say(HUGO, t, { face: 'acolyte', moi: 1 }); const n = G.mvis || 0;
+    const L = [...(RAME[G.chap] || []), ...RAME0], [q, r] = L[n % L.length]; await ga(q); await h(r); };
   const trajet = async () => { const k = await planMetro(); if (!k) return; F.lock++; if (F.npcs['m_Contrôleur']) await ctrlDit([0, 1]); G.station = k; await go('rame'); banner('Métropolitain', 'Direction ' + STA[k]); const t0 = performance.now(); await sleep(1800); await recap(k); await sleep(Math.max(600, 7200 - (performance.now() - t0))); G.mvis = (G.mvis || 0) + 1; await go('metro'); F.lock--; };
   // le plan de la ligne, façon métro parisien : un trait, des stations en pastilles ; on touche celle où l'on veut aller
   const LIGNE = ['champ', 'arc', 'rivoli', 'opera', 'pigalle', 'lepic', 'parvis', 'marais', 'vosges', 'lachaise'];
@@ -901,7 +911,7 @@ export function makeStory(game) {
       for (let i = 0; i < 4; i++) { const p = new THREE.Group(); p.rotation.z = i * PI / 2 + .3; p.add(bo(.12, 4.4, .1, 0, 2.2), bo(.07, 3.4, .06, .95, 2.7), bo(1.0, .07, .06, .48, 4.4), bo(1.0, .07, .06, .48, 1.0)); for (let k = 1; k < 9; k++) p.add(bo(.95, .04, .04, .48, 1.0 + k * .378)); for (let k = 0; k < 10; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), amp); s.position.set(.98, 1.0 + k * .378, .06); p.add(s); const s2 = s.clone(); s2.position.x = 0; p.add(s2); } g.add(p); }
       g.add(new THREE.Mesh(new THREE.SphereGeometry(.24, 12, 8), new THREE.MeshBasicMaterial({ color: '#d8a04a' }))); g.position.copy(B(...S.m.pts.ailes)); S.props.add(g); F.upd.push(dt => { g.rotation.z -= dt * .32; }); } },
     vosges: { t: ['La place des Vosges', 'Arcades, tilleuls et fontaines'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(soir); bas(['parvis', BAS(4)], 'Notre-Dame', -99, -2.5); bas(['marais', G_], 'Rue des Francs-Bourgeois', -2.5, 2.5); bas(['lachaise', BAS(0)], 'Le Père-Lachaise', 2.5, 99); } },
-    labo: { t: ['L’atelier secret', 'La chambre de Tesla'], start: [-4.4, -1.0], set() { F.amb = motes([.6, .8, 1], 3, .08); arcs(); const f = B(-4.45, .95, .7); F.upd.push(dt => { if (R() < dt * 22) S.fx.flame(f.x + (R() - .5) * .3, f.y, f.z + (R() - .5) * .2, .35); }); F.thing(-5.4, -1.6, 1.5, 'Sortir', async () => { sfx('door'); await go('atelier', [4.4, .6]); }); } },
+    labo: { t: ['L’atelier secret', 'La chambre de Tesla'], start: [-4.4, -1.0], set() { F.amb = motes([.6, .8, 1], 3, .08); /* bobine brisée par Tesla : plus d'arcs ni de grésillement */ const f = B(-4.45, .95, .7); F.upd.push(dt => { if (R() < dt * 22) S.fx.flame(f.x + (R() - .5) * .3, f.y, f.z + (R() - .5) * .2, .35); }); F.thing(-5.4, -1.6, 1.5, 'Sortir', async () => { sfx('door'); await go('atelier', [4.4, .6]); }); } },
     forge: { t: ['Serrurerie Boulon', 'On ouvre tout, on répare tout'], start: [-7.0, -.6], set() { F.amb = dt => { const v = B(-4.2, 4.6, 1.1); if (R() < dt * 30) S.fx.flame(v.x + (R() - .5) * 1.4, v.y, v.z + (R() - .5) * .6, .5); motes([1, .6, .3], 3, .08)(dt); }; F.thing(...F.snap(...S.m.exits.butte.slice(0, 2)), 1.5, 'Sortir', () => go('butte', [-5.4, -1.4])); } },
     marais: { t: ['Rue des Francs-Bourgeois', 'Le Marais, ses tailleurs et ses boutiques'], start: G_, set() { glowLamps(); F.amb = soir; bord(-1, ['vosges', BAS(0)], 'Place des Vosges'); bord(1, ['parvis', BAS(-3)], 'Notre-Dame'); const P = S.m.pts; for (const [k, to] of [['mag1', 'tailleur'], ['mag2', 'aventure'], ['mag3', 'cire']]) porte(F.snap(P[k][0], P[k][1] - .6), 'Entrer', [to]); } },
     tailleur: { t: ['Tailleur Fil-d’Or', 'Costumes et habits de ville'], start: [-6.4, -.6], set() { F.amb = motes([1, .85, .6], 5, .07); boutique('tailleur'); } },
