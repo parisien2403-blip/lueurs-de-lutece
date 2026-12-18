@@ -158,6 +158,84 @@ const CSS = `
 .rz-x svg{width:18px;height:18px;stroke:#3a1e08;stroke-width:3.2;stroke-linecap:round}
 .rz-ok{display:none;padding:8px 24px;border-radius:30px;font:700 clamp(18px,3vh,24px) Almendra,Georgia,serif;color:#3a1e08;background:linear-gradient(180deg,#fff2c4,#e8b858);box-shadow:0 0 30px rgba(255,210,120,.8);animation:pzF .8s .5s both}.rz.fin .rz-ok{display:block}.rz.fin .rz-q,.rz.fin .rz-bt,.rz.fin .rz-pi,.rz.fin .rz-m{display:none}
 @media (orientation:portrait){.rz-in{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;align-content:center}.rz-ro{width:min(92vw,56vh)}.rz-co{width:min(420px,92vw)}.rz-ti{grid-row:1}}
+/* ===== coque commune des énigmes plein écran ===== */
+.rz-vi{position:relative;justify-self:center;display:grid;place-items:center;width:min(62vw,120vh);height:min(90vh,100%);max-height:calc(100dvh - 20px)}
+.rz-ct{display:grid;gap:10px;justify-items:center;width:100%}
+.rz-ct .rz-go{display:none}.rz.lire .rz-ct .rz-go{display:inline-flex}
+.rz-gb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:26px;font:700 calc(17px*var(--tx,1)) Almendra,Georgia,serif;letter-spacing:.08em;color:#3a1e08;background:linear-gradient(180deg,#ffe8a8,#d8a248 55%,#a8701e);border:2px solid #4a2a0c;box-shadow:0 3px 0 #4a2a0c,0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 #fff6d8}
+.rz-gb:active{transform:translateY(2px);box-shadow:0 1px 0 #4a2a0c}
+.rz-gb.sec{min-height:40px;padding:0 16px;font:700 calc(14px*var(--tx,1)) 'Alegreya Sans',sans-serif;letter-spacing:.02em;color:#fbe6b5;background:rgba(30,18,40,.75);border:1.5px solid #b8893c;box-shadow:none}
+.rz.fin .rz-ct{display:none}.rz.lire .rz-ct{display:grid}.rz.lire .rz-ct > :not(.rz-go){display:none}
+@media (orientation:portrait){.rz-vi{width:min(94vw,100%);height:auto;min-height:40vh}}
+/* lanternes */
+.lx{position:relative;width:100%;aspect-ratio:4/3;max-height:100%}
+.lx .gr{position:absolute;left:9%;width:82%;bottom:0;height:90%;transition:transform 2.2s cubic-bezier(.6,0,.4,1) .4s}
+.rz.fin .lx .gr{transform:translateY(-92%)}
+.lx .gr svg{width:100%;height:100%}
+.lx .ar{position:absolute;left:26%;width:48%;bottom:1%;height:74%;border-radius:50% 50% 0 0/38% 38% 0 0;background:radial-gradient(ellipse at 50% 70%,#000 0 40%,#0c0a10 70%);overflow:hidden;box-shadow:0 0 0 clamp(8px,1.6vw,16px) #6a6458,0 0 0 calc(clamp(8px,1.6vw,16px) + 3px) #2a2620,inset 0 0 40px #000}
+.lx .lnt{position:absolute;width:clamp(50px,17vh,120px);padding:0;border:0;background:none;transform:translateX(-50%)}
+.lx .lnt svg{width:100%!important;height:auto!important;overflow:visible;transition:filter .4s}
+.lx .lnt.on svg{filter:drop-shadow(0 0 14px #ffb84a) drop-shadow(0 0 34px rgba(255,170,60,.7))}
+.lx .lnt .ve{transition:fill .35s}.lx .lnt .fl{transition:opacity .35s;opacity:0}.lx .lnt.on .fl{opacity:1}
+.lx .lnt::after{content:'';position:absolute;left:50%;top:45%;width:240%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.35),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}.lx .lnt.on::after{opacity:1}
+/* cryptex */
+.cx{position:relative;width:100%;display:grid;place-items:center}
+.cx .co{position:relative;display:flex;align-items:center}
+.cx .bo{width:clamp(30px,6vw,64px);height:clamp(120px,30vh,190px);border-radius:14px;background:linear-gradient(90deg,#3a2410,#c99a48 40%,#fff0b8 55%,#a8701e 75%,#3a2410);border:3px solid #2a1606;box-shadow:0 10px 24px rgba(0,0,0,.6);transition:transform 1.4s cubic-bezier(.5,0,.3,1) .3s;z-index:2}
+.cx .bo.g{border-radius:22px 8px 8px 22px}.cx .bo.d{border-radius:8px 22px 22px 8px}
+.rz.fin .cx .bo.g{transform:translateX(-60%)}.rz.fin .cx .bo.d{transform:translateX(60%)}
+.cx .an{display:grid;grid-template-rows:42px 1fr 42px;width:clamp(48px,8.4vw,84px);height:clamp(150px,36vh,230px);background:linear-gradient(90deg,#2a1606,#8a5a20 12%,#e8c070 35%,#fff3c4 50%,#d8a248 65%,#7a4a14 88%,#2a1606);border-left:2px solid #2a1606;border-right:2px solid #2a1606;box-shadow:inset 0 10px 18px rgba(0,0,0,.45),inset 0 -10px 18px rgba(0,0,0,.45)}
+.cx .an button{padding:0;border:0;background:none;font:700 20px Georgia;color:#2a1606;text-shadow:0 1px 0 #fff3c0}
+.cx .an b{display:grid;place-items:center;font:700 clamp(32px,6.4vh,52px) Almendra,Georgia,serif;color:#2a1606;text-shadow:0 1px 0 #fff3c0,0 -1px 0 rgba(0,0,0,.3);border-top:2px solid rgba(42,22,6,.6);border-bottom:2px solid rgba(42,22,6,.6);background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 25%,transparent 75%,rgba(0,0,0,.18));transition:transform .15s}
+.cx .an b.tic{transform:translateY(-8px)}
+.cx .pa{position:absolute;left:50%;top:50%;width:70%;height:42%;transform:translate(-50%,-50%) scaleX(.2);border-radius:4px;background:linear-gradient(180deg,#f8ecd0,#e2c68c);box-shadow:0 6px 20px rgba(0,0,0,.6);display:grid;place-items:center;font:italic 700 clamp(18px,3vh,26px) Almendra,Georgia,serif;color:#3a2410;opacity:0;transition:transform 1s 1.3s,opacity .5s 1.3s;z-index:1}
+.rz.fin .cx .pa{opacity:1;transform:translate(-50%,-50%) scaleX(1)}
+.cx .gv{margin-top:18px;max-width:92%;padding:12px 18px;border-radius:6px;font:500 italic calc(clamp(14px,2.4vh,18px)*var(--tx,1))/1.45 Georgia,serif;color:#3a2410;text-align:center;background:linear-gradient(180deg,#f2e0b8,#dcc08a);box-shadow:inset 0 0 0 2px #a8782e,0 6px 16px rgba(0,0,0,.5)}
+/* moulin */
+.mx{position:relative;width:min(100%,82vh);aspect-ratio:1}
+.mx>svg{width:100%;height:100%;border-radius:16px;box-shadow:0 0 0 3px #2a1606,0 14px 30px rgba(0,0,0,.6)}
+.mx .ai{transition:transform .7s cubic-bezier(.3,1.25,.5,1)}
+.mx .ve{position:absolute;left:4%;bottom:4%;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:20px;font:700 13px 'Alegreya Sans',sans-serif;color:#fbe6b5;background:rgba(20,10,20,.78);border:1.5px solid #b8893c}
+.mx .ve i{width:18px;height:18px;border-radius:50%;background:#4a3a30;border:2px solid #1a0e06}.mx .ve i.on{background:radial-gradient(circle at 35% 30%,#fff7c0,#f0b030 60%,#8a5414);box-shadow:0 0 10px #ffc040}
+.mx .ke{position:absolute;left:50%;top:30%;width:12%;opacity:0;transform:translate(-50%,0);transition:transform 1.2s cubic-bezier(.5,0,.6,1) .4s,opacity .3s .4s}.rz.fin .mx .ke{opacity:1;transform:translate(-50%,180%) rotate(380deg)}
+.lv3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.lv3 button{display:grid;justify-items:center;gap:4px;padding:4px 2px;border:0;background:none;color:#fbe6b5;font:700 calc(13px*var(--tx,1))/1.15 'Alegreya Sans',sans-serif;text-align:center}
+.lv3 button small{font-weight:500;font-size:11px;opacity:.85}
+.lv3 svg{width:clamp(44px,9vh,60px);height:clamp(60px,12vh,80px);overflow:visible}
+.lv3 svg .ba{transform-origin:30px 70px;transition:transform .25s}.lv3 button.tire svg .ba{transform:rotate(40deg)}
+/* vannes */
+.vx{position:relative;width:100%;display:grid;gap:clamp(8px,2vh,18px);justify-items:center;padding:clamp(10px,2vh,20px) 10px;border-radius:12px;background:linear-gradient(rgba(20,8,4,.2),rgba(10,4,2,.5)),repeating-linear-gradient(0deg,transparent 0 22px,#3a1a10 22px 25px),repeating-linear-gradient(90deg,#8a3a22 0 50px,#3a1a10 50px 53px),#7a3420;background-blend-mode:normal;box-shadow:inset 0 0 50px rgba(0,0,0,.75),0 10px 24px rgba(0,0,0,.6)}
+.vx .tb{padding:10px 18px;border-radius:4px;font:500 calc(clamp(14px,2.4vh,18px)*var(--tx,1))/1.5 'Alegreya Sans',sans-serif;color:#f2efe6;text-shadow:0 0 1px #fff,0 0 2px rgba(255,255,255,.4);background:radial-gradient(ellipse at 30% 30%,#3e4a44,#1e2420);border:clamp(5px,1vw,9px) solid #6a4426;box-shadow:inset 0 0 18px rgba(0,0,0,.7),0 4px 10px rgba(0,0,0,.6)}
+.vx .tu{position:relative;display:flex;justify-content:space-around;width:100%;padding-top:8px}
+.vx .tu::before{content:'';position:absolute;left:-10px;right:-10px;top:calc(8px + clamp(44px,9vh,62px) - 12px);height:24px;background:linear-gradient(180deg,#f0a06a,#b4602e 45%,#5e2a10);box-shadow:0 4px 8px rgba(0,0,0,.6)}
+.vx .vb{position:relative;display:grid;justify-items:center;gap:8px;padding:0;border:0;background:none}
+.vx .vb svg{width:clamp(88px,18vh,126px);transition:transform .4s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 6px 8px rgba(0,0,0,.7))}
+.vx .vb b{display:grid;place-items:center;width:52px;height:40px;border-radius:6px;font:700 26px Almendra,Georgia,serif;color:#3a1e08;background:linear-gradient(180deg,#ffe8a8,#c99a48);border:2px solid #4a2a0c}
+.vx .va{position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle at 50% 55%,rgba(240,245,240,.95),transparent 62%);opacity:0;pointer-events:none}.vx.fum .va{animation:fum 1.2s ease-out}
+/* circuit */
+.ix{position:relative;display:grid;justify-items:center;gap:8px;padding:clamp(10px,2vh,18px);border-radius:14px;background:radial-gradient(circle at 14px 14px,#9a8a70 3px,#3a3028 4px,transparent 5px) 0 0/calc(100% - 28px) calc(100% - 28px),linear-gradient(160deg,#3a342e,#1e1a16);box-shadow:inset 0 0 0 3px #0e0c0a,inset 0 0 40px rgba(0,0,0,.7),0 14px 30px rgba(0,0,0,.6)}
+.ix .gr{display:grid;gap:3px}
+.ix .gr>button{width:clamp(46px,min(10vw,15vh),76px);height:clamp(46px,min(10vw,15vh),76px);padding:0;border:0;border-radius:6px;background:linear-gradient(160deg,#4a3a2a,#2a2018);box-shadow:inset 0 0 0 1.5px #6a5034}
+.ix .gr>button svg{width:100%;height:100%;transition:transform .22s}
+.ix .bo{display:grid;place-items:center;gap:3px;font:700 10px 'Alegreya Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#d8c8a8}
+.ix .bo i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid #0e0c0a}
+.ix .so i{background:radial-gradient(circle at 35% 30%,#bfe8ff,#2f7ad0 60%,#0a2a5a);box-shadow:0 0 16px #6ac0ff}
+.ix .ci i{background:radial-gradient(circle at 35% 30%,#fff2c0,#6a5a40 60%,#2a1a08)}.ix .ci.on i{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd060 55%,#c07a10);box-shadow:0 0 22px #ffd060}
+.rz.fin .ix{box-shadow:inset 0 0 0 3px #0e0c0a,inset 0 0 60px rgba(120,200,255,.35),0 0 60px rgba(120,200,255,.5)}
+/* lettre */
+.ex{position:relative;width:100%;padding:clamp(10px,2vh,20px);border-radius:12px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 3px,transparent 3px 41px),linear-gradient(180deg,#6a3e1e,#4a2812);box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 14px 30px rgba(0,0,0,.6)}
+.ex .pz-le{width:min(100%,calc((90vh - 40px)*1.43));margin:auto;background:none!important;box-shadow:none!important;aspect-ratio:960/672}
+/* traître */
+.tx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);width:100%}
+.tx button{position:relative;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:12px 12px 12px 10px;text-align:left;border:0;border-radius:4px 10px 10px 4px;color:#2e1a08;background:linear-gradient(180deg,#f2dc9e,#e0c27a);box-shadow:inset 6px 0 0 #b88a40,0 6px 14px rgba(0,0,0,.55);transition:transform .15s}
+.tx button::before{content:'';position:absolute;right:16px;top:-8px;width:16px;height:26px;border:3px solid #8a8a90;border-radius:8px;border-bottom:0}
+.tx em{width:clamp(56px,11vh,78px);height:clamp(56px,11vh,78px);border-radius:6px;background:#2a1a30 50% 12%/150% auto no-repeat;border:3px solid #fff8e0;box-shadow:0 2px 6px rgba(0,0,0,.4);transform:rotate(-3deg)}
+.tx b{display:block;font:700 calc(clamp(15px,2.6vh,19px)*var(--tx,1))/1.15 Almendra,Georgia,serif}
+.tx small{display:block;margin-top:4px;font:500 italic calc(clamp(12px,2vh,14px)*var(--tx,1))/1.3 'Alegreya Sans',sans-serif;color:#4a2e12}
+.tx button.faux{opacity:.5;filter:grayscale(.7)}.tx button.faux::after{content:'ÉCARTÉ';position:absolute;right:10px;bottom:10px;padding:2px 8px;border:3px solid #a8182a;color:#a8182a;font:800 13px 'Alegreya Sans',sans-serif;letter-spacing:.12em;transform:rotate(-12deg)}
+.tx button.bon{box-shadow:inset 6px 0 0 #3a8a3a,0 0 0 3px #6ac25a,0 0 30px rgba(120,220,100,.6)}.tx button.bon::after{content:'COUPABLE';position:absolute;right:10px;bottom:10px;padding:2px 8px;border:3px solid #a8182a;color:#a8182a;font:800 15px 'Alegreya Sans',sans-serif;letter-spacing:.12em;transform:rotate(-12deg);background:rgba(255,240,220,.6)}
+.rz-cr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.rz-cr span{padding:4px 12px;border-radius:14px;font:700 calc(13px*var(--tx,1)) 'Alegreya Sans',sans-serif;color:#fbe6b5;background:#7a1820;box-shadow:0 2px 0 #3a0a0c}
+@media (orientation:portrait){.tx{grid-template-columns:1fr}}
 `;
 const style = () => { if (!document.getElementById('pz-css')) el(`<style id="pz-css">${CSS}</style>`, document.head); };
 let numero = 0;
@@ -174,42 +252,7 @@ const melange = L => { const a = [...L]; do { for (let i = a.length - 1; i > 0; 
 
 // 1. la lettre déchirée : douze morceaux, certains à l'envers. Toucher deux morceaux les échange ; toucher deux fois le même le retourne.
 const dechire = (k, s) => { const r = (a, b) => a + ((k * 7 + s * 13) % 5) / 4 * (b - a); const h = [], v = []; for (let i = 0; i <= 8; i++) { h.push(`${i * 12.5}% ${r(0, 4) + (i % 2) * 3}%`); } for (let i = 8; i >= 0; i--) v.push(`${i * 12.5}% ${100 - r(0, 4) - ((i + k) % 2) * 3}%`); return `polygon(${h.join(',')},100% 50%,${v.join(',')},0 50%)`; };
-export function lettre(lignes, auto) {
-  const P = panneau('La lettre déchirée', 'Douze morceaux, dont certains à l’envers. Touche deux morceaux pour les échanger ; touche deux fois le même pour le retourner.', { ruban: 'Indice', indices: ['Commence par les coins : le haut de la lettre a des lignes de cahier, le bas est taché de suie.', 'Les mots doivent se suivre de gauche à droite, ligne après ligne. Un morceau à l’envers a son écriture tête en bas.'] });
-  const c = document.createElement('canvas'), W = 960, H = 672; c.width = W; c.height = H; const x = c.getContext('2d');
-  const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#f7ead0'); gr.addColorStop(1, '#ead6a8'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${120 + Math.random() * 60},${80 + Math.random() * 40},30,${Math.random() * .05})`; x.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 6, 2 + Math.random() * 6); }
-  const br = x.createRadialGradient(W * .8, H * .9, 10, W * .8, H * .9, 300); br.addColorStop(0, 'rgba(40,20,10,.45)'); br.addColorStop(1, 'rgba(90,40,10,0)'); x.fillStyle = br; x.fillRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(120,80,30,.22)'; x.lineWidth = 1.5; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(30, 98 + i * 66); x.lineTo(W - 30, 98 + i * 66); x.stroke(); }
-  x.fillStyle = '#2a2040'; x.font = 'italic 40px Georgia'; lignes.forEach((l, i) => x.fillText(l, 52, 94 + i * 74)); const img = c.toDataURL('image/jpeg', .9);
-  const g = el('<div class="pz-le"></div>', P.z), N = 12; let ordre = melange([...Array(N).keys()]), ret = [...Array(N)].map(() => Math.random() < .4), sel = -1; if (auto) { ordre = [...Array(N).keys()]; ret = ret.map(() => false); }
-  const fini = () => ordre.every((v, j) => v === j) && ret.every(r => !r);
-  const rend = () => { g.innerHTML = ''; ordre.forEach((k, i) => { const b = el(`<button class="pz-mo${sel === i ? ' sel' : ''}${ret[k] ? ' ret' : ''}"></button>`, g); b.style.backgroundImage = `url(${img})`; b.style.backgroundSize = '400% 300%'; b.style.backgroundPosition = `${(k % 4) * 100 / 3}% ${Math.floor(k / 4) * 50}%`; b.style.clipPath = dechire(k, i);
-    b.onclick = () => { if (sel < 0) { sel = i; sfx('move'); } else if (sel === i) { ret[k] = !ret[k]; sel = -1; sfx('swing'); } else { [ordre[sel], ordre[i]] = [ordre[i], ordre[sel]]; sel = -1; sfx('ok'); } rend(); if (fini()) { g.style.pointerEvents = 'none'; gagne(P, 'La lettre est reconstituée. Prends le temps de la lire…', true); } }; }); };
-  rend(); if (auto) setTimeout(() => gagne(P, 'La lettre est reconstituée !'), 50); return P.fin;
-}
-
-// 2. une énigme à choix (dossiers de suspects) : chaque choix peut porter une note « Nom|note » ; trois erreurs et le dossier se referme
 const VISAGE = [['Père Miche', 'boulanger'], ['Maître Tocante', 'horloger'], ['Inspecteur Truffe', 'archiviste'], ['Marguerite', 'fermiere'], ['Boulon', 'forgeron'], ['Baron', 'baron']];
-export function enigme(titre, question, choix, bon, indice, auto, o = {}) {
-  const P = panneau(titre, question, { indices: o.indices || [indice] }); if (o.criteres) el(`<div class="pz-ix">${o.criteres.map(c => `<span>${c}</span>`).join('')}</div>`, P.z); const g = el('<div class="pz-ch"></div>', P.z); let err = 0;
-  choix.forEach((t, i) => { const [nom, note] = t.split('|'), v = VISAGE.find(([n]) => nom.includes(n)), b = el(`<button class="pz-op${v ? ' vi' : ''}">${v ? `<em style="background-image:url(p/${v[1]}.webp)"></em>` : ''}<i>${'ABCDEF'[i]}</i><span><b></b>${note ? '<small></small>' : ''}</span></button>`, g); b.querySelector('b').textContent = nom; if (note) b.querySelector('small').textContent = note;
-    b.onclick = () => { if (i === bon) { b.classList.add('bon'); g.style.pointerEvents = 'none'; gagne(P, o.bravo || 'Bonne réponse !'); } else { sfx('no'); b.disabled = true; b.classList.add('faux'); err++; if (o.max && err >= o.max) { P.msg('Trop d’erreurs… Relis bien les indices, et recommence.'); g.style.pointerEvents = 'none'; setTimeout(() => { P.w.remove(); P.w.querySelector('.pz-x').onclick(); }, 1800); return; } P.msg(o.max ? `Ce n’est pas lui… (${o.max - err} essai${o.max - err > 1 ? 's' : ''} restant${o.max - err > 1 ? 's' : ''})` : 'Ce n’est pas ça…'); } }; });
-  if (auto) setTimeout(() => g.children[bon].click(), 50); return P.fin;
-}
-
-// 3. le cryptex : un mot à composer sur des anneaux de lettres
-export function cryptex(titre, question, mot, indices, auto) {
-  const P = panneau(titre, question, { indices, ruban: 'Énigme' }), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', n = mot.length, v = [...Array(n)].map(() => Math.random() * 26 | 0);
-  const w = el(`<div class="pz-cx">${[...Array(n)].map(() => '<div class="pz-an"><button aria-label="Lettre précédente">▲</button><b></b><button aria-label="Lettre suivante">▼</button></div>').join('')}</div>`, P.z), ok = el('<div class="pz-pied"><button class="pz-b">Ouvrir le cryptex</button></div>', P.z);
-  const R = [...w.querySelectorAll('.pz-an')], rend = () => R.forEach((r, i) => { r.querySelector('b').textContent = A[v[i]]; });
-  R.forEach((r, i) => { const [h, , b] = r.children, tourne = d => { v[i] = (v[i] + d + 26) % 26; sfx('move'); rend(); const l = r.querySelector('b'); l.classList.remove('tic'); void l.offsetWidth; l.classList.add('tic'); setTimeout(() => l.classList.remove('tic'), 150); }; h.onclick = () => tourne(-1); b.onclick = () => tourne(1); });
-  ok.querySelector('button').onclick = () => { if (v.map(k => A[k]).join('') === mot) { ok.remove(); gagne(P, 'Le cryptex s’ouvre avec un petit déclic !'); } else { sfx('no'); P.msg('Le cryptex reste fermé…'); } };
-  rend(); if (auto) setTimeout(() => { mot.split('').forEach((c, i) => { v[i] = A.indexOf(c); }); rend(); ok.querySelector('button').click(); }, 50); return P.fin;
-}
-
-// 4. la rosace à anneaux : trois couronnes de vitraux à faire tourner jusqu'à ce que chaque rayon n'ait qu'une couleur.
-//    La couronne du milieu entraîne celle du cœur avec elle.
 export function rosace(auto) { style();
   // trois couronnes de vitraux à faire tourner ; celle du milieu entraîne le cœur. Résolu quand chaque rayon n'a qu'une couleur.
   const C = [['#d8452f', '#7a1408'], ['#f2c040', '#8a5a08'], ['#3f7ae0', '#0e2a6a'], ['#3fb06a', '#0c4a24'], ['#a24ad0', '#3a0c5a'], ['#f08a30', '#7a3008']], N = 6;
@@ -250,49 +293,109 @@ export const suite = (titre, aide, pions, bonne, auto) => rosace(auto);
 
 // 5. le mécanisme du Moulin Rouge : trois leviers, chacun tourne les ailes et le verrou à sa façon.
 //    Il faut l'aile dorée tout en haut ET le verrou ouvert pour que la tranche de clé tombe.
-export function moulin(auto) {
-  const P = panneau('Le mécanisme du Moulin Rouge', 'La tranche de clé est accrochée à l’aile dorée. Elle ne tombera que si l’aile dorée est tout en haut et que le verrou est sur « ouvert ». Chaque levier fait bouger les deux à sa façon.', { indices: ['Le verrou a trois positions et l’aile quatre. Compte combien de fois il faut tirer chaque levier.', 'Regarde ce que fait le levier rouge si tu le tires plusieurs fois de suite… Trois tirages suffisent.'] });
-  const aile = (rot, or) => `<g transform="rotate(${rot})"><path d="M-3 -8 L-3 -86 L3 -86 L3 -8Z" fill="#5a2a14"/><rect x="-18" y="-86" width="15" height="68" fill="${or ? '#f2c24a' : '#f1e4cc'}" stroke="#5a1410" stroke-width="2.5"/>${[-74, -60, -46, -32].map(y => `<path d="M-18 ${y}h15" stroke="#8a3a20" stroke-width="1.4"/>`).join('')}${or ? '<g transform="translate(-10.5 -52) rotate(90)"><circle r="4" fill="none" stroke="#7a3a10" stroke-width="2"/><path d="M4 0h10M10 0v4" stroke="#7a3a10" stroke-width="2"/></g>' : ''}</g>`;
-  const w = el(`<div class="pz-mc"><svg viewBox="-100 -100 200 200"><image href="i/pz_moulin.webp" x="-100" y="-100" width="200" height="200"/><g transform="translate(0 -27.3) scale(.8)"><g class="ai">${aile(0, true)}${aile(90)}${aile(180)}${aile(270)}</g><circle r="8" fill="#d8a248" stroke="#5a1410" stroke-width="2.5"/></g><path d="M0 -91 L-7 -100 L7 -100Z" fill="#7aff9a" stroke="#1a4a24" stroke-width="1"/></svg><div class="pz-ve">Verrou : <i></i><i></i><i></i><span></span></div><div class="pz-lv"><button>Levier rouge<small>ailes ¼ de tour, verrou +1</small></button><button>Levier vert<small>ailes ½ tour</small></button><button>Levier bleu<small>ailes ¼ à l’envers, verrou +2</small></button></div></div>`, P.z);
-  let ai = 1, vr = 0, deg = ai * 90; const AI = w.querySelector('.ai'), VE = [...w.querySelectorAll('.pz-ve i')], VS = w.querySelector('.pz-ve span'), LV = [...w.querySelectorAll('.pz-lv button')];
-  const rend = () => { AI.setAttribute('transform', `rotate(${deg})`); AI.style.transform = ''; VE.forEach((v, i) => v.classList.toggle('on', i === vr)); VS.textContent = vr === 0 ? 'ouvert' : 'fermé'; }; rend();
-  const agit = k => { if (k === 0) { ai = (ai + 1) % 4; deg += 90; vr = (vr + 1) % 3; } else if (k === 1) { ai = (ai + 2) % 4; deg += 180; } else { ai = (ai + 3) % 4; deg -= 90; vr = (vr + 2) % 3; } sfx('move'); rend(); if (ai === 0 && vr === 0) { LV.forEach(b => b.disabled = true); setTimeout(() => gagne(P, 'Clic ! Le verrou s’ouvre et la tranche de clé tombe dans ta main.'), 650); } };
-  LV.forEach((b, k) => b.onclick = () => agit(k)); if (auto) setTimeout(() => gagne(P, 'La tranche de clé tombe !'), 50); return P.fin;
-}
-
-// 6. les cinq lanternes : chacune change aussi ses deux voisines (et la première touche la dernière, elles sont en cercle)
 const LANT = `<svg viewBox="0 0 100 170"><path d="M50 2v14" stroke="#2a2420" stroke-width="4"/><circle cx="50" cy="8" r="6" fill="none" stroke="#2a2420" stroke-width="3"/><path d="M28 30 L50 16 L72 30Z" fill="#2c2a2e" stroke="#151316" stroke-width="2"/><rect x="24" y="30" width="52" height="6" fill="#3a3640"/>
   <path class="ve" d="M28 36 L72 36 L66 118 L34 118Z" fill="#26303a"/><g class="fl"><ellipse cx="50" cy="84" rx="20" ry="30" fill="#ffd27a" opacity=".55"/><path d="M50 62 C60 78 60 92 50 100 C40 92 40 78 50 62Z" fill="#fff3c0"/><path d="M50 72 C55 82 55 90 50 96 C45 90 45 82 50 72Z" fill="#ff9a2a"/></g>
   <path d="M28 36 L72 36 L66 118 L34 118Z M50 36 V118 M30 64 H70 M32 92 H68" fill="none" stroke="#151316" stroke-width="3.5"/><path d="M30 118 H70 L64 130 H36Z" fill="#2c2a2e" stroke="#151316" stroke-width="2"/><path d="M50 130 V164 M40 164 H60" stroke="#2a2420" stroke-width="5" stroke-linecap="round"/></svg>`;
-export function lanternes(auto) {
-  const P = panneau('Les cinq lanternes', 'Les cinq lanternes forment un cercle autour de la grille : chacune touchée change aussi ses deux voisines, et la première est voisine de la dernière. Allume-les toutes.', { indices: ['Chaque lanterne n’a besoin d’être touchée qu’une fois au plus : la toucher deux fois revient à ne rien faire.', 'Ici, il faut toucher trois lanternes, et l’ordre n’a aucune importance.'] }), g = el('<div class="pz-la"></div>', P.z); const L0 = [1, 0, 0, 1, 0], L = [...L0];
-  const rend = () => { g.innerHTML = ''; L.forEach((v, i) => { const b = el(`<button class="pz-lt${v ? ' on' : ''}">${LANT}</button>`, g); b.querySelector('.ve').setAttribute('fill', v ? '#ffcf70' : '#26303a'); b.onclick = () => { for (const j of [i - 1, i, i + 1]) L[(j + 5) % 5] ^= 1; sfx(L[i] ? 'ok' : 'move'); rend(); if (L.every(Boolean)) { g.style.pointerEvents = 'none'; gagne(P, 'Les cinq lanternes brillent : la grille s’ouvre !'); } }; }); };
-  rend(); const raz = el('<div class="pz-pied"><button class="pz-ind">Tout remettre comme avant</button></div>', P.z); raz.querySelector('button').onclick = () => { L0.forEach((v, i) => { L[i] = v; }); sfx('move'); rend(); };
-  if (auto) setTimeout(() => gagne(P, 'Les cinq lanternes brillent !'), 50); return P.fin;
-}
-
-// 7. les vannes : le code n'est plus écrit, il faut le déduire de la note de Tesla à la craie ; un levier pour essayer, trois essais
 const VOLANT = c => `<svg viewBox="-55 -55 110 110"><circle r="46" fill="none" stroke="#2a1606" stroke-width="13"/><circle r="46" fill="none" stroke="${c}" stroke-width="9"/>${[0, 60, 120, 180, 240, 300].map(a => `<path d="M0 0 L${(Math.cos(a * Math.PI / 180) * 44).toFixed(1)} ${(Math.sin(a * Math.PI / 180) * 44).toFixed(1)}" stroke="#2a1606" stroke-width="9" stroke-linecap="round"/><path d="M0 0 L${(Math.cos(a * Math.PI / 180) * 43).toFixed(1)} ${(Math.sin(a * Math.PI / 180) * 43).toFixed(1)}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join('')}<circle r="14" fill="#c99a48" stroke="#2a1606" stroke-width="3"/><circle r="5" fill="#4a2a0c"/><circle cx="0" cy="-46" r="7" fill="#fff6d8" stroke="#2a1606" stroke-width="2.5"/></svg>`;
-export function vannes(code, auto) {
-  const P = panneau('Les trois vannes', 'Règle chaque vanne de 1 à 4, puis tire le levier. Tesla a laissé une note à la craie sur le mur.', { indices: ['Commence par la deuxième ligne : le rouge et le bleu sont séparés de deux crans.', 'Si le bleu était sur 2, le rouge serait sur 4… et le vert sur 6. Impossible !'] }), C = ['#c43a30', '#2f6aa8', '#3a8a4a'], V = [1, 1, 1]; let essais = 0;
-  el(`<div class="pz-ar cr">« Le vert est la somme du rouge et du bleu.<br>Le rouge dépasse le bleu de deux crans.<br>Aucune vanne n’est sur le même chiffre. — N.T. »</div>`, P.z); const g = el('<div class="pz-va"></div>', P.z), lev = el('<div class="pz-pied"><button class="pz-b">Tirer le levier</button></div>', P.z);
-  const rend = () => { g.innerHTML = ''; V.forEach((v, i) => { const b = el(`<button class="pz-vb">${VOLANT(C[i])}<b>${v}</b></button>`, g); b.querySelector('svg').style.transform = `rotate(${(v - 1) * 90}deg)`; b.onclick = () => { V[i] = V[i] % 4 + 1; sfx('move'); b.querySelector('svg').style.transform = `rotate(${(V[i] - 1) * 90 + (V[i] === 1 ? 360 : 0)}deg)`; b.querySelector('b').textContent = V[i]; }; }); };
-  lev.querySelector('button').onclick = () => { if (V.every((x, j) => x === code[j])) { lev.remove(); g.style.pointerEvents = 'none'; gagne(P, 'Clac ! Le mécanisme se débloque.'); return; } essais++; sfx('no'); g.classList.remove('fum'); void g.offsetWidth; g.classList.add('fum'); if (essais >= 3) { essais = 0; V.fill(1); rend(); P.msg('Pfffsh ! Trop de vapeur : les vannes reviennent à 1. Relis bien la note.'); } else P.msg(`Un jet de vapeur ! Ce n’est pas la bonne combinaison. (${3 - essais} essai${3 - essais > 1 ? 's' : ''} avant que tout se remette à zéro)`); };
-  rend(); if (auto) setTimeout(() => { code.forEach((c, i) => { V[i] = c; }); rend(); lev.querySelector('button').click(); }, 50); return P.fin;
-}
-
-// 8. le circuit final : des tuyaux de cuivre à faire pivoter pour amener le courant de la bobine jusqu'aux deux lignes de Paris
 const T_ = { I: 5, L: 3, T: 7 }; // ouvertures : 1 haut, 2 droite, 4 bas, 8 gauche
 const tourneB = (m, r) => { for (let i = 0; i < r; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
 const TUYAU = m => `<svg viewBox="0 0 60 60">${[[1, 'M30 30V0'], [2, 'M30 30H60'], [4, 'M30 30V60'], [8, 'M30 30H0']].filter(([b]) => m & b).map(([, d]) => `<path d="${d}" stroke="#2a1606" stroke-width="16" stroke-linecap="butt"/><path class="cu" d="${d}" stroke="#c87a3a" stroke-width="10"/><path d="${d}" stroke="#ffd0a0" stroke-width="2.5" opacity=".6" transform="translate(-1.5 -1.5)"/>`).join('')}<circle cx="30" cy="30" r="9" fill="#a8582a" stroke="#2a1606" stroke-width="3"/></svg>`;
+
+// ---------------------------------------------------------------- coque commune : l'énigme en plein écran (décor flou, visuel à gauche, commandes à droite)
+const plein = o => { style(); const w = el(`<div class="jeu rz ${o.cls || ''}"><div class="rz-f" style="background-image:url(i/pzf_${o.fond}.webp)"></div><div class="rz-rai"></div><button class="rz-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="rz-in"><div class="rz-vi"></div><div class="rz-co"><div class="rz-ti"><small></small><h3></h3></div><div class="rz-ok"></div><p class="rz-q"></p><div class="rz-ct"><button class="rz-gb rz-go">Continuer</button></div><p class="rz-m"></p>
+  <div class="rz-pi">${o.indices?.length ? '<button class="rz-ind"><img src="p/adjoint.webp" alt="">Un indice, Gavroche ?</button>' : ''}<button class="rz-aide">Consigne</button></div></div></div></div>`, $('#ui'));
+  w.querySelector('.rz-ti small').textContent = o.lieu; w.querySelector('.rz-ti h3').textContent = o.titre; w.querySelector('.rz-q').textContent = o.q; w.querySelector('.rz-ok').textContent = o.ok; w.addEventListener('pointerdown', e => e.stopPropagation());
+  const M = w.querySelector('.rz-m'), ct = w.querySelector('.rz-ct'), go = w.querySelector('.rz-go'); let ni = 0, res, fini = false;
+  w.querySelector('.rz-ind')?.addEventListener('click', () => { sfx('ok'); M.textContent = '« ' + o.indices[Math.min(ni, o.indices.length - 1)] + ' »'; ni++; });
+  w.querySelector('.rz-aide').onclick = () => { sfx('move'); w.querySelector('.rz-q').classList.toggle('cache'); };
+  const fin = new Promise(r => { res = r; w.querySelector('.rz-x').onclick = () => { sfx('no'); w.remove(); r(false); }; });
+  return { w, vi: w.querySelector('.rz-vi'), ct, fin, get fini() { return fini; },
+    add: h => { const e = el(h, ct); ct.insertBefore(e, go); return e; },
+    msg: (t, non) => { M.textContent = t; if (non) sfx('no'); },
+    gagne: async (lire, attente = 2600) => { if (fini) return; fini = true; sfx('heal'); w.classList.add('fin'); if (window.__fast || window.__auto) { w.remove(); return res(true); }
+      if (lire) { await sleep(1200); w.classList.add('lire'); await new Promise(r => { go.onclick = () => { sfx('ok'); r(); }; }); } else await sleep(attente); w.remove(); res(true); },
+    auto: () => { fini = true; w.remove(); res(true); } }; };
+
+// 1. la lettre déchirée, sur le bureau de Tesla
+export function lettre(lignes, auto) {
+  const P = plein({ fond: 'labo', lieu: 'Montmartre · la chambre de Tesla', titre: 'La lettre déchirée', ok: 'La lettre est reconstituée !', q: 'Douze morceaux, dont certains à l’envers. Touche deux morceaux pour les échanger ; touche deux fois le même pour le retourner.', indices: ['Commence par les coins : le haut a des lignes de cahier, le bas est taché de suie.', 'Les mots se suivent de gauche à droite, ligne après ligne. Un morceau à l’envers a son écriture tête en bas.'] });
+  const c = document.createElement('canvas'), W = 960, H = 672; c.width = W; c.height = H; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#f7ead0'); gr.addColorStop(1, '#ead6a8'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${120 + Math.random() * 60},${80 + Math.random() * 40},30,${Math.random() * .05})`; x.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 6, 2 + Math.random() * 6); }
+  const br = x.createRadialGradient(W * .8, H * .9, 10, W * .8, H * .9, 300); br.addColorStop(0, 'rgba(40,20,10,.45)'); br.addColorStop(1, 'rgba(90,40,10,0)'); x.fillStyle = br; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(120,80,30,.22)'; x.lineWidth = 1.5; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(30, 98 + i * 66); x.lineTo(W - 30, 98 + i * 66); x.stroke(); }
+  x.fillStyle = '#2a2040'; x.font = 'italic 40px Georgia'; lignes.forEach((l, i) => x.fillText(l, 52, 94 + i * 74)); const img = c.toDataURL('image/jpeg', .9);
+  const g = el('<div class="ex"><div class="pz-le"></div></div>', P.vi).firstChild, N = 12; let ordre = melange([...Array(N).keys()]), ret = [...Array(N)].map(() => Math.random() < .4), sel = -1;
+  const fini = () => ordre.every((v, j) => v === j) && ret.every(r => !r);
+  const rend = () => { g.innerHTML = ''; ordre.forEach((k, i) => { const b = el(`<button class="pz-mo${sel === i ? ' sel' : ''}${ret[k] ? ' ret' : ''}"></button>`, g); b.style.backgroundImage = `url(${img})`; b.style.backgroundSize = '400% 300%'; b.style.backgroundPosition = `${(k % 4) * 100 / 3}% ${Math.floor(k / 4) * 50}%`; b.style.clipPath = dechire(k, i);
+    b.onclick = () => { if (P.fini) return; if (sel < 0) { sel = i; sfx('move'); } else if (sel === i) { ret[k] = !ret[k]; sel = -1; sfx('swing'); } else { [ordre[sel], ordre[i]] = [ordre[i], ordre[sel]]; sel = -1; sfx('ok'); } rend(); if (fini()) { g.classList.add('ok'); P.w.classList.add('ok'); P.msg('Prends le temps de la lire…'); P.gagne(true); } }; }); };
+  rend(); if (auto) setTimeout(P.auto, 50); return P.fin;
+}
+
+// 2. le dossier des suspects : chaque fiche « Nom|note » ; trois erreurs et le dossier se referme
+export function enigme(titre, question, choix, bon, indice, auto, o = {}) {
+  const P = plein({ fond: o.fond || 'boutique', lieu: o.lieu || 'Le dossier de l’enquête', titre, ok: o.bravo || 'Bonne réponse !', q: question, indices: o.indices || (indice ? [indice] : []) }); let err = 0;
+  if (o.criteres) P.add(`<div class="rz-cr">${o.criteres.map(c => `<span>${c}</span>`).join('')}</div>`);
+  const g = el('<div class="tx"></div>', P.vi);
+  choix.forEach((t, i) => { const [nom, note] = t.split('|'), v = VISAGE.find(([n]) => nom.includes(n)), b = el(`<button>${v ? `<em style="background-image:url(p/${v[1]}.webp)"></em>` : '<span></span>'}<span><b></b>${note ? '<small></small>' : ''}</span></button>`, g); b.querySelector('b').textContent = nom; if (note) b.querySelector('small').textContent = note;
+    b.onclick = () => { if (P.fini) return; if (i === bon) { b.classList.add('bon'); P.gagne(false, 2400); } else { b.disabled = true; b.classList.add('faux'); err++; if (o.max && err >= o.max) { P.msg('Trop d’erreurs… Relis bien les indices, et recommence.', true); setTimeout(() => P.w.querySelector('.rz-x').onclick(), 2000); return; } P.msg(o.max ? `Ce n’est pas lui… (${o.max - err} essai${o.max - err > 1 ? 's' : ''} restant${o.max - err > 1 ? 's' : ''})` : 'Ce n’est pas ça…', true); } }; });
+  if (auto) setTimeout(P.auto, 50); return P.fin;
+}
+
+// 3. le cryptex de la verrière
+export function cryptex(titre, question, mot, indices, auto) {
+  const P = plein({ fond: 'louvre', lieu: 'Le Louvre · sous la verrière', titre, ok: 'Le cryptex s’ouvre !', q: 'Compose le mot qui répond à l’énigme gravée, puis ouvre le cryptex.', indices }), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', n = mot.length, v = [...Array(n)].map(() => Math.random() * 26 | 0);
+  const w = el(`<div class="cx"><div class="co"><div class="bo g"></div>${[...Array(n)].map(() => '<div class="an"><button aria-label="Lettre précédente">▲</button><b></b><button aria-label="Lettre suivante">▼</button></div>').join('')}<div class="bo d"></div><div class="pa">Tranche de clé</div></div><div class="gv"></div></div>`, P.vi); w.querySelector('.gv').textContent = question;
+  const R = [...w.querySelectorAll('.an')], rend = () => R.forEach((r, i) => { r.querySelector('b').textContent = A[v[i]]; });
+  R.forEach((r, i) => { const [h, , b] = r.children, tourne = d => { if (P.fini) return; v[i] = (v[i] + d + 26) % 26; sfx('move'); rend(); const l = r.querySelector('b'); l.classList.remove('tic'); void l.offsetWidth; l.classList.add('tic'); }; h.onclick = () => tourne(-1); b.onclick = () => tourne(1); });
+  P.add('<button class="rz-gb">Ouvrir le cryptex</button>').onclick = () => { if (v.map(k => A[k]).join('') === mot) P.gagne(false, 3200); else P.msg('Le cryptex reste fermé…', true); };
+  rend(); if (auto) setTimeout(P.auto, 50); return P.fin;
+}
+
+// 4. le mécanisme du Moulin Rouge : trois leviers bougent les ailes et le verrou
+const LEVIER = c => `<svg viewBox="0 0 60 90"><rect x="14" y="62" width="32" height="22" rx="4" fill="#5a3a1a" stroke="#1a0e06" stroke-width="2.5"/><g class="ba"><path d="M30 70 L30 14" stroke="#1a0e06" stroke-width="9" stroke-linecap="round"/><path d="M30 70 L30 14" stroke="#c99a48" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="12" r="10" fill="${c}" stroke="#1a0e06" stroke-width="2.5"/><circle cx="27" cy="9" r="3" fill="#fff" opacity=".5"/></g><circle cx="30" cy="70" r="6" fill="#c99a48" stroke="#1a0e06" stroke-width="2"/></svg>`;
+export function moulin(auto) {
+  const P = plein({ fond: 'pigalle', lieu: 'Pigalle · le Moulin Rouge', titre: 'Le mécanisme du moulin', ok: 'La tranche de clé tombe !', q: 'La tranche de clé est accrochée à l’aile dorée. Elle ne tombera que si l’aile dorée est tout en haut ET que le verrou est ouvert. Chaque levier bouge les deux à sa façon.', indices: ['Le verrou a trois positions, les ailes quatre. Compte ce que fait chaque levier.', 'Regarde ce que fait le levier rouge si tu le tires plusieurs fois de suite… Trois tirages suffisent.'] });
+  const aile = (rot, or) => `<g transform="rotate(${rot})"><path d="M-3 -8 L-3 -86 L3 -86 L3 -8Z" fill="#5a2a14"/><rect x="-18" y="-86" width="15" height="68" fill="${or ? '#f2c24a' : '#f1e4cc'}" stroke="#5a1410" stroke-width="2.5"/>${[-74, -60, -46, -32].map(y => `<path d="M-18 ${y}h15" stroke="#8a3a20" stroke-width="1.4"/>`).join('')}${or ? '<g transform="translate(-10.5 -52) rotate(90)"><circle r="4" fill="none" stroke="#7a3a10" stroke-width="2"/><path d="M4 0h10M10 0v4" stroke="#7a3a10" stroke-width="2"/></g>' : ''}</g>`;
+  const w = el(`<div class="mx"><svg viewBox="-100 -100 200 200"><image href="i/pz_moulin.webp" x="-100" y="-100" width="200" height="200"/><g transform="translate(0 -27.3) scale(.8)"><g class="ai">${aile(0, true)}${aile(90)}${aile(180)}${aile(270)}</g><circle r="8" fill="#d8a248" stroke="#5a1410" stroke-width="2.5"/></g><path d="M0 -91 L-7 -100 L7 -100Z" fill="#7aff9a" stroke="#1a4a24" stroke-width="1"/></svg><svg class="ke" viewBox="0 0 46 24"><circle cx="9" cy="12" r="7" fill="none" stroke="#f2c24a" stroke-width="4"/><path d="M16 12h26M34 12v7M40 12v5" stroke="#f2c24a" stroke-width="4" stroke-linecap="round"/></svg><div class="ve">Verrou <i></i><i></i><i></i><span></span></div></div>`, P.vi);
+  const L = P.add(`<div class="lv3"><button>${LEVIER('#d0402e')}Rouge<small>ailes ¼ de tour<br>verrou +1</small></button><button>${LEVIER('#3a9a4a')}Vert<small>ailes ½ tour</small></button><button>${LEVIER('#2f6ad0')}Bleu<small>ailes ¼ à l’envers<br>verrou +2</small></button></div>`);
+  let ai = 1, vr = 0, deg = ai * 90; const AI = w.querySelector('.ai'), VE = [...w.querySelectorAll('.ve i')], VS = w.querySelector('.ve span');
+  const rend = () => { AI.style.transformOrigin = '0 0'; AI.style.transform = `rotate(${deg}deg)`; VE.forEach((x, i) => x.classList.toggle('on', i === vr)); VS.textContent = vr === 0 ? 'ouvert' : 'fermé'; }; rend();
+  [...L.children].forEach((b, k) => b.onclick = () => { if (P.fini) return; b.classList.add('tire'); setTimeout(() => b.classList.remove('tire'), 300); if (k === 0) { ai = (ai + 1) % 4; deg += 90; vr = (vr + 1) % 3; } else if (k === 1) { ai = (ai + 2) % 4; deg += 180; } else { ai = (ai + 3) % 4; deg -= 90; vr = (vr + 2) % 3; } sfx('move'); rend(); if (ai === 0 && vr === 0) setTimeout(() => P.gagne(false, 2800), 700); });
+  if (auto) setTimeout(P.auto, 50); return P.fin;
+}
+
+// 5. les cinq lanternes autour de la grille des catacombes
+const GRILLE = `<svg viewBox="0 0 100 140" preserveAspectRatio="none">${[...Array(9)].map((_, i) => `<path d="M${6 + i * 11} 0V140" stroke="#1a1614" stroke-width="5"/><path d="M${6 + i * 11} 0V140" stroke="#5a5448" stroke-width="2"/><path d="M${6 + i * 11} -2 l-4 8 h8z" fill="#3a3630"/>`).join('')}${[20, 70, 120].map(y => `<path d="M0 ${y}H100" stroke="#1a1614" stroke-width="6"/><path d="M0 ${y}H100" stroke="#5a5448" stroke-width="2.5"/>`).join('')}<circle cx="50" cy="70" r="9" fill="#3a3630" stroke="#1a1614" stroke-width="3"/><path d="M50 66v10" stroke="#0a0806" stroke-width="3"/></svg>`;
+export function lanternes(auto) {
+  const P = plein({ fond: 'cata', lieu: 'Les catacombes · la grille', titre: 'Les cinq lanternes', ok: 'La grille s’ouvre !', q: 'Les cinq lanternes forment un cercle autour de la grille : chacune touchée change aussi ses deux voisines, et la première est voisine de la dernière. Allume-les toutes.', indices: ['Chaque lanterne n’a besoin d’être touchée qu’une fois au plus : deux fois, c’est comme rien.', 'Il faut toucher trois lanternes, et l’ordre n’a aucune importance.'] });
+  const L0 = [1, 0, 0, 1, 0], L = [...L0], POS = [[9, 50], [17, 12], [50, -6], [83, 12], [91, 50]];
+  const w = el(`<div class="lx"><div class="ar"><div class="gr">${GRILLE}</div></div>${POS.map(([x, y]) => `<button class="lnt" style="left:${x}%;top:${y}%">${LANT}</button>`).join('')}</div>`, P.vi), B_ = [...w.querySelectorAll('.lnt')];
+  const rend = () => B_.forEach((b, i) => { b.classList.toggle('on', !!L[i]); b.querySelector('.ve').setAttribute('fill', L[i] ? '#ffcf70' : '#26303a'); });
+  B_.forEach((b, i) => b.onclick = () => { if (P.fini) return; for (const j of [i - 1, i, i + 1]) L[(j + 5) % 5] ^= 1; sfx(L[i] ? 'ok' : 'move'); rend(); if (L.every(Boolean)) { sfx('door'); P.gagne(false, 3000); } });
+  P.add('<button class="rz-gb sec">Tout remettre comme avant</button>').onclick = () => { if (P.fini) return; L0.forEach((v, i) => { L[i] = v; }); sfx('move'); rend(); };
+  rend(); if (auto) setTimeout(P.auto, 50); return P.fin;
+}
+
+// 6. les vannes de l'usine : le code se déduit de la note de Tesla à la craie
+export function vannes(code, auto) {
+  const P = plein({ fond: 'repaire', lieu: 'L’usine à gaz · la chaise de Tesla', titre: 'Les trois vannes', ok: 'Clac ! Le mécanisme se débloque.', q: 'Règle chaque vanne de 1 à 4 en la touchant, puis tire le levier. Tesla a laissé la combinaison à la craie… sous forme d’énigme.', indices: ['Commence par la deuxième ligne : le rouge et le bleu sont séparés de deux crans.', 'Si le bleu était sur 2, le rouge serait sur 4… et le vert sur 6. Impossible !'] }), C = ['#c43a30', '#2f6aa8', '#3a8a4a'], V = [1, 1, 1]; let essais = 0;
+  const w = el(`<div class="vx"><div class="tb">« Le vert est la somme du rouge et du bleu.<br>Le rouge dépasse le bleu de deux crans.<br>Aucune vanne n’est sur le même chiffre. — N.T. »</div><div class="tu"></div><div class="va"></div></div>`, P.vi), tu = w.querySelector('.tu');
+  const rend = () => { tu.innerHTML = ''; V.forEach((v, i) => { const b = el(`<button class="vb">${VOLANT(C[i])}<b>${v}</b></button>`, tu); b.querySelector('svg').style.transform = `rotate(${(v - 1) * 90}deg)`; b.onclick = () => { if (P.fini) return; V[i] = V[i] % 4 + 1; sfx('move'); b.querySelector('svg').style.transform = `rotate(${(V[i] - 1) * 90 + (V[i] === 1 ? 360 : 0)}deg)`; b.querySelector('b').textContent = V[i]; }; }); };
+  P.add('<button class="rz-gb">Tirer le levier</button>').onclick = () => { if (P.fini) return; if (V.every((x, j) => x === code[j])) return P.gagne(false, 2600); essais++; w.classList.remove('fum'); void w.offsetWidth; w.classList.add('fum'); if (essais >= 3) { essais = 0; V.fill(1); rend(); P.msg('Pfffsh ! Trop de vapeur : les vannes reviennent à 1. Relis bien la note.', true); } else P.msg(`Un jet de vapeur ! Ce n’est pas la bonne combinaison. (${3 - essais} essai${3 - essais > 1 ? 's' : ''} avant la remise à zéro)`, true); };
+  rend(); if (auto) setTimeout(P.auto, 50); return P.fin;
+}
+
+// 7. le circuit du Grand Phare : faire pivoter les tuyaux pour amener le courant aux deux lignes de Paris
 export function circuit(auto) {
-  const P = panneau('Le circuit du Grand Phare', 'Touche les tuyaux de cuivre pour les faire pivoter. Le courant doit partir de la bobine (à gauche) et rejoindre les deux lignes de Paris (à droite).', { indices: ['Depuis la bobine, le courant doit se partager en deux : cherche la pièce en T.', 'Une branche monte vers la ligne du haut, l’autre descend puis file tout droit vers celle du bas.'] });
+  const P = plein({ fond: 'tour', lieu: 'La tour Eiffel · le Grand Phare', titre: 'Le circuit du Grand Phare', ok: 'Le courant jaillit dans tout Paris !', q: 'Touche les tuyaux de cuivre pour les faire pivoter. Le courant doit partir de la bobine (à gauche) et rejoindre les deux lignes de Paris (à droite).', indices: ['Depuis la bobine, le courant doit se partager en deux : cherche la pièce en T.', 'Une branche monte vers la ligne du haut, l’autre descend puis file tout droit vers celle du bas.'] });
   const W = 5, H = 4, SOL = [['_', 'L6', 'I10', 'I10', 'I10'], ['I10', 'T13', 'L3', 'L12', 'I5'], ['L9', 'I5', 'I5', 'T7', 'L12'], ['L3', 'L3', 'I10', 'I10', 'I10']];
-  const base = [], rot = []; SOL.forEach((row, y) => row.forEach((c, x) => { const t = c === '_' ? 'L' : c[0], m = c === '_' ? 3 : +c.slice(1); base.push(T_[t]); let r = 0; while (tourneB(T_[t], r) !== m && r < 4) r++; rot.push(r); }));
-  const cur = rot.map(r => auto ? r : (r + 1 + (Math.random() * 3 | 0)) % 4), m = i => tourneB(base[i], cur[i]);
-  const w = el(`<div class="pz-cg"><div class="gr" style="grid-template-columns:34px repeat(${W},auto) 34px"></div></div>`, P.z), gr = w.querySelector('.gr'); let CI = [];
+  const base = [], rot = []; SOL.forEach(row => row.forEach(c => { const t = c === '_' ? 'L' : c[0], m = c === '_' ? 3 : +c.slice(1); base.push(T_[t]); let r = 0; while (tourneB(T_[t], r) !== m && r < 4) r++; rot.push(r); }));
+  const cur = rot.map(r => (r + 1 + (Math.random() * 3 | 0)) % 4), m = i => tourneB(base[i], cur[i]);
+  const gr = el(`<div class="ix"><div class="gr" style="grid-template-columns:auto repeat(${W},auto) auto"></div></div>`, P.vi).firstChild;
   const flux = () => { const vu = new Set(), f = [[0, 1, 8]]; while (f.length) { const [x, y, d] = f.pop(); if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = y * W + x; if (!(m(i) & d) || vu.has(i)) continue; vu.add(i); const k = m(i); if (k & 1) f.push([x, y - 1, 4]); if (k & 2) f.push([x + 1, y, 8]); if (k & 4) f.push([x, y + 1, 1]); if (k & 8) f.push([x - 1, y, 2]); } return vu; };
-  const rend = () => { const vu = flux(); gr.innerHTML = ''; base.forEach((b, i) => { const x = i % W, y = i / W | 0; if (x === 0) el(y === 1 ? '<span class="bo so"><i></i></span>' : '<span></span>', gr); const t = el(`<button>${TUYAU(b)}</button>`, gr); if (x === W - 1) el(y === 0 || y === H - 1 ? '<span class="bo ci"><i></i></span>' : '<span></span>', gr); t.querySelector('svg').style.transform = `rotate(${cur[i] * 90}deg)`; if (vu.has(i)) t.querySelectorAll('.cu').forEach(p => p.setAttribute('stroke', '#7ad0ff')); t.onclick = () => { cur[i] = (cur[i] + 1) % 4; sfx('move'); rend(); }; });
-    CI = [...gr.querySelectorAll('.ci')]; const a = vu.has(W - 1) && (m(W - 1) & 2), z = vu.has(H * W - 1) && (m(H * W - 1) & 2); CI[0].classList.toggle('on', !!a); CI[1].classList.toggle('on', !!z); if (a && z) { gr.style.pointerEvents = 'none'; gagne(P, 'Le courant jaillit dans les deux lignes de Paris !'); } };
-  rend(); if (auto) setTimeout(() => gagne(P, 'Le courant passe !'), 50); return P.fin;
+  const rend = () => { const vu = flux(); gr.innerHTML = ''; base.forEach((b, i) => { const x = i % W, y = i / W | 0; if (x === 0) el(y === 1 ? '<span class="bo so"><i></i>Bobine</span>' : '<span></span>', gr); const t = el(`<button>${TUYAU(b)}</button>`, gr); t.querySelector('svg').style.transform = `rotate(${cur[i] * 90}deg)`; if (vu.has(i)) t.querySelectorAll('.cu').forEach(p => p.setAttribute('stroke', '#7ad0ff')); t.onclick = () => { if (P.fini) return; cur[i] = (cur[i] + 1) % 4; sfx('move'); rend(); }; if (x === W - 1) el(y === 0 ? '<span class="bo ci"><i></i>Rive droite</span>' : y === H - 1 ? '<span class="bo ci"><i></i>Rive gauche</span>' : '<span></span>', gr); });
+    const CI = [...gr.querySelectorAll('.ci')], a = vu.has(W - 1) && (m(W - 1) & 2), z = vu.has(H * W - 1) && (m(H * W - 1) & 2); CI[0].classList.toggle('on', !!a); CI[1].classList.toggle('on', !!z); if (a && z) P.gagne(false, 2600); };
+  rend(); if (auto) setTimeout(P.auto, 50); return P.fin;
 }
