@@ -124,6 +124,7 @@ export function makeStory(game) {
     "Halte ! Ce soir, le bal du Baron est réservé à ses invités. Pas d’invitation, pas de bal.": 'a/br_1.mp3', "Invitation en règle… mais ce soir, c’est un bal masqué ! Sans masque, entrée interdite, même avec ça.": 'a/br_2.mp3', "Il y a un panier de masques contre le mur, sur le côté. Servez-vous, et revenez me voir.": 'a/br_3.mp3', "Sans masque, on ne monte pas. Le panier est là-bas, contre le mur.": 'a/br_4.mp3', "Ah, voilà qui est mieux ! Bonne soirée, euh… monsieur le masque.": 'a/br_5.mp3',
     "Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.": 'a/e_fin2.mp3',
     "Vu mon âge, je vais rester garder le ballon.": 'a/c_tour.mp3',
+    "Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.": 'a/h_calin.mp3',
     // et celle de Gavroche
     'Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?': 'a/g_atelier1.mp3', 'Il est malin, Monsieur Tesla. Il nous a laissé de quoi le suivre.': 'a/g_atelier2.mp3', 'Le lit défait, le panier vide… Inspecteur, qu’est-ce qui s’est passé ici cette nuit ?': 'a/g_boutique1.mp3', 'Pauvre Monsieur Tesla… On va le retrouver, hein, Inspecteur ?': 'a/g_boutique2.mp3' });
   // récit d'Hugo dit pendant la cinématique : [début, texte de la réplique, durée] ; la voix vient de VOIX_LIGNE, le texte s'affiche en sous-titre
@@ -137,7 +138,7 @@ export function makeStory(game) {
     // Paris s'illumine
     'a/fin_a.mp4': [[14.0, 'Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 6.4, HUGO]],
     // le câlin d'Hugo et Gavroche, au ralenti : le dernier mot d'Hugo
-    'a/fin_b.mp4': [[3.4, 'Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.', 6.2, HUGO, 1]],
+    'a/fin_b.mp4': [[3.0, 'Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.', 6.3, 'Hugo, en pensée']],
     // l'arrestation
     'a/fin4.mp4': [[.5, 'Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.', 7.2, 'Sergent Médor'], [7.75, 'Grrr… Battu par un gamin et un chat !', 4.3, 'Le Baron de Paris']],
     'a/chap2.mp4': [[.1, 'Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.', 6.8], [6.95, 'Des hommes du gaz sont entrés par la fenêtre, sans un bruit. L’un d’eux a perdu ce gant.', 5.9], [12.85, 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.', 9.15], [22.2, 'Le temps qu’ils reprennent leurs esprits, il avait brûlé sa lettre et filé. Il est vivant, Gavroche. Il se cache.', 7.85]],
