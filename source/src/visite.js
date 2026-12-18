@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { VOIX_LIGNE, $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import { sfx, jingle, soundOn } from './audio.js'; import { G, save } from './data.js';
+import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { CAUSE } from './causerie.js'; import { VOIX_LIGNE, $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import { sfx, jingle, soundOn } from './audio.js'; import { G, save } from './data.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -558,32 +558,41 @@ export function makeStory(game) {
   const fond = (x0, yE, to, txt, w = 1.9, z = 0) => sortie((x, y) => y > yE - 1.2 && Math.abs(x - x0) < w && auBout(x, y, 0, 1), to, z ? null : [x0, yE - 5, x0, yE + 1.6]);
   const G_ = ['g', -1], D_ = ['d', -1], BAS = x => [x, 'b'];
   const nuit = motes([.7, .7, 1], 2), soir = leavesFx(motes([1, .6, .35], 1.5));
-  const dit = (nom, kind, x, y, t, o = {}) => { const a = F.npc('m_' + nom, kind, x, y, { ry: o.vers ? Math.atan2(o.vers[0] - x, -(o.vers[1] - y)) : Math.atan2(-x, y + 4), solid: o.assis ? .3 : .38, talk: a => ENQ[nom] ? ENQ[nom](a, t, kind) : say(o.nom || nom, t, { actor: a, mood: 'smile', face: kind }) }); a.arm = false; a.sit = o.assis === 1 ? true : o.assis || false; if (o.r) F.things[F.things.length - 1].r = o.r; return a; };
+  // les habitants bavards : une anecdote ou une question sur le vieux Paris à chaque visite
+  async function causerie(a, k) { const c = CAUSE[k], st = ((G.cause ||= {})[k] ||= { n: 0, vu: 0 }), m = (x, md = 'smile') => say(c.nom, x, { actor: a, mood: md, face: k });
+    const L = []; for (let i = 0; i < Math.max(c.a.length, c.q.length); i++) { if (c.a[i]) L.push(['a', c.a[i]]); if (c.q[i]) L.push(['q', c.q[i]]); }
+    if (!st.vu) { st.vu = 1; await m(c.bonjour); } else if (st.n >= L.length) { st.n = 0; await m('Je vous ai raconté tout ce que je sais ! Mais une bonne histoire, ça se réécoute.'); } else await m(['Ah, vous revoilà, Inspecteur !', 'Encore une petite histoire ?', 'Tiens, écoutez ça.', 'Vous aimez le vieux Paris, vous !'][st.n % 4]);
+    const [t, v] = L[st.n++ % L.length]; save();
+    if (t === 'a') return m(v);
+    const [q, rep, ex] = v, o = rep.map((r, i) => [r, i]).sort(() => R() - .5); await m(q);
+    const i = await choose('Que répond Hugo ?', o.map(x => x[0])); if (o[i] && o[i][1] === 0) await m('Bravo, Inspecteur ! ' + ex); else await m('Pas tout à fait ! ' + ex, 'sad'); }
+  const dit = (nom, kind, x, y, t, o = {}) => { const a = F.npc('m_' + nom, kind, x, y, { ry: o.vers ? Math.atan2(o.vers[0] - x, -(o.vers[1] - y)) : Math.atan2(-x, y + 4), solid: o.assis ? .3 : .38, talk: a => ENQ[nom] ? ENQ[nom](a, t, kind) : CAUSE[kind] ? causerie(a, kind) : say(o.nom || nom, t, { actor: a, mood: 'smile', face: kind }) }); a.arm = false; a.sit = o.assis === 1 ? true : o.assis || false; if (o.r) F.things[F.things.length - 1].r = o.r; return a; };
   // les habitants : [lieu] -> [nom, modèle, x, y, réplique]
   const GENS = {
-    quais: [['Agent Gavroche', 'acolyte', 1.7, 3.5, 'La tour de Monsieur Eiffel, c’est au Champ-de-Mars. Le plus court : le métro de la rue de Rivoli. Et si vous doutez du chemin, votre plan est dans la sacoche !', { fixe: 1, vers: [3.6, 1.2] }]],
+    quais: [['Lili', 'loutre', -4.0, 1.6, ''], ['Agent Gavroche', 'acolyte', 1.7, 3.5, 'La tour de Monsieur Eiffel, c’est au Champ-de-Mars. Le plus court : le métro de la rue de Rivoli. Et si vous doutez du chemin, votre plan est dans la sacoche !', { fixe: 1, vers: [3.6, 1.2] }]],
     lachaise: [['Ratichon', 'gardien', -1.2, -3.2, 'Je garde les allées et j’allume les veilleuses. Marche doucement, ici on dort.']],
-    rivoli: [['Sergent Médor', 'agent', 4.6, -1.6, 'Circulez ! … Non, je plaisante. Bonne promenade, petit.']],
-    louvre: [['Capucine', 'fille', -3.6, -2.2, 'Ma boussole indique toujours la pyramide. Bizarre, non ?']],
-    avenue: [['Inspecteur Truffe', 'detective', -13.8, 4.7, 'Un café bien serré, et l’affaire de la statue s’éclaircit toute seule.', { assis: 1, vers: [-13.2, 4.6], brut: 1 }], ['Galop', 'coursier', -10.65, 4.4, 'Message urgent pour l’avenue ! … Zut, c’est ici. Alors, un café.', { assis: 1, vers: [-11.2, 4.6], brut: 1 }]],
-    cafe: [['Mamie Cadence', 'mamie', 's0', 0, 'Dans ce coffret, il y a le tic-tac de toute une vie, mon petit. Et dans ma tasse, un nuage de lait.', { assis: 1 }], ['Monsieur de Lardon', 'notable', 's1', 0, 'Le chocolat du Grand Bal ! On en parle jusqu’à Versailles, jeune homme.', { assis: 1 }], ['Titi', 'garcon', 'bar', 0, 'Un café, un chocolat, un sirop ? C’est moi qui sers, ce soir !', { r: 3 }]],
-    opera: [['Piou', 'fifre', -3.4, -1.6, 'C’est moi qui joue pour l’Opéra. Enfin… devant l’Opéra.']],
-    lepic: [['Marguerite', 'laitiere', -5, 1, 'Du lait frais de ce matin. Les chats du quartier me suivent partout.']],
-    tertre: [['Rossignol', 'menestrel', -2.6, 1.6, 'Une chanson pour la route ? Celle-ci parle d’un bateau sur la Seine.']],
-    pigalle: [['Adjudant Pompon', 'agent', 3.6, -1.8, 'Ça tourne, ça brille, ça chante… et moi je veille. Bonne soirée, petit.']],
-    vosges: [['Caporal Biscuit', 'agent', -3.4, -2.6, 'Trente-six pavillons, quatre fontaines, et pas un papier par terre. Ma place préférée.']],
-    butte: [],
+    rivoli: [['Madame Taupinette', 'taupe', 0.8, 3.2, ''], ['Sergent Médor', 'agent', 4.6, -1.6, 'Circulez ! … Non, je plaisante. Bonne promenade, petit.']],
+    louvre: [['Monsieur Grisard', 'blaireau', 3.6, -2.4, ''], ['Noisette', 'ecureuil', -3.6, -2.2, 'Ma boussole indique toujours la pyramide. Bizarre, non ?']],
+    avenue: [['Inspecteur Truffe', 'detective', -13.8, 4.7, 'Un café bien serré, et l’affaire de la statue s’éclaircit toute seule.', { assis: 1, vers: [-13.2, 4.6], brut: 1 }], ['Monsieur Colvert', 'canard', -10.65, 4.4, 'Message urgent pour l’avenue ! … Zut, c’est ici. Alors, un café.', { assis: 1, vers: [-11.2, 4.6], brut: 1 }]],
+    cafe: [['Mamie Cadence', 'mamie', 's0', 0, 'Dans ce coffret, il y a le tic-tac de toute une vie, mon petit. Et dans ma tasse, un nuage de lait.', { assis: 1 }], ['Monsieur de Lardon', 'notable', 's1', 0, 'Le chocolat du Grand Bal ! On en parle jusqu’à Versailles, jeune homme.', { assis: 1 }], ['Grignotin', 'hamster', 'bar', 0, 'Un café, un chocolat, un sirop ? C’est moi qui sers, ce soir !', { r: 3 }]],
+    opera: [['Chantecler', 'coq', -3.4, -1.6, 'C’est moi qui joue pour l’Opéra. Enfin… devant l’Opéra.']],
+    lepic: [['Pique', 'herisson', 3.4, 1.2, ''], ['Marguerite', 'laitiere', -5, 1, 'Du lait frais de ce matin. Les chats du quartier me suivent partout.']],
+    tertre: [['Maître Croassant', 'crapaud', -2.6, 1.6, 'Une chanson pour la route ? Celle-ci parle d’un bateau sur la Seine.']],
+    pigalle: [['Chiffon', 'raton', 3.6, -1.8, 'Ça tourne, ça brille, ça chante… et moi je veille. Bonne soirée, petit.']],
+    vosges: [['Madame Plume', 'oie', -3.4, -2.6, 'Trente-six pavillons, quatre fontaines, et pas un papier par terre. Ma place préférée.']],
+    butte: [['Père Fernand', 'vieillard', -2.4, 3.2, '']],
     forge: [['Boulon', 'mecano', 1.0, -.25, 'Un coup de marteau, une goutte d’huile, et ça repart pour cent ans.']],
     commissariat: [['Agent Pataud', 'agent', 5.0, -.9, 'Je garde la cellule. Elle est vide ce soir, mais à Paris, les filous poussent comme des champignons.', { fixe: 1, vers: [2, -4] }],
       ['Brigadier Flair', 'agent', -6.3, 2.9, 'Les dossiers de la semaine : trois chats perdus, deux baguettes volées… et pas une ligne sur le Baron. Bizarre, non ?'],
       ['Agent Croquette', 'agent', -2.2, 4.78, 'Ma pause café. Le Sergent dit que c’est la quatrième. Moi je dis la troisième et demie.', { brut: 1, assis: 1, vers: [-2.2, 1] }],
       ['Agent Gamelle', 'agent', 2.6, -3.6, 'Bonsoir, Inspecteur ! Si vous cherchez le Sergent Médor, il est au comptoir, derrière sa machine à écrire.']],
     atelier: [['Maître Tocante', 'horloger', .6, 1, 'Quarante-deux pendules, aucune à l’heure. C’est tout un art.']],
-    sacre: [['Vieux Mérinos', 'ermite', 4.6, -1.6, 'Je suis monté ici pour le silence. Et pour la vue, aussi.']],
-    arc: [['Brigadier Rex', 'agent', 1.6, -3.8, 'Douze avenues, une seule place. Regarde bien avant de traverser.']],
-    champ: [['Monsieur Eiffel', 'eiffel', -2.4, -1.2, 'Avez-vous du nouveau, Inspecteur ? Votre carnet d’enquête vous rappellera où chercher.', { fixe: 1, vers: [0, -5] }], ['Professeur Hulotte', 'astronome', 7.2, -1.4, 'D’ici, la tour pointe droit sur l’étoile Polaire. J’ai vérifié trois fois.']],
-    nef: [['Père Anselme', 'cure', 1.3, 9.6, 'Entre, mon enfant. Les vitraux sont plus beaux quand on prend son temps.', { fixe: 1 }]],
-    parvis: [['Agent Filou', 'agent', 2.4, -3.2, 'Je garde le ballon. Personne ne s’envole sans dire bonjour.']],
+    sacre: [['Monsieur Barbichu', 'bouc', 4.6, -1.6, 'Je suis monté ici pour le silence. Et pour la vue, aussi.']],
+    arc: [['Monsieur Lentin', 'tortue', 1.6, -3.8, 'Douze avenues, une seule place. Regarde bien avant de traverser.']],
+    champ: [['Monsieur Eiffel', 'eiffel', -2.4, -1.2, 'Avez-vous du nouveau, Inspecteur ? Votre carnet d’enquête vous rappellera où chercher.', { fixe: 1, vers: [0, -5] }], ['Professeur Ramure', 'cerf', 7.2, -1.4, 'D’ici, la tour pointe droit sur l’étoile Polaire. J’ai vérifié trois fois.']],
+    nef: [['Mère Berthe', 'vieilledame', 1.3, 9.6, 'Entre, mon enfant. Les vitraux sont plus beaux quand on prend son temps.', { fixe: 1 }]],
+    parvis: [['Maître Corvus', 'corbeau', 2.4, -3.2, 'Je garde le ballon. Personne ne s’envole sans dire bonjour.']],
+    pont: [['Bûchette', 'castor', -1.2, 1.8, '']],
   };
   // les habitants vivent : ils flânent autour de chez eux, se rejoignent et bavardent
   const vie = W => { const tous = () => Object.values(F.npcs).filter(a => a.rig.kind === 'human'), ok = (a, x, y) => { const c = F.gr && F.cell(x, y), mt = S.m.pts.metro; if (mt && Math.hypot(x - mt[0], y - mt[1]) < 3.4) return false; return !!c && Math.abs((c - 1) / 50 - .5 - a.zz) < .45 && !F.exits.some(e => e.test && e.test(x, y)); };
@@ -598,9 +607,9 @@ export function makeStory(game) {
       for (let i = 0; i < 30; i++) { const y = g.y0 + 1 + R() * (g.ny * g.q - 2), c = R() < .5 ? -1 : 1, b = bord(y, c); if (!b || Math.hypot(b[0] - F.pos[0], b[1] - F.pos[1]) < 5 || !ok({ zz: (F.cell(b[0], b[1]) - 1) / 50 - .5 }, b[0], b[1])) continue; const n = nouveauPassant(b[0], b[1]); if (!n) return; const tx = b[0] - c * (3 + R() * 6); n.home = [tx, y]; W.push(n); if (ok(n.a, tx, y)) va(n, tx, y); return; } };
     F.upd.push(dt => { const H = F.pos; if (F.lock) for (const e of BUL) e.hidden = true;
       if (W.some(w => w.pass) && (flux -= dt) <= 0) { flux = 7 + R() * 8; relaie(); }
-      const cal = F.cal && F.cal.on ? F.cal : null;
+      const cals = (F.cals || []).filter(c => c.on);
       for (const w of W) { const a = w.a; if (ch && (ch.a === a || ch.b === a) && ch.on) continue;
-        if (cal) { const dx = (a.x - cal.x) * cal.dir, dy = a.y - cal.y; if (dx > -3 && dx < 7 && Math.abs(dy) < 1.4) { if (!w.fuit || !w.st) { const sg = Math.sign(dy) || (R() < .5 ? -1 : 1); for (const d of [2.1, 2.6, -2.1, -2.6]) { const ty = cal.y + sg * d; if (ok(a, a.x, ty)) { if (ch && (ch.a === a || ch.b === a)) { ch.e?.forEach(e => e.remove()); ch = null; att = 6; } va(w, a.x, ty); w.fuit = 1; break; } } } } else w.fuit = 0; }
+        for (const cal of cals) { const dx = (a.x - cal.x) * cal.dir, dy = a.y - cal.y; if (dx > -3 && dx < 7 && Math.abs(dy) < 1.4) { if (!w.fuit || !w.st) { const sg = Math.sign(dy) || (R() < .5 ? -1 : 1); for (const d of [2.1, 2.6, -2.1, -2.6]) { const ty = cal.y + sg * d; if (ok(a, a.x, ty)) { if (ch && (ch.a === a || ch.b === a)) { ch.e?.forEach(e => e.remove()); ch = null; att = 6; } va(w, a.x, ty); w.fuit = 1; break; } } } } else w.fuit = 0; }
         if (!w.st) { a.set('idle'); w.t -= dt; if (w.t <= 0 && !(ch && ch.w === w) && Math.hypot(a.x - H[0], a.y - H[1]) > 2.4) { w.t = 1; for (let i = 0; i < 6; i++) { const g = R() * 6.28, d = .9 + R() * w.r, x = w.home[0] + Math.cos(g) * d * (R() < .5 ? 1 : .5), y = w.home[1] + Math.sin(g) * d * .7; if (libre(a, x, y)) { va(w, x, y); break; } } } continue; }
         const dx = w.tgt[0] - a.x, dy = w.tgt[1] - a.y, m = Math.hypot(dx, dy), pas = Math.min(m, dt * 1.05), nx = a.x + dx / (m || 1) * pas, ny = a.y + dy / (m || 1) * pas; if (Math.hypot(a.x - H[0], a.y - H[1]) < 2.1 && !(ch && ch.w === w)) { stop(w); tourne(a, H[0], H[1]); w.t = 1.5; continue; } if (m < .06) { if (w.sortie) { remplace(w); break; } stop(w); if (ch && ch.w === w) ch.on = 1; continue; } if (!ok(a, nx, ny) || Math.hypot(nx - H[0], ny - H[1]) < .85) { stop(w); w.t = .8; if (ch && ch.w === w) { ch = null; att = 6; } continue; }
         a.set('walk'); a.x = nx; a.y = ny; a.zz = (F.cell(nx, ny) - 1) / 50 - .5; a.g.position.copy(B(nx, ny, a.zz)); a.g.rotation.y = a.ry0 = Math.atan2(dx, -dy); }
@@ -611,18 +620,20 @@ export function makeStory(game) {
   // la calèche : sur les vraies chaussées seulement, elle traverse la rue de temps en temps ; elle s'arrête si Hugo est devant
   const ROUTES = { avenue: -1, rivoli: -1.2, pigalle: -1.5, pont: .3 };
   const caleches = id => { if (!(id in ROUTES) || !F.gr) return; const y = ROUTES[id], g = F.gr; let xa = 1e9, xb = -1e9; for (let x = g.x0; x < g.x0 + g.nx * g.q; x += .25) if (F.cell(x, y)) { xa = Math.min(xa, x); xb = Math.max(xb, x); } if (xa > xb) return;
+    const NB = id === 'pont' ? 2 : 3; F.cals = []; for (let k = 0; k < NB; k++) un(k, y, g, xa, xb); };
+  const un = (k, y0, g, xa, xb) => { const id = G.scene; const voie = dir => { const y = y0 + dir * -.6; let ok = 0; for (let x = xa; x <= xb; x += 1) if (F.cell(x, y)) ok++; return ok > (xb - xa) * .8 ? y : y0; };
     const R0 = C.caleche(), cg = R0.g; cg.visible = false; S.S.add(cg); AJOUTS.push(cg); const co = new Actor(C.cocher()); co.sit = true; cg.add(co.g); C.graine(GPASS++); const cl = new Actor(C.passant()); cl.sit = true; cl.g.scale.setScalar(.9); cg.add(cl.g);
-    const cal = F.cal = { on: false, x: 0, y, dir: 1, att: 4 + R() * 8 }; let t = 0, d = 0, pas = 0; const z0 = F.zOf(xa + 1, y) ?? 0;
+    const cal = { on: false, x: 0, y: y0, dir: 1, att: k === 0 ? 0 : k * 3 + R() * 4, mi: k === 0 }; F.cals.push(cal); if (k === 0) F.cal = cal; let t = 0, d = 0, pas = 0; const z0 = F.zOf(xa + 1, y0) ?? 0;
     F.upd.push(dt => { co.update(dt); cl.update(dt); co.g.position.set(0, 1.07, .86); co.g.rotation.set(0, 0, 0); cl.g.position.set(0, .44, -.3); cl.g.rotation.set(0, PI / 2, 0);
-      if (!cal.on) { cal.att -= dt; if (cal.att > 0) return; cal.on = true; cal.dir = R() < .5 ? 1 : -1; cal.x = cal.dir > 0 ? xa - 5 : xb + 5; cg.visible = true; cg.rotation.y = cal.dir * PI / 2; }
+      if (!cal.on) { cal.att -= dt; if (cal.att > 0) return; const dir = R() < .5 ? 1 : -1, x0 = cal.mi ? xa + 3 + R() * Math.max(0, xb - xa - 6) : dir > 0 ? xa - 5 : xb + 5, yv = voie(dir); cal.mi = false; if (F.cals.some(c => c !== cal && c.on && c.dir === dir && Math.abs(c.x - x0) < 9)) { cal.att = 1.5; return; } cal.on = true; cal.dir = dir; cal.x = x0; cal.y = yv; cg.visible = true; cg.rotation.y = cal.dir * PI / 2; }
       const H = F.pos, hx = (H[0] - cal.x) * cal.dir, bloque = hx > -.8 && hx < 4.6 && Math.abs(H[1] - cal.y) < 1.3, v = bloque ? 0 : 2.1;
       cal.x += cal.dir * v * dt; d += v * dt; t += dt; cg.position.copy(B(cal.x, cal.y, z0));
       const j = R0.j, w = d * 2.6, s = v ? .45 : 0; j.jAVG.rotation.x = Math.sin(w) * s; j.jARD.rotation.x = Math.sin(w) * s; j.jAVD.rotation.x = -Math.sin(w) * s; j.jARG.rotation.x = -Math.sin(w) * s;
       for (const k of ['jAVG', 'jAVD', 'jARG', 'jARD']) j[k + 'b'].rotation.x = v ? Math.max(0, Math.sin(w + (k === 'jAVG' || k === 'jARD' ? 0 : PI))) * .6 : 0;
       j.tete.rotation.x = Math.sin(v ? w * 2 : t * 1.3) * .06; j.queue.rotation.y = Math.sin(t * 2.2) * .25; for (const k of ['rARG', 'rARD']) j[k].rotation.x = d / .5; for (const k of ['rAVG', 'rAVD']) j[k].rotation.x = d / .4;
       if (v && (pas += v * dt) > .55) { pas = 0; if (Math.hypot(H[0] - cal.x, H[1] - cal.y) < 9) sfx('pas'); }
-      if ((cal.dir > 0 && cal.x > xb + 6) || (cal.dir < 0 && cal.x < xa - 6)) { cal.on = false; cg.visible = false; cal.att = 22 + R() * 20; } }); };
-  const peuple = (id, s0) => { const W = []; for (const [n, k, x, y, t, o = {}] of GENS[id] || []) { if (n === 'Agent Gavroche' && G.f.c1) continue; if (!G.f.fin && G.f.cb && (n === 'Monsieur Eiffel' || n === 'Mamie Cadence')) continue; /* Eiffel est enlevé, la Comtesse attend dans sa boutique */ const q = S.m.pts, fixe = typeof x === 'string' || o.brut || o.assis || o.fixe, p = x === 'bar' ? q.bar : typeof x === 'string' ? q['siege' + x[1]] : o.brut ? [x, y] : F.snap(x, y), a = dit(n, k, p[0], p[1], t, typeof x === 'string' && o.assis ? { ...o, vers: [p[0], p[1] - 2] } : o); if (!fixe && F.gr) { a.zz = (F.cell(p[0], p[1]) - 1) / 50 - .5; W.push({ a, home: p, r: 2.6, st: 0, t: 1 + R() * 5 }); } } if (F.gr && EXT.has(id)) passants(id, W, s0); if (F.gr && !['rame', 'metro'].includes(id)) vie(W); F.cal = null; caleches(id); };
+      if ((cal.dir > 0 && cal.x > xb + 6) || (cal.dir < 0 && cal.x < xa - 6)) { cal.on = false; cg.visible = false; cal.att = 5 + R() * 9; } }); };
+  const peuple = (id, s0) => { const W = []; for (const [n, k, x, y, t, o = {}] of GENS[id] || []) { if (n === 'Agent Gavroche' && G.f.c1) continue; if (!G.f.fin && G.f.cb && (n === 'Monsieur Eiffel' || n === 'Mamie Cadence')) continue; /* Eiffel est enlevé, la Comtesse attend dans sa boutique */ const q = S.m.pts, fixe = typeof x === 'string' || o.brut || o.assis || o.fixe, p = x === 'bar' ? q.bar : typeof x === 'string' ? q['siege' + x[1]] : o.brut ? [x, y] : F.snap(x, y), a = dit(n, k, p[0], p[1], t, typeof x === 'string' && o.assis ? { ...o, vers: [p[0], p[1] - 2] } : o); if (!fixe && F.gr) { a.zz = (F.cell(p[0], p[1]) - 1) / 50 - .5; W.push({ a, home: p, r: 2.6, st: 0, t: 1 + R() * 5 }); } } if (F.gr && EXT.has(id)) passants(id, W, s0); if (F.gr && !['rame', 'metro'].includes(id)) vie(W); F.cal = null; F.cals = []; caleches(id); };
   // les passants : des promeneurs qui flânent dans chaque quartier ; mêmes espèces, mais d'autres couleurs de vêtements
   const PASS = [['fille', 'Une petite fille'], ['garcon', 'Un gamin'], ['chatte', 'Une promeneuse'], ['laitiere', 'Une laitière'], ['facteur', 'Un facteur'], ['cure', 'Un vieux monsieur'], ['herboriste', 'Une dame'], ['coursier', 'Un cavalier'], ['epicier', 'Un commis'], ['boulanger', 'Un mitron'], ['notable', 'Un bourgeois'], ['fifre', 'Un petit poussin'], ['erudit', 'Un lettré'], ['menestrel', 'Un musicien'], ['gardien', 'Un rôdeur'], ['ermite', 'Un berger'], ['pecheurChat', 'Un pêcheur'], ['pecheurChien', 'Un marin']];
   const MOTS = ['Quelle belle soirée pour flâner, vous ne trouvez pas ?', 'Il paraît que la tour de Monsieur Eiffel est la plus haute du monde !', 'Je vais retrouver des amis au café. On y sert le meilleur chocolat de Paris.', 'Bonsoir, Inspecteur ! Belle soirée.', 'Les lanternes à gaz, ça sent drôle… Vivement la fée électricité !', 'Vous avez vu le ballon rouge et blanc, sur le parvis ? Quelle merveille !', 'Je me promène, je regarde, je rêvasse. C’est ça, Paris.', 'Attention aux fiacres, ils roulent comme des fous par ici.', 'On dit qu’un savant a disparu… Vous enquêtez là-dessus ?', 'Mes pieds n’en peuvent plus, mais quelle ville !', 'Avez-vous l’heure ? Ah, peu importe, la nuit est douce.', 'Un petit tour en métro, et me voilà à l’autre bout de Paris.'];
