@@ -1,3 +1,4 @@
+import CADRE from './cadre_gen.js';
 import TG from './titre_gen.js';
 // Générique de fin : sur fond clair, l'image de Paris derrière, des lueurs dorées montent, les noms passent,
 // puis la signature « Une production La Maison Bouks ». Tout est calé sur Golden Light over the Seine.
@@ -38,11 +39,11 @@ const CSS = `
 #gen .role{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:22px;margin:0 auto 4vh;width:min(560px,86vw)}
 #gen .role .g{text-align:right;font:italic 500 clamp(14px,2.1vmin,18px) 'Alegreya Sans',sans-serif;color:#6e5232}
 #gen .role .d{text-align:left;font:700 clamp(20px,3.2vmin,29px) Almendra,Georgia,serif;color:#2b1a0e;letter-spacing:.01em}
-#gen .med{display:block;box-sizing:border-box;flex:none;width:clamp(70px,11vmin,104px);height:clamp(70px,11vmin,104px);border-radius:50%;padding:3px;background:linear-gradient(160deg,#fff4d2,#c9933e 45%,#7a4f1a);box-shadow:0 3px 10px rgba(70,40,10,.3)}
-#gen .med img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;display:block;background:#f6ecd6}
+#gen .med{--w:clamp(100px,16vmin,150px);display:block;padding:0;background:none;border-radius:0;box-shadow:none;box-sizing:border-box;flex:none;width:var(--w);height:calc(var(--w)*4/3);border-style:solid;border-color:transparent;border-width:calc(var(--w)*.24) calc(var(--w)*.18) calc(var(--w)*.24) calc(var(--w)*.18);border-image:url(${CADRE}) 139 106 140 105 stretch;filter:drop-shadow(0 4px 8px rgba(70,40,10,.32))}
+#gen .med img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block;background:#f3e6c8;box-shadow:inset 0 0 6px rgba(0,0,0,.35)}
 #gen .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(96px,14vmin,128px),1fr));gap:3.6vh 10px;margin:0 auto;width:min(620px,88vw)}
 #gen .grille div{display:flex;flex-direction:column;align-items:center;gap:8px;font:700 clamp(14px,2vmin,17px) Almendra,Georgia,serif;color:#3a2414;line-height:1.15}
-#gen .grille .med{width:clamp(56px,8.5vmin,80px);height:clamp(56px,8.5vmin,80px)}
+#gen .grille .med{--w:clamp(80px,12vmin,112px)}
 #gen .noms{columns:2;column-gap:44px;width:min(460px,84vw);margin:0 auto;font:700 clamp(16px,2.4vmin,21px) Almendra,Georgia,serif;color:#3a2414}
 #gen .noms div{break-inside:avoid;margin:0 0 1.6vh}
 #gen .piste{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:baseline;width:min(600px,88vw);margin:0 auto 2.6vh}
