@@ -484,8 +484,8 @@ export function makeStory(game) {
       if (!vuL) await seul('Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 'smile');
       // l'arrestation : Médor passe les menottes au Baron dans la cinématique
       // le Sergent Médor arrive en courant par l'escalier de la tour, juste à temps pour les menottes
-      const ag = pnj('medor', 'agent', 3.2, -6.2, '', null); const sm = parle(ag, 'Sergent Médor', 'agent');
-      if (vuL) await fade(false, 700); await sleep(300); sfx('pas'); const mv = F.walk(ag, 3.4, -1.3, 'run', 3.4); await sm('Halte-là ! Police ! Que personne ne bouge !', 'angry'); await mv; ag.set('idle'); F.face(ag, ba); F.face(ba, ag); F.face(A, ag);
+      const ag = pnj('medor', 'agent', -.25, -6.2, '', null); const sm = parle(ag, 'Sergent Médor', 'agent');
+      if (vuL) await fade(false, 700); await sleep(300); sfx('pas'); const mv = F.walk(ag, -.25, -1.7, 'run', 3.4); await sm('Halte-là ! Police ! Que personne ne bouge !', 'angry'); await mv; ag.set('idle'); F.face(ag, ba); F.face(ba, ag); F.face(A, ag);
       await b('Médor ?! Mais… qui vous a prévenu ?', 'angry'); await sm('Toute la brigade de Rivoli encercle la tour, Baron. C’est terminé.'); await hu('Sergent Médor ! Vous arrivez juste à temps.', 'agent', 'smile');
       const vu4 = await film('a/fin4.mp4', 'garde'); if (!vu4) { await fade(false, 500); await sm('Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.'); await b('Grrr… Battu par un gamin et un chat !', 'angry'); }
       if (!vu4) await fade(true, 600); for (const k of ['h_baron', 'h_medor']) if (F.npcs[k]) { S.actors.remove(F.npcs[k].g); delete F.npcs[k]; } ei.g.remove(corde); F.face(ei, A); F.face(ts, A); F.face(g, A); await fade(false, 600);

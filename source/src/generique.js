@@ -1,3 +1,4 @@
+import TG from './titre_gen.js';
 // Générique de fin : sur fond clair, l'image de Paris derrière, des lueurs dorées montent, les noms passent,
 // puis la signature « Une production La Maison Bouks ». Tout est calé sur Golden Light over the Seine.
 import { el, sleep } from './ui.js';
@@ -65,7 +66,7 @@ const CSS = `
 @keyframes mbv{to{opacity:1;transform:none;filter:none}}
 @keyframes eclat{to{background-position:160% 0}}
 #gen .ouv{height:100vh;display:flex;align-items:center;justify-content:center;margin:0;padding:0}
-#gen .ouv img{width:min(78vw,96vh);height:auto;filter:drop-shadow(0 4px 18px rgba(24,8,36,.55)) drop-shadow(0 0 24px rgba(255,205,130,.35))}
+#gen .ouv img{width:min(78vw,96vh);height:auto;filter:drop-shadow(0 2px 1px rgba(70,30,10,.35)) drop-shadow(0 6px 16px rgba(90,50,20,.22))}
 #gen .devise{margin-top:2.6vh;font:italic 500 clamp(13px,2vmin,17px) 'Alegreya Sans',sans-serif;letter-spacing:.3em;color:#6e5232;opacity:0}
 #gen .signe.go .devise{animation:mont 2s ease 8.6s forwards}
 @keyframes mont{to{opacity:1}}
@@ -79,7 +80,7 @@ export async function generique() {
   const fonds = g.querySelector('.fonds'), rou = g.querySelector('.rouleau'), signe = g.querySelector('.signe'), cv = g.querySelector('canvas'); fonds.style.backgroundImage = `url(${FOND})`;
   const med = (src, cl = '') => `<span class="med ${cl}"><img src="${src}" alt="" loading="eager"></span>`;
   rou.innerHTML = `
-    <div class="bloc ouv"><img src="a/titre.webp" alt="Lueurs de Lutèce, enquête dans Paris"></div>
+    <div class="bloc ouv"><img src="${TG}" alt="Lueurs de Lutèce, enquête dans Paris"></div>
     <div class="bloc"><h2>Distribution</h2>${HEROS.map(([p, n, r]) => `<div class="role"><div class="g">${r}</div>${med(`p/${p}.webp`)}<div class="d">${n}</div></div>`).join('')}</div>
     <div class="bloc"><h2>Les habitants de Paris</h2><div class="grille">${GENS.map(([p, n]) => `<div>${med(`p/${p}.webp`)}${n}</div>`).join('')}</div></div>
     <div class="bloc"><h2>La brigade de Rivoli</h2><div class="noms">${BRIGADE.map(n => `<div>${n}</div>`).join('')}</div></div>

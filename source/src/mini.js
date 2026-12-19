@@ -215,9 +215,9 @@ const CSS = `
 /* circuit */
 .ix{position:relative;display:grid;justify-items:center;gap:8px;padding:clamp(10px,2vh,18px);border-radius:14px;background:radial-gradient(circle at 14px 14px,#9a8a70 3px,#3a3028 4px,transparent 5px) 0 0/calc(100% - 28px) calc(100% - 28px),linear-gradient(160deg,#3a342e,#1e1a16);box-shadow:inset 0 0 0 3px #0e0c0a,inset 0 0 40px rgba(0,0,0,.7),0 14px 30px rgba(0,0,0,.6)}
 .ix .gr{display:grid;gap:3px}
-.ix .gr>button{width:clamp(46px,min(10vw,15vh),76px);height:clamp(46px,min(10vw,15vh),76px);padding:0;border:0;border-radius:6px;background:linear-gradient(160deg,#4a3a2a,#2a2018);box-shadow:inset 0 0 0 1.5px #6a5034}
+.ix .gr{--tu:clamp(40px,min(8vw,15vh),76px)}@media (orientation:portrait){.ix .gr{--tu:clamp(40px,min(11.5vw,9vh),76px)}}.ix .gr>span{height:var(--tu);min-width:0;padding:0;margin:0}.ix .gr>button{width:var(--tu);height:var(--tu);padding:0;border:0;border-radius:6px;background:linear-gradient(160deg,#4a3a2a,#2a2018);box-shadow:inset 0 0 0 1.5px #6a5034}
 .ix .gr>button svg{width:100%;height:100%;transition:transform .22s}
-.ix .bo{display:grid;place-items:center;gap:3px;font:700 10px 'Alegreya Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#d8c8a8}
+.ix .bo{display:grid;place-items:center;align-content:center;gap:3px;width:58px;height:var(--tu);overflow:visible;text-align:center;line-height:1.15;font:700 10px 'Alegreya Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#d8c8a8}
 .ix .bo i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid #0e0c0a}
 .ix .so i{background:radial-gradient(circle at 35% 30%,#bfe8ff,#2f7ad0 60%,#0a2a5a);box-shadow:0 0 16px #6ac0ff}
 .ix .ci i{background:radial-gradient(circle at 35% 30%,#fff2c0,#6a5a40 60%,#2a1a08)}.ix .ci.on i{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd060 55%,#c07a10);box-shadow:0 0 22px #ffd060}
