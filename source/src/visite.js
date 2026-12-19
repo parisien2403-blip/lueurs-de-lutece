@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { CAUSE } from './causerie.js'; import { TENUES, SHOPS, garde, magasin } from './garde.js'; import { VOIX_LIGNE, $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import FLECHE from './fleche_img.js'; import { IMG_PLAN, IMG_BOUSSOLE } from './hud_img.js'; import { sfx, jingle, soundOn } from './audio.js'; import { G, save } from './data.js';
+import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { CAUSE } from './causerie.js'; import { TENUES, SHOPS, garde, magasin } from './garde.js'; import { VOIX_LIGNE, $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import FLECHE from './fleche_img.js'; import { IMG_PLAN, IMG_BOUSSOLE, IMG_PIECE } from './hud_img.js'; import { sfx, jingle, soundOn } from './audio.js'; import { G, save } from './data.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -585,7 +585,7 @@ export function makeStory(game) {
   // un objet important apparaît en grand au milieu de l'écran, tourne en brillant, puis file se ranger à sa place dans l'écran de jeu
   async function apparition(src, cible, nom) { sfx('heal'); const o = el(`<div class="apparait"><div class="halo"></div><img src="${src}" alt=""><p></p></div>`, $('#ui')); o.querySelector('p').textContent = nom; await sleep(2300);
     const b = $(cible); b.hidden = false; const r = b.getBoundingClientRect(), im = o.querySelector('img'), q = im.getBoundingClientRect(); o.classList.add('range'); im.style.transform = `translate(${r.left + r.width / 2 - (q.left + q.width / 2)}px, ${r.top + r.height / 2 - (q.top + q.height / 2)}px) scale(${r.width / q.width})`; b.style.visibility = 'hidden'; await sleep(750); b.style.visibility = ''; b.classList.add('neuf'); setTimeout(() => b.classList.remove('neuf'), 1600); o.remove(); }
-  window.__app = apparition;
+  window.__app = apparition; window.__gagne = (n, w) => gagne(n, w);
   async function boussole() { if (!G.f.boussole) { G.f.boussole = 1; save(); await apparition(IMG_BOUSSOLE, '#bB', 'Boussole de cuivre'); const z = F.npcs.h_zephyr, zp = z ? parle(z, 'Zéphyr', 'aviateur') : (t, m) => say('Zéphyr', t, { mood: m, face: 'aviateur' }); if (z) { F.face(z, A); F.face(A, z); }
       await zp('Alors, Inspecteur ? Paris vu d’en haut, ça change tout, hein !', 'smile'); await zp('Tenez, prenez cette boussole de cuivre. Madame la Comtesse en confie une à tous les amis du ballon.');
       await zp('Quand vous serez dehors, touchez-la : je viendrai vous chercher, où que vous soyez, et je vous emmènerai où vous voudrez !', 'smile'); }
@@ -682,7 +682,9 @@ export function makeStory(game) {
   const nuit = motes([.7, .7, 1], 2), soir = leavesFx(motes([1, .6, .35], 1.5));
 
   // ---- l'argent : les francs gagnés par les petites affaires et les bonnes réponses
-  const gagne = (n, why) => { garde(G); G.francs += n; save(); sfx('heal'); toast(`<b>+${n} francs</b> ${why} · ${G.francs} F dans la bourse`); };
+  const gagne = (n, why) => { garde(G); G.francs += n; save(); sfx('pieces'); toast(`<b>+${n} francs</b> ${why} · ${G.francs} F dans la bourse`); piecesVol(n); };
+  // la pièce d'un franc apparaît en grand, avec le gain, puis file dans la bourse
+  const piecesVol = n => { const o = el(`<div class="gainp"><img src="${IMG_PIECE}" alt=""><b>+${n} F</b></div>`, $('#ui')); setTimeout(() => { const r = $('#bourse').getBoundingClientRect(), im = o.querySelector('img'), q = im.getBoundingClientRect(); o.classList.add('range'); im.style.transform = `translate(${r.left + r.height * .55 - (q.left + q.width / 2)}px, ${r.top + r.height / 2 - (q.top + q.height / 2)}px) scale(${r.height * .5 / q.width})`; }, 1100); setTimeout(() => { o.remove(); $('#bourse').classList.add('gagne'); setTimeout(() => $('#bourse').classList.remove('gagne'), 900); }, 1750); };
   // ---- la garde-robe : enfiler la tenue choisie (Hugo et Gavroche)
   const porter = () => { garde(G); C.setTenue(G.tenue.h, G.tenue.g); A.reskin(C.aurele()); A.arm = false; const g = F.npcs.gavroche; if (g) g.reskin(C.acolyte()); save(); };
   // ---- les petites affaires de quartier : des missions de policier, données par les habitants bavards
