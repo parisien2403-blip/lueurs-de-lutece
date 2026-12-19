@@ -833,7 +833,9 @@ export function makeStory(game) {
     const relaie = () => { const P = W.filter(w => w.pass && !w.sortie && !(ch && (ch.a === w.a || ch.b === w.a)) && Math.hypot(w.a.x - F.pos[0], w.a.y - F.pos[1]) > 3); if (!P.length) return; const w = P[R() * P.length | 0], c = w.a.x < F.pos[0] ? -1 : 1, b = bord(w.a.y, c); if (!b) return; w.sortie = 1; w.home = b; w.r = .5; va(w, b[0], b[1]); };
     const remplace = w => { const a = w.a; S.actors.remove(a.g); for (const k in F.npcs) if (F.npcs[k] === a) delete F.npcs[k]; F.things = F.things.filter(t => t.a !== a); W.splice(W.indexOf(w), 1); const g = F.gr;
       for (let i = 0; i < 30; i++) { const y = g.y0 + 1 + R() * (g.ny * g.q - 2), c = R() < .5 ? -1 : 1, b = bord(y, c); if (!b || Math.hypot(b[0] - F.pos[0], b[1] - F.pos[1]) < 5 || !ok({ zz: (F.cell(b[0], b[1]) - 1) / 50 - .5 }, b[0], b[1])) continue; const n = nouveauPassant(b[0], b[1]); if (!n) return; const tx = b[0] - c * (3 + R() * 6); n.home = [tx, y]; W.push(n); if (ok(n.a, tx, y)) va(n, tx, y); return; } };
-    F.upd.push(dt => { const H = F.pos; if (F.lock) for (const e of BUL) e.hidden = true;
+    // pendant une scène (dialogue, cinématique) les passants s'arrêtent et se taisent : seul celui qui parle s'anime
+    F.upd.push(dt => { const H = F.pos; if (F.lock) { for (const e of BUL) e.hidden = true; for (const w of W) if (w.st && !w.fige) { w.fige = 1; w.a.set('idle'); } return; }
+      for (const w of W) if (w.fige) { w.fige = 0; if (w.st && w.tgt) w.a.set('walk'); }
       if (W.some(w => w.pass) && (flux -= dt) <= 0) { flux = 7 + R() * 8; relaie(); }
       const cals = (F.cals || []).filter(c => c.on);
       for (const w of W) { const a = w.a; if (ch && (ch.a === a || ch.b === a) && ch.on) continue;
@@ -853,8 +855,8 @@ export function makeStory(game) {
     const R0 = C.caleche(), cg = R0.g; cg.visible = false; S.S.add(cg); AJOUTS.push(cg); const co = new Actor(C.cocher()); co.sit = true; cg.add(co.g); C.graine(GPASS++); const cl = new Actor(C.passant()); cl.sit = true; cl.g.scale.setScalar(.9); cg.add(cl.g);
     const cal = { on: false, x: 0, y: y0, dir: 1, att: k === 0 ? 0 : k * 3 + R() * 4, mi: k === 0 }; F.cals.push(cal); if (k === 0) F.cal = cal; let t = 0, d = 0, pas = 0; const z0 = F.zOf(xa + 1, y0) ?? 0;
     F.upd.push(dt => { co.update(dt); cl.update(dt); co.g.position.set(0, 1.07, .86); co.g.rotation.set(0, 0, 0); cl.g.position.set(0, .44, -.3); cl.g.rotation.set(0, PI / 2, 0);
-      if (!cal.on) { cal.att -= dt; if (cal.att > 0) return; const dir = R() < .5 ? 1 : -1, x0 = cal.mi ? xa + 3 + R() * Math.max(0, xb - xa - 6) : dir > 0 ? xa - 5 : xb + 5, yv = voie(dir); cal.mi = false; if (F.cals.some(c => c !== cal && c.on && c.dir === dir && Math.abs(c.x - x0) < 9)) { cal.att = 1.5; return; } cal.on = true; cal.dir = dir; cal.x = x0; cal.y = yv; cg.visible = true; cg.rotation.y = cal.dir * PI / 2; }
-      const H = F.pos, hx = (H[0] - cal.x) * cal.dir, bloque = hx > -.8 && hx < 4.6 && Math.abs(H[1] - cal.y) < 1.3, v = bloque ? 0 : 2.1;
+      if (!cal.on) { if (F.lock) return; cal.att -= dt; if (cal.att > 0) return; const dir = R() < .5 ? 1 : -1, x0 = cal.mi ? xa + 3 + R() * Math.max(0, xb - xa - 6) : dir > 0 ? xa - 5 : xb + 5, yv = voie(dir); cal.mi = false; if (F.cals.some(c => c !== cal && c.on && c.dir === dir && Math.abs(c.x - x0) < 9)) { cal.att = 1.5; return; } cal.on = true; cal.dir = dir; cal.x = x0; cal.y = yv; cg.visible = true; cg.rotation.y = cal.dir * PI / 2; }
+      const H = F.pos, hx = (H[0] - cal.x) * cal.dir, bloque = F.lock > 0 || hx > -.8 && hx < 4.6 && Math.abs(H[1] - cal.y) < 1.3, v = bloque ? 0 : 2.1;
       cal.x += cal.dir * v * dt; d += v * dt; t += dt; cg.position.copy(B(cal.x, cal.y, z0));
       const j = R0.j, w = d * 2.6, s = v ? .45 : 0; j.jAVG.rotation.x = Math.sin(w) * s; j.jARD.rotation.x = Math.sin(w) * s; j.jAVD.rotation.x = -Math.sin(w) * s; j.jARG.rotation.x = -Math.sin(w) * s;
       for (const k of ['jAVG', 'jAVD', 'jARG', 'jARD']) j[k + 'b'].rotation.x = v ? Math.max(0, Math.sin(w + (k === 'jAVG' || k === 'jARD' ? 0 : PI))) * .6 : 0;
