@@ -127,6 +127,10 @@ async function telecharge(L, box, titre) {
   for (const p of Object.keys(have)) if (!L.f[p]) { delete have[p]; await c.delete(new URL(p, base).href); }
   ecrireInst({ v: L.v, f: have, fini: 1, v2: 1 }); fait = total; maj(); return true;
 }
+// le cadre de mise à jour se place juste sous le sous-titre, au-dessus du menu, quelle que soit la taille de l'écran
+function placeMaj(box, m) { const w = box.parentNode, tt = w?.querySelector('.tt'); if (!tt) return; const go = () => { if (!box.isConnected) return; const W = w.getBoundingClientRect(), t = tt.getBoundingClientRect(), mm = m.getBoundingClientRect();
+    box.classList.remove('serre'); box.style.bottom = 'auto'; box.style.top = (t.bottom - W.top + 8) + 'px'; if (m.children.length && box.getBoundingClientRect().bottom > mm.top - 6) box.classList.add('serre'); };
+  go(); const iv = setInterval(go, 200); setTimeout(() => clearInterval(iv), 6000); addEventListener('resize', go); }
 // sur l'écran-titre : tant que le jeu n'est pas installé, seul le bouton « Installer le jeu » est proposé ; ensuite, les mises à jour
 // vérifie, fichier par fichier, que ce qui est rangé dans le téléphone correspond bien à son empreinte (répare une installation faussée)
 async function verifie(I, L, m) { const box = el('<div class="inst maj"><p class="it">Vérification du jeu installé…</p></div>', m.parentNode); m.parentNode.insertBefore(box, m);
@@ -136,7 +140,7 @@ async function verifie(I, L, m) { const box = el('<div class="inst maj"><p class
 async function installation(m) {
   if (!horsLigneOK()) return; let I = lireInst(); const L = await listeEnLigne(); if (L && L.absent) return;
   if (I && I.fini && !I.v2 && L) { await verifie(I, L, m); I = lireInst(); } /* pas de liste sur ce serveur : jeu en ligne seulement */
-  if (I && I.fini) { if (L && L.v !== I.v) { const n = aPrendre(L, I.f || {}).reduce((s, [, [x]]) => s + x, 0), box = el(`<div class="inst maj"><p class="it">Une mise à jour est disponible</p><p class="ip">${Mo(n)} Mo à télécharger</p></div>`, m.parentNode); m.parentNode.insertBefore(box, m); const b = el('<button class="li jouer"><span>Installer la mise à jour</span></button>', box);
+  if (I && I.fini) { if (L && L.v !== I.v) { const n = aPrendre(L, I.f || {}).reduce((s, [, [x]]) => s + x, 0), box = el(`<div class="inst maj"><p class="it">Une mise à jour est disponible</p><p class="ip">${Mo(n)} Mo à télécharger</p></div>`, m.parentNode); m.parentNode.insertBefore(box, m); placeMaj(box, m); const b = el('<button class="li jouer"><span>Installer la mise à jour</span></button>', box);
       b.onclick = async () => { initAudio(); sfx('ok'); m.hidden = true; if (await telecharge(L, box, 'Mise à jour en cours…')) { box.querySelector('.it').textContent = 'Mise à jour installée !'; await sleep(900); location.reload(); } else { const r = el('<button class="li jouer"><span>Réessayer</span></button>', box); r.onclick = () => { box.remove(); m.hidden = false; installation(m); }; m.hidden = false; } }; }
     return; }
   if (!L) { if (I) return; const box = el('<div class="inst"><p class="it">Connectez-vous à Internet pour installer le jeu.</p></div>', m.parentNode); const b = el('<button class="li jouer"><span>Réessayer</span></button>', box); await new Promise(r => { b.onclick = () => { sfx('ok'); box.remove(); r(); }; }); return installation(m); }
