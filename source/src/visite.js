@@ -904,12 +904,12 @@ export function makeStory(game) {
   const marqueQ = a => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 6, 64, 64, 62); r.addColorStop(0, 'rgba(255,220,130,.55)'); r.addColorStop(.5, 'rgba(255,190,80,.18)'); r.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
     g.font = '700 104px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 12; g.strokeStyle = '#4a2604'; g.strokeText('?', 64, 70); g.fillStyle = '#ffd86a'; g.fillText('?', 64, 70);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, depthTest: false, toneMapped: false })); sp.scale.set(.34, .34, 1); sp.renderOrder = 22; S.S.add(sp); AJOUTS.push(sp); let t = R() * 6; F.upd.push(dt => { t += dt; sp.position.copy(a.g.position); sp.position.y += 1.8 + Math.sin(t * 2.4) * .05; }); return sp; };
-  const curieux = a => { if (!a) return; G.f.dv ||= {}; const libres = DEVINETTES.map((d, i) => i).filter(i => !G.f.dv[i]); if (!libres.length) return; const th = F.things.find(t => t.a === a); if (!th) return; const q = marqueQ(a), nom = () => th.nomC || 'Un Parisien';
-    const fn0 = th.fn; th.fn = () => bloque(async () => { F.face(a, A); const dire = (t, m = 'smile') => say(a.nomP || 'Un Parisien curieux', t, { actor: a, mood: m, face: 'passant' }); const reste = DEVINETTES.map((d, i) => i).filter(i => !G.f.dv[i]); if (!reste.length) { q.visible = false; th.fn = fn0; return fn0(); }
+  const curieux = a => { if (!a) return; G.f.dq ||= {}; const libres = DEVINETTES.map((d, i) => i).filter(i => !G.f.dq[i]); if (!libres.length) return; const th = F.things.find(t => t.a === a); if (!th) return; const q = marqueQ(a), nom = () => th.nomC || 'Un Parisien';
+    const fn0 = th.fn; th.fn = () => bloque(async () => { F.face(a, A); const dire = (t, m = 'smile') => say(a.nomP || 'Un Parisien curieux', t, { actor: a, mood: m, face: 'passant' }); const reste = DEVINETTES.map((d, i) => i).filter(i => !G.f.dq[i]); if (!reste.length) { q.visible = false; th.fn = fn0; return fn0(); }
       const i = reste[R() * reste.length | 0], [Q, rep, f, mot] = DEVINETTES[i];
       await dire(`Bonsoir, Inspecteur ! Vous qui connaissez Paris comme votre poche… une petite devinette ? Si vous trouvez, je vous donne ${f} franc${f > 1 ? 's' : ''}.`);
       if (await choose('Une devinette sur l’histoire de Paris ?', ['Volontiers !', 'Une autre fois'], { auto: 0 })) return dire('Comme vous voudrez. Je reste dans le coin, si l’envie vous prend !');
-      const ord = rep.map((r, k) => k).sort(() => R() - .5), k = await choose(Q, ord.map(j => rep[j]), { auto: ord.indexOf(0) }); G.f.dv[i] = 1;
+      const ord = rep.map((r, k) => k).sort(() => R() - .5), k = await choose(Q, ord.map(j => rep[j]), { auto: ord.indexOf(0) }); G.f.dq[i] = 1;
       if (ord[k] === 0) { G.francs = (G.francs || 0) + f; sfx('heal'); await dire(`Bravo ! ${mot}`); toast(`<b>+${f} F</b> Devinette réussie : vous avez ${G.francs} francs`, 3000); }
       else { sfx('no'); await dire(`Hé non ! ${mot}`, 'sad'); await dire('Pas de francs cette fois… mais vous en savez un peu plus sur Paris !'); }
       save(); q.visible = false; th.fn = fn0; th.label = 'Parler'; });
@@ -955,7 +955,7 @@ export function makeStory(game) {
       a.g.traverse(o => { if (o.isMesh && o.material.emissive) o.material.opacity = vis * fl; }); q.children.forEach((c, i) => c.material.opacity = vis * [.34, .24, .16][i] * (.8 + .2 * Math.sin(t * 2 + i))); lum.intensity = vis * 1.6; hal.material.opacity = vis * (.7 + .3 * Math.sin(t * 1.3));
       if (vis > .2 && R() < dt * 9) { const v = B(a.x + (R() - .5) * .7, a.y + (R() - .5) * .5, z0 + .3 + R() * 1.4); S.fx.emit({ x: v.x, y: v.y, z: v.z, vy: .25, l: 1.4, s: .05, s1: .01, k: 2, c: [.6, .85, 1], a: .7 }); } }); };
   const balzac = (apparait = false) => { if (G.f.bz === 2 || F.npcs.m_Balzac) return; const [x, y] = BZ, a = F.npc('m_Balzac', 'balzac', x, y, { ry: -.5, solid: .3, noblob: 1, talk: a => bloque(() => parleBalzac(a)), label: 'Parler au fantôme' }); a.arm = false; fantome(a, apparait); };
-  const parleBalzac = async a => { F.face(a, A); const b = (t, m = null) => say('Honoré de Balzac', t, { actor: a, mood: m, face: 'balzac' }), h = (t, m) => hu(t, 'acolyte', m), n = (G.inv || {}).feuillet || 0;
+  const parleBalzac = async a => { F.face(a, A); const b = (t, m = null) => say('Honoré de Balzac', t, { actor: a, mood: m, face: 'balzac' }), h = (t, m) => hu(t, 'balzac', m), hg = (t, m) => hu(t, 'acolyte', m), n = (G.inv || {}).feuillet || 0;
     if (!G.f.bz) { await b('Ah… un vivant qui ne s’enfuit pas en courant. Voilà qui me change.'); await h('Vous êtes… le fantôme dont parle Monsieur Ratichon ?', 'sad');
       await b('Honoré de Balzac, pour vous servir. Romancier. Je dors ici depuis l’été 1850.'); await b('De mon vivant, j’ai écrit La Comédie humaine : près de cent romans, toute la société de mon temps. Les banquiers, les étudiants, les avares, les ambitieux… tout Paris tient dans mes livres.');
       await b('J’écrivais la nuit, en robe de moine, à la lueur d’une bougie. Et je buvais du café… des cafetières entières. On dit que j’en suis mort. Bah ! Il était excellent.', 'smile');
@@ -972,15 +972,15 @@ export function makeStory(game) {
     await b('Vous aussi, Inspecteur, vous lancez un défi à Paris. Ne le laissez pas vous dévorer.', 'smile'); await h('Je ferai de mon mieux, Monsieur de Balzac.', 'smile');
     await b('Il ne me reste qu’un mot à écrire, Inspecteur. Le plus court… et le plus difficile de tous. Merci à vous, et merci au petit chat.', 'smile');
     G.f.bz = 2; save(); F.things = F.things.filter(t => t.a !== a); S.actors.remove(a.g); delete F.npcs.m_Balzac;
-    if (await film('a/balzac_fin.mp4', 'muet')) await fade(false, 700); ambiance(); papillons();
+    if (await film('a/balzac_fin.mp4')) await fade(false, 700); papillons();
     const gv = F.npcs.gavroche, g = (x, m = 'smile') => gv ? say('Agent Gavroche', x, { actor: gv, mood: m, face: 'acolyte' }) : null;
     if (gv) F.face(gv, A);
     await g('Des papillons… des centaines de papillons bleus ! Il est parti, Inspecteur. Pour de bon, cette fois.', 'sad');
-    await h('Il a écrit le mot « fin ». Après tant d’années à errer dans le brouillard, il peut enfin se reposer.', 'sad');
+    await hg('Il a écrit le mot « fin ». Après tant d’années à errer dans le brouillard, il peut enfin se reposer.', 'sad');
     await g('Vous croyez qu’il est content de son chapitre ?');
-    await h('J’en suis sûr. Et quelque part, quelqu’un lira peut-être un jour la dernière page de Monsieur de Balzac.', 'smile');
+    await hg('J’en suis sûr. Et quelque part, quelqu’un lira peut-être un jour la dernière page de Monsieur de Balzac.', 'smile');
     await g('« À nous deux maintenant ! »… Moi aussi, ça me donne envie de lancer un défi à Paris !', 'smile');
-    await h('Alors relevons-le ensemble, Gavroche. Paris ne se laissera pas dévorer si facilement.', 'smile');
+    await hg('Alors relevons-le ensemble, Gavroche. Paris ne se laissera pas dévorer si facilement.', 'smile');
     toast('<b>Affaire de l’au-delà réglée</b> Balzac a terminé son dernier chapitre et repose en paix', 4200); };
   // après le départ de Balzac : quelques papillons bleus veillent encore sur son caveau
   const papillons = () => { if (G.f.bz !== 2) return; const [x, y] = BZ; F.upd.push(dt => { if (R() > dt * 2.2) return; const a = R() * PI * 2, v = B(x + Math.cos(a) * .9, y + Math.sin(a) * .9, .5 + R() * 1.2);
