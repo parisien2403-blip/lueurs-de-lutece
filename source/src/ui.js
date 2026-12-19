@@ -59,3 +59,23 @@ export async function chapitre(n, titre, sous = '', haut) {
 // annonce d'une nouvelle mission (elle est aussi notée dans la sacoche)
 export const romain = n => ROMAIN[n] || n;
 export function missionPop(t) { const m = el(`<div class="mpop"><small>Nouvelle mission</small><b></b></div>`, document.body); m.querySelector('b').textContent = t; sfx('heal'); setTimeout(() => m.classList.add('out'), window.__fast ? 300 : 3600); setTimeout(() => m.remove(), window.__fast ? 600 : 4300); }
+
+// ------------------------------------------------------------- l'échoppe : un menu d'achat illustré (cartes, pièce de prix, « Encore N », bouton Acheter)
+// o = { titre, sous(): texte sous le titre, items(): [{ k, img, nom, prix, reste, bloque: texte si on ne peut pas }], acheter(k): async, renvoie un message éventuel }
+const COIN = (f, cls = '') => `<span class="bqc${cls}"><b>${f}&nbsp;F</b></span>`;
+export function boutique(o) {
+  return new Promise(res => {
+    const w = el(`<div class="bq-voile"><div class="bq"><i class="bqo a"></i><i class="bqo b"></i><i class="bqo c"></i><i class="bqo d"></i>
+      <div class="bqh"><i class="bqf g"></i><h3></h3><p></p><i class="bqf d"></i></div><div class="bqg"></div><p class="bqm"></p><button class="bqx">[ Rien, merci · Fermer ]</button></div></div>`, root());
+    const g = w.querySelector('.bqg'), msg = w.querySelector('.bqm'); w.querySelector('h3').textContent = o.titre; let occ = false;
+    const dessine = () => { w.querySelector('.bqh p').textContent = o.sous(); const L = o.items(); g.innerHTML = ''; g.dataset.n = L.length;
+      L.forEach((it, i) => { const pile = it.pile || 1, imgs = Array.from({ length: pile }, (_, j) => `<img alt="" src="${it.img}" style="--j:${j - (pile - 1) / 2};--n:${pile}">`).join('');
+        const c = el(`<div class="bqk${L.length === 5 && i > 2 ? ' large' : ''}${it.bloque ? ' off' : ''}${it.legende ? ' leg' : ''}${pile > 1 ? ' pile' : ''}">${it.legende ? '<span class="bql"></span>' : ''}<div class="bqi">${imgs}${COIN(it.prix)}</div><div class="bqt"><h4></h4>${COIN(it.prix, ' mid')}<small></small><button class="bqa"><i></i>Acheter</button></div></div>`, g);
+        if (it.legende) c.querySelector('.bql').textContent = it.legende; c.querySelector('h4').textContent = it.nom || ''; c.querySelector('small').textContent = it.bloque || (it.reste != null ? `Encore ${it.reste}` : '');
+        c.querySelector('.bqa').onclick = async e => { e.stopPropagation(); if (occ) return; if (it.bloque) { sfx('no'); msg.textContent = it.bloque; return; } occ = true; try { const m = await o.acheter(it.k); msg.textContent = m || ''; } finally { occ = false; } dessine(); kb(w.querySelector('.bq'), '.bqa, .bqx'); }; }); };
+    w.querySelector('.bqx').onclick = e => { e.stopPropagation(); sfx('move'); w.classList.add('part'); ui.list = null; setTimeout(() => w.remove(), 180); res(); };
+    w.addEventListener('pointerdown', e => e.stopPropagation());
+    dessine(); kb(w.querySelector('.bq'), '.bqa, .bqx'); sfx('ok');
+    if (window.__auto) setTimeout(() => w.querySelector('.bqx').click(), 30);
+  });
+}

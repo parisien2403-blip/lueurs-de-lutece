@@ -7,7 +7,7 @@ let last = 0, low = 0, fr = 0; function loop(t) { requestAnimationFrame(loop); c
   if (raw < 200) { fr = fr * .97 + raw * .03; if (fr > 27 && ++low > 120 && (S.dpr || 2) > 1) { S.dpr = Math.max(1, (S.dpr || Math.min(2, devicePixelRatio)) - .25); S.resize(); low = 0; } else if (fr <= 27) low = 0; } }
 // ------------------------------------------------------------- manette (Gamepad API)
 // navigation « au toucher » sans écran tactile : le bouton choisi brille, on le déplace à la croix
-const NAVSEL = '.ffm button, .rz button, .pz button, .ligne button, button.dest, .titre .inst button, #carteFin button';
+const NAVSEL = '.bq button, .ffm button, .rz button, .pz button, .ligne button, button.dest, .titre .inst button, #carteFin button';
 let navEl = null;
 const navCands = () => { const L = [...document.querySelectorAll(NAVSEL)].filter(b => !b.disabled && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden'), fin = b => b.matches('.pz-x, .rz-x, .pz-ind, .rz-ind, .rz-aide, .reste') ? 1 : 0; return L.sort((a, b) => fin(a) - fin(b)); };
 const navMark = () => { document.querySelectorAll('.pad').forEach(e => e.classList.remove('pad')); navEl?.classList.add('pad'); navEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
