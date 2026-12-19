@@ -248,7 +248,7 @@ button.case b{font-size:calc(16px*var(--tx,1));color:#fff1d0;text-shadow:0 1px 2
 #bA::before,#bA::after{display:none!important}
 #bA.actif{opacity:1;filter:drop-shadow(0 0 12px rgba(255,190,90,.9)) drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 .apparait{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:10px;background:rgba(8,4,18,.55);animation:fondu .4s;pointer-events:none}
-.apparait img{width:min(46vmin,340px);animation:arrive 1s cubic-bezier(.2,.9,.3,1.2);transition:transform .7s cubic-bezier(.5,0,.6,1),opacity .7s;filter:drop-shadow(0 0 30px rgba(255,210,120,.75))}
+.apparait img{width:min(64vmin,460px);height:min(44vmin,320px);object-fit:contain;animation:arrive 1s cubic-bezier(.2,.9,.3,1.2);transition:transform .7s cubic-bezier(.5,0,.6,1),opacity .7s;filter:drop-shadow(0 0 30px rgba(255,210,120,.75))}
 .apparait .halo{position:absolute;width:min(70vmin,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,215,130,.55),rgba(255,180,80,.15) 45%,rgba(255,180,80,0) 70%);animation:tourne 6s linear infinite}
 .apparait p{margin:0;font:400 calc(26px*var(--tx,1)) Georgia,serif;color:#f6e3b4;text-shadow:0 2px 6px #000;animation:fondu 1.2s}
 .apparait.range{background:transparent;transition:background .6s}.apparait.range .halo,.apparait.range p{opacity:0;transition:opacity .4s}
