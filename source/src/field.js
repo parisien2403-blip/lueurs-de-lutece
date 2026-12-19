@@ -1,7 +1,7 @@
 import * as THREE from 'three'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, sleep, ui, fade } from './ui.js'; import { sfx } from './audio.js'; import { G } from './data.js';
 export class Field {
   constructor(stage) { this.S = stage; this.pos = [0, 0]; this.h = 0; this.npcs = {}; this.things = []; this.exits = []; this.input = { x: 0, y: 0 }; this.lock = 1; this.steps = 0; this.next = 16; this.hero = new Actor(C.aurele(), { armed: true }); this.hero.arm = true; stage.actors.add(this.hero.g); stage.blob(this.hero.g); this.tag = el('<div class="bulleA"></div>', $('#ui')); this.tag.hidden = true; this.amb = null; this.z = 1.3; }
-  clear() { for (const k in this.npcs) this.S.actors.remove(this.npcs[k].g); this.npcs = {}; this.things = []; this.exits = []; this.S.props.clear(); this.near = null; this.upd = []; this.amb = null; }
+  clear() { this.cals = []; for (const k in this.npcs) this.S.actors.remove(this.npcs[k].g); this.npcs = {}; this.things = []; this.exits = []; this.S.props.clear(); this.near = null; this.upd = []; this.amb = null; }
   npc(id, kind, x, y, o = {}) { const a = new Actor(C[kind](), { armed: o.armed }); a.x = x; a.y = y; a.zz = this.height(x, y, o.z ?? 0); a.g.position.copy(B(x, y, o.z ?? a.zz)); a.g.rotation.y = o.ry ?? 0; a.ry0 = o.ry ?? 0; a.solid = o.solid ?? .38; a.st = o.st || 'idle'; if (o.scale) a.g.scale.setScalar(o.scale); this.S.actors.add(a.g); if (!o.noblob) this.S.blob(a.g, kind === 'chat' ? .28 : .42); this.npcs[id] = a; if (o.talk) this.things.push({ a, r: 1.5, label: o.label || 'Parler', fn: o.talk }); return a; }
   del(id) { const a = this.npcs[id]; if (!a) return; this.S.actors.remove(a.g); this.things = this.things.filter(t => t.a !== a); delete this.npcs[id]; }
   thing(x, y, r, label, fn, when) { const t = { x, y, r: r * 1.15, label, fn, when }; this.things.push(t); return t; }
@@ -18,7 +18,7 @@ export class Field {
     L.ax += ((far ? vx * far : 0) - L.ax) * k; L.az += ((far ? vz * far : 0) - L.az) * k; L.x = h.x; L.z = h.z; L.t = t; if (now) L.ax = L.az = 0;
     p.x += L.ax; p.z += L.az; p.y += 1.0; this.S.focus.copy(h); this.S.look(p, innerWidth / innerHeight < .8 ? 1.04 : this.z, now); }
   can(x, y) { if (this.gr) { const c = this.cell(x, y); return !!c && Math.abs((c - 1) / 50 - .5 - this.h) < .5; } const P = this.polys(x, y); if (!P.length) return false; const z = this.height(x, y); return Math.abs(z - this.h) < .5; }
-  blocks() { const L = this.gr ? [] : this.S.m.block.map(b => [b[0], b[1], b[2] + .16]); for (const k in this.npcs) { const a = this.npcs[k]; if (a.solid && Math.abs(a.zz - this.h) < 1) L.push([a.x, a.y, a.solid + .18]); } return L; }
+  blocks() { const L = this.gr ? [] : this.S.m.block.map(b => [b[0], b[1], b[2] + .16]); for (const k in this.npcs) { const a = this.npcs[k]; if (a.solid && Math.abs(a.zz - this.h) < 1) L.push([a.x, a.y, a.solid + .18]); } for (const c of this.cals || []) if (c.on) for (const k of [-1.5, -.75, 0, .75, 1.5, 2.25]) L.push([c.x + c.dir * k, c.y, .72]); return L; }
   step(dt) {
     const I = this.input, m = Math.min(1, Math.hypot(I.x, I.y)), H = this.hero; if (this.lock || m < .15) { if (!this.lock || H.st === 'run') if (H.st === 'walk' || H.st === 'run') H.set('idle'); this.mv = false; return; }
     const sp = (m > .6 ? 3.9 : 1.9), a = Math.atan2(I.x, -I.y); let nx = this.pos[0] + I.x / m * sp * dt, ny = this.pos[1] + I.y / m * sp * dt; const ok = (x, y) => this.can(x, y);
