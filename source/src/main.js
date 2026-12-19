@@ -1,4 +1,4 @@
-import CADRE from './cadre_gen.js';
+import CADRE from './cadre_gen.js'; import { IMG_BOUSSOLE, IMG_PLAN, IMG_SAC, IMG_AGIR } from './hud_img.js';
 import { penderie } from './garde.js'; import CHAPS from './chapitres.json'; import VERSION from './version.js';
 import { Stage } from './stage.js'; import * as CH from './chars.js'; import * as MINI from './mini.js'; import { carteSVG, surCarte, PT_ICI } from './carte.js'; import { Field } from './field.js'; import { Battle } from './battle.js'; import { makeStory } from './visite.js'; import { chapitre, missionPop, $, el, ui, advance, sleep, fade, toast, kb, bar, choose } from './ui.js'; import { musicLevel, setMusicLevel, musicDuck, musicScene, initAudio, setMusic, musicOn, sfx, setSound, soundOn, music, pauseAudio } from './audio.js'; import { G, join, give, stats, HERO, SK, ITEMS, GEAR, skills, need, load, restore, save, fiches, loadPage, effacePage, NB_PAGES, CHAP_T } from './data.js'; import { B } from './stage.js'; import * as THREE from 'three';
 const S = new Stage($('#jeu')); ui.stage = S; const F = new Field(S), battle = new Battle(S), game = { S, F, battle }, FRESH = JSON.stringify(G); game.cine = (...a) => cine(...a); const story = makeStory(game); game.story = story; battle.game = game; window.__g = { ui, mini: MINI, missionPop, chapitre, G, S, F, battle, story, game, CH };
@@ -141,7 +141,10 @@ function sacoche() {
     for (let i = L.length; i < rang * col; i++) el('<div class="case"></div>', g); kb(w); };
   const t0 = performance.now(); dos.onclick = () => { sfx('move'); accueil(); }; w.querySelector('.ret').onclick = () => { sfx('no'); close(); }; w.onclick = e => { if (e.target === w && performance.now() - t0 > 500) close(); }; accueil();
 }
-$('#bS').addEventListener('click', e => { e.preventDefault(); initAudio(); menu(false, null, 'Objets'); });
+$('#bS').addEventListener('click', e => { e.preventDefault(); initAudio(); menu(); });
+// les boutons de l'écran de jeu : la sacoche ouvre le menu, le plan (une fois reçu de Gavroche) ouvre le plan de Paris, la boussole appelle le ballon
+$('#bS img').src = IMG_SAC; $('#bM').hidden = true; $('#bB').innerHTML = `<img src="${IMG_BOUSSOLE}" alt="">`; $('#bA').style.backgroundImage = `url(${IMG_AGIR})`;
+{ const b = el(`<button id="bP" class="med" hidden aria-label="Plan de Paris"><img src="${IMG_PLAN}" alt=""></button>`, $('#hud')); b.addEventListener('click', e => { e.preventDefault(); initAudio(); menu(false, null, 'Plan'); }); }
 // ------------------------------------------------------------- title
 // si le téléphone retire le dessin 3D (mémoire pleine après une vidéo), l'écran devenait blanc : on garde la partie et on relance au même endroit
 S.R?.domElement?.addEventListener('webglcontextlost', e => { e.preventDefault(); try { G.at = [...F.pos]; sessionStorage.setItem('lueurs_reprise', JSON.stringify(G)); } catch { } setTimeout(() => location.reload(), 300); });
