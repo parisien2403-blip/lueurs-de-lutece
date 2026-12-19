@@ -224,7 +224,7 @@ const CSS = `
 .rz.fin .ix{box-shadow:inset 0 0 0 3px #0e0c0a,inset 0 0 60px rgba(120,200,255,.35),0 0 60px rgba(120,200,255,.5)}
 /* lettre */
 .ex{position:relative;width:100%;padding:clamp(10px,2vh,20px);border-radius:12px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 3px,transparent 3px 41px),linear-gradient(180deg,#6a3e1e,#4a2812);box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 14px 30px rgba(0,0,0,.6)}
-.ex .pz-le{width:min(100%,calc((90vh - 40px)*1.43));margin:auto;background:none!important;box-shadow:none!important;aspect-ratio:960/672}
+.ex .pz-le{width:min(100%,calc((90vh - 40px)*1.43));margin:auto;background:none!important;box-shadow:none!important;aspect-ratio:960/672}.ex .pz-le.lt{width:min(100%,calc((90vh - 40px)*.75));aspect-ratio:3/4;grid-template-columns:repeat(3,1fr)!important}.pz-le.lt .pz-mo{background-color:transparent;box-shadow:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}.pz-le.lt .pz-mo.sel{filter:drop-shadow(0 0 10px #ffd27a) brightness(1.06)}
 /* traître */
 .tx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);width:100%}
 .tx button{position:relative;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:12px 12px 12px 10px;text-align:left;border:0;border-radius:4px 10px 10px 4px;color:#2e1a08;background:linear-gradient(180deg,#f2dc9e,#e0c27a);box-shadow:inset 6px 0 0 #b88a40,0 6px 14px rgba(0,0,0,.55);transition:transform .15s}
@@ -319,16 +319,11 @@ const plein = o => { style(); const w = el(`<div class="jeu rz ${o.cls || ''}"><
 
 // 1. la lettre déchirée, sur le bureau de Tesla
 export function lettre(lignes, auto) {
-  const P = plein({ fond: 'labo', lieu: 'Montmartre · la chambre de Tesla', titre: 'La lettre déchirée', ok: 'La lettre est reconstituée !', q: 'Douze morceaux, dont certains à l’envers. Touche deux morceaux pour les échanger ; touche deux fois le même pour le retourner.', indices: ['Commence par les coins : le haut a des lignes de cahier, le bas est taché de suie.', 'Les mots se suivent de gauche à droite, ligne après ligne. Un morceau à l’envers a son écriture tête en bas.'] });
-  const c = document.createElement('canvas'), W = 960, H = 672; c.width = W; c.height = H; const x = c.getContext('2d');
-  const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#f7ead0'); gr.addColorStop(1, '#ead6a8'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${120 + Math.random() * 60},${80 + Math.random() * 40},30,${Math.random() * .05})`; x.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 6, 2 + Math.random() * 6); }
-  const br = x.createRadialGradient(W * .8, H * .9, 10, W * .8, H * .9, 300); br.addColorStop(0, 'rgba(40,20,10,.45)'); br.addColorStop(1, 'rgba(90,40,10,0)'); x.fillStyle = br; x.fillRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(120,80,30,.22)'; x.lineWidth = 1.5; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(30, 98 + i * 66); x.lineTo(W - 30, 98 + i * 66); x.stroke(); }
-  x.fillStyle = '#2a2040'; x.font = 'italic 40px Georgia'; lignes.forEach((l, i) => x.fillText(l, 52, 94 + i * 74)); const img = c.toDataURL('image/jpeg', .9);
-  const g = el('<div class="ex"><div class="pz-le"></div></div>', P.vi).firstChild, N = 12; let ordre = melange([...Array(N).keys()]), ret = [...Array(N)].map(() => Math.random() < .4), sel = -1;
+  const P = plein({ fond: 'labo', lieu: 'Montmartre · la chambre de Tesla', titre: 'La lettre déchirée', ok: 'La lettre est reconstituée !', q: 'Douze morceaux, dont certains à l’envers. Touche deux morceaux pour les échanger ; touche deux fois le même pour le retourner.', indices: ['Commence par les coins : ce sont eux que le feu a le plus noircis. La signature « N.T. » est en bas, à droite.', 'Les mots se suivent de gauche à droite, ligne après ligne. Un morceau à l’envers a son écriture tête en bas.'] });
+  const img = 'i/lettre_tesla.webp'; // la lettre à moitié brûlée, découpée en 12 morceaux (3 × 4)
+  const g = el('<div class="ex"><div class="pz-le lt"></div></div>', P.vi).firstChild, N = 12; let ordre = melange([...Array(N).keys()]), ret = [...Array(N)].map(() => Math.random() < .4), sel = -1;
   const fini = () => ordre.every((v, j) => v === j) && ret.every(r => !r);
-  const rend = () => { g.innerHTML = ''; ordre.forEach((k, i) => { const b = el(`<button class="pz-mo${sel === i ? ' sel' : ''}${ret[k] ? ' ret' : ''}"></button>`, g); b.style.backgroundImage = `url(${img})`; b.style.backgroundSize = '400% 300%'; b.style.backgroundPosition = `${(k % 4) * 100 / 3}% ${Math.floor(k / 4) * 50}%`; b.style.clipPath = dechire(k, i);
+  const rend = () => { g.innerHTML = ''; ordre.forEach((k, i) => { const b = el(`<button class="pz-mo${sel === i ? ' sel' : ''}${ret[k] ? ' ret' : ''}"></button>`, g); b.style.backgroundImage = `url(${img})`; b.style.backgroundSize = '300% 400%'; b.style.backgroundPosition = `${(k % 3) * 50}% ${Math.floor(k / 3) * 100 / 3}%`; b.style.clipPath = dechire(k, i);
     b.onclick = () => { if (P.fini) return; if (sel < 0) { sel = i; sfx('move'); } else if (sel === i) { ret[k] = !ret[k]; sel = -1; sfx('swing'); } else { [ordre[sel], ordre[i]] = [ordre[i], ordre[sel]]; sel = -1; sfx('ok'); } rend(); if (fini()) { g.classList.add('ok'); P.w.classList.add('ok'); P.msg('Prends le temps de la lire…'); P.gagne(true); } }; }); };
   rend(); if (auto) setTimeout(P.auto, 50); return P.fin;
 }
