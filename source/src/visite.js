@@ -525,8 +525,8 @@ export function makeStory(game) {
     const id = G.scene; if (!G.f.c1 || id === 'rame' || (id === 'tour' && G.f.r1 && !G.f.fin)) return;
     if (!g) { const [hx, hy] = F.pos, r = A.g.rotation.y, p = F.snap(hx - Math.sin(r) * 1.9, hy + Math.cos(r) * 1.9); g = F.npc('gavroche', 'acolyte', p[0], p[1], { solid: 0 }); g._neuf = 1; } else { g.solid = 0; F.npcs.gavroche = g; for (const k in F.npcs) if (F.npcs[k] === g && k !== 'gavroche') delete F.npcs[k]; }
     g.arm = false; let st = 'idle';
-    // comme dans les grands RPG : en promenade, Gavroche ne se montre pas ; il apparaît pour les scènes et les dialogues (on lui parle depuis le menu Équipe)
-    F.upd.push(dt => { g.g.visible = (F.lock > 0 && !document.querySelector('.modal')) || !!g.libre; if (!g.g.parent || g.libre) return; const [hx, hy] = F.pos, dx = hx - g.x, dy = hy - g.y, d = Math.hypot(dx, dy);
+    // Gavroche suit Hugo partout ; pour savoir quoi faire, on lui parle depuis le menu Équipe
+    F.upd.push(dt => { if (!g.g.parent || g.libre) return; const [hx, hy] = F.pos, dx = hx - g.x, dy = hy - g.y, d = Math.hypot(dx, dy);
       if (d > 7) { const p = F.snap(hx - 1.1, hy - .6); g.x = p[0]; g.y = p[1]; }
       else if (d > 1.5) { const v = Math.min(d > 3 ? 4.6 : 2.6, (d - 1.2) * 3) * dt, nx = g.x + dx / d * v, ny = g.y + dy / d * v; if (!F.gr || F.cell(nx, ny)) { g.x = nx; g.y = ny; } else { g.x += dx / d * v * .5; g.y += dy / d * v * .5; } g.g.rotation.y = Math.atan2(dx, -dy); const s = d > 3 ? 'run' : 'walk'; if (st !== s) { st = s; g.set(s); } }
       else if (st !== 'idle') { st = 'idle'; g.set('idle'); }
@@ -651,7 +651,7 @@ export function makeStory(game) {
   // la flèche ouvragée (dessin doré) posée à plat au bout de chaque sortie, discrète, qui montre la direction à prendre
   const flecheT = new THREE.TextureLoader().load(FLECHE); flecheT.colorSpace = THREE.SRGBColorSpace; flecheT.anisotropy = 4;
   const flecheG = new THREE.PlaneGeometry(2.0, 2.0 * 169 / 640).rotateX(-PI / 2), flecheM = new THREE.MeshBasicMaterial({ map: flecheT, transparent: true, opacity: .95, depthWrite: false, toneMapped: false, color: '#e8d2a0' });
-  const fleche = (x, y, dx, dy, max = 30) => { const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+  const fleche = () => { }; const flecheOld = (x, y, dx, dy, max = 30) => { const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
     // on avance dans la direction de la sortie jusqu'au bord de ce qui se parcourt à pied : la flèche se pose là, à l'extrémité
     let q = F.snap(x, y); if (F.gr) { const q0 = q; let vide = 0; for (let k = 1; k * .25 <= max; k++) { const p = [q0[0] + ux * k * .25, q0[1] + uy * k * .25]; if (F.cell(p[0], p[1])) { q = p; vide = 0; } else if (++vide > 6) break; } q = F.snap(q[0] - ux * .85, q[1] - uy * .85);
       // la caméra ne montre pas tout le terrain : on recule la flèche jusqu'à ce qu'elle soit dans l'image (au bord de l'écran, côté sortie)

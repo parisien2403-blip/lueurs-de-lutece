@@ -4,7 +4,8 @@ export class Field {
   clear() { this.cals = []; for (const k in this.npcs) this.S.actors.remove(this.npcs[k].g); this.npcs = {}; this.things = []; this.exits = []; this.S.props.clear(); this.near = null; this.upd = []; this.amb = null; }
   npc(id, kind, x, y, o = {}) { const a = new Actor(C[kind](), { armed: o.armed }); a.x = x; a.y = y; a.zz = this.height(x, y, o.z ?? 0); a.g.position.copy(B(x, y, o.z ?? a.zz)); a.g.rotation.y = o.ry ?? 0; a.ry0 = o.ry ?? 0; a.solid = o.solid ?? .38; a.st = o.st || 'idle'; if (o.scale) a.g.scale.setScalar(o.scale); this.S.actors.add(a.g); if (!o.noblob) this.S.blob(a.g, kind === 'chat' ? .28 : .42); this.npcs[id] = a; if (o.talk) this.things.push({ a, r: 1.5, label: o.label || 'Parler', fn: o.talk }); return a; }
   del(id) { const a = this.npcs[id]; if (!a) return; this.S.actors.remove(a.g); this.things = this.things.filter(t => t.a !== a); delete this.npcs[id]; }
-  thing(x, y, r, label, fn, when) { const t = { x, y, r: r * 1.15, label, fn, when }; this.things.push(t); return t; }
+  // une porte ou un passage ne se propose que quand on est juste devant, pas à trois mètres
+  thing(x, y, r, label, fn, when) { const t = { x, y, r: /^(Entrer|Sortir|Descendre|Monter|Ressortir|Repartir)/.test(label || '') ? Math.min(r * 1.15, .95) : r * 1.15, label, fn, when }; this.things.push(t); return t; }
   useGrid(g) { if (!g) { this.gr = null; return; } const s = atob(g.d), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); this.gr = { ...g, a }; }
   cell(x, y) { const g = this.gr, i = Math.floor((x - g.x0) / g.q), j = Math.floor((y - g.y0) / g.q); return i < 0 || j < 0 || i >= g.nx || j >= g.ny ? 0 : g.a[j * g.nx + i]; }
   zOf(x, y) { return (this.cell(x, y) - 1) / 50 - .5; }
