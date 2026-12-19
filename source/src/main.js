@@ -1,4 +1,4 @@
-import { IMG_TICKET } from './metro_img.js'; import * as FOOD from './food_img.js';
+import { IMG_TICKET } from './metro_img.js'; import { billetImg } from './billet.js'; import * as FOOD from './food_img.js';
 import CADRE from './cadre_gen.js'; import { IMG_BOUSSOLE, IMG_PLAN, IMG_SAC, IMG_AGIR, IMG_BOURSE } from './hud_img.js';
 import { penderie } from './garde.js'; import CHAPS from './chapitres.json'; import VERSION from './version.js';
 import { Stage } from './stage.js'; import * as CH from './chars.js'; import * as MINI from './mini.js'; import { carteSVG, surCarte, PT_ICI } from './carte.js'; import { Field } from './field.js'; import { Battle } from './battle.js'; import { makeStory } from './visite.js'; import { chapitre, missionPop, $, el, ui, advance, sleep, fade, toast, kb, bar, choose } from './ui.js'; import { musicLevel, setMusicLevel, musicDuck, musicScene, initAudio, setMusic, musicOn, sfx, setSound, soundOn, music, pauseAudio } from './audio.js'; import { G, join, give, stats, HERO, SK, ITEMS, GEAR, skills, need, load, restore, save, fiches, loadPage, effacePage, NB_PAGES, CHAP_T, ALIM } from './data.js'; import { B } from './stage.js'; import * as THREE from 'three';
@@ -97,8 +97,9 @@ let tx = 1; try { tx = +(localStorage.getItem('lueurs-texte') || 1) || 1; } catc
 const CARNET = '<img class="ic3" src="i/voyage.webp" alt="">';
 const LOUPE = '<img class="ic3" src="i/enquete.webp" alt="">';
 const PLAN = '<img class="ic3" src="i/plan.webp" alt="">';
-const IMGO = k => k === 'feuillet' ? 'i/lettre.webp' : k === 'ticket' ? IMG_TICKET : ALIM[k] ? FOOD['IMG_' + k.toUpperCase()] : `i/${k}.webp`; const ICO = k => `<img class="ic3" src="${IMGO(k)}" alt="">`;
+const IMGO = k => k === 'billetT' ? billetImg(G.billet) : k === 'feuillet' ? 'i/lettre.webp' : k === 'ticket' ? IMG_TICKET : ALIM[k] ? FOOD['IMG_' + k.toUpperCase()] : `i/${k}.webp`; const ICO = k => `<img class="ic3" src="${IMGO(k)}" alt="">`;
 const OBJ = {
+  billetT: [ICO('billetT'), 'Billet de train', 'Petite Ceinture', 'Un billet du chemin de fer de Ceinture, seconde classe, trois francs. Le numéro de la voiture est écrit en gros : il faut monter dans la bonne, le contrôleur y veille.'],
   feuillet: [ICO('feuillet'), 'Feuillet de Balzac', 'Pour le fantôme', 'Un feuillet couvert d’une écriture serrée et pressée, qui luit d’une pâle lueur bleue. Il appartient au dernier chapitre d’Honoré de Balzac.'],
   limonade: [ICO('limonade'), 'Limonade gazeuse', 'Rend un peu de forces', 'Une limonade bien fraîche, qui pétille. De quoi repartir d’un bon pas.'],
   riz: [ICO('riz'), 'Riz au lait', 'Rend des forces', 'Un petit pot de riz au lait, nappé de caramel. Le lait de Mère Pâquerette.'],

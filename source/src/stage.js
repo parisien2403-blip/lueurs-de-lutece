@@ -3,6 +3,10 @@ export const W0 = 2048, H0 = 1152, B = (x, y, z = 0) => new THREE.Vector3(x, z, 
 const ACES = 'vec3 CustomToneMapping(vec3 x){x*=toneMappingExposure;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}';
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/, ACES);
 export const LOOK = { // hemi sky, hemi ground, I ; key color, I, dir(blender) ; rim
+  gare_sl_f: ['#a9b0f0', '#5c5068', 1.4, '#ffd0a0', 1.8, [-.5, -.6, .8], '#b48cff'], gare_n_f: ['#a0a8f0', '#545070', 1.35, '#ffcc9c', 1.8, [.5, -.6, .8], '#9c8cff'],
+  gare_sl: ['#f0e2d0', '#6a5e58', 1.5, '#ffd8a8', 1.8, [0, -.8, .7], '#c8b0ff'], gare_n: ['#e2dcf0', '#5e5868', 1.45, '#ffd4a4', 1.8, [0, -.8, .7], '#b8a8ff'],
+  quai_sl_1: ['#f0e2d0', '#6a5e58', 1.5, '#ffd8a8', 1.8, [0, -.8, .7], '#c8b0ff'], quai_sl_2: ['#f0e2d0', '#6a5e58', 1.5, '#ffd8a8', 1.8, [0, -.8, .7], '#c8b0ff'], quai_sl_3: ['#f0e2d0', '#6a5e58', 1.5, '#ffd8a8', 1.8, [0, -.8, .7], '#c8b0ff'],
+  quai_n_1: ['#e2dcf0', '#5e5868', 1.45, '#ffd4a4', 1.8, [0, -.8, .7], '#b8a8ff'], quai_n_2: ['#e2dcf0', '#5e5868', 1.45, '#ffd4a4', 1.8, [0, -.8, .7], '#b8a8ff'], quai_n_3: ['#e2dcf0', '#5e5868', 1.45, '#ffd4a4', 1.8, [0, -.8, .7], '#b8a8ff'],
   usine: ['#8a9ad8', '#2a3a3a', 1.2, '#9ab8ff', 1.5, [-.4, -.7, .6], '#7affa0'],
   seine: ['#c8a8e0', '#5a4a6a', 1.45, '#ffc89a', 1.9, [-.4, -.6, .7], '#ff9c80'], marais: ['#d8b4d8', '#8a5c48', 1.5, '#ffbe88', 2.3, [-.75, -.5, .8], '#ff9c70'], tailleur: ['#ffe2b8', '#7a5a40', 1.5, '#ffd9a8', 1.9, [.2, -.7, .8], '#ffb070'], aventure: ['#ffe2b8', '#7a5a40', 1.5, '#ffd9a8', 1.9, [.2, -.7, .8], '#ffb070'], cire: ['#ffe2b8', '#7a5a40', 1.5, '#ffd9a8', 1.9, [.2, -.7, .8], '#ffb070'],
   butte: ['#d8b4d8', '#8a5c48', 1.5, '#ffbe88', 2.3, [-.75, -.5, .8], '#ff9c70'], quais: ['#9fb0f0', '#4c4660', 1.35, '#b9c6ff', 1.7, [.5, -.6, .8], '#7d9cff'], atelier: ['#ffcf9c', '#6b3a24', 1.5, '#ffd6a0', 1.9, [-.3, -.8, .7], '#ffa560'],

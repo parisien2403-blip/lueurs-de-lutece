@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { CAUSE } from './causerie.js'; import { TENUES, SHOPS, garde, magasin } from './garde.js'; import { VOIX_LIGNE, $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import FLECHE from './fleche_img.js'; import { IMG_PLAN, IMG_BOUSSOLE, IMG_PIECE, IMG_CLE2, IMG_CLE3 } from './hud_img.js'; import { IMG_TICKET } from './metro_img.js'; import { sfx, jingle, soundOn } from './audio.js'; import { G, save, ALIM } from './data.js'; import * as FOOD from './food_img.js';
+import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { CAUSE } from './causerie.js'; import { TENUES, SHOPS, garde, magasin } from './garde.js'; import { VOIX_LIGNE, $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import FLECHE from './fleche_img.js'; import { IMG_PLAN, IMG_BOUSSOLE, IMG_PIECE, IMG_CLE2, IMG_CLE3 } from './hud_img.js'; import { IMG_TICKET } from './metro_img.js'; import { billetImg } from './billet.js'; import { sfx, jingle, soundOn, relance } from './audio.js'; import { G, save, ALIM } from './data.js'; import * as FOOD from './food_img.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -71,7 +71,7 @@ export function makeStory(game) {
   };
   // ================================================================ L'ENQUÊTE, CHAPITRES 2 À 7
   // un objet ramassé apparaît en grand à l'écran, puis file se ranger dans la sacoche (les tranches de clé ont chacune leur dessin)
-  const donne = async (k, nom, n = 1) => { const I = G.inv ||= {}; I[k] = (I[k] || 0) + n; if (I[k] <= 0) delete I[k]; if (n > 0 && !auto()) { const img = k === 'cle' ? [`i/cle.webp`, IMG_CLE2, IMG_CLE3][Math.min(2, I[k] - 1)] : k === 'ticket' ? IMG_TICKET : ALIM[k] ? FOOD['IMG_' + k.toUpperCase()] : k === 'feuillet' ? 'i/lettre.webp' : `i/${k}.webp`; await apparition(img, '#bS', nom); } };
+  const donne = async (k, nom, n = 1) => { const I = G.inv ||= {}; I[k] = (I[k] || 0) + n; if (I[k] <= 0) delete I[k]; if (n > 0 && !auto()) { const img = k === 'cle' ? [`i/cle.webp`, IMG_CLE2, IMG_CLE3][Math.min(2, I[k] - 1)] : k === 'ticket' ? IMG_TICKET : ALIM[k] ? FOOD['IMG_' + k.toUpperCase()] : k === 'feuillet' ? 'i/lettre.webp' : k === 'billetT' ? billetImg(G.billet) : `i/${k}.webp`; await apparition(img, '#bS', nom); } };
   const a_ = k => (G.inv || {})[k] || 0;
   const parle = (a, nom, kind) => (x, m = 'smile') => say(nom, x, { actor: a, mood: m, face: kind });
   const moi = kind => (x, m) => hu(x, kind, m);
@@ -154,12 +154,12 @@ export function makeStory(game) {
     'a/chap6.mp4': [[.3, 'Tesla dormait ici, à l’abri chez la Comtesse. Il se croyait en sécurité.', 5.25], [5.75, 'Les hommes du Baron sont entrés au milieu de la nuit, avec une lanterne verte. Il n’a même pas eu le temps de se défendre.', 7.8], [13.75, 'Ils l’ont tiré du lit et emmené de force. Et en se débattant, il a arraché ce morceau de manteau.', 6.7]] };
   const VOIX = { 'a/chap2.mp4': [['a/explosion.mp3', 13.9, { vol: .45 }]], 'a/chap3.mp4': [['a/voix3.mp3', 14.0]], 'a/chap5.mp4': [['a/voix5.mp3', 7.0]], 'a/promenade.mp4': [['a/g_promenade.mp3', 9.2], ['a/voixp.mp3', 25.8]], 'a/fin_a.mp4': [['a/g_fin.mp3', 9.0]], 'a/combat.mp4': [['a/vx_finale.mp3#27.38-28.12', 3.6], ['a/vx_finale.mp3#27.38-28.12', 9.6]] };
   // une musique par ambiance : Montmartre, les intérieurs, les repaires du Baron, le ciel ; ailleurs, Paris le soir
-  const AMB = { marais: 'marais', tailleur: 'marais', aventure: 'marais', cire: 'marais', lepic: 'montmartre', butte: 'montmartre', tertre: 'montmartre', sacre: 'montmartre', pigalle: 'montmartre', atelier: 'interieur', forge: 'interieur', boutique: 'interieur', commissariat: 'interieur', cafe: 'interieur', opint: 'interieur', nef: 'interieur', labo: 'interieur', bal: 'danger', repaire: 'danger', souterrain: 'danger', cata: 'danger', tour: 'ciel' };
+  const AMB = { gare_sl_f: 'gare', gare_sl: 'gare', quai_sl_1: 'gare', quai_sl_2: 'gare', quai_sl_3: 'gare', gare_n_f: 'gare', gare_n: 'gare', quai_n_1: 'gare', quai_n_2: 'gare', quai_n_3: 'gare', marais: 'marais', tailleur: 'marais', aventure: 'marais', cire: 'marais', lepic: 'montmartre', butte: 'montmartre', tertre: 'montmartre', sacre: 'montmartre', pigalle: 'montmartre', atelier: 'interieur', forge: 'interieur', boutique: 'interieur', commissariat: 'interieur', cafe: 'interieur', opint: 'interieur', nef: 'interieur', labo: 'interieur', bal: 'danger', repaire: 'danger', souterrain: 'danger', cata: 'danger', tour: 'ciel' };
   const ambiance = () => musicScene(AMB[G.scene] || true);
   // les énigmes et les indices de l'enquête ont leur propre musique, puis on retrouve celle du lieu
   const E = f => async (...a) => { musicScene('enquete'); try { return await f(...a); } finally { ambiance(); } };
   const lettre = E(MJ.lettre), enigme = E(MJ.enigme), suite = E(MJ.suite), moulin = E(MJ.moulin), lanternes = E(MJ.lanternes), vannes = E(MJ.vannes), circuit = E(MJ.circuit), cryptex = E(MJ.cryptex), rosaceJ = E(MJ.rosace);
-  const film = async (src, mu) => { if (!src || auto()) return false; if (mu !== 'garde') musicScene(mu || (src === 'a/fin_a.mp4' ? 'fin' : 'cine')); const vx = [...(VOIX[src] || []).map(([v, t, o]) => ({ i: 0, t, src: v, ...o })), ...(RECIT[src] || []).filter(([, x, , , seul]) => VOIX_LIGNE[x] || seul).map(([t, x, dur, qui, seul, rate]) => ({ i: 0, t, src: VOIX_LIGNE[x] || null, txt: x, dur, qui: qui || HUGO, rate }))]; const ok = await game.cine([src], vx.length ? vx : null); if (src !== 'a/fin_a.mp4' && mu !== 'garde') ambiance(); return ok; };
+  const film = async (src, mu) => { if (!src || auto()) return false; if (mu !== 'garde') musicScene(mu || (src === 'a/fin_a.mp4' ? 'fin' : 'cine')); const vx = [...(VOIX[src] || []).map(([v, t, o]) => ({ i: 0, t, src: v, ...o })), ...(RECIT[src] || []).filter(([, x, , , seul]) => VOIX_LIGNE[x] || seul).map(([t, x, dur, qui, seul, rate]) => ({ i: 0, t, src: VOIX_LIGNE[x] || null, txt: x, dur, qui: qui || HUGO, rate }))]; const ok = await game.cine([src], vx.length ? vx : null); if (src !== 'a/fin_a.mp4' && mu !== 'garde' && mu !== 'muet') ambiance(); return ok; };
   const chap = async (n, titre, sous, noir) => { G.chap = n; await bloque(async () => { const vu = FILM[n] && await film(FILM[n]); await chapitre(n, titre, sous); if (vu && !noir) await fade(false, 700); }); };
   const finChap = async () => { }; // pas de carte « fin de chapitre » : seule la carte du chapitre suivant s'affiche
   // un indice qui scintille au sol, ramassable une seule fois
@@ -682,7 +682,7 @@ export function makeStory(game) {
   const fond = (x0, yE, to, txt, w = 1.9, z = 0) => sortie((x, y) => Math.abs(x - x0) < w && y > yE - 3.4 && auBout(x, y, 0, 1), to, null, [x0, yE - 4.4, 0, 1, 5.6]);
   const G_ = ['g', -1], D_ = ['d', -1], BAS = x => [x, 'b'];
   // rangée (y) des sorties gauche/droite des places agrandies : en bas de l'image, là où le sol est dégagé
-  const YB = { quais: -9.5, louvre: -9.5, arc: -9, tertre: -5.5, parvis: -8.5, vosges: -9.5 };
+  const YB = { opera: -5.5, quais: -9.5, louvre: -9.5, arc: -9, tertre: -5.5, parvis: -8.5, vosges: -9.5 };
   const nuit = motes([.7, .7, 1], 2), soir = leavesFx(motes([1, .6, .35], 1.5));
 
   // ---- l'argent : les francs gagnés par les petites affaires et les bonnes réponses
@@ -786,6 +786,14 @@ export function makeStory(game) {
   // les habitants : [lieu] -> [nom, modèle, x, y, réplique]
   const GENS = {
     quais: [['Lili', 'loutre', -4.0, 1.6, ''], ['Agent Gavroche', 'acolyte', 1.7, 3.5, 'La tour de Monsieur Eiffel, c’est au Champ-de-Mars. Le plus court : le métro de la rue de Rivoli. Et si vous doutez du chemin, votre plan est dans la sacoche !', { fixe: 1, vers: [3.6, 1.2] }]],
+    gare_sl_f: [['Monsieur Valise', 'castor', -4.6, -3.0, 'J’arrive du Havre avec trois malles. Trois ! Et pas un porteur en vue.'], ['Madame Plume', 'oie', 5.2, -7.4, 'La gare Saint-Lazare, c’est la porte de la Normandie. Monsieur Monet vient même y peindre la vapeur !']],
+    gare_sl: [['Madame Violette', 'herboriste', -8.4, -2.75, 'Des violettes, des roses, des œillets pour la boutonnière ! Un voyage sans fleurs, c’est un voyage triste.'], ['Gaston le porteur', 'bouc', 2.6, -1.2, 'Une malle à porter ? Deux sous le bagage, Inspecteur. On ne fait pas mieux dans tout Paris.'], ['Une voyageuse', 'oie', -4.2, -8.2, 'Mon train part dans dix minutes et je ne trouve plus mon billet… Ah ! Dans mon gant.'], ['Un étudiant', 'erudit', 5.4, -8.6, 'Je rentre à Rouen pour les vacances. La grande horloge ne se trompe jamais : c’est l’heure des trains qui fait l’heure de Paris.']],
+    gare_n_f: [['Monsieur Gaufrette', 'canard', 4.4, -3.4, 'Le Nord-Express ! On dit qu’il va jusqu’à Saint-Pétersbourg. Moi, je vais seulement jusqu’à Lille.'], ['Une nourrice', 'laitiere', -4.8, -7.2, 'Quelle façade, hein ? Toutes ces statues, ce sont les villes du Nord. Paris est tout en haut.']],
+    gare_n: [['Mademoiselle Capucine', 'fille', 9.0, -3.55, 'Des tulipes de Hollande, arrivées ce matin par le train ! Elles sentent encore le voyage.'], ['Le maître d’hôtel', 'notable', -13.2, -5.0, 'Le buffet de la gare du Nord sert le meilleur pot-au-feu de Paris. Pour les voyageurs pressés, ça se mange en dix minutes.'], ['Un voyageur anglais', 'bouc', 4.6, -8.4, 'Very nice, this station! Euh… Très jolie, la gare. Calais, c’est quelle voie ?']],
+    quai_sl_2: [['Une voyageuse', 'vieilledame', 36.5 - 5, -2.4, 'Voiture 2, voiture 2… Ma vue n’est plus ce qu’elle était. Ah, la plaque émaillée, la voilà !']],
+    quai_sl_3: [['Un porteur', 'castor', 62 + 3, -2.0, 'Le fourgon, c’est pour les bagages et les colis. Pas pour les passagers, Inspecteur !']],
+    quai_n_2: [['Un voyageur', 'blaireau', 36.5 + 4, -2.2, 'Je cherche la voiture 3. On ne s’y retrouve pas, avec toute cette vapeur !']],
+    quai_n_3: [['Le chef de train', 'cure', 62 - 4, -2.0, 'Le train part à l’heure, Inspecteur. Toujours à l’heure. C’est une question d’honneur.']],
     lachaise: [['Ratichon', 'gardien', -1.2, -3.2, 'Je garde les allées et j’allume les veilleuses. Marche doucement, ici on dort.']],
     rivoli: [['Madame Taupinette', 'taupe', 0.8, 3.2, ''], ['Sergent Médor', 'agent', 4.6, -1.6, 'Circulez ! … Non, je plaisante. Bonne promenade, petit.']],
     louvre: [['Monsieur Grisard', 'blaireau', 3.6, -2.4, ''], ['Noisette', 'ecureuil', -3.6, -2.2, 'Ma boussole indique toujours la pyramide. Bizarre, non ?']],
@@ -894,7 +902,7 @@ export function makeStory(game) {
   const sieges = () => { A.sit = false; let dos = null; const lever = () => { if (!dos) return; A.sit = false; F.place(dos[0], dos[1], dos[2]); dos = null; }; F.upd.push(() => { if (dos && Math.hypot(F.input.x, F.input.y) > .35) lever(); });
     for (const k in S.m.pts) { const banc = k.startsWith('banc'); if (!banc && !k.startsWith('chaise')) continue; const [x, y, z = 0, rz = 0] = S.m.pts[k], dx = Math.sin(rz), dy = -Math.cos(rz); if (Object.values(F.npcs).some(a => Math.hypot(a.x - x, a.y - y) < .55)) continue;
       F.thing(x + dx * .5, y + dy * .5, banc ? .95 : .7, 'S’asseoir', () => { if (dos) return lever(); dos = [F.pos[0], F.pos[1], F.h]; F.place(x + dx * (banc ? .06 : .04), y + dy * (banc ? .06 : .04), z, banc ? 0 : rz); A.sit = banc ? .47 : .45; }); } };
-  const STA = { marais: 'Rambuteau', rivoli: 'Louvre', opera: 'Opéra', pigalle: 'Blanche', lepic: 'Abbesses', lachaise: 'Père-Lachaise', parvis: 'Cité', vosges: 'Saint-Paul', champ: 'Champ-de-Mars', arc: 'Étoile' };
+  const STA = { marais: 'Rambuteau', rivoli: 'Louvre', opera: 'Opéra', pigalle: 'Blanche', lepic: 'Abbesses', lachaise: 'Père-Lachaise', parvis: 'Cité', vosges: 'Saint-Paul', champ: 'Champ-de-Mars', arc: 'Étoile', gare_sl_f: 'Saint-Lazare', gare_n_f: 'Gare du Nord' };
   const bouche = id => { const p = S.m.pts.metro; if (p && STA[id]) F.thing(p[0], p[1], 1.2, 'Prendre le métro', async () => { sfx('door'); G.station = id; await go('metro'); }); };
   // le contrôleur du métro, blasé : une phrase au hasard (avec sa voix) quand on lui parle, et « En voiture » au départ
   const CTRL = ['En voituuure…', 'Attention au départ… comme d’habitude.', 'Billets, s’il vous plaît… Billets… Bon.', 'Ne vous penchez pas aux fenêtres. Ni ailleurs, d’ailleurs.', 'Prochaine rame dans deux minutes… ou trois… on verra.', 'Le métro, le progrès… quel progrès.'];
@@ -941,9 +949,11 @@ export function makeStory(game) {
   const CHARR = {
     quais: { p: [3.6, -3.4], v: ['Mère Pâquerette', 'laitiere'], st: { limonade: [1, 3], riz: [2, 2], creme: [3, 2] }, bonjour: 'Rafraîchissements ! Limonade bien fraîche, riz au lait de mes vaches, crème caramel !', fin: ['Régalez-vous, mon petit.', 'C’est le lait de ce matin, ça se sent.', 'Revenez quand vous voulez !'] },
     tertre: { p: [1.8, -3.2], v: ['Rosette', 'chatte'], st: { pomme: [2, 3], beignets: [2, 2], limonade: [2, 3] }, bonjour: 'Pommes d’amour, beignets chauds ! Ici, à Montmartre, même les peintres s’arrêtent pour goûter.', fin: ['Attention, le caramel colle aux moustaches !', 'Bonne promenade sur la Butte !', 'Ils sont encore tièdes, profitez-en.'] },
+    gare_sl: { statique: 1, p: [8.6, -2.95], v: ['Monsieur Brioche', 'boulanger'], st: { limonade: [2, 3], beignets: [2, 3], gaufre: [3, 2] }, bonjour: 'Pour la route, Inspecteur ? Limonade, beignets, gaufres ! Les voyageurs ont toujours un petit creux.', fin: ['Bon voyage !', 'Et attention au départ, ça siffle fort.', 'Revenez au retour !'] },
+    gare_n: { statique: 1, p: [-8.4, -3.75], v: ['Mademoiselle Praline', 'chatte'], st: { limonade: [2, 3], creme: [3, 2], pomme: [2, 3] }, bonjour: 'Douceurs pour le voyage ! Crème caramel, pommes d’amour, limonade bien fraîche.', fin: ['Bon retour à Saint-Lazare !', 'Gardez-en pour le train.', 'Merci, Inspecteur !'] },
     parvis: { p: [2.8, -5.4], v: ['Monsieur Biscotte', 'epicier'], st: { gaufre: [3, 2], flan: [3, 2], beignets: [1, 3] }, bonjour: 'Gaufres, flan, beignets ! Les meilleurs du parvis, et ce n’est pas Notre-Dame qui dira le contraire.', fin: ['Avec ça, vous tiendrez jusqu’à demain.', 'Merci, Inspecteur. Bon appétit !', 'Prenez une serviette, ça s’effrite.'] },
   };
-  const charrette = id => { const C = CHARR[id]; if (!C || !F.gr) return; const [x0, y0] = C.p, h = F.height(x0, y0, 0), g = new THREE.Group(), M = (c, r = .7, mt = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: mt, ...o });
+  const charrette = id => { const C = CHARR[id]; if (!C || !F.gr) return; if (C.statique) { const [nom, kind] = C.v, a = F.npc('m_' + nom, kind, C.p[0], C.p[1], { ry: 0, solid: .3, talk: a => bloque(() => achat(a, id)), label: 'Acheter' }); a.arm = false; return; } const [x0, y0] = C.p, h = F.height(x0, y0, 0), g = new THREE.Group(), M = (c, r = .7, mt = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: mt, ...o });
     const bois = M('#7a5634', .8), bois2 = M('#5a3c22', .85), fer = M('#2c2a2e', .5, .6), cuivre = M('#c06a3a', .35, .7);
     const mesh = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.rotation.set(rx, ry, rz); k.castShadow = true; g.add(k); return k; };
     const bx = (w, hh, d, x, y, z, m, ry = 0) => mesh(new THREE.BoxGeometry(w, hh, d), m, x, y, z, 0, ry);
@@ -991,6 +1001,33 @@ export function makeStory(game) {
       if ((G.francs || 0) < px) { await dire(`C’est ${px} franc${px > 1 ? 's' : ''}, mon petit. Votre bourse est trop légère.`, null); continue; }
       G.francs -= px; K[id + k] = r - 1; sfx('clink'); await donne(k, ALIM[k][0]); save(); }
   };
+  // ------------------------------------------------------------- les gares : Saint-Lazare et la gare du Nord, reliées par la Petite Ceinture
+  const GARES = { sl: { nom: 'Saint-Lazare', vers: 'n', hall: 'gare_sl', fac: 'gare_sl_f', quai: 'quai_sl_' }, n: { nom: 'la gare du Nord', vers: 'sl', hall: 'gare_n', fac: 'gare_n_f', quai: 'quai_n_' } };
+  const PRIX_TRAIN = 3;
+  const chefDeGare = (id, x, y) => { const g = id === 'gare_sl' ? 'sl' : 'n', D = GARES[g], A_ = GARES[D.vers];
+    pnj('chef' + g, 'agent', x, y, 'Le chef de gare', a => bloque(async () => { F.face(a, A); const c = (t, m = 'smile') => say('Le chef de gare', t, { actor: a, mood: m, face: 'agent' });
+      if (G.billet) return c(`Votre billet est pour ${GARES[G.billet.vers].nom}, voiture ${G.billet.v}. Le train attend sur la voie 1, au bout du hall. Vérifiez bien le numéro de voiture !`);
+      await c(`Bienvenue à ${D.nom} ! Le train de la Petite Ceinture part pour ${A_.nom} : ${PRIX_TRAIN} francs la place, en seconde.`);
+      if ((G.francs || 0) < PRIX_TRAIN) return c('Votre bourse est un peu légère, Inspecteur. Revenez avec trois francs.', null);
+      const i = await choose(`Billet pour ${A_.nom} · ${PRIX_TRAIN} F`, [`Acheter un billet · ${PRIX_TRAIN} francs`, 'Pas maintenant'], { auto: 1 }); if (i) return c('Comme vous voudrez. Bon séjour à Paris !');
+      G.francs -= PRIX_TRAIN; G.billet = { de: g, vers: D.vers, v: 1 + (R() * 4 | 0) }; sfx('clink'); await donne('billetT', `Billet · voiture ${G.billet.v}`); save();
+      await c(`Voici, Inspecteur : voiture ${G.billet.v}. Les numéros sont sur les plaques émaillées, de chaque côté des voitures. Ne vous trompez pas, le contrôleur est intraitable !`); }), { ry: PI }); };
+  const quaiScene = (g, seg) => { const D = GARES[g], cx = S.m.cam.look[0], y0 = -4;
+    // les bords : à gauche on revient (vers le hall au premier tronçon), à droite on longe le train
+    const gch = seg === 1 ? [D.hall, [0, 1.0]] : [D.quai + (seg - 1), D_], dr = seg < 3 ? [D.quai + (seg + 1), G_] : null;
+    sortie((x, y) => x < cx - 6 && auBout(x, y, -1, 0), gch, null, [cx - 5.3, y0, -1, 0]); if (dr) sortie((x, y) => x > cx + 6 && auBout(x, y, 1, 0), dr, null, [cx + 5.3, y0, 1, 0]);
+    for (const k in S.m.pts) { const m = /^voiture(\d)$/.exec(k); if (!m) continue; const n = +m[1], p = S.m.pts[k]; if (Math.abs(p[0] - cx) > 17) continue;
+      F.thing(p[0], 1.2, 1.6, `Monter dans la voiture ${n}`, () => bloque(() => monter(g, n))); }
+    if (seg === 1) pnj('ctrl' + g, 'agent', cx + 2.5, .6, 'Le contrôleur', a => bloque(() => say('Le contrôleur', G.billet ? `Voiture ${G.billet.v}, Inspecteur ? Suivez les plaques émaillées le long du quai.` : 'Pas de billet, pas de voyage ! Le chef de gare vend les billets dans le hall.', { actor: a, face: 'agent', mood: 'smile' })), { ry: PI });
+  };
+  const monter = async (g, n) => { const c = t => say('Le contrôleur', t, { face: 'agent' });
+    if (!G.billet || G.billet.de !== g) return c('Votre billet, s’il vous plaît ! … Pas de billet ? Le chef de gare en vend dans le hall.');
+    if (G.billet.v !== n) return c(`Votre billet est pour la voiture ${G.billet.v}, Inspecteur, pas la ${n}. ${G.billet.v > n ? 'Plus loin sur le quai !' : 'Revenez un peu en arrière !'}`);
+    const D = GARES[G.billet.vers]; delete G.billet; await donne('billetT', '', -1); save(); sfx('door'); await c('Voiture ' + n + ', c’est bien ça. En voiture, Inspecteur !');
+    sfx('sifflet'); await sleep(900);
+    // le voyage : la vidéo de Germain, avec son propre son (pas de musique) ; on dort dans le train, on arrive en pleine forme
+    F.lock++; try { if (!(await film('a/train.mp4', 'muet'))) { await fade(true, 600); banner('Chemin de fer de Ceinture', 'Direction ' + D.nom); await sleep(2200); } } finally { F.lock--; }
+    G.fat = 100; relance('gare'); await go(D.quai + '1'); toast('<b>Bien dormi !</b> Hugo et Gavroche se sont reposés pendant le voyage : forces au maximum', 3800); };
   // le guichet du métro : Madame Poinçon, la furette guichetière, vend les tickets (2 francs le trajet, quatre au plus en poche)
   const POINCON = 'Madame Poinçon';
   const guichet = (gx, gy) => { const g = new THREE.Group(), M = (c, r = .75, mt = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: mt }), bois = M('#4a2c18', .6), bois2 = M('#6a4224', .5), fonce = M('#2e1a0e', .8), laiton = M('#c9a24a', .35, .7);
@@ -1044,7 +1081,7 @@ export function makeStory(game) {
     if (!auto() && !((G.inv || {}).ticket > 0)) { F.lock++; try { if (c0) F.face(c0, A); await say('Contrôleur', 'Billets, s’il vous plaît ! … Pas de ticket, Inspecteur ? Le guichet de Madame Poinçon est au pied de l’escalier. Deux francs le trajet.', { actor: c0, face: 'agent' }); } finally { F.lock--; } return; }
     const k = await planMetro(); if (!k) return; if (!auto()) { await donne('ticket', '', -1); sfx('clink'); const n = (G.inv || {}).ticket || 0; toast(`<b>Ticket poinçonné</b> · ${n ? n + ' ticket' + (n > 1 ? 's' : '') + ' en poche' : 'plus aucun ticket en poche'}`); save(); } F.lock++; if (F.npcs['m_Contrôleur']) await ctrlDit([0, 1]); G.station = k; await go('rame'); banner('Métropolitain', 'Direction ' + STA[k]); const t0 = performance.now(); await sleep(1800); await recap(k); await sleep(Math.max(600, 7200 - (performance.now() - t0))); G.mvis = (G.mvis || 0) + 1; await go('metro'); F.lock--; };
   // le plan de la ligne, façon métro parisien : un trait, des stations en pastilles ; on touche celle où l'on veut aller
-  const LIGNE = ['champ', 'arc', 'rivoli', 'opera', 'pigalle', 'lepic', 'parvis', 'marais', 'vosges', 'lachaise'];
+  const LIGNE = ['champ', 'arc', 'rivoli', 'opera', 'gare_sl_f', 'pigalle', 'gare_n_f', 'lepic', 'parvis', 'marais', 'vosges', 'lachaise'];
   const planMetro = () => { if (window.__auto) return Promise.resolve(Object.keys(STA).find(k => k !== G.station)); F.lock++;
     if (!document.getElementById('ligne-css')) el(`<style id="ligne-css">
 .ligne{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(8,5,16,.62);backdrop-filter:blur(3px)}
@@ -1079,7 +1116,7 @@ export function makeStory(game) {
       // le soir du bal : Hugo, caché derrière une colonne, voit arriver le Baron (vidéo de l'Opéra)
       if (G.f.b3 && !G.f.f3 && !G.f.b4) { G.f.f3 = 1; setTimeout(() => bloque(async () => { const g = F.npcs.gavroche, ga = (t, m) => say('Agent Gavroche', t, { actor: g, mood: m, face: 'acolyte' });
         await ga('Inspecteur ! Une calèche arrive devant l’Opéra… avec des armoiries dorées sur la portière !'); await hu('Un « B »… Vite, Gavroche, derrière la colonne. Voyons qui descend.', 'acolyte');
-        if (await film('a/chap3.mp4')) await fade(false, 700); await hu('Le Baron de Paris en personne. Il entre au bal… allons-y, mais discrètement.', 'acolyte'); await ga('Discret comme un chat, Inspecteur. C’est ma spécialité.', 'smile'); }), 600); } F.amb = leavesFx(nuit); porte(S.m.pts.porte, 'Entrer', ['opint']); bas(['avenue', [3.1, 8.6]], 'Avenue de l’Opéra'); } },
+        if (await film('a/chap3.mp4')) await fade(false, 700); await hu('Le Baron de Paris en personne. Il entre au bal… allons-y, mais discrètement.', 'acolyte'); await ga('Discret comme un chat, Inspecteur. C’est ma spécialité.', 'smile'); }), 600); } F.amb = leavesFx(nuit); porte(S.m.pts.porte, 'Entrer', ['opint']); bas(['avenue', [3.1, 8.6]], 'Avenue de l’Opéra'); cote(-1, ['gare_sl_f', D_], 'Gare Saint-Lazare', YB.opera); cote(1, ['gare_n_f', G_], 'Gare du Nord', YB.opera); } },
     opint: { t: ['L’Opéra', 'Le grand escalier'], start: BAS(0), set() { F.amb = motes([1, .8, .4], 4, .08); F.upd.push(dt => S.m.lamps.forEach(l => { const v = B(...l.p); if (R() < dt * 30) S.fx.flame(v.x + (R() - .5) * .5, v.y - .1, v.z + (R() - .5) * .5, .3); })); bas(['opera', [0, 7.4]], 'Sortir'); } },
     arc: { t: ['L’Arc de Triomphe', 'En haut des Champs-Élysées'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); F.upd.push(dt => { for (let k = 0; k < 2; k++) if (R() < dt * 50) S.fx.flame((R() - .5) * .5, .7, -19.7 + (R() - .5) * .5, 1.5); }); cote(-1, ['rivoli', D_], 'Rue de Rivoli', YB.arc); cote(1, ['champ', BAS(0)], 'Champ-de-Mars', YB.arc); } },
     champ: { t: ['Le Champ-de-Mars', 'Au pied de la tour Eiffel'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); porte(S.m.pts.tour, 'Monter', ['tour'], 1.7); bas(['arc', ['d', YB.arc]], 'Arc de Triomphe'); } },
@@ -1119,6 +1156,16 @@ export function makeStory(game) {
     repaire: { t: ['L’usine à gaz', 'Le repaire du Baron'], start: [0, -7.0], set() { F.amb = motes([.5, 1, .5], 5, .08); glowLamps(); } },
     lachaise: { t: ['Le Père-Lachaise', 'Allées, tombeaux et veilleuses'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(motes([.7, .7, 1], 4, .1)); bas(['vosges', BAS(0)], 'Place des Vosges'); brume(); if (G.f.pl2) { balzac(); feuillets(); } F.upd.push(dt => S.m.lamps.forEach(l => { if (R() < dt * 3) { const q = B(...l.p); S.fx.emit({ x: q.x + (R() - .5) * 6, y: q.y - 1.5 - R(), z: q.z + (R() - .5) * 6, vy: .15, l: 2.5, s: .6, s1: 1.6, k: 1, c: [.6, .62, .8], a: .05 }); } })); } },
     cafe: { t: ['Café du Grand Bal', 'Zinc, damier et chocolat chaud'], start: BAS(0), set() { F.amb = motes([1, .8, .5], 5, .07); bas(['avenue', [-8.7, 4.6]], 'Sortir', -1.8, 1.8); } },
+    gare_sl_f: { t: ['Gare Saint-Lazare', 'La cour de Rome'], start: BAS(0), set() { glowLamps(); F.amb = nuit; bas(['opera', ['g', YB.opera]], 'L’Opéra'); porte(S.m.pts.porte, 'Entrer dans la gare', ['gare_sl', [0, -7]], 1.8); } },
+    gare_n_f: { t: ['La gare du Nord', 'Chemin de fer du Nord'], start: BAS(0), set() { glowLamps(); F.amb = nuit; bas(['opera', ['d', YB.opera]], 'L’Opéra'); porte(S.m.pts.porte, 'Entrer dans la gare', ['gare_n', [0, -7]], 1.8); } },
+    gare_sl: { t: ['Gare Saint-Lazare', 'Le hall et la grande verrière'], start: [0, -7], set() { F.amb = motes([1, .9, .8], 3, .08); bas(['gare_sl_f', [0, 3.6]], 'Sortir'); sortie((x, y) => y > 3.2 && Math.abs(x) < 3.6, ['quai_sl_1', null], null, [0, 2.4, 0, 1]); chefDeGare('gare_sl', -12.6, -4.5); } },
+    gare_n: { t: ['La gare du Nord', 'La nef de fonte et de verre'], start: [0, -7], set() { F.amb = motes([1, .9, .8], 3, .08); bas(['gare_n_f', [0, 3.6]], 'Sortir'); sortie((x, y) => y > 3.2 && Math.abs(x) < 3.6, ['quai_n_1', null], null, [0, 2.4, 0, 1]); chefDeGare('gare_n', 10.6, -3.0); } },
+    quai_sl_1: { t: ['Voie 1', 'Le train pour la gare du Nord'], get start() { return [S.m.cam.look[0] - 9, -3.5]; }, set() { quaiScene('sl', 1); } },
+    quai_sl_2: { t: ['', ''], get start() { return [S.m.cam.look[0], -3.5]; }, set() { quaiScene('sl', 2); } },
+    quai_sl_3: { t: ['', ''], get start() { return [S.m.cam.look[0], -3.5]; }, set() { quaiScene('sl', 3); } },
+    quai_n_1: { t: ['Voie 1', 'Le train pour Saint-Lazare'], get start() { return [S.m.cam.look[0] - 9, -3.5]; }, set() { quaiScene('n', 1); } },
+    quai_n_2: { t: ['', ''], get start() { return [S.m.cam.look[0], -3.5]; }, set() { quaiScene('n', 2); } },
+    quai_n_3: { t: ['', ''], get start() { return [S.m.cam.look[0], -3.5]; }, set() { quaiScene('n', 3); } },
     metro: { get t() { return ['Métropolitain', 'Station ' + (STA[G.station] || 'Louvre')]; }, start: [-7, -4.8], set() { setTimeout(() => G.scene === 'metro' && quaiVie(), 50); F.amb = motes([1, .85, .6], 2, .06); const p = S.m.pts, st = STA[G.station] ? G.station : 'rivoli', q = META[st].pts; F.thing(p.rame[0], p.rame[1], 1.6, 'Monter dans la rame', trajet); voyageurs(); guichet(-3.3, -3.5); for (const k of ['plaque0', 'plaque1']) if (p[k]) plaque(STA[st], p[k]);
       sortie((x, y) => x < p.start[0] - 2.1 && Math.abs(y - p.start[1]) < 1.7, [st, q.metroF || [q.metro[0], q.metro[1] - 1.9]], null, [p.start[0] - 1.3, p.start[1], -1, 0]); } },
     rame: { get t() { return ['', '']; }, start: [-.3, -.45], set() { if (G.f.c1) dit('Agent Gavroche', 'acolyte', .42, .8, '', { assis: .5, vers: [.42, -3], brut: 1 }); dit('Colombin', 'facteur', -1.05, .8, '', { assis: .5, vers: [-1.05, -3], brut: 1 }); dit('Dame Réglisse', 'herboriste', 1.25, .8, '', { assis: .5, vers: [1.25, -3], brut: 1 }); let k = 0; F.upd.push(dt => { k += dt; S.lamps([.75 + .25 * Math.sin(k * 23), .8 + .2 * Math.sin(k * 17 + 1), .75 + .25 * Math.sin(k * 29 + 2)]); A.g.position.y += Math.sin(k * 31) * .0035; for (const [x, y, zz] of S.m.pts.fen) if (R() < dt * 9) { const v = B(x + (R() - .5) * .8, y - .07, zz + (R() - .5) * .6); S.fx.emit({ x: v.x + .5, y: v.y, z: v.z, vx: -9 - R() * 5, l: .1 + R() * .05, s: .09, s1: .05, k: 2, c: R() < .3 ? [1, .8, .4] : [.6, .75, 1], a: .9 }); } }); } },
