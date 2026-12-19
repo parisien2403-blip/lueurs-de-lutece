@@ -37,3 +37,6 @@ export const effacePage = i => { try { localStorage.removeItem('lueurs_p' + i); 
 export const load = () => { let b = -1, q = -1; fiches().forEach((f, i) => { if (f && f.quand > q) { q = f.quand; b = i; } }); return b < 0 ? null : loadPage(b); };
 export const restore = s => { for (const k in G) delete G[k]; Object.assign(G, structuredClone(s)); };
 export const healAll = () => G.team.forEach(i => { const s = stats(i), p = G.party[i]; p.hp = s.hp; p.pm = s.pm; });
+
+// la nourriture des charrettes ambulantes : [nom, forces rendues, verbe]
+export const ALIM = { limonade: ['Limonade gazeuse', 25, 'Boire'], riz: ['Riz au lait', 35, 'Manger'], creme: ['Crème caramel', 35, 'Manger'], pomme: ['Pomme d’amour', 30, 'Croquer'], beignets: ['Beignets au sucre', 40, 'Manger'], gaufre: ['Gaufre', 50, 'Manger'], flan: ['Part de flan', 55, 'Manger'] };
