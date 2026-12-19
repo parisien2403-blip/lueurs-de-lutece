@@ -248,7 +248,7 @@ export function makeStory(game) {
       await h('Les catacombes ! Et comment y descend-on ?'); await r('Il y a une vieille grille sous les quais de Seine, près des bouquinistes. Mais elle est fermée à clé depuis des années.', 'sad');
       { const gv = F.npcs.gavroche; if (gv) F.face(gv, A); await say('Agent Gavroche', 'Une grille fermée, des os sous la ville… Inspecteur, on devrait d’abord aller voir Monsieur Eiffel. Il connaît Tesla mieux que personne, il saura quoi faire.', { actor: gv, mood: 'smile', face: 'acolyte' }); }
       await h('Tu as raison, Gavroche. Merci, Monsieur Ratichon !', 'smile'); G.f.pl2 = 1; mission('Montrer les indices à Monsieur Eiffel', 'Tesla se cache dans les catacombes, derrière la grille des quais. Montrer le gant marqué d’un « B » et la lettre à Monsieur Eiffel, au Champ-de-Mars.', 'champ'); return; }
-    if (G.f.bz === 2) return r('Depuis l’autre nuit, plus un soupir dans les allées. Notre écrivain dort enfin tranquille… Vous y êtes pour quelque chose, je parie.', 'smile');
+    if (G.f.bz === 2) return r('Depuis l’autre nuit, plus un soupir dans les allées… juste quelques papillons bleus qui tournent autour de son caveau. Notre écrivain dort enfin tranquille. Vous y êtes pour quelque chose, je parie.', 'smile');
     if (!G.f.rz) { G.f.rz = 1; await r('Dites… vous avez remarqué ce brouillard ? Il monte des allées tous les soirs depuis des années.', 'sad'); await r('Et dans ce brouillard, il y a une âme errante. Un monsieur corpulent, en redingote, qui flotte près de la chapelle et soupire après ses papiers. Il ne fait de mal à personne, mais les visiteurs détalent comme des lapins.');
       await h('Un fantôme ? Vous l’avez vu de vos yeux ?'); await r('Comme je vous vois. Il dit s’appeler Honoré de Balzac. L’écrivain ! Il est enterré ici depuis 1850. Allez le voir, si vous avez le cœur bien accroché… il est à droite de l’allée, près de la grande chapelle.'); balzac(true); feuillets(); return; }
     if (G.f.pl2 && !G.f.cle) return r('La grille des catacombes est sous les quais, près des bouquinistes. Bonne chance, Inspecteur.');
@@ -970,9 +970,21 @@ export function makeStory(game) {
     await b('Le soir tombe sur Paris… le jeune homme monte la colline… il regarde la ville… « À nous deux maintenant ! »', 'smile');
     await b('C’est ainsi que finissait mon Père Goriot : Rastignac, ici même, sur la colline du Père-Lachaise, lançant son défi à Paris. Mon dernier chapitre lui fait écho.');
     await b('Vous aussi, Inspecteur, vous lancez un défi à Paris. Ne le laissez pas vous dévorer.', 'smile'); await h('Je ferai de mon mieux, Monsieur de Balzac.', 'smile');
-    await b('Voilà. J’ai écrit le mot « fin ». Merci, Inspecteur… et merci au petit chat. Je peux enfin me reposer.', 'smile');
-    G.f.bz = 2; save(); a.part = true; await sleep(2200); F.things = F.things.filter(t => t.a !== a); S.actors.remove(a.g); delete F.npcs.m_Balzac;
-    toast('<b>Affaire de l’au-delà réglée</b> Balzac a terminé son dernier chapitre', 3600); };
+    await b('Il ne me reste qu’un mot à écrire, Inspecteur. Le plus court… et le plus difficile de tous. Merci à vous, et merci au petit chat.', 'smile');
+    G.f.bz = 2; save(); F.things = F.things.filter(t => t.a !== a); S.actors.remove(a.g); delete F.npcs.m_Balzac;
+    if (await film('a/balzac_fin.mp4', 'muet')) await fade(false, 700); ambiance(); papillons();
+    const gv = F.npcs.gavroche, g = (x, m = 'smile') => gv ? say('Agent Gavroche', x, { actor: gv, mood: m, face: 'acolyte' }) : null;
+    if (gv) F.face(gv, A);
+    await g('Des papillons… des centaines de papillons bleus ! Il est parti, Inspecteur. Pour de bon, cette fois.', 'sad');
+    await h('Il a écrit le mot « fin ». Après tant d’années à errer dans le brouillard, il peut enfin se reposer.', 'sad');
+    await g('Vous croyez qu’il est content de son chapitre ?');
+    await h('J’en suis sûr. Et quelque part, quelqu’un lira peut-être un jour la dernière page de Monsieur de Balzac.', 'smile');
+    await g('« À nous deux maintenant ! »… Moi aussi, ça me donne envie de lancer un défi à Paris !', 'smile');
+    await h('Alors relevons-le ensemble, Gavroche. Paris ne se laissera pas dévorer si facilement.', 'smile');
+    toast('<b>Affaire de l’au-delà réglée</b> Balzac a terminé son dernier chapitre et repose en paix', 4200); };
+  // après le départ de Balzac : quelques papillons bleus veillent encore sur son caveau
+  const papillons = () => { if (G.f.bz !== 2) return; const [x, y] = BZ; F.upd.push(dt => { if (R() > dt * 2.2) return; const a = R() * PI * 2, v = B(x + Math.cos(a) * .9, y + Math.sin(a) * .9, .5 + R() * 1.2);
+    S.fx.emit({ x: v.x, y: v.y, z: v.z, vx: (R() - .5) * .5, vz: (R() - .5) * .5, vy: .25 + R() * .3, l: 3.2, s: .09, s1: .03, k: 1, c: [.55, .85, 1], a: .85, w: 3 }); }); };
   const feuillets = () => { if (G.f.bz !== 1) return; G.f.fe ||= {}; FEUILLETS.forEach(([x, y], i) => brille(x, y, 'Ramasser le feuillet', () => bloque(async () => { const fe = G.f.fe ||= {}; if (fe[i]) return; fe[i] = 1; sfx('ok'); await donne('feuillet', 'Feuillet de Balzac'); const n = (G.inv || {}).feuillet || 0; await hu(n < 4 ? `Un feuillet couvert d’une écriture serrée. « ${PAGES.find(p => p[1] === [2, 0, 3, 1][i])[0]} » Plus que ${4 - n}.` : 'Le quatrième feuillet ! Retournons voir Monsieur de Balzac.', 'acolyte', 'smile'); save(); }), () => G.f.bz === 1 && !(G.f.fe || {})[i])); };
   // les charrettes ambulantes : trois seulement dans Paris, chacune avec ses douceurs, ses prix et un stock limité (il revient au chapitre suivant)
   const CHARR = {
@@ -1180,7 +1192,7 @@ export function makeStory(game) {
     bal: { t: ['Le bal de l’Opéra', 'Chez le Baron de Paris'], start: [0, -7.0], set() { F.amb = motes([1, .85, .5], 4, .08); F.thing(0, -7.8, 1.4, 'Sortir', () => go('opint', [0, -3])); } },
     usine: { t: ['L’usine à gaz', 'La cour du Baron'], start: [0, -3.0], set() { glowLamps(); F.amb = motes([.5, 1, .6], 3, .08); const P = S.m.pts; F.upd.push(dt => { for (const k of ['fum0', 'fum1', 'fum2']) { const q = P[k]; if (!q || R() > dt * 2.5) continue; const v = B(...q); S.fx.emit({ x: v.x + (R() - .5), y: v.y, z: v.z + (R() - .5), vx: .9 + R() * .5, vy: .7 + R() * .4, w: 1.6, l: 6, s: 1.6, s1: 4.5, c: [.35, .95, .5], a: .28 }); } }); } },
     repaire: { t: ['L’usine à gaz', 'Le repaire du Baron'], start: [0, -7.0], set() { F.amb = motes([.5, 1, .5], 5, .08); glowLamps(); } },
-    lachaise: { t: ['Le Père-Lachaise', 'Allées, tombeaux et veilleuses'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(motes([.7, .7, 1], 4, .1)); bas(['vosges', BAS(0)], 'Place des Vosges'); brume(); if (G.f.pl2) { balzac(); feuillets(); } F.upd.push(dt => S.m.lamps.forEach(l => { if (R() < dt * 3) { const q = B(...l.p); S.fx.emit({ x: q.x + (R() - .5) * 6, y: q.y - 1.5 - R(), z: q.z + (R() - .5) * 6, vy: .15, l: 2.5, s: .6, s1: 1.6, k: 1, c: [.6, .62, .8], a: .05 }); } })); } },
+    lachaise: { t: ['Le Père-Lachaise', 'Allées, tombeaux et veilleuses'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(motes([.7, .7, 1], 4, .1)); bas(['vosges', BAS(0)], 'Place des Vosges'); brume(); papillons(); if (G.f.pl2) { balzac(); feuillets(); } F.upd.push(dt => S.m.lamps.forEach(l => { if (R() < dt * 3) { const q = B(...l.p); S.fx.emit({ x: q.x + (R() - .5) * 6, y: q.y - 1.5 - R(), z: q.z + (R() - .5) * 6, vy: .15, l: 2.5, s: .6, s1: 1.6, k: 1, c: [.6, .62, .8], a: .05 }); } })); } },
     cafe: { t: ['Café du Grand Bal', 'Zinc, damier et chocolat chaud'], start: BAS(0), set() { F.amb = motes([1, .8, .5], 5, .07); bas(['avenue', [-8.7, 4.6]], 'Sortir', -1.8, 1.8); } },
     gare_sl_f: { t: ['Gare Saint-Lazare', 'La cour de Rome'], start: BAS(0), set() { glowLamps(); F.amb = nuit; bas(['opera', ['g', YB.opera]], 'L’Opéra'); porte(S.m.pts.porte, 'Entrer dans la gare', ['gare_sl', [0, -7]], 1.8); } },
     gare_n_f: { t: ['La gare du Nord', 'Chemin de fer du Nord'], start: BAS(0), set() { glowLamps(); F.amb = nuit; bas(['opera', ['d', YB.opera]], 'L’Opéra'); porte(S.m.pts.porte, 'Entrer dans la gare', ['gare_n', [0, -7]], 1.8); } },
