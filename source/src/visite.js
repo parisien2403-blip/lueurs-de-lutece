@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { CAUSE } from './causerie.js'; import { TENUES, SHOPS, garde, magasin } from './garde.js'; import { VOIX_LIGNE, $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import { sfx, jingle, soundOn } from './audio.js'; import { G, save } from './data.js';
+import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { CAUSE } from './causerie.js'; import { TENUES, SHOPS, garde, magasin } from './garde.js'; import { VOIX_LIGNE, $, el, say, choose, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import FLECHE from './fleche_img.js'; import { sfx, jingle, soundOn } from './audio.js'; import { G, save } from './data.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -648,11 +648,17 @@ export function makeStory(game) {
         float st=smoothstep(.07,.2,b-a);float w=abs(u.x-.5)*2.;float e=smoothstep(1.,.45,w+.35*h2(id).x)*smoothstep(0.,.3,u.y)*smoothstep(1.,.86,u.y);float r=h2(id+3.).y;
         float pas=.5+.5*sin(u.y*sz.y*2.2-t*2.2);gl_FragColor=vec4(vec3(1.,.88,.66)*(.62+.3*r)+vec3(.5,.36,.16)*pas*pas*pas,st*e*(.42+.16*r+.2*pas*pas*pas));}` });
   // une flèche dorée posée au sol devant chaque sortie, qui montre la direction à prendre (plus de sentier éclairé)
-  const flecheG = (() => { const f = new THREE.Shape(); f.moveTo(0, .62); f.lineTo(.52, .06); f.lineTo(.2, .06); f.lineTo(.2, -.5); f.lineTo(-.2, -.5); f.lineTo(-.2, .06); f.lineTo(-.52, .06); f.closePath(); const g = new THREE.ExtrudeGeometry(f, { depth: .07, bevelEnabled: true, bevelThickness: .03, bevelSize: .035, bevelSegments: 2 }); g.rotateX(-PI / 2); return g; })();
-  const flecheM = new THREE.MeshStandardMaterial({ color: '#f4c752', emissive: '#a8700f', emissiveIntensity: .9, metalness: .55, roughness: .32 });
-  const fleche = (x, y, dx, dy) => { const q = F.snap(x, y), d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, z = F.gr ? F.zOf(q[0], q[1]) : 0, m = new THREE.Mesh(flecheG, flecheM);
-    (F.fl ||= []).push([q[0], q[1], ux, uy]); m.scale.setScalar(1.5); m.rotation.y = Math.atan2(-ux, uy); m.renderOrder = 3; S.props.add(m); const ph = R() * 6;
-    F.upd.push(() => { const t = S.u.time.value, k = .5 + .5 * Math.sin(t * 3.2 + ph); m.position.copy(B(q[0] + ux * k * .28, q[1] + uy * k * .28, z + .12 + k * .05)); }); };
+  // la flèche ouvragée (dessin doré) posée à plat au bout de chaque sortie, discrète, qui montre la direction à prendre
+  const flecheT = new THREE.TextureLoader().load(FLECHE); flecheT.colorSpace = THREE.SRGBColorSpace; flecheT.anisotropy = 4;
+  const flecheG = new THREE.PlaneGeometry(2.0, 2.0 * 169 / 640).rotateX(-PI / 2), flecheM = new THREE.MeshBasicMaterial({ map: flecheT, transparent: true, opacity: .95, depthWrite: false, toneMapped: false, color: '#e8d2a0' });
+  const fleche = (x, y, dx, dy, max = 30) => { const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+    // on avance dans la direction de la sortie jusqu'au bord de ce qui se parcourt à pied : la flèche se pose là, à l'extrémité
+    let q = F.snap(x, y); if (F.gr) { const q0 = q; let vide = 0; for (let k = 1; k * .25 <= max; k++) { const p = [q0[0] + ux * k * .25, q0[1] + uy * k * .25]; if (F.cell(p[0], p[1])) { q = p; vide = 0; } else if (++vide > 6) break; } q = F.snap(q[0] - ux * .85, q[1] - uy * .85);
+      // la caméra ne montre pas tout le terrain : on recule la flèche jusqu'à ce qu'elle soit dans l'image (au bord de l'écran, côté sortie)
+      const cam = S.cam.clone(); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const vu = (a, b) => { const v = B(a, b, F.zOf(a, b) + .1).project(cam); return Math.abs(v.x) < .9 && v.y > -.9 && v.y < .84; };
+      for (let k = 0; k < 60 && !vu(q[0], q[1]); k++) q = [q[0] - ux * .25, q[1] - uy * .25]; q = F.snap(q[0], q[1]); }
+    const z = F.gr ? F.zOf(q[0], q[1]) : 0, m = new THREE.Mesh(flecheG, flecheM); (F.fl ||= []).push([q[0], q[1], ux, uy]); m.rotation.set(.55, Math.atan2(uy, ux), 0); /* un peu relevée vers la caméra, pour qu'on la lise bien */ m.renderOrder = 3; S.props.add(m); const ph = R() * 6;
+    F.upd.push(() => { const k = .5 + .5 * Math.sin(S.u.time.value * 2.2 + ph); m.position.copy(B(q[0] + ux * k * .12, q[1] + uy * k * .12, z + .32)); }); };
   const sentier = () => { };
   const y0 = () => F.gr.y0, xs = (a, b) => { let m = 0, n = 0; const g = F.gr; for (let i = 0; i < g.nx; i++) { const x = g.x0 + (i + .5) * g.q; if (x > a && x < b && (g.a[2 * g.nx + i] || g.a[3 * g.nx + i])) { m += x; n++; } } return n ? m / n : (Math.max(a, -6) + Math.min(b, 6)) / 2; };
   const sortie = (test, to, ch, fl) => { F.exits.push({ test, to: to[0], fn: () => go(...to) }); if (fl) fleche(...fl); else if (ch) { const [x0, y0, x1, y1] = ch; fleche(x0 + (x1 - x0) * .45, y0 + (y1 - y0) * .45, x1 - x0, y1 - y0); } };
@@ -660,7 +666,7 @@ export function makeStory(game) {
   const auBout = (x, y, dx, dy) => { const g = F.gr; if (!g) return true; for (let k = 1; k < 200; k++) { const xx = x + dx * k * g.q, yy = y + dy * k * g.q; if (xx < g.x0 || yy < g.y0 || xx > g.x0 + g.nx * g.q || yy > g.y0 + g.ny * g.q) return true; if (F.cell(xx, yy) && k > 2) return false; } return true; };
   const bord = (s, to, txt, y = -1, bande = 99) => sortie((x, yy) => s * x > 6 && Math.abs(yy - y) < bande && auBout(x, yy, s, 0), to, null, [s * 5.3, y, s, 0]);
   const bas = (to, txt, a = -99, b = 99) => { const cx = xs(a, b), w = Math.min(2.2, (b - a) / 2); sortie((x, y) => x > a && x < b && Math.abs(x - cx) < w && (y < y0() + .75 || y < y0() + 2.6 && auBout(x, y, 0, -1)), to, null, [cx, y0() + 3.0, 0, -1]); };
-  const fond = (x0, yE, to, txt, w = 1.9, z = 0) => sortie((x, y) => Math.abs(x - x0) < w && y > yE - 3.4 && auBout(x, y, 0, 1), to, null, [x0, yE - 4.4, 0, 1]);
+  const fond = (x0, yE, to, txt, w = 1.9, z = 0) => sortie((x, y) => Math.abs(x - x0) < w && y > yE - 3.4 && auBout(x, y, 0, 1), to, null, [x0, yE - 4.4, 0, 1, 5.6]);
   const G_ = ['g', -1], D_ = ['d', -1], BAS = x => [x, 'b'];
   const nuit = motes([.7, .7, 1], 2), soir = leavesFx(motes([1, .6, .35], 1.5));
 
