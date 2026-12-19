@@ -120,16 +120,22 @@ async function telecharge(L, box, titre) {
       for (;;) { const { done, value } = await rd.read(); if (done) break; morceaux.push(value); lu += value.length; fait += value.length; maj(); }
       const ct = r.headers.get('Content-Type') || '', rep = () => new Response(new Blob(morceaux, { type: ct }), { headers: { 'Content-Type': ct, 'Content-Length': String(lu) } });
       await c.put(new URL(p, base).href, rep()); if (p === 'index.html') await c.put(base, rep());
-      fait += n - lu; have[p] = h; if (++compte % 8 === 0) ecrireInst({ v: I.v, f: have }); maj(); return;
+      fait += n - lu; have[p] = h; if (++compte % 8 === 0) ecrireInst({ v: I.v, f: have, v2: 1 }); maj(); return;
     } catch (e) { fait -= lu; maj(); await sleep(800); } } err++; };
   await Promise.all([0, 1, 2].map(async () => { while (k < todo.length) await un(todo[k++]); }));
-  if (err) { ecrireInst({ v: I.v, f: have }); ip.textContent = `Téléchargement interrompu (${err} fichier${err > 1 ? 's' : ''}). Vérifiez la connexion et réessayez.`; return false; }
+  if (err) { ecrireInst({ v: I.v, f: have, v2: 1 }); ip.textContent = `Téléchargement interrompu (${err} fichier${err > 1 ? 's' : ''}). Vérifiez la connexion et réessayez.`; return false; }
   for (const p of Object.keys(have)) if (!L.f[p]) { delete have[p]; await c.delete(new URL(p, base).href); }
-  ecrireInst({ v: L.v, f: have, fini: 1 }); fait = total; maj(); return true;
+  ecrireInst({ v: L.v, f: have, fini: 1, v2: 1 }); fait = total; maj(); return true;
 }
 // sur l'écran-titre : tant que le jeu n'est pas installé, seul le bouton « Installer le jeu » est proposé ; ensuite, les mises à jour
+// vérifie, fichier par fichier, que ce qui est rangé dans le téléphone correspond bien à son empreinte (répare une installation faussée)
+async function verifie(I, L, m) { const box = el('<div class="inst maj"><p class="it">Vérification du jeu installé…</p></div>', m.parentNode); m.parentNode.insertBefore(box, m);
+  try { const c = await caches.open(DATA), base = new URL('./', location.href).href, have = {};
+    for (const [p, [, h]] of Object.entries(L.f)) { const r = await c.match(new URL(p, base).href); if (!r) continue; const d = await crypto.subtle.digest('SHA-1', await r.arrayBuffer()); const x = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 10); if (x === h) have[p] = h; }
+    const ok = Object.keys(L.f).every(p => have[p]); ecrireInst({ v: ok ? L.v : 'a-verifier', f: have, fini: 1, v2: 1 }); } catch { ecrireInst({ ...I, v2: 1 }); } box.remove(); }
 async function installation(m) {
-  if (!horsLigneOK()) return; const I = lireInst(), L = await listeEnLigne(); if (L && L.absent) return; /* pas de liste sur ce serveur : jeu en ligne seulement */
+  if (!horsLigneOK()) return; let I = lireInst(); const L = await listeEnLigne(); if (L && L.absent) return;
+  if (I && I.fini && !I.v2 && L) { await verifie(I, L, m); I = lireInst(); } /* pas de liste sur ce serveur : jeu en ligne seulement */
   if (I && I.fini) { if (L && L.v !== I.v) { const n = aPrendre(L, I.f || {}).reduce((s, [, [x]]) => s + x, 0), box = el(`<div class="inst maj"><p class="it">Une mise à jour est disponible</p><p class="ip">${Mo(n)} Mo à télécharger</p></div>`, m.parentNode); m.parentNode.insertBefore(box, m); const b = el('<button class="li jouer"><span>Installer la mise à jour</span></button>', box);
       b.onclick = async () => { initAudio(); sfx('ok'); m.hidden = true; if (await telecharge(L, box, 'Mise à jour en cours…')) { box.querySelector('.it').textContent = 'Mise à jour installée !'; await sleep(900); location.reload(); } else { const r = el('<button class="li jouer"><span>Réessayer</span></button>', box); r.onclick = () => { box.remove(); m.hidden = false; installation(m); }; m.hidden = false; } }; }
     return; }
