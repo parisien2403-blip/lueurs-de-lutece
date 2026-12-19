@@ -20,13 +20,23 @@ export class Stage {
       vec3 dec(vec4 c){return pow(c.rgb,vec3(2.2))*4.;}
       float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       void main(){vec2 p=rect.xy+q*rect.zw;vec4 D=texture2D(tD,p);float iz=(D.r*255.*256.+D.g*255.)/65535.;float d=1./(iz*(.5-.0025)+.0025);vec2 r=p;
-        if(D.b>.5){vec2 o=vec2(sin(p.y*150.+time*1.5)*.0011+sin(p.y*310.-time*2.1+p.x*22.)*.0006,sin(p.x*70.+time*1.1+p.y*90.)*.0006);r=p+o;if(texture2D(tD,r).b<.5)r=p;}
+        if(D.b>.75){vec2 o=vec2(sin(p.y*150.+time*1.5)*.0011+sin(p.y*310.-time*2.1+p.x*22.)*.0006,sin(p.x*70.+time*1.1+p.y*90.)*.0006);r=p+o;if(texture2D(tD,r).b<.75)r=p;}
         vec3 c=dec(texture2D(tB,r));vec3 l=vec3(0.);if(w.x>.002)l+=dec(texture2D(tL0,r))*w.x;if(w.y>.002)l+=dec(texture2D(tL1,r))*w.y;if(w.z>.002)l+=dec(texture2D(tL2,r))*w.z;
         c=(c+l)*dark*tint;
         gl_FragColor=vec4(c,1.);gl_FragDepth=clamp(((pz.x*-d+pz.y)/d)*.5+.5,0.,.999999);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         gl_FragColor.rgb+=(hs(gl_FragCoord.xy+fract(time))-.5)/190.;}` })); this.bg.frustumCulled = false; this.bg.renderOrder = -100; S.add(this.bg);
+    // les reflets dans les flaques : la scène vivante (personnages, fiacres, particules) rendue en miroir sous le sol, puis montrée seulement là où le décor a une flaque
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); this.uR = { tR: { value: this.rt.texture }, res: { value: new THREE.Vector2(1, 1) } };
+    this.flq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { ...this.u, ...this.uR }, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 q;uniform sampler2D tD,tR;uniform vec4 rect;uniform vec2 res;uniform float time,dark;
+      float fl(vec2 p){float b=texture2D(tD,p).b;return step(.3,b)*step(b,.75);}
+      void main(){vec2 p=rect.xy+q*rect.zw;vec2 e=rect.zw/vec2(1400.,800.);float m=(fl(p)*2.+fl(p+vec2(e.x,0.))+fl(p-vec2(e.x,0.))+fl(p+vec2(0.,e.y))+fl(p-vec2(0.,e.y)))/6.;if(m<.01)discard;
+        vec2 u=gl_FragCoord.xy/res;u.x+=sin(u.y*260.+time*2.3)*.0016+sin(u.y*90.-time*1.4)*.001;vec4 c=texture2D(tR,u);
+        gl_FragColor=vec4(c.rgb*vec3(.72,.8,.92)*(.55+.45*dark),c.a*m*.62);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` })); this.flq.frustumCulled = false; this.flq.renderOrder = -50; this.flq.visible = false; S.add(this.flq);
     this.hemi = new THREE.HemisphereLight(); S.add(this.hemi); const k = this.key = new THREE.DirectionalLight(); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.radius = 5; k.shadow.bias = -.002; k.shadow.normalBias = .03; const c = k.shadow.camera; c.left = c.bottom = -7; c.right = c.top = 7; c.near = 1; c.far = 40; S.add(k, k.target);
     this.pl = [0, 1, 2].map(() => { const p = new THREE.PointLight('#ff9a48', 0, 12, 1.7); S.add(p); return p; }); this.ground = new THREE.Group(); S.add(this.ground); this.actors = new THREE.Group(); S.add(this.actors); this.props = new THREE.Group(); S.add(this.props); this.fx = new FX(S); this.focus = B(0, 0);
     this.sh = new THREE.ShadowMaterial({ opacity: .42, color: '#0a0618', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -60, depthWrite: false });
@@ -44,8 +54,15 @@ export class Stage {
     const e = this.cam.projectionMatrix.elements; this.u.pz.value.set(e[10], e[14]); const L = LOOK[n.replace('b_', '')]; this.hemi.color.set(L[0]); this.hemi.groundColor.set(L[1]); this.hemi.intensity = L[2]; this.key.color.set(L[3]); this.key.intensity = L[4]; this.kd = B(...L[5]).normalize().multiplyScalar(16); RIM.value.set(L[6]).multiplyScalar(.55);
     this.pl.forEach((p, i) => { const l = m.lamps.filter(q => q.g === 'L' + i)[0]; if (l && n !== 'pano') p.position.copy(B(...l.p)); p.userData.on = l && n !== 'pano' ? 1 : 0; p.intensity = 0; });
     this.ground.clear(); const add = P => { const g = new THREE.BufferGeometry().setFromPoints([0, 1, 2, 0, 2, 3].map(i => B(P[i][0], P[i][1], P[i][2] + .015))); g.computeVertexNormals(); const q = new THREE.Mesh(g, this.sh); q.receiveShadow = true; q.renderOrder = -4; this.ground.add(q); }; add([[-14, -12, 0], [14, -12, 0], [14, 7.9, 0], [-14, 7.9, 0]]); (m.walk || []).filter(p => p.some(q => q[2] > .1)).forEach(add);
+    const fq = m.flaques || []; this.flaq = fq.length ? fq.map(f => f[2]).sort((a, b) => a - b)[fq.length >> 1] : null; this.flq.visible = this.flaq != null;
     this.tint(1, 1, 1); this.dark = this.darkT = 1; this.fx.clear();
   }
+  miroir() { const R = this.R, S = this.S, sz = R.getDrawingBufferSize(this._v2 ||= new THREE.Vector2()), w = Math.max(2, sz.x >> 1), h = Math.max(2, sz.y >> 1);
+    if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h); this.uR.res.value.set(sz.x, sz.y);
+    const vis = [this.bg.visible, this.ground.visible, this.flq.visible], au = R.shadowMap.autoUpdate, old = R.getRenderTarget(), cc = R.getClearColor(this._cc ||= new THREE.Color()), ca = R.getClearAlpha();
+    this.bg.visible = this.ground.visible = this.flq.visible = false; R.shadowMap.autoUpdate = false; S.scale.y = -1; S.position.y = 2 * this.flaq; S.updateMatrixWorld(true);
+    R.setRenderTarget(this.rt); R.setClearColor(0, 0); R.clear(); R.render(S, this.cam);
+    S.scale.y = 1; S.position.y = 0; S.updateMatrixWorld(true); R.setRenderTarget(old); R.setClearColor(cc, ca); R.shadowMap.autoUpdate = au; [this.bg.visible, this.ground.visible, this.flq.visible] = vis; }
   tint(r, g, b) { this.u.tint.value.set(r, g, b); }
   lamps(a, now) { for (let i = 0; i < 3; i++) { this.lampT[i] = a[i] || 0; if (now) this.lampW[i] = this.lampT[i]; } }
   px(v) { const p = v.clone().project(this.full); return { x: (p.x * .5 + .5) * W0, y: (.5 - p.y * .5) * H0 }; }
@@ -67,7 +84,7 @@ export class Stage {
     if (!this.m) return; this.cam.setViewOffset(W0, H0, x, y, vw, vh); this.u.rect.value.set(x / W0, 1 - (y + vh) / H0, vw / W0, vh / H0); this.u.time.value = this.t % 1000; this.dark += (this.darkT - this.dark) * (1 - Math.exp(-dt * 3)); this.u.dark.value = this.dark;
     const b = 1 - Math.exp(-dt * 5); for (let i = 0; i < 3; i++) { this.lampW[i] += (this.lampT[i] - this.lampW[i]) * b; const f = 1 + .05 * Math.sin(this.t * 9 + i * 2) + .04 * Math.sin(this.t * 23 + i * 5); this.u.w.value.setComponent(i, i < this.hasL ? this.lampW[i] * f : 0); this.pl[i].intensity = this.pl[i].userData.on ? this.lampW[i] * 26 * f * this.dark : 0; }
     this.hemi.intensity = LOOK[this.name.replace('b_', '')][2] * (.35 + .65 * this.dark); this.key.intensity = LOOK[this.name.replace('b_', '')][4] * this.dark; this.key.target.position.copy(this.focus); this.key.position.copy(this.focus).add(this.kd);
-    this.fx.update(dt, this.R.domElement.height / (2 * Math.tan(this.cam.fov * Math.PI / 360)) * (H0 / vh)); if (!this.noRender) this.R.render(this.S, this.cam);
+    this.fx.update(dt, this.R.domElement.height / (2 * Math.tan(this.cam.fov * Math.PI / 360)) * (H0 / vh)); if (!this.noRender) { if (this.flaq != null && this.refl !== false) this.miroir(); this.R.render(this.S, this.cam); }
   }
   // swirling transition toward battle : freeze the current picture then twist it
   async swirl(wait) {

@@ -97,10 +97,10 @@ let tx = 1; try { tx = +(localStorage.getItem('lueurs-texte') || 1) || 1; } catc
 const CARNET = '<img class="ic3" src="i/voyage.webp" alt="">';
 const LOUPE = '<img class="ic3" src="i/enquete.webp" alt="">';
 const PLAN = '<img class="ic3" src="i/plan.webp" alt="">';
-const IMGO = k => k === 'billetT' ? billetImg(G.billet) : k === 'feuillet' ? 'i/lettre.webp' : k === 'ticket' ? IMG_TICKET : ALIM[k] ? FOOD['IMG_' + k.toUpperCase()] : `i/${k}.webp`; const ICO = k => `<img class="ic3" src="${IMGO(k)}" alt="">`;
+const IMGO = k => k === 'billetT' ? billetImg(G.billet) : k === 'feuillet' ? 'i/feuillet_1.webp' : k === 'ticket' ? IMG_TICKET : ALIM[k] ? FOOD['IMG_' + k.toUpperCase()] : `i/${k}.webp`; const ICO = k => `<img class="ic3" src="${IMGO(k)}" alt="">`;
 const OBJ = {
   billetT: [ICO('billetT'), 'Billet de train', 'Petite Ceinture', 'Un billet du chemin de fer de Ceinture, seconde classe, trois francs. Le numéro de la voiture est écrit en gros : il faut monter dans la bonne, le contrôleur y veille.'],
-  feuillet: [ICO('feuillet'), 'Feuillet de Balzac', 'Pour le fantôme', 'Un feuillet couvert d’une écriture serrée et pressée, qui luit d’une pâle lueur bleue. Il appartient au dernier chapitre d’Honoré de Balzac.'],
+  feuillet: [ICO('feuillet'), 'Feuillet de Balzac', 'Pour le fantôme', 'Un feuillet couvert d’une écriture serrée et pressée, qui luit d’une douce lueur dorée. Il appartient au dernier chapitre d’Honoré de Balzac.'],
   limonade: [ICO('limonade'), 'Limonade gazeuse', 'Rend un peu de forces', 'Une limonade bien fraîche, qui pétille. De quoi repartir d’un bon pas.'],
   riz: [ICO('riz'), 'Riz au lait', 'Rend des forces', 'Un petit pot de riz au lait, nappé de caramel. Le lait de Mère Pâquerette.'],
   creme: [ICO('creme'), 'Crème caramel', 'Rend des forces', 'Une crème caramel dans son pot de grès, avec sa cuillère de bois.'],

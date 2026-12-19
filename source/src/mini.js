@@ -302,7 +302,7 @@ const tourneB = (m, r) => { for (let i = 0; i < r; i++) m = ((m << 1) | (m >> 3)
 const TUYAU = m => `<svg viewBox="0 0 60 60">${[[1, 'M30 30V0'], [2, 'M30 30H60'], [4, 'M30 30V60'], [8, 'M30 30H0']].filter(([b]) => m & b).map(([, d]) => `<path d="${d}" stroke="#2a1606" stroke-width="16" stroke-linecap="butt"/><path class="cu" d="${d}" stroke="#c87a3a" stroke-width="10"/><path d="${d}" stroke="#ffd0a0" stroke-width="2.5" opacity=".6" transform="translate(-1.5 -1.5)"/>`).join('')}<circle cx="30" cy="30" r="9" fill="#a8582a" stroke="#2a1606" stroke-width="3"/></svg>`;
 
 // ---------------------------------------------------------------- coque commune : l'énigme en plein écran (décor flou, visuel à gauche, commandes à droite)
-const plein = o => { style(); const w = el(`<div class="jeu rz ${o.cls || ''}"><div class="rz-f" style="background-image:url(i/pzf_${o.fond}.webp)"></div><div class="rz-rai"></div><button class="rz-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+const plein = o => { style(); const w = el(`<div class="jeu rz ${o.cls || ''}"><div class="rz-f" style="background-image:url(${o.img || `i/pzf_${o.fond}.webp`})"></div><div class="rz-rai"></div><button class="rz-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="rz-in"><div class="rz-vi"></div><div class="rz-co"><div class="rz-ti"><small></small><h3></h3></div><div class="rz-ok"></div><p class="rz-q"></p><div class="rz-ct"><button class="rz-gb rz-go">Continuer</button></div><p class="rz-m"></p>
   <div class="rz-pi">${o.indices?.length ? '<button class="rz-ind"><img src="p/adjoint.webp" alt="">Un indice, Gavroche ?</button>' : ''}<button class="rz-aide">Consigne</button></div></div></div></div>`, $('#ui'));
   w.querySelector('.rz-ti small').textContent = o.lieu; w.querySelector('.rz-ti h3').textContent = o.titre; w.querySelector('.rz-q').textContent = o.q; w.querySelector('.rz-ok').textContent = o.ok; w.addEventListener('pointerdown', e => e.stopPropagation());
@@ -325,6 +325,25 @@ export function lettre(lignes, auto) {
   const fini = () => ordre.every((v, j) => v === j) && ret.every(r => !r);
   const rend = () => { g.innerHTML = ''; ordre.forEach((k, i) => { const b = el(`<button class="pz-mo${sel === i ? ' sel' : ''}${ret[k] ? ' ret' : ''}"></button>`, g); b.style.backgroundImage = `url(${img})`; b.style.backgroundSize = '300% 400%'; b.style.backgroundPosition = `${(k % 3) * 50}% ${Math.floor(k / 3) * 100 / 3}%`; b.style.clipPath = dechire(k, i);
     b.onclick = () => { if (P.fini) return; if (sel < 0) { sel = i; sfx('move'); } else if (sel === i) { ret[k] = !ret[k]; sel = -1; sfx('swing'); } else { [ordre[sel], ordre[i]] = [ordre[i], ordre[sel]]; sel = -1; sfx('ok'); } rend(); if (fini()) { g.classList.add('ok'); P.w.classList.add('ok'); P.msg('Prends le temps de la lire…'); P.gagne(true); } }; }); };
+  rend(); if (auto) setTimeout(P.auto, 50); return P.fin;
+}
+
+// 1 bis. le dernier chapitre de Balzac : remettre ses quatre feuillets dans l'ordre du récit
+const FZCSS = `.fz{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,calc((88vh - 40px)*1.5));margin:auto;padding:6px}
+.fz-k{position:relative;padding:0;border:0;background:none;aspect-ratio:720/465;transition:transform .2s,filter .2s;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}
+.fz-k img{width:100%;height:100%;display:block;pointer-events:none}
+.fz-k:nth-child(1){transform:rotate(-1.6deg)}.fz-k:nth-child(2){transform:rotate(1.2deg)}.fz-k:nth-child(3){transform:rotate(.8deg)}.fz-k:nth-child(4){transform:rotate(-1deg)}
+.fz-k.sel{transform:translateY(-6px) scale(1.04)!important;filter:drop-shadow(0 0 12px #ffd27a) brightness(1.05)}
+.fz-k b{position:absolute;z-index:2;text-align:center;font-size:16px!important;left:-6px;top:-8px;width:30px;height:30px;border-radius:50%;background:radial-gradient(#f6dc8c,#b8862e);color:#3a2408;font-weight:700;line-height:30px;font-family:Almendra,Georgia,serif;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.fz.ok .fz-k{transform:none!important;filter:drop-shadow(0 0 10px rgba(255,214,120,.7))}
+@media (max-width:620px){.fz{grid-template-columns:1fr;width:min(100%,calc((60vh - 40px)*.62*1.55))}}`;
+export function feuilletsBalzac(auto) {
+  if (!document.getElementById('fzcss')) { const st = document.createElement('style'); st.id = 'fzcss'; st.textContent = FZCSS; document.head.append(st); }
+  const P = plein({ img: 'v/lachaise.webp', lieu: 'Le Père-Lachaise · le caveau de Balzac', titre: 'Le dernier chapitre', ok: 'Le chapitre est dans l’ordre !', q: 'Le vent a mélangé les quatre feuillets. Touche deux feuillets pour les échanger, jusqu’à ce que le récit se lise du premier au dernier.', indices: ['Un récit commence souvent par le moment de la journée : le soir qui tombe.', 'Le jeune homme monte d’abord la colline, puis il regarde la ville… et seulement alors il lance son défi.'] });
+  const g = el('<div class="ex"><div class="fz"></div></div>', P.vi).firstChild; let ordre = melange([0, 1, 2, 3]); while (ordre.every((v, j) => v === j)) ordre = melange([0, 1, 2, 3]); let sel = -1;
+  const rend = () => { g.innerHTML = ''; ordre.forEach((k, i) => { const b = el(`<button class="fz-k${sel === i ? ' sel' : ''}"><img src="i/feuillet_${k + 1}.webp" alt=""><b>${i + 1}</b></button>`, g);
+    b.onclick = () => { if (P.fini) return; if (sel < 0) { sel = i; sfx('move'); } else if (sel === i) { sel = -1; sfx('move'); } else { [ordre[sel], ordre[i]] = [ordre[i], ordre[sel]]; sel = -1; sfx('swing'); } rend();
+      if (ordre.every((v, j) => v === j)) { g.classList.add('ok'); P.w.classList.add('ok'); P.msg('Relis le chapitre en entier…'); P.gagne(true); } }; }); };
   rend(); if (auto) setTimeout(P.auto, 50); return P.fin;
 }
 
