@@ -139,7 +139,7 @@ export function makeStory(game) {
     // départ de l'usine : Gavroche reste à terre et parle à Hugo dans la cinématique
     'a/chap7.mp4': [[5.4, 'Partez devant, Inspecteur ! J’ai une petite chose à aller chercher… Je vous rejoins là-haut.', 5.2, 'Agent Gavroche'], [10.7, 'Maintenant ? Gavroche, attends !', 2.9, HUGO], [36.0, 'Vu mon âge, je vais rester garder le ballon.', 3.8, 'La Comtesse des Nuages']],
     // la tour : Gavroche tombe du ciel devant le Baron
-    'a/fin1.mp4': [[.4, 'Une étincelle ? Quelle étincelle ?', 3.7, 'Le Baron de Paris'], [8.3, 'Celle-ci, Baron !', 1.5, 'Agent Gavroche'], [10.4, 'Gavroche ?! Comment es-tu arrivé ici ?', 3.4, HUGO], [14.2, 'Un chat trouve toujours le chemin des toits, Inspecteur. Et j’ai un aveu à vous faire…', 6.3, 'Agent Gavroche']],
+    'a/fin1.mp4': [[.4, 'Une étincelle ? Quelle étincelle ?', 3.7, 'Le Baron de Paris'], [8.3, 'Celle-ci, Baron !', 1.5, 'Agent Gavroche'], [11.0, 'Gavroche ?! Comment es-tu arrivé ici ?', 3.4, HUGO], [14.4, 'Un chat trouve toujours le chemin des toits, Inspecteur. Et j’ai un aveu à vous faire…', 6.3, 'Agent Gavroche']],
     // Gavroche avoue qui il est et remet l'étincelle à Tesla
     'a/fin3.mp4': [[.3, 'Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 13.8, 'Agent Gavroche'], [15.8, 'Mon fidèle compagnon ! Je savais que tu viendrais.', 3.6, 'Nikola Tesla']],
     // Paris s'illumine
