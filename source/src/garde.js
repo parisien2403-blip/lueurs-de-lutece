@@ -1,3 +1,4 @@
+import { tn } from './tenues.js';
 // La garde-robe de Hugo et Gavroche : les tenues, la penderie de la sacoche et les boutiques du Marais.
 import { $, el, toast } from './ui.js';
 import { sfx } from './audio.js';
@@ -14,7 +15,7 @@ export const SHOPS = {
   cire: { nom: 'Le Ciré Parisien', sous: 'Pour la pluie, le froid et l’atelier', vendeur: 'Mademoiselle Galoche', kind: 'loutre', bonjour: 'Bonsoir ! Mademoiselle Galoche. Pluie, neige ou cambouis : chez nous, on a la tenue qu’il faut.' },
 };
 export const garde = G => { G.tenues ||= ['detective']; G.tenue ||= { h: 'detective', g: 'detective' }; G.francs ||= 0; return G; };
-const carte = (k, o = {}) => `<button class="tn${o.cur ? ' porte' : ''}${o.off ? ' off' : ''}" data-k="${k}">${o.qui === 'g' ? '' : `<img src="t/th_${k}.webp" alt="">`}${o.qui === 'h' ? '' : `<img src="t/tg_${k}.webp" alt="">`}<b>${TENUES[k][0]}</b>${o.prix != null ? `<small>${o.prix}</small>` : ''}</button>`;
+const carte = (k, o = {}) => `<button class="tn${o.cur ? ' porte' : ''}${o.off ? ' off' : ''}" data-k="${k}">${o.qui === 'g' ? '' : `<img src="${tn('th', k)}" alt="">`}${o.qui === 'h' ? '' : `<img src="${tn('tg', k)}" alt="">`}<b>${TENUES[k][0]}</b>${o.prix != null ? `<small>${o.prix}</small>` : ''}</button>`;
 
 // la penderie : choisir la tenue de Hugo et celle de Gavroche parmi les tenues achetées
 export function penderie(vue, G, porter) {

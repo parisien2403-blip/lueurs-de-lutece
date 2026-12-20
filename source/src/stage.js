@@ -4,6 +4,7 @@ const ACES = 'vec3 CustomToneMapping(vec3 x){x*=toneMappingExposure;return clamp
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/, ACES);
 export const LOOK = { // hemi sky, hemi ground, I ; key color, I, dir(blender) ; rim
   gare_sl_f: ['#a9b0f0', '#5c5068', 1.4, '#ffd0a0', 1.8, [-.5, -.6, .8], '#b48cff'], gare_n_f: ['#a0a8f0', '#545070', 1.35, '#ffcc9c', 1.8, [.5, -.6, .8], '#9c8cff'],
+  salpe_f: ['#c8c4f0', '#3c3a58', 1.35, '#ffcc90', 1.9, [-.4, -.7, .7], '#a8a0ff'], salpe_a: ['#f2e6d4', '#6a5e58', 1.5, '#ffd8a8', 1.7, [0, -.8, .7], '#c8b0ff'], salpe_s: ['#f2e8d8', '#6a5e58', 1.5, '#ffd8a8', 1.7, [0, -.8, .7], '#c8b0ff'],
   gare_sl: ['#f0e2d0', '#6a5e58', 1.5, '#ffd8a8', 1.8, [0, -.8, .7], '#c8b0ff'], gare_n: ['#e2dcf0', '#5e5868', 1.45, '#ffd4a4', 1.8, [0, -.8, .7], '#b8a8ff'],
   quai_sl_1: ['#f0e2d0', '#6a5e58', 1.5, '#ffd8a8', 1.8, [0, -.8, .7], '#c8b0ff'], quai_sl_2: ['#f0e2d0', '#6a5e58', 1.5, '#ffd8a8', 1.8, [0, -.8, .7], '#c8b0ff'], quai_sl_3: ['#f0e2d0', '#6a5e58', 1.5, '#ffd8a8', 1.8, [0, -.8, .7], '#c8b0ff'],
   quai_n_1: ['#e2dcf0', '#5e5868', 1.45, '#ffd4a4', 1.8, [0, -.8, .7], '#b8a8ff'], quai_n_2: ['#e2dcf0', '#5e5868', 1.45, '#ffd4a4', 1.8, [0, -.8, .7], '#b8a8ff'], quai_n_3: ['#e2dcf0', '#5e5868', 1.45, '#ffd4a4', 1.8, [0, -.8, .7], '#b8a8ff'],

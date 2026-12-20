@@ -1,5 +1,5 @@
 // Mode visite : le héros arrive en bateau puis se promène librement dans les décors. Ni habitants, ni combats, ni scénario.
-import * as THREE from 'three'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { CAUSE } from './causerie.js'; import { TENUES, SHOPS, garde, magasin } from './garde.js'; import { VOIX_LIGNE, $, el, say, choose, boutique as echoppe, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import FLECHE from './fleche_img.js'; import { IMG_PLAN, IMG_BOUSSOLE, IMG_PIECE, IMG_CLE2, IMG_CLE3 } from './hud_img.js'; import { IMG_TICKET } from './metro_img.js'; import { billetImg } from './billet.js'; import { sfx, jingle, soundOn, relance } from './audio.js'; import { G, save, ALIM, DEVINETTES } from './data.js'; import * as FOOD from './food_img.js';
+import * as THREE from 'three'; import { IMG_TITI } from './titi_img.js'; import { musicScene } from './audio.js'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { CAUSE } from './causerie.js'; import { TENUES, SHOPS, garde, magasin } from './garde.js'; import { VOIX_LIGNE, $, el, say, choose, quiz, boutique as echoppe, sleep, banner, fade, toast, missionPop, chapitre, romain } from './ui.js'; import * as MJ from './mini.js'; import META from './meta.json'; import { generique } from './generique.js'; import FLECHE from './fleche_img.js'; import { IMG_PLAN, IMG_BOUSSOLE, IMG_PIECE, IMG_CLE2, IMG_CLE3 } from './hud_img.js'; import { IMG_TICKET } from './metro_img.js'; import { billetImg } from './billet.js'; import { sfx, jingle, soundOn, relance } from './audio.js'; import { G, save, ALIM, DEVINETTES } from './data.js'; import * as FOOD from './food_img.js';
 const PI = Math.PI, R = Math.random;
 export function makeStory(game) {
   const { S, F } = game, A = F.hero, QB = [4.6, 8.4, -1.5];
@@ -258,6 +258,10 @@ export function makeStory(game) {
     const e = parle(a, 'Monsieur Eiffel', k), h = moi(k);
     if (G.f.c2 && !G.f.pl2 && !G.f.b1) return e('Le Père-Lachaise ? Bonne idée, Inspecteur. Allez voir le gardien, et revenez me raconter.');
     if (G.f.c2 && !G.f.b1) { F.face(a, A); await h('Monsieur Eiffel, regardez : ce gant était dans l’atelier de Monsieur Tesla. Et cette lettre…'); await e('Ce « B » doré… ce sont les armes du Baron de Paris ! Le roi du gaz d’éclairage. Toutes les lanternes de la ville lui rapportent une fortune.', 'sad'); await e('Je peux bien vous le dire, à présent : Nikola et moi préparions un secret. Sa grande bobine, posée au sommet de ma tour, pourrait offrir la lumière à tout Paris. Gratuitement.'); await h('Gratuitement ? Alors plus personne n’aurait besoin du gaz du Baron…'); await e('Il perdrait tout. Et justement, il donne un grand bal ce soir, à l’Opéra.'); await h('Alors j’y serai. Mais comment entrer sans invitation ?'); await e('Monsieur de Lardon ne manque jamais un bal… mais il déteste danser ! Vous le trouverez au Café du Grand Bal, avenue de l’Opéra.'); G.f.b1 = 1; mission('Obtenir une invitation', 'Monsieur de Lardon a une invitation pour le bal du Baron. On le trouve au Café du Grand Bal, avenue de l’Opéra.', 'avenue'); await chap(3, 'Le bal de l’Opéra', 'Le soir même'); return; }
+    if (G.f.b1 && !G.f.sp) { F.face(a, A); await e('Ah, Inspecteur ! J’ai appris quelque chose. Vous vous souvenez de la nuit où les hommes du gaz ont tenté d’enlever Nikola, à l’horlogerie ?', 'sad'); await e('L’éclair de sa bobine les a bien secoués. L’un d’eux a fini à l’hôpital de la Salpêtrière. On l’y a porté en pleine nuit.');
+      await h('Un des hommes du Baron ? S’il parle, il pourrait nous apprendre beaucoup.'); await e('C’est sur la rive gauche, au bout du jardin des Plantes. Depuis Notre-Dame, on y va à pied ; ou bien en métro, station Saint-Marcel. Demandez à l’accueil.'); G.f.sp = 1;
+      annexe('L’homme de la Salpêtrière', 'Un des hommes qui ont tenté d’enlever Tesla est soigné à l’hôpital de la Salpêtrière. Demander à l’accueil à le voir. On y va à pied depuis Notre-Dame, ou en métro (Saint-Marcel).', 'salpe_f'); save(); return; }
+    if (G.f.sp === 5 && (G.inv || {}).lampeT) { F.face(a, A); G.f.sp = 6; await h('Monsieur Eiffel, regardez ce que nous avons trouvé dans le dépôt du Baron.'); await e('La lampe de Nikola ! Elle brille sans fil… exactement comme il me l’avait promis. Gardez-la précieusement, Inspecteur : c’est l’avenir de Paris que vous tenez dans la main.', 'smile'); return; }
     if (G.f.fin) return e('Grâce à vous, Inspecteur, ma tour sert enfin à ce pour quoi nous l’avons construite. Merci.');
     return enq0['Monsieur Eiffel'](a, t, k);
   };
@@ -511,7 +515,7 @@ export function makeStory(game) {
     if (id === 'commissariat' && G.f.t0 && !G.f.tb && !G.f.fco) { G.f.fco = 1; ENTREE = { src: 'a/commissariat.mp4' }; }
     // quand Hugo vient confondre le traître : la cinématique de l'arrivée sur l'avenue, jusqu'à Truffe attablé en terrasse
     if (id === 'avenue' && G.f.tm && !G.f.tf && !G.f.ta && !G.f.fte) { G.f.fte = 1; ENTREE = { src: 'a/terrasse.mp4' }; }
-    rouage(id); if (id === 'avenue') medaille(); if (id === 'louvre') verriere(); if (id === 'nef') rosace(); if (id === 'pigalle') ailes();
+    salpeHook(id); rouage(id); if (id === 'avenue') medaille(); if (id === 'louvre') verriere(); if (id === 'nef') rosace(); if (id === 'pigalle') ailes();
     if (id === 'atelier') { const q = S.m.pts.serrure; if (q && !G.f.po) arcs({ c: B(q[0], q[1], q[2]), k: .16, n: 4, son: .015, lampe: () => [1, .55 + R() * .6, 0] }); else setTimeout(() => S.lamps([1, 0, 0], true), 0); }
     if (id === 'atelier') F.thing(...F.snap(...(S.m.pts.porte || [5.0, .8]).slice(0, 2)), 1.6, 'Porte du fond', async () => { if (!G.f.k3) return seul(G.f.e4 ? 'Fermée à clé. Il me faut quelqu’un qui s’y connaisse en serrures.' : 'Une porte au fond de l’horlogerie. Fermée.'); G.f.po = 1; sfx('door'); await go('labo'); }, () => G.f.e4);
     if (id === 'labo') { const p = S.m.pts; for (const k of ['verre', 'gant', 'lettre']) brille(p[k][0], p[k][1] - .6, 'Examiner', () => bloque(() => indice(k)), () => !G.f[{ verre: 'l1', gant: 'l2', lettre: 'l3' }[k]]); }
@@ -858,7 +862,7 @@ export function makeStory(game) {
       else if (ch.on) { if (!ch.e) { ch.e = [bulle(), bulle()]; for (const [p, q] of [[ch.a, ch.b], [ch.b, ch.a]]) { const w = W.find(w => w.a === p); if (w) { stop(w); tourne(p, q.x, q.y); } } } ch.t -= dt; const qui = (ch.t / 1.5 | 0) % 2, P = [ch.a, ch.b]; P[qui].talk = .25;
         ch.e.forEach((e, i) => { const p = P[i], q = S.screen(B(p.x, p.y, p.zz + (p.sit ? 1.45 : 1.75))); e.style.transform = `translate(${q.x}px,${q.y}px)`; e.hidden = i !== qui || $('#hud').hidden || !!F.lock; }); if (ch.t <= 0) { ch.e.forEach(e => e.remove()); ch = null; att = 7 + R() * 9; } } }); };
   // la calèche : sur les vraies chaussées seulement, elle traverse la rue de temps en temps ; elle s'arrête si Hugo est devant
-  const ROUTES = { avenue: -1, rivoli: -1.2, pigalle: -1.5, pont: .3, marais: -1.8, gare_sl_f: -7.5, gare_n_f: -7.5 };
+  const ROUTES = { avenue: -1, rivoli: -1.2, pigalle: -1.5, pont: .3, marais: -1.8, gare_sl_f: -7.5, gare_n_f: -7.5, salpe_f: -7.5 };
   // les flaques : on y éclabousse en passant (roues et sabots des fiacres, pas de Hugo)
   const dansFlaque = (x, y, k = .8) => (S.m.flaques || []).find(f => Math.hypot(x - f[0], y - f[1]) < f[3] * k);
   const gicle = (x, y, z, n, f = 1) => { for (let i = 0; i < n; i++) { const a = R() * PI * 2, q = (.4 + R() * 1.2) * f, v = B(x + (R() - .5) * .2, y + (R() - .5) * .2, z + .03);
@@ -909,7 +913,7 @@ export function makeStory(game) {
       const i = reste[R() * reste.length | 0], [Q, rep, f, mot] = DEVINETTES[i];
       await dire(`Bonsoir, Inspecteur ! Vous qui connaissez Paris comme votre poche… une petite devinette ? Si vous trouvez, je vous donne ${f} franc${f > 1 ? 's' : ''}.`);
       if (await choose('Une devinette sur l’histoire de Paris ?', ['Volontiers !', 'Une autre fois'], { auto: 0 })) return dire('Comme vous voudrez. Je reste dans le coin, si l’envie vous prend !');
-      const ord = rep.map((r, k) => k).sort(() => R() - .5), k = await choose(Q, ord.map(j => rep[j]), { auto: ord.indexOf(0) }); G.f.dq[i] = 1;
+      const ord = rep.map((r, k) => k).sort(() => R() - .5); let img = null; try { img = S.portrait(a); } catch { } const k = await quiz({ titre: a.nomP || 'Un Parisien curieux', img, question: Q, reps: ord.map(j => rep[j]), bon: ord.indexOf(0), auto: ord.indexOf(0) }); if (k < 0) return dire('Elle était trop dure ? Je vous en garde une autre pour plus tard !'); G.f.dq[i] = 1;
       if (ord[k] === 0) { G.francs = (G.francs || 0) + f; sfx('heal'); await dire(`Bravo ! ${mot}`); toast(`<b>+${f} F</b> Devinette réussie : vous avez ${G.francs} francs`, 3000); }
       else { sfx('no'); await dire(`Hé non ! ${mot}`, 'sad'); await dire('Pas de francs cette fois… mais vous en savez un peu plus sur Paris !'); }
       save(); q.visible = false; th.fn = fn0; th.label = 'Parler'; });
@@ -933,7 +937,7 @@ export function makeStory(game) {
   const sieges = () => { A.sit = false; let dos = null; const lever = () => { if (!dos) return; A.sit = false; F.place(dos[0], dos[1], dos[2]); dos = null; }; F.upd.push(dt => { if (!dos) return; if (Math.hypot(F.input.x, F.input.y) > .35) return lever(); G.fat = Math.min(100, (G.fat ?? 100) + (dt || 0) * .5); });
     for (const k in S.m.pts) { const banc = k.startsWith('banc'); if (!banc && !k.startsWith('chaise')) continue; const [x, y, z = 0, rz = 0] = S.m.pts[k], dx = Math.sin(rz), dy = -Math.cos(rz); if (Object.values(F.npcs).some(a => Math.hypot(a.x - x, a.y - y) < .55)) continue;
       F.thing(x + dx * .5, y + dy * .5, banc ? .95 : .7, 'S’asseoir', () => { if (dos) return lever(); dos = [F.pos[0], F.pos[1], F.h]; F.place(x + dx * (banc ? .06 : .04), y + dy * (banc ? .06 : .04), z, banc ? 0 : rz); A.sit = banc ? .47 : .45; }); } };
-  const STA = { marais: 'Rambuteau', rivoli: 'Louvre', opera: 'Opéra', pigalle: 'Blanche', lepic: 'Abbesses', lachaise: 'Père-Lachaise', parvis: 'Cité', vosges: 'Saint-Paul', champ: 'Champ-de-Mars', arc: 'Étoile', gare_sl_f: 'Saint-Lazare', gare_n_f: 'Gare du Nord' };
+  const STA = { marais: 'Rambuteau', rivoli: 'Louvre', opera: 'Opéra', pigalle: 'Blanche', lepic: 'Abbesses', lachaise: 'Père-Lachaise', parvis: 'Cité', vosges: 'Saint-Paul', champ: 'Champ-de-Mars', arc: 'Étoile', gare_sl_f: 'Saint-Lazare', gare_n_f: 'Gare du Nord', salpe_f: 'Saint-Marcel' };
   const bouche = id => { const p = S.m.pts.metro; if (p && STA[id]) F.thing(p[0], p[1], 1.2, 'Prendre le métro', async () => { sfx('door'); G.station = id; await go('metro'); }); };
   // le contrôleur du métro, blasé : une phrase au hasard (avec sa voix) quand on lui parle, et « En voiture » au départ
   const CTRL = ['En voituuure…', 'Attention au départ… comme d’habitude.', 'Billets, s’il vous plaît… Billets… Bon.', 'Ne vous penchez pas aux fenêtres. Ni ailleurs, d’ailleurs.', 'Prochaine rame dans deux minutes… ou trois… on verra.', 'Le métro, le progrès… quel progrès.'];
@@ -1119,7 +1123,7 @@ export function makeStory(game) {
     if (!auto() && !((G.inv || {}).ticket > 0)) { F.lock++; try { if (c0) F.face(c0, A); await say('Contrôleur', 'Billets, s’il vous plaît ! … Pas de ticket, Inspecteur ? Le guichet de Madame Poinçon est au pied de l’escalier. Deux francs le trajet.', { actor: c0, face: 'agent' }); } finally { F.lock--; } return; }
     const k = await planMetro(); if (!k) return; if (!auto()) { await donne('ticket', '', -1); sfx('clink'); const n = (G.inv || {}).ticket || 0; toast(`<b>Ticket poinçonné</b> · ${n ? n + ' ticket' + (n > 1 ? 's' : '') + ' en poche' : 'plus aucun ticket en poche'}`); save(); } F.lock++; if (F.npcs['m_Contrôleur']) await ctrlDit([0, 1]); G.station = k; await go('rame'); banner('Métropolitain', 'Direction ' + STA[k]); const t0 = performance.now(); await sleep(1800); await recap(k); await sleep(Math.max(600, 7200 - (performance.now() - t0))); G.mvis = (G.mvis || 0) + 1; await go('metro'); F.lock--; };
   // le plan de la ligne, façon métro parisien : un trait, des stations en pastilles ; on touche celle où l'on veut aller
-  const LIGNE = ['champ', 'arc', 'rivoli', 'opera', 'gare_sl_f', 'pigalle', 'gare_n_f', 'lepic', 'parvis', 'marais', 'vosges', 'lachaise'];
+  const LIGNE = ['champ', 'arc', 'rivoli', 'opera', 'gare_sl_f', 'pigalle', 'gare_n_f', 'lepic', 'parvis', 'salpe_f', 'marais', 'vosges', 'lachaise'];
   const planMetro = () => { if (window.__auto) return Promise.resolve(Object.keys(STA).find(k => k !== G.station)); F.lock++;
     if (!document.getElementById('ligne-css')) el(`<style id="ligne-css">
 .ligne{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(8,5,16,.62);backdrop-filter:blur(3px)}
@@ -1145,6 +1149,124 @@ export function makeStory(game) {
     else for (const [j, [x, y]] of [[0, [-2.6, .2]], [1, [1.2, .4]], [2, [3.6, -.2]]]) { const [nm, kd, t] = L[j]; dit(nm + ' ' + (j + 1), kd, x, y, t, { fixe: 1, vers: [x, y + 3], nom: nm }); } }
 
   const porte = (p, txt, to, r = 1.5) => F.thing(p[0], p[1], r, txt, async () => { sfx('door'); await go(...to); });
+  // ---- quête annexe de la Salpêtrière (après le chapitre 2) : l'homme blessé dans l'explosion de l'horlogerie Cadence,
+  // les trois réverbères qui clignotent en bleu, et le dépôt secret du Baron sur les quais
+  const annexe = (t, d, lieu) => { if (!G.misP && G.mis && !G.mis.annexe) G.misP = G.mis; mission(t, d, lieu); G.mis.annexe = 1; };
+  const finAnnexe = () => { const m = G.misP; G.misP = null; if (m) mission(m.t, m.d, m.lieu); };
+  const LITS = [ // [modèle, nom, fiche]
+    ['maladeCastor', 'Madame Castagne', 'Blanchisseuse, rue Mouffetard. Toux tenace depuis la Toussaint. Tisane de thym, cataplasmes chauds. Repos.'],
+    ['maladeCrapaud', 'Monsieur Grenouillet', 'Batelier du canal Saint-Martin. Tombé à l’eau en plein mois de février. Grosse fièvre, frissons. Bouillon et couvertures.'],
+    ['maladeCerf', 'Monsieur Cervin', 'Cocher de fiacre. Mal de dos à force de tenir les rênes. Ventouses matin et soir.'],
+    ['maladeRaton', 'Madame Ratounette', 'Marchande des quatre-saisons. Une vilaine entorse en glissant sur un trognon de chou. Bandage serré.'],
+    ['maladeBlaireau', 'Monsieur Blairon', 'Ramoneur. A respiré trop de suie. Air pur, fenêtre ouverte, et défense de fumer la pipe !'],
+    ['maladeBouc', 'Monsieur Barbichon', 'Fromager des Halles. Indigestion de camembert. Diète sévère : eau de riz.'],
+    ['maladeHamster', 'Mademoiselle Noisette', 'Petite couturière. S’est piqué le doigt, qui a gonflé. Pansement à l’alcool camphré. Sort demain.'],
+    ['firmin', 'Firmin', 'Firmin Lagache, allumeur de réverbères à la Compagnie du gaz. Amené en pleine nuit depuis la Butte Montmartre : explosion à l’Horlogerie Cadence, place du Moulin. Brûlures légères aux mains, bosse au front, œil poché. Ne veut parler à personne.'],
+    ['maladeTortue', 'Monsieur Carapace', 'Rentier, quatre-vingt-dix ans. Fatigue générale. Ne se plaint de rien, dort beaucoup.'],
+    ['maladeHerisson', 'Monsieur Piquet', 'Brossier, rue Saint-Denis. Rhume des foins. Mouchoirs en quantité.'],
+  ];
+  const coucher = (a, x, y, s, z) => { // un malade allongé dans son lit, la tête sur l'oreiller, sous les draps
+    a.fixe = 1; a.sit = false; a.solid = 0; for (const j of ['footL', 'footR', 'handL', 'handR']) a.rig?.j?.[j]?.scale.setScalar(.01); const h = (a.rig?.h || 1.5) * a.g.scale.y, m = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, s), new THREE.Vector3(s, 0, 0), new THREE.Vector3(0, 1, 0));
+    a.g.rotation.setFromRotationMatrix(m); a.g.position.copy(B(x - s * (h - .05), y, z)); return a; };
+  const salleMalades = () => { const p = S.m.pts; G.f.spF ||= {};
+    LITS.forEach(([k, nom, fiche], i) => { const L = p['lit' + (i + 1)], Fp = p['fiche' + (i + 1)]; if (!L || !Fp) return; const [x, y, z, s] = L, a = F.npc('lit' + i, k, 0, 0, { solid: 0, noblob: 1 }); a.arm = false; coucher(a, x + s * .3, y, s, z + .17);
+      F.thing(Fp[0], Fp[1], 1.15, 'Lire la fiche', () => bloque(async () => { sfx('swing'); G.f.spF[i] = 1; await say(`Fiche du lit n° ${i + 1}`, `${nom}. ${fiche}`, { narr: 1 });
+        if (k === 'firmin') { if ((G.f.sp || 0) < 3) await seul('Une explosion à l’Horlogerie Cadence… C’est lui ! L’homme du Baron, celui qui a voulu enlever Monsieur Tesla.', 'smile'); }
+        else if (!G.f.spF[7] && (G.f.sp || 0) < 3 && R() < .5) await seul('Non… ce n’est pas notre homme. Lisons les autres fiches.'); }));
+      if (k === 'firmin') F.thing(x - s * 1.0, y - 1.0 > -10.4 ? y - .9 : y + .9, 1.3, 'Parler', () => bloque(() => parlerFirmin(a)), () => G.f.spF[7] || (G.f.sp || 0) >= 3); }); };
+  const parlerFirmin = async a => { const fi = (t, m = 'sad') => say('Firmin', t, { actor: a, mood: m, face: 'firmin' }), h = moi('firmin'), g = (t, m = 'smile') => say('Agent Gavroche', t, { mood: m, face: 'acolyte' });
+    if ((G.f.sp || 0) >= 3) { const L = G.f.spL || {}, n = Object.keys(L).length; if (G.f.sp >= 5) return fi('Vous avez ouvert le dépôt ? Alors le Baron ne fera plus peur à personne. Merci, Inspecteur. Je vais pouvoir dormir.', 'smile'); return fi(n ? `Vous avez déjà ${n} lettre${n > 1 ? 's' : ''} sur trois ? Courage : à Pigalle, sur le pont, devant l’Opéra. Les réverbères qui clignotent en bleu.` : 'Les trois réverbères bleus : la première lettre à Pigalle, la deuxième sur le pont, la troisième devant l’Opéra. Ma carte vous dira quelles lettres.'); }
+    await h('Monsieur Lagache ? Je suis l’Inspecteur Hugo. N’ayez pas peur : je veux seulement vous parler de la nuit de l’horlogerie.');
+    await fi('L’inspecteur… Je savais bien que vous viendriez. Je n’ai pas fermé l’œil depuis. Enfin, celui qui me reste.');
+    await fi('Je ne suis qu’un allumeur de réverbères, moi. Un soir, les hommes du Baron m’ont dit : « Tu viens avec nous, tu portes le sac, tu te tais. » On ne dit pas non au Baron, Inspecteur.');
+    await fi('Et puis le monsieur aux bobines a vu qu’on entrait. Il y a eu un grand éclair bleu, tout a explosé… et je me suis réveillé ici, avec les sœurs.');
+    await h('Personne n’a été enlevé, Firmin. Monsieur Tesla s’en est sorti. Mais vous pourriez m’aider à arrêter tout ça.');
+    if (await repond(['Où le Baron cache-t-il ce qu’il prend ?', 'Je reviendrai plus tard.']) === 1) return fi('Comme vous voudrez… je ne bouge pas d’ici, de toute façon.');
+    await fi('Pas chez lui, oh non. Il a un dépôt secret : une petite porte de fer de la Compagnie du gaz, sur les quais, juste à côté de la grille des catacombes. Avec un cadenas à lettres.', 'smile');
+    await fi('Le mot du cadenas change chaque semaine. Pour le donner à ses hommes sans rien écrire, le Baron se sert des réverbères : trois lanternes clignotent en bleu, la nuit. Chacune donne une lettre.');
+    await fi('La première à Pigalle, la deuxième sur le pont, la troisième devant l’Opéra. Tenez, prenez ma carte des signaux. Lueur courte, lueur longue : chaque lettre a sa musique.', 'smile');
+    await donne('signaux', 'Carte des signaux'); G.f.sp = 3; G.f.spL = {};
+    await g('Des réverbères qui parlent en lumière bleue… Le Baron ne manque pas d’idées, Inspecteur.');
+    await h('Merci, Firmin. Reposez-vous. Gavroche, en route : trois réverbères à trouver !', 'smile');
+    annexe('Les réverbères bleus', 'Trois réverbères clignotent en bleu : à Pigalle, sur le pont et devant l’Opéra. Chacun donne une lettre du cadenas, à lire avec la carte des signaux de Firmin. Le dépôt du Baron est sur les quais, près de la grille des catacombes.', 'pigalle'); save(); };
+  // les trois réverbères codés : • = lueur courte, — = lueur longue
+  const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--' };
+  const CODE = { pigalle: ['A', 'L1', 0], pont: ['R', 'L1', 1], opera: ['C', 'L1', 2] }, MOT = 'ARC';
+  const sym = c => c.split('').map(k => k === '.' ? '•' : '—').join(' ');
+  const reverbereBleu = id => { const C_ = CODE[id]; if (!C_ || (G.f.sp || 0) < 3 || G.f.sp >= 5) return; const [lettre, grp, rang] = C_, l = S.m.lamps.find(q => q.g === grp); if (!l) return;
+    const v = B(...l.p), mk = (o, sc) => { const m = new THREE.SpriteMaterial({ map: o, color: 0xffffff, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, opacity: 0 }), sp = new THREE.Sprite(m); sp.position.copy(v); sp.scale.set(sc, sc, 1); sp.renderOrder = 21; S.S.add(sp); AJOUTS.push(sp); return sp; };
+    const halo = mk(tx('bleuH', g => rond(g, [[0, 'rgba(50,110,255,.75)'], [.3, 'rgba(40,90,255,.4)'], [.7, 'rgba(30,70,240,.12)'], [1, 'rgba(30,60,240,0)']])), 5.0), coeur = mk(tx('bleuC', g => rond(g, [[0, 'rgba(225,240,255,1)'], [.14, 'rgba(110,175,255,1)'], [.4, 'rgba(50,110,255,.85)'], [.75, 'rgba(35,80,255,.3)'], [1, 'rgba(30,60,255,0)']])), 1.5);
+    const seq = []; for (const c of MORSE[lettre]) seq.push([1, c === '.' ? .32 : 1.0], [0, .38]); seq[seq.length - 1][1] = 2.4; const tot = seq.reduce((q, x) => q + x[1], 0); let t0 = performance.now() / 1000, vu = 0;
+    // l'état du réverbère se lit à l'horloge : il clignote même quand le jeu est figé sur l'observation
+    const lire = () => { let t = (performance.now() / 1000 - t0) % tot, i = 0; while (t > seq[i][1]) { t -= seq[i][1]; i++; } return [seq[i][0], t]; };
+    const maj = () => { const [on, t] = lire(), k = on ? Math.min(1, .35 + t * 9) : Math.max(0, .9 - t * 7); coeur.material.opacity = k; halo.material.opacity = k * .8; return on; };
+    const etat = { on: maj, debut: () => { t0 = performance.now() / 1000 - tot + .5; } };
+    F.upd.push(dt => { const on = maj();
+      if (on && R() < dt * 12) S.fx.emit({ x: v.x + (R() - .5) * .5, y: v.y - .2 - R() * .3, z: v.z + .2, vy: .2, vx: (R() - .5) * .3, w: .5, l: 1.6, s: .1, s1: .02, c: [.5, .75, 1] });
+      if (!vu && Math.hypot(F.pos[0] - l.p[0], F.pos[1] - l.p[1]) < 9 && !F.lock) { vu = 1; if (!(G.f.spL || {})[rang]) setTimeout(() => !F.lock && seul('Ce réverbère… il clignote en bleu ! C’est l’un des trois.', 'smile'), 400); } });
+    const p = F.snap(l.p[0], l.p[1] - .9); F.thing(p[0], p[1], 2.2, 'Observer le réverbère', () => bloque(() => lireLettre(rang, lettre, etat)), () => !(G.f.spL || {})[rang]); };
+  const lireLettre = async (rang, lettre, etat) => { const w = el('<div class="morse"><small>Le réverbère clignote…</small><b></b></div>', $('#ui')); Object.assign(w.style, { position: 'absolute', left: '50%', top: '12%', transform: 'translateX(-50%)', padding: '.6em 1.4em', borderRadius: '14px', background: 'rgba(14,20,40,.78)', color: '#bcd8ff', font: '700 1.5em/1.3 "Alegreya Sans",sans-serif', textAlign: 'center', zIndex: 30, boxShadow: '0 0 24px rgba(80,140,255,.5)' }); w.querySelector('small').style.cssText = 'display:block;font-size:.55em;color:#e8eefc;letter-spacing:.04em'; const b = w.querySelector('b'); b.style.cssText = 'display:block;font-size:1.6em;letter-spacing:.25em;min-height:1.3em;color:#9cc8ff;text-shadow:0 0 12px #4a8cff';
+    const code = MORSE[lettre]; let vus = '', der = 0, n = 0; etat.debut(); await sleep(150);
+    await new Promise(fin => { const t0 = performance.now(); const tick = () => { if (!w.isConnected) return fin(); const o = etat.on(); if (o && !der) { const c = code[n % code.length]; vus += (vus ? ' ' : '') + (c === '.' ? '•' : '—'); n++; b.textContent = vus; sfx('move'); if (n === code.length * 2) { setTimeout(fin, 900); der = o; return; } if (n === code.length) setTimeout(() => { vus = ''; b.textContent = ''; }, 1500); } der = o; if (performance.now() - t0 > 20000) return fin(); requestAnimationFrame(tick); }; tick(); });
+    w.remove(); const autres = Object.keys(MORSE).filter(k => k !== lettre).sort(() => R() - .5).slice(0, 3), L = [lettre, ...autres].sort(() => R() - .5);
+    const k = await choose(`Le réverbère fait : ${sym(code)}. Sur la carte des signaux, c’est la lettre…`, L.map(x => `${x}   ${sym(MORSE[x])}`), { auto: L.indexOf(lettre) });
+    if (L[k] !== lettre) { sfx('no'); return seul('Hmm… non, ça ne correspond pas. Regardons encore le réverbère, en comptant bien les lueurs.', 'sad'); }
+    sfx('heal'); (G.f.spL ||= {})[rang] = lettre; save(); const n2 = Object.keys(G.f.spL).length; const mot = [0, 1, 2].map(j => G.f.spL[j] || '_').join(' ');
+    await seul(`La lettre ${lettre} ! Le mot du cadenas : ${mot}.`, 'smile');
+    if (n2 === 3) { await say('Agent Gavroche', `A, R, C… ARC ! Comme l’arc électrique de Monsieur Tesla. Vite, Inspecteur : le dépôt du Baron, sur les quais !`, { mood: 'smile', face: 'acolyte' }); annexe('Le dépôt du Baron', 'Le mot du cadenas est ARC. Le dépôt secret du Baron est une petite porte de fer de la Compagnie du gaz, sur les quais, juste à côté de la grille des catacombes.', 'quais'); save(); } };
+  // la porte de fer du dépôt, sur les quais
+  const depot = () => { const q = S.m.pts.depot; if (!q) return; const p = F.snap(q[0], q[1]);
+    F.thing(p[0], p[1], 1.5, 'Porte de fer', () => bloque(async () => { if ((G.f.sp || 0) >= 5) return seul('Le dépôt du Baron, vide à présent. Les caisses de lanternes partiront à la préfecture.');
+      if ((G.f.sp || 0) < 3) return seul('Une petite porte de fer marquée « Cie du Gaz ». Un drôle de cadenas à trois roues de lettres la ferme.');
+      const L = G.f.spL || {}; if (Object.keys(L).length < 3) return seul(`Le cadenas à lettres du Baron. Il me faut les trois lettres des réverbères bleus… j’en ai ${Object.keys(L).length}.`);
+      await seul('Le cadenas à trois roues. Tournons les lettres…'); const tour = [];
+      for (let r = 0; r < 3; r++) { const bon = MOT[r], L4 = [bon, ...'AEORCNST'.split('').filter(x => x !== bon).sort(() => R() - .5).slice(0, 3)].sort(() => R() - .5); tour.push(L4[await choose(`Roue n° ${r + 1} du cadenas : ${tour.join(' ')}${tour.length ? ' ' : ''}_`, L4, { auto: L4.indexOf(bon) })]); }
+      if (tour.join('') !== MOT) { sfx('no'); return seul(`${tour.join('')}… Le cadenas ne bouge pas. Ce n’est pas le bon mot.`, 'sad'); }
+      sfx('door'); await fade(true, 500); await sleep(400); await fade(false, 400);
+      await seul('Clac ! La porte grince… Des caisses de lanternes, des bidons de gaz, des registres… Le dépôt du Baron !');
+      await say('Agent Gavroche', 'Inspecteur, regardez, sous la bâche ! Une caisse marquée « N. T. »… Nikola Tesla !', { mood: 'smile', face: 'acolyte' });
+      await seul('Une ampoule de verre sur une bobine de cuivre… Elle s’allume toute seule dans ma main, d’une lumière bleue. Sans aucun fil !', 'smile');
+      await donne('lampeT', 'Lampe de Tesla'); gagne(10, 'Une bourse oubliée dans le dépôt'); G.f.sp = 5; save();
+      await say('Agent Gavroche', 'La lumière pour tous, sans le gaz du Baron… Monsieur Eiffel va sauter de joie !', { mood: 'smile', face: 'acolyte' }); finAnnexe(); save(); })); };
+  // ---- Titi, le petit crieur du « Petit Parisien » : un franc le journal
+  const CRIS = ['Demandez Le Petit Parisien ! La grande Exposition universelle !', 'Lisez ! Monsieur Eiffel prépare la grande Exposition universelle !', 'Le Petit Parisien ! Un franc ! Tout sur l’Exposition universelle !', 'Demandez ! Paris prépare le triomphe du génie français !'];
+  const CRIEUR = { opera: [-3.6, -3.2], parvis: [3.4, -2.6], rivoli: [2.6, -3.0], champ: [-3.4, -6.4] };
+  const crieur = id => { const P = CRIEUR[id]; if (!P || !F.gr) return; const p = F.snap(P[0], P[1]), a = F.npc('m_Titi', 'crieur', p[0], p[1], { ry: .3, solid: .3, scale: .84, talk: a => bloque(() => titi(a)), label: 'Parler' }); a.arm = false;
+    let t = 3 + R() * 3, k = R() * CRIS.length | 0; F.upd.push(dt => { t -= dt; if (t > 0 || F.lock || a.talk) return; t = 9 + R() * 5; if (Math.hypot(F.pos[0] - a.x, F.pos[1] - a.y) < 14) crie(a, CRIS[k++ % CRIS.length], 3.6); }); };
+  const titi = async a => { F.face(a, A); const t = (x, m = 'smile') => say('Titi', x, { actor: a, mood: m, face: 'crieur' });
+    G.f.dq ||= {}; const reste = DEVINETTES.map((d, i) => i).filter(i => !G.f.dq[i]);
+    if ((G.inv || {}).journal && reste.length) { await t('Dites, Inspecteur ! Moi, je lis tout le journal avant de le crier. Une question sur Paris ? Si vous trouvez, je vous donne des francs !');
+      if (await choose('Une question de Titi ?', ['Vas-y, Titi !', 'Une autre fois'], { auto: 0 })) return t('D’accord ! Je reste dans le coin.');
+      const i = reste[R() * reste.length | 0], [Q, rep, f, mot] = DEVINETTES[i], ord = rep.map((r, k) => k).sort(() => R() - .5);
+      const k = await quiz({ titre: 'Le Crieur de Journaux', img: IMG_TITI, question: Q, reps: ord.map(j => rep[j]), bon: ord.indexOf(0), auto: ord.indexOf(0) }); if (k < 0) return t('Trop dure ? Je vous en garde une autre !');
+      G.f.dq[i] = 1; if (ord[k] === 0) { G.francs = (G.francs || 0) + f; sfx('heal'); await t(`Bravo, m’sieur ! ${mot}`); toast(`<b>+${f} F</b> Bonne réponse : vous avez ${G.francs} francs`, 3000); } else { await t(`Raté ! ${mot}`, 'sad'); } save(); return; }
+    if ((G.inv || {}).journal) return t(['Alors, Inspecteur, il est bien, mon journal ? Monsieur Eiffel, en première page !', 'Demain, je crie sur les Grands Boulevards. Venez m’acheter le suivant !', 'Je les vends tous avant la nuit, moi. Enfin… presque tous.'][R() * 3 | 0]);
+    await t(G.f.tit ? 'Re-bonsoir, Inspecteur ! Un Petit Parisien, cette fois ? Un franc seulement !' : 'Bonsoir, m’sieur l’Inspecteur ! Moi c’est Titi, le plus rapide crieur de Paris. Le Petit Parisien, un franc ! En première page : la grande Exposition universelle !'); G.f.tit = 1;
+    let pris = false; await echoppe({ titre: 'Titi · Le Petit Parisien', sous: () => `Bourse : ${G.francs || 0} F · Le journal du soir`, items: () => [{ k: 'journal', img: 'i/journal.webp', nom: 'Le Petit Parisien', prix: 1, reste: null }],
+      acheter: async () => { if ((G.francs || 0) < 1) { sfx('no'); return 'Pas même un franc ? Ah, Inspecteur… revenez quand vous voulez.'; } G.francs -= 1; G.inv ||= {}; G.inv.journal = 1; sfx('pieces'); save(); pris = true; return 'Merci, m’sieur ! Il est encore tout chaud de l’imprimerie.'; } });
+    if (!pris) return t('Tant pis ! Je reste dans le coin, si vous changez d’avis.');
+    await t('Vous verrez : Monsieur Eiffel veut construire des choses en fer que personne n’a jamais vues ! Moi, quand je serai grand, je monterai tout en haut.');
+    await say(HUGO, 'Merci, Titi. Je le lirai dans le métro.', { actor: A, mood: 'smile', face: 'crieur', moi: 1 });
+    toast('<b>Le Petit Parisien</b> Il est dans la sacoche : touchez-le pour le lire.', 3200); };
+  // la Salpêtrière : le hall d'accueil
+  const accueil = () => { const p = S.m.pts, g = p.guichet; G.f.sp ||= 0;
+    const ro = F.npc('m_Roussette', 'roussette', g[0] - .3, g[1] - .1, { ry: 0, solid: .3 }); ro.arm = false; ro.fixe = 1;
+    F.thing(g[0], g[1] - 1.6, 2.0, 'Parler', () => bloque(() => roussette(ro)));
+    const [fx, fy] = p.fauteuil; const mal = F.npc('m_assis', 'maladeHamster', fx, fy - .05, { ry: 0, solid: 0, noblob: 1 }); mal.arm = false; mal.sit = .5; mal.fixe = 1;
+    const sf = F.npc('m_sagefemme', 'sagefemme', fx, fy + .75, { ry: 0, solid: .3 }); sf.arm = false; sf.fixe = 1; S.m.block.push([fx, fy, .7]);
+    const so = F.npc('m_soeur', 'soeur', -3.6, 1.6, { ry: .5, solid: .38 }); so.arm = false;
+    const inf = F.npc('m_infirmiere', 'infirmiere', 3.2, -6.0, { ry: -.4, solid: .38 }); inf.arm = false;
+    const pl = F.npc('m_platre', 'platre', 7.2, -3.0, { ry: -.9, solid: .38 }); pl.arm = false; pl.fixe = 1;
+    const e = p.escalier; F.thing(e[0], e[1], 1.6, 'Monter aux salles', async () => { if ((G.f.sp || 0) < 2) return bloque(() => say('Sœur Agathe', 'Les salles sont réservées aux malades, monsieur. Pour une visite, adressez-vous d’abord à l’accueil.', { actor: so, mood: 'smile', face: 'soeur' })); sfx('door'); await go('salpe_s'); }); };
+  const roussette = async a => { const r = (t, m = 'smile') => say('Mademoiselle Roussette', t, { actor: a, mood: m, face: 'roussette' }), h = moi('roussette');
+    if ((G.f.sp || 0) === 0) return r('Bienvenue à la Salpêtrière, monsieur. Les visites sont le jeudi et le dimanche. Je peux vous aider ?');
+    if (G.f.sp >= 2) return r(G.f.sp >= 3 ? 'Vous avez vu le blessé de Montmartre ? Les sœurs disent qu’il a enfin mangé sa soupe. Ça lui a fait du bien, votre visite.' : 'Salle Sainte-Marthe, au premier étage : prenez le grand escalier. Lisez les fiches au pied des lits, vous trouverez votre homme.');
+    await h('Bonsoir, mademoiselle. Inspecteur Hugo, de la police. Pour mon enquête, je dois voir au plus vite un homme arrivé récemment…');
+    await h('Il a été blessé dans une explosion à Montmartre, à l’Horlogerie Cadence, place du Moulin.');
+    await r('L’explosion de la Butte ? Oh, quelle histoire ! On l’a amené en pleine nuit, couvert de suie.', 'sad'); await r('Voyons mon registre… Salle Sainte-Marthe, au premier étage, lit n° 8. Mais je ne sais pas son nom : il refuse de parler.');
+    await r('Prenez le grand escalier, au fond. Et lisez bien les fiches au pied des lits : les sœurs y notent tout.'); G.f.sp = 2;
+    annexe('Le blessé de la Salpêtrière', 'Monter à la salle Sainte-Marthe, au premier étage de la Salpêtrière, et trouver l’homme de l’explosion en lisant les fiches au pied des lits.', 'salpe_f'); save(); };
+  const salpeHook = id => { if (id === 'salpe_a') accueil(); if (id === 'salpe_s') salleMalades(); if (id in CODE) reverbereBleu(id); if (id === 'quais') depot(); crieur(id); };
   const Z = {
     quais: { t: ['Les quais de Seine', 'Les bouquinistes'], start: [0, -5], set() { glowLamps(); F.amb = leavesFx(nuit); F.npc('barque', 'barque', QB[0], QB[1], { z: QB[2], solid: 0, noblob: 1, ry: .12 }); F.thing(...F.snap(QB[0], QB[1] - 2.8), 1.9, 'Prendre la barque', () => traversee(1), () => G.f.c1); F.thing(S.m.exits.cata[0], S.m.exits.cata[1], 1.9, 'Entrer', async () => { if (G.f.e1 && !G.f.cle) return say(HUGO, 'Une lourde grille, fermée à clé. « Là où dorment les os »… Il me faudra la clé.', { actor: A, face: 'solo', moi: 1 }); sfx('door'); if (G.f.cle && !G.f.f5) { G.f.f5 = 1; await bloque(() => film('a/chap5.mp4')); } await go('cata'); }); cote(-1, ['rivoli', G_], 'Rue de Rivoli', YB.quais); cote(1, ['pont', [-8.2, 0]], 'Le pont', YB.quais); } },
     rivoli: { t: ['Rue de Rivoli', 'Sous les arcades du Louvre'], start: G_, set() { glowLamps(); F.amb = nuit; bord(-1, ['quais', ['g', YB.quais]], 'Les quais'); bord(1, ['arc', ['g', YB.arc]], 'Arc de Triomphe'); fond(0, 10.6, ['louvre', ['g', YB.louvre]], 'Le Louvre', 2.2); } },
@@ -1165,7 +1287,7 @@ export function makeStory(game) {
     tertre: { t: ['La place du Tertre', 'Cafés, parasols et chevalets'], start: BAS(-5), set() { glowLamps(); F.amb = soir; cote(-1, ['lepic', D_], 'La rue qui monte', YB.tertre); cote(1, ['butte', [0, 13.4]], 'Place du Moulin', YB.tertre); fond(0, 11, ['sacre', BAS(0)], 'Le Sacré-Cœur'); } },
     sacre: { t: ['Le Sacré-Cœur', 'Le parvis'], start: BAS(0), set() { glowLamps(); F.amb = soir; bas(['tertre', [0, 8.6]], 'Place du Tertre'); } },
     pont: { t: ['Le pont', 'Entre les quais et l’île de la Cité'], start: [-8.2, 0], set() { glowLamps(); F.amb = nuit; bord(-1, ['quais', ['d', YB.quais]], 'Les quais', 0, 2.2); bord(1, ['parvis', ['g', YB.parvis]], 'Notre-Dame', 0, 2.2); { const e = S.m.pts.escalier, q = META.berges.pts.escalier; sortie((x, y) => y < -4.15 && Math.abs(x - e[0]) < 1.8, ['berges', q], null, [e[0], -3.0, 0, -1]); } } },
-    parvis: { t: ['Notre-Dame', 'Le parvis et son marché'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); cote(-1, ['pont', [8.2, 0]], 'Le pont', YB.parvis); cote(1, ['vosges', ['g', YB.vosges]], 'Place des Vosges', YB.parvis); const p = S.m.pts.porte; porte([p[0], p[1] - .4], 'Entrer', ['nef']); const [bx, by] = S.m.pts.ballon; zephyr(bx - .9, by - 1.3);
+    parvis: { t: ['Notre-Dame', 'Le parvis et son marché'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); cote(-1, ['pont', [8.2, 0]], 'Le pont', YB.parvis); cote(1, ['vosges', ['g', YB.vosges]], 'Place des Vosges', YB.parvis); const p = S.m.pts.porte; porte([p[0], p[1] - .4], 'Entrer', ['nef']); bas(['salpe_f', BAS(0)], 'La Salpêtrière'); const [bx, by] = S.m.pts.ballon; zephyr(bx - .9, by - 1.3);
       const E = [['Minette', 'chatte', -5.6, 3.4, .5, 'Des fleurs pour ta maman, un petit pain pour toi. Encore tiède !'], ['Maître Goupil', 'erudit', -6.4, -1.6, 1.1, 'Cartes, grimoires, récits de voyage… Tout Paris tient dans mes rouleaux.'], ['Gaspard', 'epicier', 5.2, 4.6, -.45, 'Pommes du Limousin, poires de Touraine. Je pèse, tu goûtes.'], ['Père Miche', 'boulanger', -2.0, 6.6, .1, 'Baguettes dorées, croissants du matin ! Le four ne dort jamais.']];
       for (const [n, k, x, y, rz, t] of E) { const lx = n === 'Gaspard' ? -1.95 : 1.95, ly = -.75, p = n === 'Père Miche' ? F.snap(-1.7, 5.2) : F.snap(x + lx * Math.cos(rz) - ly * Math.sin(rz), y + lx * Math.sin(rz) + ly * Math.cos(rz)); dit(n, k, p[0], p[1], t); } } },
     nef: { t: ['Notre-Dame', 'La nef'], start: BAS(0), set() { F.amb = motes([.8, .7, 1], 4, .08); F.upd.push(dt => S.m.lamps.forEach(l => { const v = B(...l.p); for (let k = 0; k < 2; k++) if (R() < dt * 30) S.fx.flame(v.x + (R() - .5) * .7, v.y - .3, v.z + (R() - .5) * .7, .28); })); bas(['parvis', [0, 7.4]], 'Sortir', -1.6, 1.6); porte(S.m.pts.tours, 'Monter aux tours', ['galerie'], 1.7); } },
@@ -1196,6 +1318,9 @@ export function makeStory(game) {
     cafe: { t: ['Café du Grand Bal', 'Zinc, damier et chocolat chaud'], start: BAS(0), set() { F.amb = motes([1, .8, .5], 5, .07); bas(['avenue', [-8.7, 4.6]], 'Sortir', -1.8, 1.8); } },
     gare_sl_f: { t: ['Gare Saint-Lazare', 'La cour de Rome'], start: BAS(0), set() { glowLamps(); F.amb = nuit; bas(['opera', ['g', YB.opera]], 'L’Opéra'); porte(S.m.pts.porte, 'Entrer dans la gare', ['gare_sl', [0, -7]], 1.8); } },
     gare_n_f: { t: ['La gare du Nord', 'Chemin de fer du Nord'], start: BAS(0), set() { glowLamps(); F.amb = nuit; bas(['opera', ['d', YB.opera]], 'L’Opéra'); porte(S.m.pts.porte, 'Entrer dans la gare', ['gare_n', [0, -7]], 1.8); } },
+    salpe_f: { t: ['La Salpêtrière', 'L’hôpital et son grand jardin'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); bas(['parvis', BAS(0)], 'Notre-Dame'); porte(S.m.pts.porte, 'Entrer à l’hôpital', ['salpe_a', [0, -9.4]], 1.9); } },
+    salpe_a: { t: ['La Salpêtrière', 'Le hall d’accueil'], start: [0, -9.4], set() { F.amb = motes([1, .92, .8], 3, .06); bas(['salpe_f', [0, 9.6]], 'Sortir'); } },
+    salpe_s: { t: ['Salle Sainte-Marthe', 'Premier étage'], start: [0, -8.6], set() { F.amb = motes([1, .92, .8], 3, .05); bas(['salpe_a', [0, 1.4]], 'Redescendre'); } },
     gare_sl: { t: ['Gare Saint-Lazare', 'Le hall et la grande verrière'], start: [0, -7], set() { F.amb = motes([1, .9, .8], 3, .08); bas(['gare_sl_f', [0, 3.6]], 'Sortir'); sortie((x, y) => y > 3.2 && Math.abs(x) < 3.6, ['quai_sl_1', null], null, [0, 2.4, 0, 1]); chefDeGare('gare_sl', -9.0, -7.85); } },
     gare_n: { t: ['La gare du Nord', 'La nef de fonte et de verre'], start: [0, -7], set() { F.amb = motes([1, .9, .8], 3, .08); bas(['gare_n_f', [0, 3.6]], 'Sortir'); sortie((x, y) => y > 3.2 && Math.abs(x) < 3.6, ['quai_n_1', null], null, [0, 2.4, 0, 1]); chefDeGare('gare_n', 9.2, -8.85); } },
     quai_sl_1: { t: ['Voie 1', 'Le train pour la gare du Nord'], get start() { return [S.m.cam.look[0] - 9, -3.5]; }, set() { quaiScene('sl', 1); } },
