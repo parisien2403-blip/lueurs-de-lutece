@@ -1250,7 +1250,7 @@ export function makeStory(game) {
     toast('<b>Le Petit Parisien</b> Il est dans la sacoche : touchez-le pour le lire.', 3200); };
   // la Salpêtrière : le hall d'accueil
   const accueil = () => { const p = S.m.pts, g = p.guichet; G.f.sp ||= 0;
-    const ro = F.npc('m_Roussette', 'roussette', g[0] - .3, g[1] - .1, { ry: 0, solid: .3 }); ro.arm = false; ro.fixe = 1;
+    const ro = F.npc('m_Roussette', 'roussette', g[0] - .3, g[1] - .1, { ry: 0, solid: .3 }); ro.arm = false; ro.fixe = 1; ro.g.position.y += .68; // montée sur une marche derrière le comptoir, pour qu'on la voie bien
     F.thing(g[0], g[1] - 1.6, 2.0, 'Parler', () => bloque(() => roussette(ro)));
     const [fx, fy] = p.fauteuil; const mal = F.npc('m_assis', 'maladeHamster', fx, fy - .05, { ry: 0, solid: 0, noblob: 1 }); mal.arm = false; mal.sit = .5; mal.fixe = 1;
     const sf = F.npc('m_sagefemme', 'sagefemme', fx, fy + .75, { ry: 0, solid: .3 }); sf.arm = false; sf.fixe = 1; S.m.block.push([fx, fy, .7]);
