@@ -10,7 +10,7 @@ const dec = (b, T) => { const s = atob(b), u = new Uint8Array(s.length); for (le
 // ---------------------------------------------------------------- visages peints (même dessin que dans Blender)
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 function oeil(x, cx, cy, s, v, st) {
-  const { w, h, iris, lash = '#2a1610', rnd = .8, pup = .38, pupH = 1.05 } = v; x.save(); x.translate(cx, cy); x.scale(s, 1);
+  const w = v.w * 1.12, h = v.h * 1.12, { iris, lash = '#2a1610', rnd = .8, pup = .38, pupH = 1.05 } = v; x.save(); x.translate(cx, cy); x.scale(s, 1);
   if (st === 'blink' || st === 'smile') {   // paupières closes : un trait arrondi
     x.strokeStyle = lash; x.lineWidth = w * .13; x.lineCap = 'round'; x.beginPath();
     if (st === 'smile') { x.moveTo(-w * .95, 10); x.quadraticCurveTo(0, -h * .55, w * 1.0, 6); } else { x.moveTo(-w * .95, 0); x.quadraticCurveTo(0, h * .3, w * 1.05, -h * .1); }

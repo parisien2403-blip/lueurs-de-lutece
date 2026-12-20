@@ -388,8 +388,8 @@ export function peniche() { if (P3.peniche) return rig3D('peniche'); // péniche
 }
 
 // ================================================================ le héros : jeune enquêteur en noir, et son acolyte le chat
-export function aurele() { if (TENUE.h !== 'detective') return hugoTenue(TENUE.h);
-  if (P3.hugo) { const r = rig3D('hugo'); r.flame = new THREE.Object3D(); r.flame.position.set(0, 1.03, .15); r.j.weapon.add(r.flame); return r; }
+export function aurele() { const K3 = TENUE.h === 'detective' ? 'hugo' : 'hugo_' + TENUE.h; if (!P3[K3] && TENUE.h !== 'detective') return hugoTenue(TENUE.h);
+  if (P3[K3]) { const r = rig3D(K3); r.flame = new THREE.Object3D(); r.flame.position.set(0, 1.03, .15); r.j.weapon.add(r.flame); return r; }
   const N = '#2b292f', N2 = '#121115', K = '#7a4a26', K2 = '#4a2a14', V = '#4a3628', V2 = '#2c1e16', PEAU = '#f3c49c', GANT = '#6a4228', GANT2 = '#432816';
   // proportions d'un garçon de douze ans (et non d'une figurine) : jambes et buste plus longs, tête réduite plus bas
   const r = corps({ leg: .31, tor: .44, R: .25, sh: .158, pants: '#1f1e23', boots: '#1d1c20', boots2: '#0b0b0d', hi: .2, top: '#f4f0e6', top2: '#d8d2c4' });
@@ -417,7 +417,7 @@ export function aurele() { if (TENUE.h !== 'detective') return hugoTenue(TENUE.h
   r.j.head.scale.setScalar(.8); r.j.head.position.y -= .03;
   r.flame = new THREE.Object3D(); r.flame.position.set(0, 1.03, .15); r.j.weapon.add(r.flame); return r.build();
 }
-export function acolyte() { if (TENUE.g !== 'detective') return chatTenue(TENUE.g); if (P3.gavroche) return rig3D('gavroche'); // chat noir et blanc : casquette de gavroche, foulard vert, gilet de tweed, besace, loupe et calepin
+export function acolyte() { const K3 = TENUE.g === 'detective' ? 'gavroche' : 'gavroche_' + TENUE.g; if (P3[K3]) return rig3D(K3); if (TENUE.g !== 'detective') return chatTenue(TENUE.g); // chat noir et blanc : casquette de gavroche, foulard vert, gilet de tweed, besace, loupe et calepin
   const n = '#2e2c31', n2 = '#18171b', w = '#fffaf2', r = corps({ leg: .175, tor: .31, R: .28, pants: n, boots: '#8a5632', boots2: '#4e2e18', hi: .1, top: '#f6f0e2', top2: '#dcd2bc', bas: n });
   r.both('foot', tf(ring(.07, .012, 14, 1.4), 0, .03, 0), '#5e3a1e', 'cloth'); r.both('foot', tf(box(.04, .035, .02), .068, .03, .02), OR, 'metal'); r.add('coat', loft([[.1, .145, .132], [-.02, .17, .158], [-.08, .176, .166]], { seg: 26, wave: [.03, 8], cap: false }), '#f6f0e2', 'cloth', '#dcd2bc'); r.add('hips', tf(sphere(.1, 1.1, .9, .6), 0, -.02, .085), w, 'hair');
   r.add('chest', loft([[-.02, .15, .137], [r.Y(.12), .16, .146], [r.Y(.24), .158, .128], [r.Y(.3), .128, .1]], { seg: 26 }), '#6a6a40', 'cloth', '#46462a'); r.add('coat', loft([[.11, .15, .136], [.0, .168, .155]], { seg: 24, cap: false }), '#6a6a40', 'cloth', '#46462a'); r.add('chest', tube([[0, r.Y(.0), .139], [0, r.Y(.24), .13]], .004, { seg: 4 }), '#46462a', 'cloth'); btn(r, 'chest', [[.02, r.Y(.04), .146], [.02, r.Y(.11), .15], [.02, r.Y(.18), .144]], '#3a3a22', .012); for (const q of [-1, 1]) r.add('chest', tf(box(.055, .008, .01), q * .09, r.Y(.07), .137, 0, q * .5, 0), '#46462a', 'cloth');
@@ -821,25 +821,26 @@ export function sagefemme() { if (P3.sagefemme) return rig3D('sagefemme'); const
   cou(r, '#c8a060', BLANC); T2.hamster(r, r.R); const R = r.R; r.add('head', tf(sphere(R * 1.1, 1.02, .75, 1.02, p => { if (p.z > .35 && p.y < .3) p.z *= .45; return p; }), 0, R * .32, -R * .08), BLANC, 'cloth', BLANC2); r.add('head', tf(ring(R * 1.02, R * .1, 30, 1.5), 0, R * .3, R * .08, -.55, 0, 0), BLANC, 'cloth', BLANC2);
   return fin(r, { pose: { armL: [-.9, 0, -.1], armR: [-.9, 0, .1], foreL: [-.4, 0, 0], foreR: [-.4, 0, 0] } }); }
 // les malades : chemise de nuit blanche ; certains en bonnet de nuit
+const P3W = (n, tete, o) => { const f = malade(tete, o); return () => P3[n] ? rig3D(n) : f(); };
 const malade = (tete, o = {}) => () => { const r = corps({ leg: .17, tor: .33, R: .25, pants: BLANC, boots: '#c8b8a0', boots2: '#a8987c', hi: .03, top: BLANC, top2: BLANC2 });
   jupe(r, BLANC, BLANC2, .28, .98); bras(r, BLANC, BLANC2, o.main || '#c8a080', { manchette: BLANC2 }); cou(r, o.main || '#c8a080', BLANC); tete(r);
   if (o.bonnet) { const R = r.R; r.add('head', tf(cone(R * 1.1, R * .62, R * .62, 18), R * .05, R * .7, -R * .1, -.7, 0, -.5), o.bonnet, 'cloth', BLANC2); r.add('head', tf(ring(R * .92, R * .08, 24, 1.3), 0, R * .62, -R * .04, -.2, 0, 0), o.bonnet, 'cloth', BLANC2); }
   if (o.platre) { r.add('shinR', tube([[0, .02, 0], [0, -r.leg + .02, 0]], [.075, .072], { seg: 10 }), '#fbfaf6', 'cloth', '#e4e0d8'); r.add('legR', tube([[0, -.02, 0], [0, -r.leg * .6, 0]], [.08, .074], { seg: 10 }), '#fbfaf6', 'cloth', '#e4e0d8');
     for (const s of ['handL', 'handR']) { r.add(s, tube([[0, .02, 0], [0, -.62, .02]], .016, { seg: 6 }), '#8a6038', 'cloth'); r.add(s, tf(box(.11, .02, .04), 0, .12, 0), '#5a3a22', 'cloth'); r.add(s, tube([[0, .14, 0], [0, .02, 0]], .012, { seg: 5 }), '#8a6038', 'cloth'); r.add(s, tf(sphere(.022), 0, -.63, .02), '#2a1e16', 'cloth'); } }
   return fin(r, o.platre ? { pose: { armL: [-.1, 0, -.35], armR: [-.1, 0, .35], foreL: [-.2, 0, 0], foreR: [-.2, 0, 0], legR: [-.35, 0, 0], shinR: [.6, 0, 0] } } : {}); };
-export const maladeCastor = malade(r => T2.castor(r, r.R), { bonnet: BLANC });
-export const maladeCrapaud = malade(r => T2.crapaud(r, r.R), { main: '#7a9a4a' });
-export const maladeCerf = malade(r => T2.cerf(r, r.R));
-export const maladeRaton = malade(r => T2.raton(r, r.R), { bonnet: '#e8e0f0' });
-export const maladeBlaireau = malade(r => T2.blaireau(r, r.R));
-export const maladeBouc = malade(r => T2.bouc(r, r.R), { bonnet: BLANC });
-export const maladeHamster = malade(r => T2.hamster(r, r.R));
-export const maladeTortue = malade(r => T2.tortue(r, r.R), { main: '#8aa060' });
-export const maladeHerisson = malade(r => T2.herisson(r, r.R), { bonnet: '#f0e8d8' });
-export const maladeCorbeau = malade(r => T2.corbeau(r, r.R), { bonnet: BLANC });
-export const platre = malade(r => T2.blaireau(r, r.R), { platre: true });
+export const maladeCastor = P3W('maladeCastor', r => T2.castor(r, r.R), { bonnet: BLANC });
+export const maladeCrapaud = P3W('maladeCrapaud', r => T2.crapaud(r, r.R), { main: '#7a9a4a' });
+export const maladeCerf = P3W('maladeCerf', r => T2.cerf(r, r.R));
+export const maladeRaton = P3W('maladeRaton', r => T2.raton(r, r.R), { bonnet: '#e8e0f0' });
+export const maladeBlaireau = P3W('maladeBlaireau', r => T2.blaireau(r, r.R));
+export const maladeBouc = P3W('maladeBouc', r => T2.bouc(r, r.R), { bonnet: BLANC });
+export const maladeHamster = P3W('maladeHamster', r => T2.hamster(r, r.R));
+export const maladeTortue = P3W('maladeTortue', r => T2.tortue(r, r.R), { main: '#8aa060' });
+export const maladeHerisson = P3W('maladeHerisson', r => T2.herisson(r, r.R), { bonnet: '#f0e8d8' });
+export const maladeCorbeau = P3W('maladeCorbeau', r => T2.corbeau(r, r.R), { bonnet: BLANC });
+export const platre = P3W('platre', r => T2.blaireau(r, r.R), { platre: true });
 // Firmin, le chien blessé dans l'explosion de l'horlogerie : pansement autour du crâne, œil au beurre noir
-export const firmin = malade(r => { const R = r.R; T.chien(r, R, { c: '#d8a050', c2: '#b88038', muz: '#f6e2c0', ear: '#b87838', ear2: '#8a5426', blaze: .25 });
+export const firmin = P3W('firmin', r => { const R = r.R; T.chien(r, R, { c: '#d8a050', c2: '#b88038', muz: '#f6e2c0', ear: '#b87838', ear2: '#8a5426', blaze: .25 });
   for (let i = 0; i < 3; i++) r.add('head', tf(ring(R * (1.0 - i * .02), R * .1, 30, 1.2), 0, R * (.5 + i * .09), -R * .02, -.25 + i * .08, 0, (i - 1) * .1), '#faf8f2', 'cloth', '#e4dfd4');
   r.add('head', tf(sphere(R * .2, 1, 1, .35), R * .38, R * .08, R * .86), '#6a3a7a', 'skin', '#4a2458'); }, { main: '#d8a050' });
 
