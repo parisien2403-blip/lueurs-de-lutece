@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 const S = Math.sin, C = Math.cos, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ez = t => t * t * (3 - 2 * t);
 const key = (p, K) => { // K : [[t, value],...]
   let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const [a, x] = K[i], [b, y] = K[i + 1]; return x + (y - x) * ez(cl((p - a) / (b - a))); };
@@ -23,8 +24,15 @@ export class Actor {
       { const sd = this.seed; if (!w) { R('chest', .018 * S(t * 1.7 + sd)); R('hips', 0, .035 * S(t * .45 + sd), .012 * S(t * .45 + sd)); R('coat', .015 * S(t * 1.3 + sd)); }
         if (r.j.earL) { this.ear = (this.ear ?? 2 + Math.random() * 3) - this.dt0; if (this.ear < -.28) this.ear = 1.5 + Math.random() * 4; const k = this.ear < 0 ? S(-this.ear / .28 * PI) : 0, side = (sd * 10 | 0) % 2;
           R('earL', w ? .08 * S(ph * 2) : 0, 0, side ? .45 * k : .15 * k); R('earR', w ? .08 * S(ph * 2 + 1) : 0, 0, side ? -.15 * k : -.45 * k); }
-        if (r.j.tail && w) R('tail', .12 * S(ph * 2)); }
-      if (this.parapluie) { R('armR', -.75, 0, -.15); R('foreR', -1.0); }
+        if (r.j.tail && w) R('tail', .12 * S(ph * 2));
+        // démarche propre à chaque espèce
+        if (w) { const e = r.esp; if (e === 'cochon' || e === 'canard' || e === 'oie') { R('hips', 0, 0, .09 * S(ph)); R('chest', 0, 0, -.07 * S(ph)); }
+          else if (e === 'renard' || e === 'chat' || e === 'ecureuil' || e === 'souris') o[1] += .02 * Math.abs(S(ph));
+          else if (e === 'tortue' || e === 'taupe') { R('chest', .08); R('head', -.06); } }
+        // regard qui se promène au repos
+        if (!w && !this.talk) { this.look = (this.look ?? 0) - this.dt0; if (this.look < 0) { this.look = 2.5 + Math.random() * 4; this.lookTo = (Math.random() - .5) * 1.1; } this.lookA = (this.lookA ?? 0) + ((this.lookTo ?? 0) - (this.lookA ?? 0)) * Math.min(1, this.dt0 * 2.5); R('head', 0, this.lookA * .6); R('neck', 0, this.lookA * .3); } }
+      if (this.parapluie) { R('armR', -.95, 0, .22); R('foreR', -.95); }
+      if (this.parapluie?.isObject3D) { const u = this.parapluie, qh = this._qh ||= new THREE.Quaternion(), qg = this._qg ||= new THREE.Quaternion(); u.parent.updateWorldMatrix(true, false); u.parent.getWorldQuaternion(qh); this.g.getWorldQuaternion(qg); u.quaternion.copy(qh.invert().multiply(qg)); }
       if (this.talk > 0 && !w) { R('armR', -.5 - .25 * S(t * 5), 0, -.15); R('foreR', -.9 - .3 * S(t * 6.3)); R('head', .08 * S(t * 7), .1 * S(t * 3.1)); }
       const ready = () => { const b = S(t * 2.6 + this.seed); R('legL', -.42, .2, .06); R('shinL', .5); R('legR', .28, -.2, -.06); R('shinR', .35); o[1] = -.05 + .012 * b; R('chest', .16, .42); R('head', -.06, -.34); R('armR', -.75 + .05 * b, 0, -.28); R('foreR', -.85); R('armL', -.5, 0, .3); R('foreL', -.75); R('weapon', .65, 0, .2); R('coat', .05 * b); };
       if (st === 'ready') ready();

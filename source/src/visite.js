@@ -309,16 +309,28 @@ export function makeStory(game) {
       const p2 = p.clone(); p2.material = new THREE.MeshStandardMaterial({ color: '#f6f0e6', roughness: .8 }); p2.scale.set(R * .05, R * .38, R * .02); p2.position.set(-R * .62, R * .52, -R * .06); p2.rotation.z = .2; g.add(p2); }
     return g; }
   // pose ou retire les masques d'Hugo et de Gavroche (seulement à l'intérieur de l'Opéra)
+  window.__masques = () => masques();
   function masques() {
     for (const [act, c, t, pl] of [[A, '#1c1220', OR_, false], [F.npcs.gavroche, '#7a1e2c', OR_, true]]) { if (!act || !act.rig?.j?.head) continue; const h = act.rig.j.head;
       if (!G.f.masque) { if (act.masque) { act.masque.parent?.remove(act.masque); act.masque = null; } continue; } if (act.masque && act.masque.parent === h) continue;
       const mesh = h.children.find(o => o.isMesh && o.geometry); mesh?.geometry.computeBoundingSphere(); const R = (mesh?.geometry.boundingSphere?.radius || .25) / 1.06, e = act.rig.eyes?.[0];
+      const Y = act.rig.yeux3;
+      if (Y) { // personnage 3D : le loup se pose juste devant les deux yeux, à leur écartement
+        const ec = Y[0].distanceTo(Y[1]), m = masqueMesh(ec / .72, c, t, pl); m.position.set((Y[0].x + Y[1].x) / 2, (Y[0].y + Y[1].y) / 2, Math.max(Y[0].z, Y[1].z) + ec * .1); h.add(m); act.masque = m; continue; }
       const m = masqueMesh(R, c, t, pl); if (e) m.position.set(0, e.position.y, e.position.z + R * .1); else m.position.set(0, R * .06, R * .96); h.add(m); act.masque = m; } }
   // le bal masqué : le Baron, bien en vue au fond de la salle, discute avec l'homme au manteau à carreaux ; masqués, Hugo et Gavroche s'approchent sans être reconnus
   const BALB = [-.7, 4.4], BALT = [.6, 4.7];
+  // la réception du Baron : des invités en petits cercles qui bavardent un verre à la main ; masqués le soir du bal masqué
+  const MOTS_BAL = ['Quelle réception ! Le Baron ne fait jamais les choses à moitié.', 'Avez-vous goûté les petits fours ? Divins.', 'Le lustre vient de Murano, paraît-il. Trois cents bougies !', 'On dit que l’orchestre jouera une valse de Strauss à minuit.', 'Je ne reconnais personne avec ces masques… c’est délicieux !', 'Le Baron a encore fait fortune, à ce qu’on raconte. Mais comment ?', 'Ces colonnes de marbre vert… on se croirait dans un palais.', 'Champagne, Monsieur ? Ah non, pardon, je vous prenais pour un serveur.'];
+  function invites() { const masque = true, CER = [[-4.2, -3.2, 3], [3.9, -3.4, 3], [-5.2, .6, 2], [5.0, .4, 3], [-1.6, -1.2, 2], [1.9, 1.6, 3], [-3.0, 3.0, 2], [3.2, 3.6, 2], [-5.4, -5.6, 3], [5.2, -5.8, 2], [-2.4, -4.9, 2], [2.6, -4.4, 3], [0, -2.6, 2]]; let k = 0;
+    for (const [cx, cy, n] of CER) { const L = []; for (let i = 0; i < n; i++) { const an = i / n * PI * 2 + R(), p = F.snap(cx + Math.sin(an) * .72, cy + Math.cos(an) * .72); if (Math.hypot(p[0] - cx, p[1] - cy) > 1.4) continue;
+        C.graine(GPASS++); C.modele((NMOD++ % 56) + 1); const on = { nom: '', vers: [cx, cy] }, a = dit('inv' + k++, 'passant', p[0], p[1], MOTS_BAL[R() * MOTS_BAL.length | 0], on); on.nom = C.dernier().dame ? 'Une invitée' : 'Un invité'; a.zz = (F.cell(p[0], p[1]) - 1) / 50 - .5; L.push(a); }
+      if (masque) L.forEach(masquer); } }
+  function masquer(a) { const Y = a.rig?.yeux3, h = a.rig?.j?.head; if (!Y || !h) return; const ec = Y[0].distanceTo(Y[1]), m = masqueMesh(ec / .72, MQC[R() * MQC.length | 0], OR_, R() < .4); m.position.set((Y[0].x + Y[1].x) / 2, (Y[0].y + Y[1].y) / 2, Math.max(Y[0].z, Y[1].z) + ec * .1); h.add(m); }
+  const MQC = ['#1c1220', '#7a1e2c', '#1e3a5c', '#2e5a3a', '#5a2a6a', '#e8e0d0'];
   function bal() {
     if (!G.f.b3 || G.f.b4) return; const b = pnj('baron', 'baronParis', BALB[0], BALB[1], 'Le Baron de Paris', null, { ry: PI * .5 }), tr = pnj('truffe', 'detective', BALT[0], BALT[1], 'L’homme au manteau à carreaux', null, { ry: -PI * .55 });
-    for (const [kd, x, y] of [['fille', -3.6, 3.2], ['garcon', -2.8, 3.6], ['chatte', 6.4, 2.6], ['laitiere', 7.2, 3.4], ['notable', -6.6, 1.6]]) pnj('d' + x, kd, x, y, '', null, { ry: R() * 6 });
+    for (const [kd, x, y] of [['fille', -3.6, 3.2], ['garcon', -2.8, 3.6], ['chatte', 6.4, 2.6], ['laitiere', 7.2, 3.4], ['notable', -6.6, 1.6]]) masquer(pnj('d' + x, kd, x, y, '', null, { ry: R() * 6 }));
     mission('Écouter le Baron', 'Le Baron discute au fond de la salle avec l’homme au manteau à carreaux. Avec ton masque, personne ne te reconnaîtra : approche-toi pour écouter.', 'opera');
     if (!G.f.bi) { G.f.bi = 1; ENTREE = { src: 'a/bal.mp4', apres: () => bloque(async () => { const g = F.npcs.gavroche, ga = (t, m) => say('Agent Gavroche', t, { actor: g, mood: m, face: 'acolyte' });
       await ga('Avec ces masques, personne ne nous reconnaîtra, Inspecteur. Même pas le Baron !', 'smile'); await hu('Il est là-bas, au fond, avec l’homme au manteau à carreaux. Approchons-nous l’air de rien, et écoutons.', 'acolyte'); }) }; }
@@ -520,7 +532,7 @@ export function makeStory(game) {
     if (id === 'atelier') F.thing(...F.snap(...(S.m.pts.porte || [5.0, .8]).slice(0, 2)), 1.6, 'Porte du fond', async () => { if (!G.f.k3) return seul(G.f.e4 ? 'Fermée à clé. Il me faut quelqu’un qui s’y connaisse en serrures.' : 'Une porte au fond de l’horlogerie. Fermée.'); G.f.po = 1; sfx('door'); await go('labo'); }, () => G.f.e4);
     if (id === 'labo') { const p = S.m.pts; for (const k of ['verre', 'gant', 'lettre']) brille(p[k][0], p[k][1] - .6, 'Examiner', () => bloque(() => indice(k)), () => !G.f[{ verre: 'l1', gant: 'l2', lettre: 'l3' }[k]]); }
     if (id === 'opint' && G.f.b1 && !G.f.b4) opintStory();
-    if (id === 'bal') bal(); if (id === 'cata') cataStory();
+    if (id === 'bal') { bal(); invites(); } if (id === 'cata') cataStory();
     if (id === 'souterrain') { const p = S.m.pts; brille(p.journal[0], p.journal[1] - .4, 'Lire le journal', JOURNAL, () => !G.f.j1); F.thing(...F.snap(p.plan[0], p.plan[1] - 1), 1.6, 'Examiner le plan', () => seul('Un plan de la tour Eiffel… avec des éclairs qui partent du sommet vers toute la ville.')); }
     if (id === 'butte' && S.m.pts.forge) F.thing(...F.snap(S.m.pts.forge[0], S.m.pts.forge[1]), 1.4, 'Entrer à la serrurerie', async () => { sfx('door'); await go('forge'); });
     if (id === 'boutique') boutiqueStory(); if (id === 'commissariat') commissariatStory();
@@ -619,8 +631,8 @@ export function makeStory(game) {
   async function apparition(src, cible, nom) { sfx('heal'); const o = el(`<div class="apparait"><div class="halo"></div><img src="${src}" alt=""><p></p></div>`, $('#ui')); o.querySelector('p').textContent = nom; await sleep(2300);
     const b = $(cible); b.hidden = false; const r = b.getBoundingClientRect(), im = o.querySelector('img'), q = im.getBoundingClientRect(); o.classList.add('range'); im.style.transform = `translate(${r.left + r.width / 2 - (q.left + q.width / 2)}px, ${r.top + r.height / 2 - (q.top + q.height / 2)}px) scale(${r.width / q.width})`; b.style.visibility = 'hidden'; await sleep(750); b.style.visibility = ''; b.classList.add('neuf'); setTimeout(() => b.classList.remove('neuf'), 1600); o.remove(); }
   window.__app = apparition; window.__gagne = (n, w) => gagne(n, w);
-  async function boussole() { if (!G.f.boussole) { G.f.boussole = 1; save(); await apparition(IMG_BOUSSOLE, '#bB', 'Boussole de cuivre'); const z = F.npcs.h_zephyr, zp = z ? parle(z, 'Zéphyr', 'aviateur') : (t, m) => say('Zéphyr', t, { mood: m, face: 'aviateur' }); if (z) { F.face(z, A); F.face(A, z); }
-      await zp('Alors, Inspecteur ? Paris vu d’en haut, ça change tout, hein !', 'smile'); await zp('Tenez, prenez cette boussole de cuivre. Madame la Comtesse en confie une à tous les amis du ballon.');
+  async function boussole() { if (!G.f.boussole) { const z = F.npcs.h_zephyr, zp = z ? parle(z, 'Zéphyr', 'aviateur') : (t, m) => say('Zéphyr', t, { mood: m, face: 'aviateur' }); if (z) { F.face(z, A); F.face(A, z); }
+      await zp('Alors, Inspecteur ? Paris vu d’en haut, ça change tout, hein !', 'smile'); await zp('Tenez, prenez cette boussole de cuivre. Madame la Comtesse en confie une à tous les amis du ballon.'); G.f.boussole = 1; save(); await apparition(IMG_BOUSSOLE, '#bB', 'Boussole de cuivre');
       await zp('Quand vous serez dehors, touchez-la : je viendrai vous chercher, où que vous soyez, et je vous emmènerai où vous voudrez !', 'smile'); }
   }
   // Zéphyr, le jeune apprenti aéronaute de la Comtesse, devant la nacelle du parvis
@@ -907,11 +919,11 @@ export function makeStory(game) {
   const PARA = ['#2a2230', '#5a1e24', '#1e3a2e', '#24304a', '#3a2a1c'];
   const parapluie = a => { const h = new THREE.Box3().setFromObject(a.g).getSize(new THREE.Vector3()).y / (a.g.scale.y || 1), g = new THREE.Group(), col = PARA[(Math.random() * PARA.length) | 0], m = std(col, .55); m.side = THREE.DoubleSide;
     // tenu dans la main droite, bras plié vers l'avant ; le manche reste vertical
-    const L = h * .62, toile = new THREE.Mesh(new THREE.ConeGeometry(.6, .25, 8, 1, true), m); toile.position.y = L; toile.castShadow = true; g.add(toile);
+    const L = h * .5, toile = new THREE.Mesh(new THREE.ConeGeometry(.52, .22, 10, 1, true), m); toile.position.y = L; toile.castShadow = true; g.add(toile);
     const bout = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, L + .1, 5), std('#2a1a10')); bout.position.y = L / 2 - .02; g.add(bout); const pointe = new THREE.Mesh(new THREE.CylinderGeometry(.008, .016, .1, 5), std('#8a6a3a', .4)); pointe.position.y = L + .17; g.add(pointe);
     const poignee = new THREE.Mesh(new THREE.TorusGeometry(.03, .009, 6, 10, Math.PI), std('#4a2a14')); poignee.position.y = -.08; poignee.rotation.z = Math.PI; g.add(poignee);
     const hand = a.rig?.j?.handR; g.userData.para = 1;
-    if (hand) { g.rotation.x = 1.9; g.position.set(0, -.04, .02); hand.add(g); a.parapluie = true; } else { g.position.set(.12, 0, .05); a.g.add(g); }
+    if (hand) { hand.add(g); a.parapluie = g; } else { g.position.set(.12, 0, .05); a.g.add(g); }
     return g; };
   const parapluies = W => { const L = []; for (const w of W || []) if (w.pass && w.a?.g && R() < .7) L.push([w.a, null]); let t = 9;
     F.upd.push(dt => { t += dt; if (t < 1) return; t = 0; for (const e of L) { const on = S.pluieT > 0; if (on && !e[1]) e[1] = parapluie(e[0]); else if (!on && e[1]) { e[1].parent?.remove(e[1]); e[0].parapluie = false; e[1] = null; } } }); };
@@ -1107,7 +1119,7 @@ export function makeStory(game) {
         items: () => [{ k: 'billetT', img: billetImg({ de: g, vers: D.vers, v: 1 }), nom: `Billet pour ${A_.nom}`, prix: PRIX_TRAIN, reste: null, bloque: G.billet ? 'Vous avez déjà votre billet' : null }],
         acheter: async () => { if ((G.francs || 0) < PRIX_TRAIN) { sfx('no'); return 'Votre bourse est un peu légère : trois francs.'; } G.francs -= PRIX_TRAIN; G.billet = { de: g, vers: D.vers, v: 1 + (R() * 4 | 0) }; G.inv ||= {}; G.inv.billetT = 1; sfx('pieces'); save(); pris = true; return `Voici votre billet : voiture ${G.billet.v}.`; } });
       if (!pris) return c('Comme vous voudrez. Bon séjour à Paris !');
-      await c(`Voici, Inspecteur : voiture ${G.billet.v}. Les numéros sont sur les plaques émaillées, de chaque côté des voitures. Ne vous trompez pas, le contrôleur est intraitable !`); }), { ry: PI }); };
+      await c(`Voici, Inspecteur : voiture ${G.billet.v}. Les numéros sont sur les plaques émaillées, de chaque côté des voitures. Ne vous trompez pas, le contrôleur est intraitable !`); }), { ry: 0 }); };
   const quaiScene = (g, seg) => { const D = GARES[g], cx = S.m.cam.look[0], y0 = -4;
     // les bords : à gauche on revient (vers le hall au premier tronçon), à droite on longe le train
     const gch = seg === 1 ? [D.hall, [0, 1.0]] : [D.quai + (seg - 1), D_], dr = seg < 3 ? [D.quai + (seg + 1), G_] : null;
@@ -1163,16 +1175,17 @@ export function makeStory(game) {
   // dans la rame, Hugo et Gavroche se rappellent ce qu'ils vont faire (sans voix)
   // dans la rame : un petit échange court, une inquiétude de Gavroche ou une remarque sur l'enquête du moment, jamais deux fois de suite le même
   const RAME = {
-    1: [['Vous croyez qu’on retrouvera vite Monsieur Tesla, Inspecteur ?', 'Chaque piste compte. On y arrivera.'], ['Ça secoue, ces wagons ! Mes moustaches en tremblent.', 'Accroche-toi, on arrive bientôt.']],
-    2: [['Ce gant noir… il sentait le charbon, vous avez remarqué ?', 'Le charbon, ou le gaz. Retiens-le.'], ['Et si Monsieur Tesla avait froid, là où il se cache ?', 'Il est malin. Il a sûrement prévu.']],
-    3: [['Un bal masqué… je n’ai jamais dansé, moi.', 'On n’y va pas pour danser, Gavroche.'], ['Le Baron me donne la chair de poule.', 'À moi aussi. Raison de plus pour le surveiller.']],
-    4: [['Les catacombes… vous êtes sûr qu’on en ressort ?', 'Avec une lanterne et un bon chat, oui.'], ['Des os partout, Inspecteur. Partout !', 'Ils ne mordent plus, promis.']],
-    5: [['La Comtesse a l’air si triste depuis l’enlèvement…', 'On le lui ramènera, son pensionnaire.'], ['Ce tissu à carreaux, je l’ai déjà vu quelque part…', 'Moi aussi. Ça va nous revenir.']],
-    6: [['Truffe, un traître… je n’arrive pas à y croire.', 'Moi non plus. Mais les indices ne mentent pas.'], ['Et si le Baron savait déjà qu’on le suit ?', 'Alors il faudra être plus rapides que lui.']],
-    7: [['L’usine à gaz… j’ai le ventre noué, Inspecteur.', 'Reste près de moi. On y va ensemble.'], ['Vous pensez que Monsieur Tesla nous attend ?', 'J’en suis sûr. Tiens bon, Gavroche.']]
-  }, RAME0 = [['Vous entendez ? Les rails chantent.', 'Paris a mille voix, Gavroche.'], ['On arrive bientôt ?', 'Deux stations. Patience.']];
+    1: [[0, 'Vous croyez qu’on retrouvera vite Monsieur Tesla, Inspecteur ?', 'Chaque piste compte. On y arrivera.'], [0, 'Ça secoue, ces wagons ! Mes moustaches en tremblent.', 'Accroche-toi, on arrive bientôt.']],
+    2: [[() => (G.inv || {}).gant || G.f.b1, 'Ce gant noir… il sentait le charbon, vous avez remarqué ?', 'Le charbon, ou le gaz. Retiens-le.'], [0, 'Et si Monsieur Tesla avait froid, là où il se cache ?', 'Il est malin. Il a sûrement prévu.']],
+    3: [[() => G.f.b3, 'Un bal masqué… je n’ai jamais dansé, moi.', 'On n’y va pas pour danser, Gavroche.'], [() => G.f.b1, 'Le Baron me donne la chair de poule.', 'À moi aussi. Raison de plus pour le surveiller.']],
+    4: [[() => G.f.b4, 'Les catacombes… vous êtes sûr qu’on en ressort ?', 'Avec une lanterne et un bon chat, oui.'], [() => G.f.v1, 'Des os partout, Inspecteur. Partout !', 'Ils ne mordent plus, promis.']],
+    5: [[() => G.f.tis, 'La Comtesse a l’air si triste depuis l’enlèvement…', 'On le lui ramènera, son pensionnaire.'], [() => G.f.tis && !G.f.t0, 'Ce tissu à carreaux, je l’ai déjà vu quelque part…', 'Moi aussi. Ça va nous revenir.']],
+    6: [[() => G.f.t0, 'Truffe, un traître… je n’arrive pas à y croire.', 'Moi non plus. Mais les indices ne mentent pas.'], [() => G.f.b4, 'Et si le Baron savait déjà qu’on le suit ?', 'Alors il faudra être plus rapides que lui.']],
+    7: [[() => G.f.t1, 'L’usine à gaz… j’ai le ventre noué, Inspecteur.', 'Reste près de moi. On y va ensemble.'], [() => G.f.t1, 'Vous pensez que Monsieur Tesla nous attend ?', 'J’en suis sûr. Tiens bon, Gavroche.']]
+  }, RAME0 = [[0, 'Vous entendez ? Les rails chantent.', 'Paris a mille voix, Gavroche.'], [0, 'On arrive bientôt ?', 'Deux stations. Patience.']];
   const recap = async k => { if (!G.mis || !G.mis.t || G.f.fin) return; const g = F.npcs['m_Agent Gavroche'], ga = (t, mo = 'sad') => say('Agent Gavroche', t, { actor: g, mood: mo, face: 'acolyte' }), h = t => say(HUGO, t, { face: 'acolyte', moi: 1 }); const n = G.mvis || 0;
-    const L = [...(RAME[G.chap] || []), ...RAME0], [q, r] = L[n % L.length]; await ga(q); await h(r); };
+    // seulement ce que Hugo et Gavroche savent déjà à ce moment de l'histoire
+    const L = [...(RAME[G.chap] || []), ...RAME0].filter(([c]) => !c || c()), [, q, r] = L[n % L.length]; await ga(q); await h(r); };
   const trajet = async () => { const c0 = F.npcs['m_Contrôleur'];
     if (!auto() && !((G.inv || {}).ticket > 0)) { F.lock++; try { if (c0) F.face(c0, A); await say('Contrôleur', 'Billets, s’il vous plaît ! … Pas de ticket, Inspecteur ? Le guichet de Madame Poinçon est au pied de l’escalier. Deux francs le trajet.', { actor: c0, face: 'agent' }); } finally { F.lock--; } return; }
     const k = await planMetro(); if (!k) return; if (!auto()) { await donne('ticket', '', -1); sfx('clink'); const n = (G.inv || {}).ticket || 0; toast(`<b>Ticket poinçonné</b> · ${n ? n + ' ticket' + (n > 1 ? 's' : '') + ' en poche' : 'plus aucun ticket en poche'}`); save(); } F.lock++; if (F.npcs['m_Contrôleur']) await ctrlDit([0, 1]); G.station = k; await go('rame'); banner('Métropolitain', 'Direction ' + STA[k]); const t0 = performance.now(); await sleep(1800); await recap(k); await sleep(Math.max(600, 7200 - (performance.now() - t0))); G.mvis = (G.mvis || 0) + 1; await go('metro'); F.lock--; };

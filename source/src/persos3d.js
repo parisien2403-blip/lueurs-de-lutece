@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { Rig } from './geo.js';
 export const P3 = {}; window.__P3 = P3;
-export const charge3D = Promise.all(['m/persos.json', 'm/persos2.json'].map(u => fetch(u).then(r => r.json()).then(j => { Object.assign(P3, j); }).catch(() => {})));
+export const charge3D = Promise.all(['m/persos.json', 'm/persos2.json', 'm/persos3.json'].map(u => fetch(u).then(r => r.json()).then(j => { Object.assign(P3, j); }).catch(() => {})));
 const dec = (b, T) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); };
 // ---------------------------------------------------------------- visages peints (même dessin que dans Blender)
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -61,12 +61,37 @@ export function rig3D(key, echelle = 1) {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setIndex(new THREE.BufferAttribute(dec(m.i, Uint16Array), 1));
     if (uv) { const U = dec(m.u, Uint16Array), u = new Float32Array(U.length); for (let i = 0; i < U.length; i++) u[i] = U[i] / 65535; g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); }
     return g; };
-  for (const m of d.parts) r.add(m.j, geo(m), m.c, m.k, m.c2 !== m.c ? m.c2 : null);
+  // les poignets étaient mal placés à l'export : on recale chaque main sur le centre de sa paume (le pivot suit, l'arme et le parapluie aussi)
+  const G3 = d.parts.map(m => [m, geo(m)]), cen = {};
+  for (const S of ['L', 'R']) { const b = new THREE.Box3(); for (const [m, g] of G3) if (m.j === 'hand' + S) { g.computeBoundingBox(); b.union(g.boundingBox); } if (b.isEmpty() || !r.j['hand' + S]) continue;
+    const c = b.getCenter(new THREE.Vector3()); c.y = b.max.y - (b.max.y - b.min.y) * .3; if (c.length() < .02) continue; cen['hand' + S] = c; r.j['hand' + S].position.add(c); r.rest['hand' + S].add(c); }
+  if (cen.handR) cen.weapon = cen.handR;
+  for (const [m, g] of G3) { const c = cen[m.j]; if (c && !(m.j === 'weapon' && r.j.weapon?.parent !== r.j.handR)) g.translate(-c.x, -c.y, -c.z); r.add(m.j, g, m.c, m.k, m.c2 !== m.c ? m.c2 : null); }
   if (d.faceMesh && d.face) {
     r.tex = {}; for (const st of ['open', 'blink', 'talk', 'smile', 'angry', 'sad']) r.tex[st] = visage(d.face, st);
     r.faceMat = new THREE.MeshStandardMaterial({ map: r.tex.open, transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
     r.face = new THREE.Mesh(geo(d.faceMesh, true), r.faceMat); r.face.renderOrder = 2; r.j.head.add(r.face);
+    // position 3D des yeux (dans le repère de la tête), retrouvée par les coordonnées de la toile du visage
+    { const v = d.face, U = r.face.geometry.attributes.uv, Pp = r.face.geometry.attributes.position; r.yeux3 = [-1, 1].map(sg => { let b = 0, bd = 9; for (let i = 0; i < U.count; i++) { const du = U.getX(i) - (.5 + sg * v.gap), dv = U.getY(i) - v.ey, dd = du * du + dv * dv; if (dd < bd) { bd = dd; b = i; } } return new THREE.Vector3().fromBufferAttribute(Pp, b); }); }
   }
-  r.kind = 'human'; r.hipY = d.hipY * s; r.h = d.h * s; r.p3 = key; r.pose = d.pose;
-  return r.build();
+  r.kind = 'human'; r.esp = d.esp; r.hipY = d.hipY * s; r.h = d.h * s; r.p3 = key; r.pose = d.pose;
+  r.build(); fourrure(r); return r;
+}
+// ---------------------------------------------------------------- fourrure : quelques coques décalées le long des normales, percées de poils
+// (technique des « shells » : peu coûteuse, et le pelage prend la même lumière que le reste)
+const NS = 5, FURM = [];
+const FUR_GLSL = 'float fh(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}';
+function furMat(i) { if (FURM[i]) return FURM[i]; const sh = (i + 1) / NS;
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, transparent: false, alphaTest: .5 });
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vF;varying float vM;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvF=position;float face=smoothstep(.25,.75,normal.z)*step(.0,position.y);vM=1.-face*.95;transformed+=normal*${(sh * .016).toFixed(4)}*vM;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vF;varying float vM;' + FUR_GLSL)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 q=floor(vF*230.);float h=fh(q);if(h<${sh.toFixed(3)}*.95+.05||vM<.2)discard;diffuseColor.rgb*=${(0.82 + sh * .3).toFixed(3)};`);
+  };
+  m.customProgramCacheKey = () => 'fur' + i; return FURM[i] = m; }
+function fourrure(r) {
+  const L = []; r.g.traverse(o => { if (o.isMesh && o.material === r.mats.hair) L.push(o); });
+  for (const o of L) for (let i = 0; i < NS; i++) { const f = new THREE.Mesh(o.geometry, furMat(i)); f.castShadow = false; f.frustumCulled = false; f.renderOrder = 1; o.add(f); }
 }
