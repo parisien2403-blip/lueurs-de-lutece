@@ -537,14 +537,14 @@ let MOD = 0; export const modele = n => { MOD = n; };
 const sombre = (h, k = .72) => { const n = parseInt(h.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f(n >> 8 & 255) + f(n & 255); };
 export function passant() { if (MOD && P3['p' + MOD]) { const m = MODELES[MOD - 1]; DERNIER = { dame: !!m[10], esp: m[0], mod: MOD }; const r = rig3D('p' + MOD); MOD = 0; return r; }
   // un passant dessiné par Germain (MODELES[n-1]) : espèce, pelage, coiffe et habits comme sur son dessin
-  const M_ = MOD ? MODELES[MOD - 1] : null; MOD = 0;
+  const M_ = MOD ? MODELES[MOD - 1] : null, N_ = MOD; MOD = 0;
   const rnd = alea(GRAINE * 7919 + 17), pick = L => L[rnd() * L.length | 0], oui = p => rnd() < p;
   let esp = pick(['chat', 'chat', 'chien', 'chien', 'chien', 'cochon', 'renard']), dame = oui(.45), [t1, t2] = pick(TISSUS), [c1, c2] = pick(CLAIRS); const sl = pick(SOUL);
   if (M_) { esp = M_[0]; dame = !!M_[10]; if (M_[6]) [t1, t2] = [M_[6], sombre(M_[6])]; [c1, c2] = [M_[7], sombre(M_[7], .85)]; }
   const base = esp === 'cochon' ? { ...COCHON, fat: 1.1 + rnd() * .25 } : esp === 'chien' ? { ...CHIEN } : esp === 'renard' ? { ...RENARD } : { leg: .18, tor: .34, R: .27 };
   const peau = M_ && M_[1] ? { c: M_[1], c2: esp === 'chien' ? sombre(M_[1], .85) : M_[2], ear: M_[2] } : esp === 'chat' ? pick(CHATS) : esp === 'chien' ? pick(CHIENS) : esp === 'cochon' ? pick(COCHONS) : { c: '#ec7a2a', c2: '#cf5d1c' };
   const r = corps({ ...base, leg: base.leg * (.94 + rnd() * .12), pants: dame ? c1 : pick(BAS), boots: sl[0], boots2: sl[1], hi: .05 + rnd() * .1, top: c1, top2: c2 });
-  DERNIER = { dame, esp }; const veste = M_ ? !!M_[6] && !dame : !dame && oui(.75), robe = dame;
+  DERNIER = { dame, esp, mod: N_ }; const veste = M_ ? !!M_[6] && !dame : !dame && oui(.75), robe = dame;
   if (robe) { jupe(r, t1, t2, .27 + rnd() * .05, 1 + rnd() * .06); r.add('chest', loft([[-.03, .138, .123], [r.Y(.1), .15, .135], [r.Y(.2), .148, .124]], { seg: 26, cap: false }), t1, 'cloth', t2); if (oui(.5)) tablier(r, c1, c2, { len: .22 + rnd() * .05, w: .75 }); }
   if (veste) manteau(r, t1, t2, { len: oui(.5) ? .3 + rnd() * .06 : .2, court: oui(.3), a: .36 + rnd() * .1, col: t2, galon: (M_ ? M_[9] : oui(.2)) ? OR : undefined });
   if (!veste && !robe) ceinture(r, CUIR, OR, .08);
