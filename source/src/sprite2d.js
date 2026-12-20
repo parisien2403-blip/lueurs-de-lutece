@@ -2,15 +2,19 @@
 import * as THREE from 'three';
 import P from './sprites2d.json';
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
-export const SPR = { hugo: { haut: 1.45 }, eiffel: { haut: 1.74 }, crieur: { haut: .82, fps: 9.5 }, detective: { haut: 1.55, fps: 7.5 }, acolyte: { haut: .8, fps: 9, perche: 1 }, tesla: { haut: 1.78, fps: 9 } };
-for (const k in SPR) Object.assign(SPR[k], { M: P[k], src: 'i/sprites2d.webp' });
+// haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
+const HAUT = { hugo: 1.45, eiffel: 1.74, crieur: .82, detective: 1.55, acolyte: .8, tesla: 1.78, baronParis: 1.78, blaireau: 1.33, bouc: 1.62, canard: 1.3, castor: 1.25, cerf: 1.74, corbeau: 1.55, crapaud: 1.25, ecureuil: .86, hamster: .8, herisson: .84, loutre: 1.25, oie: 1.55, taupe: .84, tortue: .86, raton: 1.27, coq: 1.55, vieillard: 1.64, mamie: 1.44, vieilledame: 1.42, aviateur: 1.37, agent: 1.57, chien1: 1.52, chien2: 1.52, chien3: 1.52, chien4: 1.52, chien5: 1.52, chien6: 1.52 };
+const FPS = { crieur: 9.5, detective: 7.5, acolyte: 9, tesla: 9, vieillard: 7, mamie: 7, vieilledame: 7, tortue: 6.5, ecureuil: 9.5, hamster: 9 };
+export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: HAUT[k] || 1.5, fps: FPS[k], perche: k === 'acolyte' };
 let CAM = null, SUN = null; const EMI = +(new URLSearchParams(location.search).get('emi') ?? .1); const TEX = {};
-export const initSprites = (cam, sun) => { CAM = cam; SUN = sun; for (const k in SPR) tex(k); };
-const tex = k => TEX[SPR[k].src] ||= (() => { const t = new THREE.TextureLoader().load(SPR[k].src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+export const initSprites = (cam, sun) => { CAM = cam; SUN = sun; tex('hugo'); tex('acolyte'); }; // les autres planches se chargent quand le personnage apparaît
+// une planche par personnage, chargée à sa première apparition ; chaque personnage en utilise une copie (décalage propre), remplie dès que l'image arrive
+const charge = src => TEX[src] ||= (() => { const C = []; const t = new THREE.TextureLoader().load(src, () => { for (const c of C) { c.image = t.image; c.needsUpdate = true; } C.length = 0; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.copie = () => { const c = t.clone(); if (t.image) c.needsUpdate = true; else C.push(c); return c; }; return t; })();
+const tex = k => charge(SPR[k].src);
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), SV = new THREE.Vector3();
 export function sprite2d(actor, key) {
   if (actor.sprite) return actor.sprite; const { M, haut, fps = 8, perche } = SPR[key], cam = CAM, sun = SUN;
-  const t = tex(key).clone(); t.needsUpdate = true; t.repeat.set(M.cw / M.W, M.ch / M.H);
+  const t = tex(key).copie(); t.repeat.set(M.cw / M.W, M.ch / M.H);
   const k = haut / M.th, w = M.cw * k, h = M.ch * k, geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2 - M.bot * k, 0);
   // éclairé par les lumières du décor comme les personnages 3D (normales un peu levées vers le ciel), avec à peine de lumière propre
   { const N = geo.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .55, .835); }
@@ -41,12 +45,29 @@ export function sprite2d(actor, key) {
     const ry = actor.g.rotation.y, [s2, mi2] = classe(Math.sin(ry), Math.cos(ry)), F = M.f.vues, A2 = M.f.assis;
     // assis : les poses assises dessinées par Germain ; Gavroche se perche sur le siège (pattes arrière sur l'assise)
     if (actor.sit && A2) { const lift = perche ? (typeof actor.sit === 'number' ? actor.sit : .47) : 0; m.position.y = om.position.y = lift; m.position.z = om.position.z = .2; // un peu en avant sur l'assise : le dossier reste derrière lui, sans le traverser
-      if (M.f.assisProfil) { if (s2 === 'monte' && A2[1] != null) { pose(A2[1], false); return; } if (s2 === 'descend' && A2[2] != null) { pose(A2[2], false); return; } pose(A2[0], s2 === 'profil' ? mi2 : false); return; }
-      // de dos sans pose assise de dos : on le montre assis de profil
+            // de dos sans pose assise de dos : on le montre assis de profil
       if ((s2 === 'profil' || (s2 === 'monte' && A2[2] == null)) && A2[1] != null) { const d = s2 === 'profil' ? mi2 : false; pose(A2[1], M.f.assisPG ? !d : d); return; }
       pose(s2 === 'monte' && A2[2] != null ? A2[2] : A2[0], false); return; }
     m.position.y = om.position.y = 0; m.position.z = om.position.z = 0;
     // poses fixes : face, profil droit, dos, (profil gauche)
     if (s2 === 'profil') { if (mi2 && F[3] != null) pose(F[3], false); else pose(F[1], mi2); } else pose(s2 === 'monte' ? F[2] : F[0], false); };
   return m;
+}
+
+// ---------------------------------------------------------------- la calèche de Germain (cheval, caisse bordeaux, chien cocher) : 4 poses par sens, ~6 images/s
+// ancrée par la ligne des sabots et des roues ; la caisse est à l'origine du groupe, le cheval devant, dans le sens de la marche
+export function caleche2d() {
+  const CW = 828, CH = 440, W2 = 1656, H2 = 1760, SOL = 6, k = 5.2 / 803, CX = 168; // CX : milieu de la caisse dans la case (vers la droite)
+  const t = charge('i/s_caleche.webp').copie(); t.repeat.set(CW / W2, CH / H2);
+  const w = CW * k, h = CH * k, geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2 - SOL * k, 0);
+  { const N = geo.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .55, .835); }
+  const g = new THREE.Group(), m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(EMI, EMI, EMI), transparent: true, alphaTest: .32, side: THREE.DoubleSide }));
+  m.name = 'sprite2d'; m.renderOrder = 3; g.add(m);
+  const om = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, colorWrite: false, depthWrite: false, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })); om.castShadow = true; om.name = 'sprite2d_ombre'; g.add(om);
+  let ph = 0, cur = -1; const dx = (w / 2 - CX * k); // de la caisse au milieu de l'image
+  g.maj = (dt, dir, v) => { if (v) ph += dt * 6 * Math.min(1.3, v / 2.1); const n = (dir > 0 ? 4 : 0) + ((ph | 0) % 4);
+    if (n !== cur) { cur = n; t.offset.set((n % 2) * CW / W2, 1 - (((n / 2) | 0) + 1) * CH / H2); }
+    m.position.x = dir * dx; m.getWorldPosition(V); const cp = CAM.getWorldPosition(W); m.rotation.y = Math.atan2(cp.x - V.x, cp.z - V.z) - g.rotation.y;
+    om.position.x = m.position.x; if (SUN) { SV.copy(SUN.position).sub(SUN.target.position); om.rotation.y = Math.atan2(SV.x, SV.z) - g.rotation.y; } };
+  return g;
 }
