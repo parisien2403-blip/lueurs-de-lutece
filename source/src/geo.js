@@ -49,21 +49,27 @@ export function mirror(g) { const h = g.clone(); h.scale(-1, 1, 1); if (h.index)
 const NOISE = `float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 export const RIM = { value: new THREE.Color(.5, .6, 1) };
+// essai « dessin animé » : ombrage en aplats doux + trait d'encre autour des personnages (désactivé tant que l'essai n'est pas validé)
+export const TOON = { value: 0 };
+const OUTM = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uT: TOON }, vertexShader: 'uniform float uT;attribute vec3 color;varying vec3 vc;void main(){vc=color;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);mv.xyz+=n*(-mv.z)*.0012*uT;gl_Position=projectionMatrix*mv;}', fragmentShader: 'varying vec3 vc;void main(){gl_FragColor=vec4(mix(vec3(.08,.04,.05),vc*.22,.45),1.);}' });
+export const setToon = (v, scene) => { TOON.value = v; scene?.traverse(o => { if (o.userData.contour) o.visible = v > 0; }); };
 export function paint(kind = 'cloth', o = {}) {
   const K = { cloth: [.85, 0, 24, .22, .5], skin: [.6, 0, 8, .05, .25], metal: [.3, .85, 12, .18, .1], stone: [.9, 0, 9, .5, 1.1], gloss: [.28, .05, 10, .12, .15], hair: [.5, 0, 14, .2, .3], soot: [1, 0, 10, .6, 1.2] }[kind];
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: K[0], metalness: K[1], side: THREE.DoubleSide });
-  m.userData.u = { uRim: RIM, uFlash: { value: new THREE.Color(0, 0, 0) }, uStone: { value: 0 }, uDis: { value: 0 } };
+  m.userData.u = { uToon: TOON, uRim: RIM, uFlash: { value: new THREE.Color(0, 0, 0) }, uStone: { value: 0 }, uDis: { value: 0 } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO;uniform vec3 uRim;uniform vec3 uFlash;uniform float uStone;uniform float uDis;${NOISE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO;uniform float uToon;uniform vec3 uRim;uniform vec3 uFlash;uniform float uStone;uniform float uDis;${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float nz=n3(vO*${K[2].toFixed(1)})*.6+n3(vO*${(K[2] * 3.1).toFixed(1)})*.4; diffuseColor.rgb*=1.+${K[3].toFixed(2)}*(nz-.5)*2.;
         if(uStone>0.){float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));float q=n3(vO*13.)*.6+n3(vO*41.)*.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.36,.37)*(.45+l*.9)*(.55+q*.9),uStone);}
         if(uDis>0.&&n3(vO*16.)<uDis)discard;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {float e=.012;vec3 q=vO*${(K[2] * 1.7).toFixed(1)};float b=n3(q),bx=n3(q+vec3(.35,0,0)),by=n3(q+vec3(0,.35,0)),bz=n3(q+vec3(0,0,.35));normal=normalize(normal-${K[4].toFixed(2)}*.28*(vec3(bx,by,bz)-b));}`)
-      .replace('#include <opaque_fragment>', `{float f=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);outgoingLight+=uRim*f*(.25+.75*clamp(normal.y*.6+.5,0.,1.))*(.25+diffuseColor.rgb);outgoingLight+=uFlash;}
+      .replace('#include <opaque_fragment>', `if(uToon>0.){vec3 bc=max(diffuseColor.rgb,vec3(.03));float L=dot(outgoingLight,vec3(.3,.59,.11))/dot(bc,vec3(.3,.59,.11));
+          float R=mix(.5,1.,smoothstep(.3,.42,L))+smoothstep(1.15,1.4,L)*.22;vec3 o2=outgoingLight*(R/max(L,.05));o2*=mix(vec3(.86,.84,1.04),vec3(1.),smoothstep(.3,.42,L));outgoingLight=mix(outgoingLight,o2,uToon*.6);}
+        {float f=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);outgoingLight+=uRim*f*(.25+.75*clamp(normal.y*.6+.5,0.,1.))*(.25+diffuseColor.rgb);outgoingLight+=uFlash;}
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => kind; return m;
@@ -87,7 +93,7 @@ export class Rig {
       const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), K = new Float32Array(nv * 3), I = new Uint32Array(ni); let o = 0, q = 0;
       for (const g of L) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); K.set(g.attributes.color.array, o * 3); const a = g.index.array; for (let i = 0; i < a.length; i++) I[q++] = a[i] + o; o += g.attributes.position.count; }
       const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N, 3)); G.setAttribute('color', new THREE.BufferAttribute(K, 3)); G.setIndex(new THREE.BufferAttribute(I, 1));
-      const m = new THREE.Mesh(G, this.mats[k] ||= paint(k)); m.castShadow = shadow; m.frustumCulled = false; this.j[j].add(m);
+      const m = new THREE.Mesh(G, this.mats[k] ||= paint(k)); m.castShadow = shadow; m.frustumCulled = false; this.j[j].add(m); if (!['metal', 'hair'].includes(k) && nv > 30) { const o = new THREE.Mesh(G, OUTM); o.frustumCulled = false; o.visible = TOON.value > 0; o.userData.contour = 1; m.add(o); }
     }
     this.parts.clear(); return this;
   }
