@@ -1,6 +1,6 @@
 // Générique de fin : un vieux papier sépia dans un cadre à volutes. Les personnages, dessinés par Germain,
-// défilent un par un en quinconce (le dessin d'un côté, le nom de l'autre), puis la planche « FIN » avec les héros
-// et la signature « Une production La Maison Bouks ». Tout est calé sur Golden Light over the Seine (2 min 39).
+// défilent un par un en quinconce (le dessin d'un côté, le nom de l'autre), puis « FIN » au centre avec le merci,
+// et pour finir la signature « Une production La Maison Bouks ». Tout est calé sur Golden Light over the Seine (2 min 39).
 import { el, sleep } from './ui.js';
 import { musicFin, musicScene } from './audio.js';
 
@@ -8,11 +8,9 @@ const HEROS = [['inspecteur', 'Inspecteur Hugo', 'Le héros de l’enquête'], [
 const GENS = [['boulanger', 'Père Miche'], ['fermiere', 'Marguerite'], ['horloger', 'Maître Tocante'], ['forgeron', 'Boulon'], ['baroncochon', 'Monsieur de Lardon'], ['vieilledame', 'Mère Berthe'], ['cerf', 'Professeur Ramure'], ['scribe', 'Maître Goupil'], ['crapaud', 'Maître Croassant'], ['brocanteur', 'Ratichon'], ['ecureuil', 'Noisette'], ['hamster', 'Grignotin'], ['coq', 'Chantecler'], ['canard', 'Monsieur Colvert'], ['juge', 'Gaspard'], ['bouc', 'Monsieur Barbichu'], ['chatte', 'Minette'], ['raton', 'Chiffon'], ['oie', 'Madame Plume'], ['tortue', 'Monsieur Lentin'], ['corbeau', 'Maître Corvus'], ['vieillard', 'Père Fernand'], ['loutre', 'Lili'], ['castor', 'Bûchette'], ['herisson', 'Pique'], ['blaireau', 'Monsieur Grisard'], ['taupe', 'Madame Taupinette'], ['policier', 'Le contrôleur du métro']];
 const BRIGADE = ['Brigadier Flair', 'Agent Pataud', 'Agent Croquette', 'Agent Gamelle', 'Agent Museau', 'Brigadier Sifflet'];
 const MUSIQUES = [['Midnight in Lutèce', 'L’écran titre'], ['The Midnight Ledger', 'Les rues de Paris'], ['Sunrise over the Square', 'Montmartre'], ['The Count’s Pocket Watch', 'Les boutiques et les intérieurs'], ['Gears and Ink', 'L’enquête et les énigmes'], ['The Baron’s Calculating Waltz', 'Les repaires du Baron'], ['Above the Iron Spire', 'Le ciel de Paris'], ['The Pendulum Study', 'Les cinématiques'], ['Golden Light over the Seine', 'Le final']];
-// la planche finale : rangée du fond puis rangée de devant, décalée d'une demi-place
-const FIN_G = ['tesla', 'eiffel', 'baron', 'policier', 'inspecteur', 'adjoint'], ECH = { adjoint: .8, policier: .95 };
 
 // moments de la musique (en secondes) : le défilé finit à 132 s, la planche FIN arrive à 133 s, tout s'efface à 152 s
-const D0 = 2, FIN_DEFILE = 132, PLANCHE = 133, FIN = 152;
+const D0 = 2, FIN_DEFILE = 132, PLANCHE = 133, LOGO = 141, FIN = 154;
 
 const CSS = `
 @font-face{font-family:'Rye';font-display:block;src:url(f/rye-latin-400-normal.woff2) format('woff2')}
@@ -28,9 +26,9 @@ const CSS = `
 #gen .gq-ss{font:italic 400 clamp(14px,2.8vmin,26px) Almendra,serif;color:#8a4a2a;margin-top:1vmin}
 #gen .gq-fenetre{position:absolute;left:6%;right:6%;top:7.5%;bottom:7.5%;overflow:hidden;z-index:2;-webkit-mask-image:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);transition:opacity 1s}
 #gen .gq-rouleau{position:absolute;left:0;right:0;top:0;will-change:transform}
-#gen .gq-ligne{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;align-items:end;height:64vh;margin-bottom:-16vh}
-#gen .gq-ligne .gq-img{height:100%;display:flex;align-items:flex-end;justify-content:center}
-#gen .gq-ligne .gq-img img,#gen .gq-perso img{height:100%;width:auto;display:block;filter:url(#gen-sepia);-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 99%);mask-image:linear-gradient(180deg,#000 80%,transparent 99%)}
+#gen .gq-ligne{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;align-items:center;height:44vh;margin-bottom:9vh}
+#gen .gq-ligne .gq-img{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+#gen .gq-ligne .gq-img img{max-height:100%;max-width:88%;width:auto;height:auto;display:block;filter:url(#gen-sepia);-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent 100%);mask-image:linear-gradient(180deg,#000 90%,transparent 100%)}
 #gen .gq-ligne .gq-nom{align-self:center;text-align:center;padding:0 4%;display:flex;flex-direction:column;align-items:center}
 #gen .gq-ligne .gq-nom b{display:block;font:400 clamp(20px,4.6vmin,48px)/1.1 'Rye',serif;color:#7a2c1c;-webkit-text-stroke:.4px #5a1c10}
 #gen .gq-ligne .gq-nom i{display:block;font:italic 400 clamp(13px,2.7vmin,26px) Almendra,serif;color:#8a4a2a;margin-top:1vmin}
@@ -44,17 +42,22 @@ const CSS = `
 #gen .gq-planche{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
 #gen .gq-planche.on{opacity:1}
 #gen .gq-planche.gq-part{transition:opacity 3s ease;opacity:0}
-#gen .gq-txt{position:absolute;left:7%;top:12%;bottom:12%;width:31%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#gen .gq-txt .gq-titre{font-size:clamp(64px,17vmin,190px);letter-spacing:.06em}
-#gen .gq-txt .gq-prod{font-size:clamp(13px,2.9vmin,27px);color:#5e2818;margin-top:3vmin}
-#gen .gq-txt .gq-mb{width:min(100%,40vmin);height:auto;margin:1.2vmin 0;filter:url(#gen-sepia) drop-shadow(0 1px 0 rgba(255,240,210,.6))}
-#gen .gq-txt .gq-merci{font-size:clamp(13px,2.9vmin,27px);color:#5e2818}
-#gen .gq-txt > *{opacity:0;transform:translateY(8px);transition:opacity 1.2s ease,transform 1.2s ease}
+#gen .gq-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity 2s ease}
+#gen .gq-txt .gq-titre{font-size:clamp(70px,22vmin,230px);letter-spacing:.06em;margin:2vmin 0}
+#gen .gq-txt .gq-orn{width:min(60vw,64vmin)}
+#gen .gq-txt .gq-merci{font-size:clamp(16px,4.2vmin,40px);color:#5e2818;margin-top:3vmin}
+#gen .gq-txt .gq-ss{font-size:clamp(13px,2.8vmin,26px)}
+#gen .gq-txt > *{opacity:0;transform:translateY(8px);transition:opacity 1.4s ease,transform 1.4s ease}
 #gen .on .gq-txt > *{opacity:1;transform:none}
-#gen .on .gq-txt > :nth-child(2){transition-delay:.3s}#gen .on .gq-txt > :nth-child(3){transition-delay:.6s}#gen .on .gq-txt > :nth-child(4){transition-delay:1.4s}#gen .on .gq-txt > :nth-child(5){transition-delay:2.2s}#gen .on .gq-txt > :nth-child(6){transition-delay:3.2s}
-#gen .gq-scene{position:absolute;left:41%;right:8%;top:11%;bottom:7%}
-#gen .gq-perso{position:absolute;bottom:0;translate:-50% 0;opacity:0;transform:translateY(3%) scale(.97);filter:blur(2px);transition:opacity 1.6s ease,transform 1.8s cubic-bezier(.2,.7,.2,1),filter 1.6s ease}
-#gen .on .gq-perso{opacity:1;transform:none;filter:none}
+#gen .on .gq-txt > :nth-child(2){transition-delay:.4s}#gen .on .gq-txt > :nth-child(3){transition-delay:.8s}#gen .on .gq-txt > :nth-child(4){transition-delay:1.8s}#gen .on .gq-txt > :nth-child(5){transition-delay:2.6s}
+#gen .gq-txt.loin{opacity:0}
+#gen .gq-signe{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#gen .gq-signe .gq-prod{font-size:clamp(14px,3.4vmin,32px);color:#5e2818;letter-spacing:.2em;opacity:0;margin-bottom:3vmin}
+#gen .gq-signe .gq-mb{width:min(72vw,110vmin,860px);height:auto;opacity:0;transform:translateY(2.5vh) scale(.94);filter:url(#gen-sepia) blur(10px)}
+#gen .gq-signe.go .gq-prod{opacity:1;transition:opacity 1.6s ease .4s}
+#gen .gq-signe.go .gq-mb{opacity:1;transform:none;filter:url(#gen-sepia) drop-shadow(0 1px 0 rgba(255,240,210,.6));transition:opacity 2.4s ease 1.2s,transform 2.6s cubic-bezier(.2,.7,.2,1) 1.2s,filter 2.4s ease 1.2s}
+#gen .gq-signe .gq-dev{margin-top:3vmin;font:italic 400 clamp(13px,2.8vmin,26px) Almendra,serif;color:#8a4a2a;opacity:0}
+#gen .gq-signe.go .gq-dev{opacity:1;transition:opacity 2s ease 4.2s}
 `;
 
 const orne = () => `<svg class="gq-orn" viewBox="-150 -22 300 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -75,9 +78,7 @@ export async function generique() {
   if (!document.getElementById('gen-css')) el(`<style id="gen-css">${CSS}</style>`, document.head);
   let k = 0; const ligne = ([im, n, r]) => `<div class="gq-ligne ${k++ % 2 ? 'g' : 'd'}"><div class="gq-nom"><b>${n}</b>${r ? `<i>${r}</i>` : ''}${orne()}</div><div class="gq-img"><img src="p/${im}.webp" alt=""></div></div>`;
   const sect = (t, ss) => `<div class="gq-sect">${orne()}<div class="gq-titre">${t}</div>${ss ? `<div class="gq-ss">${ss}</div>` : ''}${orne()}</div>`;
-  const fond = FIN_G.length >> 1, devant = FIN_G.length - fond;
-  const persos = FIN_G.map((im, i) => { const p = i < fond ? { l: (i + 1) / (fond + 1), b: 16, h: 74, z: 1 } : { l: .06 + (i - fond + .5) / devant * .88, b: 0, h: 64, z: 2 };
-    return `<div class="gq-perso" style="left:${p.l * 100}%;bottom:${p.b}%;height:${p.h * (ECH[im] || 1)}%;z-index:${p.z};transition-delay:${1.3 + i * .9}s"><img src="p/${im}.webp" alt=""></div>`; }).join('');
+
   const g = el(`<div id="gen">
     <svg class="gq-grain"><filter id="gen-gr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .18  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#gen-gr)"/></svg>
     <div class="gq-papier"></div>
@@ -90,10 +91,11 @@ export async function generique() {
       ${sect('La brigade de Rivoli')}<div class="gq-pistes">${BRIGADE.map(n => `<div>${n}</div>`).join('')}</div>
       ${sect('Musique')}<div class="gq-pistes">${MUSIQUES.map(([t, r]) => `<div>${t}<i>${r}</i></div>`).join('')}</div>
       <div style="height:20vh"></div></div></div>
-    <div class="gq-planche"><div class="gq-txt">${orne()}<div class="gq-titre">FIN</div>${orne()}<div class="gq-prod">Une production</div><img class="gq-mb" src="a/maisonbouks.webp" alt="La Maison Bouks"><div class="gq-merci">Merci d’avoir joué</div></div><div class="gq-scene">${persos}</div></div>
+    <div class="gq-planche"><div class="gq-txt">${orne()}<div class="gq-titre">FIN</div>${orne()}<div class="gq-merci">Merci d’avoir joué</div><div class="gq-ss">Paris vous doit ses lueurs.</div></div>
+      <div class="gq-signe"><div class="gq-prod">Une production</div><img class="gq-mb" src="a/maisonbouks.webp" alt="La Maison Bouks, studio de jeux"><div class="gq-dev">Paris, ses lueurs, ses histoires</div></div></div>
   </div>`, document.body);
   const sv = g.querySelector('.gq-cadre'), dessine = () => cadre(sv); dessine(); addEventListener('resize', dessine);
-  const fen = g.querySelector('.gq-fenetre'), rou = g.querySelector('.gq-rouleau'), pl = g.querySelector('.gq-planche');
+  const fen = g.querySelector('.gq-fenetre'), rou = g.querySelector('.gq-rouleau'), pl = g.querySelector('.gq-planche'), tx = g.querySelector('.gq-txt'), sg = g.querySelector('.gq-signe');
 
   // l'horloge : la musique si elle joue, sinon le temps qui passe
   musicScene('generique');
@@ -105,6 +107,7 @@ export async function generique() {
       rou.style.transform = `translateY(${V - u * rou.scrollHeight}px)`;
       if (t >= FIN_DEFILE) fen.style.opacity = 0;
       if (t >= PLANCHE) pl.classList.add('on');
+      if (t >= LOGO && !sg.classList.contains('go')) { tx.classList.add('loin'); setTimeout(() => sg.classList.add('go'), 900); }
       if (t >= FIN) { pl.classList.add('gq-part'); setTimeout(res, 3200); return; }
       requestAnimationFrame(pas); };
     requestAnimationFrame(pas); });
