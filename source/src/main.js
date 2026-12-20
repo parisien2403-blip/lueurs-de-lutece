@@ -1,11 +1,11 @@
-import { setToon } from './geo.js'; import { sprite2d, initSprites } from './sprite2d.js';
+import { setToon } from './geo.js'; import { tutoMenu } from './tuto.js'; import { sprite2d, initSprites } from './sprite2d.js';
 import { tn, chargeTenues } from './tenues.js'; chargeTenues;
 import { charge3D } from './persos3d.js'; import * as CH3 from './chars.js';
 import { IMG_TICKET } from './metro_img.js'; import { billetImg } from './billet.js'; import * as FOOD from './food_img.js';
 import CADRE from './cadre_gen.js'; import { IMG_BOUSSOLE, IMG_PLAN, IMG_SAC, IMG_AGIR, IMG_BOURSE } from './hud_img.js';
 import { penderie } from './garde.js'; import CHAPS from './chapitres.json'; import VERSION from './version.js';
 import { Stage } from './stage.js'; import * as CH from './chars.js'; import * as MINI from './mini.js'; import { carteSVG, surCarte, PT_ICI, PT, NOM, STA, LIEUX, itineraire } from './carte.js'; import { Field } from './field.js'; import { Battle } from './battle.js'; import { makeStory } from './visite.js'; import { chapitre, missionPop, $, el, ui, advance, sleep, fade, toast, kb, bar, choose , quiz} from './ui.js'; import { musicLevel, setMusicLevel, musicDuck, musicScene, initAudio, setMusic, musicOn, sfx, setSound, soundOn, music, pauseAudio } from './audio.js'; import { G, join, give, stats, HERO, SK, ITEMS, GEAR, skills, need, load, restore, save, fiches, loadPage, effacePage, NB_PAGES, CHAP_T, ALIM } from './data.js'; import { B } from './stage.js'; import * as THREE from 'three';
-const S = new Stage($('#jeu')); ui.stage = S; const F = new Field(S), battle = new Battle(S), game = { S, F, battle }, FRESH = JSON.stringify(G); game.cine = (...a) => cine(...a); const story = makeStory(game); game.story = story; battle.game = game; window.__g = { Bf: B, setToon: v => setToon(v, S.S), quizTest: o => quiz(o), ui, mini: MINI, missionPop, chapitre, G, S, F, battle, story, game, CH };
+const S = new Stage($('#jeu')); ui.stage = S; const F = new Field(S), battle = new Battle(S), game = { S, F, battle }, FRESH = JSON.stringify(G); game.cine = (...a) => cine(...a); game.tutoMenu = () => tutoMenu({ ouvrir: () => menu() }); const story = makeStory(game); game.story = story; battle.game = game; window.__g = { Bf: B, setToon: v => setToon(v, S.S), quizTest: o => quiz(o), ui, mini: MINI, missionPop, chapitre, G, S, F, battle, story, game, CH };
 initSprites(S.cam, S.key); const H2 = sprite2d(F.hero, 'hugo'); window.__h2 = H2;
 charge3D.then(() => { const a = F.hero.armed; F.hero.reskin(CH3.aurele()); F.hero.arm = a; const g = F.npcs.gavroche; if (g) g.reskin(CH3.acolyte()); for (const x of [F.hero, g]) if (x) x.masque = null; window.__masques?.(); window.__p3ok = 1; });
 let last = 0, low = 0, fr = 0; function loop(t) { requestAnimationFrame(loop); const d = Math.min(.05, (t - last) / 1000 || .016), raw = t - last; last = t; pad(t); if (window.__pause) return; try { if (battle.tick) battle.tick(d * (window.__fast ? 2 : 1)); else if (S.m) F.update(d); S.frame(d); } catch (e) { console.error('ERR boucle', e); } if (S.m && !$('#ui .titre')) G.time += d;
@@ -273,12 +273,15 @@ async function cine(L, voix, titre) {
   const sous = w => { if (!w.txt) return; const k = ++st.k, P = morceaux(w.txt), D = (w.dur || 8) * 1000, n = P.reduce((x, y) => x + y.length, 0); let t0 = 0;
     const montre = m => { if (st.k !== k) return; st.textContent = ''; if (w.qui) { const q = document.createElement('b'); q.textContent = w.qui; st.append(q); } st.append(m); st.classList.add('vu'); };
     P.forEach(m => { setTimeout(() => montre(m), t0); t0 += D * m.length / n; }); const off = () => { if (st.k === k) st.classList.remove('vu'); }; if (w.a) w.a.addEventListener('ended', off, { once: true }); setTimeout(off, D + 300); };
-  const parle = i => { for (const w of VL) { if (w.i !== i) continue; const v = V[i], g = () => { if (!v.isConnected || v.ended) return; if (v.currentTime >= w.t) { w.a?.play().catch(() => { }); sous(w); } else requestAnimationFrame(g); }; g(); } };
+  // le bouton « Passer », en bas à droite : on saute la cinématique si on le souhaite
+  let passe = false; { const bp = el('<button class="passer" aria-label="Passer la cinématique">Passer <i>▸▸</i></button>', c); setTimeout(() => bp.classList.add('vu'), 900);
+    const go = e => { e.preventDefault(); e.stopPropagation(); if (passe) return; passe = true; sfx('move'); for (const w of VL) try { w.a?.pause(); } catch { } st?.classList?.remove('vu'); }; bp.addEventListener('pointerdown', go); bp.addEventListener('click', e => e.stopPropagation()); c.passer = go; }
+  const parle = i => { for (const w of VL) { if (w.i !== i) continue; const v = V[i], g = () => { if (!v.isConnected || v.ended || passe) return; if (v.currentTime >= w.t) { w.a?.play().catch(() => { }); sous(w); } else requestAnimationFrame(g); }; g(); } };
   const pret = v => new Promise(r => { if (v.readyState >= 3) return r(true); const k = setTimeout(() => r(false), 9000); v.addEventListener('canplay', () => { clearTimeout(k); r(true); }, { once: true }); v.addEventListener('error', () => { clearTimeout(k); r(false); }, { once: true }); });
-  const fin = (v, avant) => new Promise(r => { const g = () => { if (v.ended || v.error || (v.duration && v.currentTime >= v.duration - avant)) r(); else requestAnimationFrame(g); }; g(); });
+  const fin = (v, avant) => new Promise(r => { const g = () => { if (passe || v.ended || v.error || (v.duration && v.currentTime >= v.duration - avant)) r(); else requestAnimationFrame(g); }; g(); });
   try { if (!(await pret(V[0])) || !(await V[0].play().then(() => true, () => false))) { c.remove(); return false; }
     V[0].style.opacity = 1; parle(0); affiche(0); await fade(false, 800);
-    for (let i = 1; i < V.length; i++) { await fin(V[i - 1], T); if (await pret(V[i]) && await V[i].play().then(() => true, () => false)) { V[i].style.opacity = 1; parle(i); affiche(i); await sleep(T * 1000); V[i - 1].pause(); } }
+    for (let i = 1; i < V.length; i++) { await fin(V[i - 1], T); if (passe) break; if (await pret(V[i]) && await V[i].play().then(() => true, () => false)) { V[i].style.opacity = 1; parle(i); affiche(i); await sleep(T * 1000); V[i - 1].pause(); } }
     await fin(V[V.length - 1], .65); await fade(true, 600); } catch (e) { console.error('ERR cine', e); }
   for (const v of V) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch { } } c.remove(); musicDuck(1); return true;
 }

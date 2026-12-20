@@ -597,6 +597,8 @@ export function makeStory(game) {
       await ga('Évidemment ! Un inspecteur sans son agent, c’est comme une baguette sans croûte. Je vous suis.', 'smile');
       suiveur(g);
     } finally { F.lock--; }
+    // la visite guidée du menu, une seule fois, juste après « Je vous suis »
+    if (!auto() && !G.f.tuto) { G.f.tuto = 1; save(); await game.tutoMenu?.(); F.lock = Math.max(0, F.lock); }
   }
   let arrCourt = false; // après la cinématique : Hugo est déjà sur le quai
   async function arrivee() {
@@ -1310,7 +1312,15 @@ export function makeStory(game) {
   const CRIS = ['Demandez Le Petit Parisien ! La grande Exposition universelle !', 'Lisez ! Monsieur Eiffel prépare la grande Exposition universelle !', 'Le Petit Parisien ! Un franc ! Tout sur l’Exposition universelle !', 'Demandez ! Paris prépare le triomphe du génie français !'];
   const CRIEUR = { opera: [-3.6, -3.2], parvis: [3.4, -2.6], rivoli: [2.6, -3.0], champ: [-3.4, -6.4] };
   const crieur = id => { const P = CRIEUR[id]; if (!P || !F.gr) return; const p = F.snap(P[0], P[1]), a = F.npc('m_Titi', 'crieur', p[0], p[1], { ry: .3, solid: .3, scale: .84, talk: a => bloque(() => titi(a)), label: 'Parler' }); a.arm = false;
-    let t = 3 + R() * 3, k = R() * CRIS.length | 0; F.upd.push(dt => { t -= dt; if (t > 0 || F.lock || a.talk) return; t = 9 + R() * 5; if (Math.hypot(F.pos[0] - a.x, F.pos[1] - a.y) < 14) crie(a, CRIS[k++ % CRIS.length], 3.6); }); };
+    let t = 3 + R() * 3, k = R() * CRIS.length | 0; F.upd.push(dt => { t -= dt; if (t > 0 || F.lock || a.talk) return; t = 9 + R() * 5; if (Math.hypot(F.pos[0] - a.x, F.pos[1] - a.y) < 14) crie(a, CRIS[k++ % CRIS.length], 3.6); });
+    // il fait les cent pas autour de son coin, son journal à la main ; il s'arrête pour crier et quand Hugo s'approche
+    const h0 = [p[0], p[1]]; let but = null, pause = 1 + R() * 2;
+    F.upd.push(dt => { if (!a.g.parent) return; const proche = Math.hypot(F.pos[0] - a.x, F.pos[1] - a.y) < 2.2;
+      if (F.lock || a.talk || proche || pause > 0) { pause -= dt; if (a.st !== 'idle') a.set('idle'); return; }
+      if (!but) { for (let i = 0; i < 8 && !but; i++) { const an = R() * PI * 2, r = .6 + R() * 1.2, q = [h0[0] + Math.cos(an) * r, h0[1] + Math.sin(an) * r]; if (F.cell(q[0], q[1])) but = q; } if (!but) { pause = 1; return; } }
+      const dx = but[0] - a.x, dy = but[1] - a.y, d = Math.hypot(dx, dy); if (d < .08) { but = null; pause = 1.5 + R() * 3; a.set('idle'); return; }
+      const v = Math.min(d, dt * .95), nx = a.x + dx / d * v, ny = a.y + dy / d * v; if (!F.cell(nx, ny)) { but = null; return; }
+      a.x = nx; a.y = ny; a.zz = F.height(nx, ny, a.zz); a.g.position.copy(B(nx, ny, a.zz)); a.g.rotation.y = Math.atan2(dx, -dy); if (a.st !== 'walk') a.set('walk'); }); };
   const titi = async a => { F.face(a, A); const t = (x, m = 'smile') => say('Titi', x, { actor: a, mood: m, face: 'crieur' });
     G.f.dq ||= {}; const reste = DEVINETTES.map((d, i) => i).filter(i => !G.f.dq[i]);
     if ((G.inv || {}).journal && reste.length) { await t('Dites, Inspecteur ! Moi, je lis tout le journal avant de le crier. Une question sur Paris ? Si vous trouvez, je vous donne des francs !');

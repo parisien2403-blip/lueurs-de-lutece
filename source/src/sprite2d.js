@@ -40,12 +40,12 @@ export function sprite2d(actor, key) {
     arret += dt; if (arret < .12 && cur >= 0 && !actor.sit) return; // un petit délai évite le clignotement entre deux pas
     const ry = actor.g.rotation.y, [s2, mi2] = classe(Math.sin(ry), Math.cos(ry)), F = M.f.vues, A2 = M.f.assis;
     // assis : les poses assises dessinées par Germain ; Gavroche se perche sur le siège (pattes arrière sur l'assise)
-    if (actor.sit && A2) { const lift = perche ? (typeof actor.sit === 'number' ? actor.sit : .47) : 0; m.position.y = om.position.y = lift;
-      if (M.f.assisProfil) { const d = s2 === 'profil' ? mi2 : s2 === 'monte'; pose(A2[0], d); return; }
+    if (actor.sit && A2) { const lift = perche ? (typeof actor.sit === 'number' ? actor.sit : .47) : 0; m.position.y = om.position.y = lift; m.position.z = om.position.z = .2; // un peu en avant sur l'assise : le dossier reste derrière lui, sans le traverser
+      if (M.f.assisProfil) { if (s2 === 'monte' && A2[1] != null) { pose(A2[1], false); return; } pose(A2[0], s2 === 'profil' ? mi2 : false); return; }
       // de dos sans pose assise de dos : on le montre assis de profil
       if ((s2 === 'profil' || (s2 === 'monte' && A2[2] == null)) && A2[1] != null) { const d = s2 === 'profil' ? mi2 : false; pose(A2[1], M.f.assisPG ? !d : d); return; }
       pose(s2 === 'monte' && A2[2] != null ? A2[2] : A2[0], false); return; }
-    m.position.y = om.position.y = 0;
+    m.position.y = om.position.y = 0; m.position.z = om.position.z = 0;
     // poses fixes : face, profil droit, dos, (profil gauche)
     if (s2 === 'profil') { if (mi2 && F[3] != null) pose(F[3], false); else pose(F[1], mi2); } else pose(s2 === 'monte' ? F[2] : F[0], false); };
   return m;
