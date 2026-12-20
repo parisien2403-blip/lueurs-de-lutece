@@ -1254,7 +1254,7 @@ export function makeStory(game) {
     F.thing(g[0], g[1] - 1.6, 2.0, 'Parler', () => bloque(() => roussette(ro)));
     const [fx, fy] = p.fauteuil; const mal = F.npc('m_assis', 'maladeHamster', fx, fy - .05, { ry: 0, solid: 0, noblob: 1 }); mal.arm = false; mal.sit = .5; mal.fixe = 1;
     const sf = F.npc('m_sagefemme', 'sagefemme', fx, fy + .75, { ry: 0, solid: .3 }); sf.arm = false; sf.fixe = 1; S.m.block.push([fx, fy, .7]);
-    const so = F.npc('m_soeur', 'soeur', -3.6, 1.6, { ry: .5, solid: .38 }); so.arm = false;
+    const so = F.npc('m_soeur', 'soeur', -1.8, -1.2, { ry: .3, solid: .38 }); so.arm = false;
     const inf = F.npc('m_infirmiere', 'infirmiere', 3.2, -6.0, { ry: -.4, solid: .38 }); inf.arm = false;
     const pl = F.npc('m_platre', 'platre', 7.2, -3.0, { ry: -.9, solid: .38 }); pl.arm = false; pl.fixe = 1;
     const e = p.escalier; F.thing(e[0], e[1], 1.6, 'Monter aux salles', async () => { if ((G.f.sp || 0) < 2) return bloque(() => say('Sœur Agathe', 'Les salles sont réservées aux malades, monsieur. Pour une visite, adressez-vous d’abord à l’accueil.', { actor: so, mood: 'smile', face: 'soeur' })); sfx('door'); await go('salpe_s'); }); };
