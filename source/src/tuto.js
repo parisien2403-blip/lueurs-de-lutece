@@ -1,6 +1,8 @@
 // la visite guidée du menu : au tout début, Gavroche (en dessin) montre à Hugo la sacoche et chaque onglet ;
 // la case à toucher brille, les autres touches sont bloquées le temps de l'explication
-import { sfx } from './audio.js';
+import { sfx, soundOn } from './audio.js';
+// la voix de Gavroche (enregistrée par Germain) : toutes les répliques dans un seul fichier, [début, fin] en secondes
+const VOIX = [[0, 6.572], [7.172, 16.821], [17.421, 19.987], [20.587, 29.298], [29.898, 39.765], [40.365, 50.674], [51.274, 61.879], [62.479, 72.303], [72.903, 81.378], [81.978, 88.395], [88.995, 93.249], [93.849, 105.602], [106.202, 114.942]];
 const css = `
 .tuto{position:fixed;inset:0;z-index:9000;pointer-events:none}
 .tuto .anneau{position:fixed;border-radius:16px;box-shadow:0 0 0 4px #ffd36a,0 0 26px 8px rgba(255,200,90,.85),0 0 0 9999px rgba(8,5,16,.42);transition:all .35s ease;animation:tutoPulse 1.2s ease-in-out infinite}
@@ -19,7 +21,9 @@ export function tutoMenu({ ouvrir }) {
   if (!document.getElementById('tuto-css')) { const s = document.createElement('style'); s.id = 'tuto-css'; s.textContent = css; document.head.appendChild(s); }
   const o = document.createElement('div'); o.className = 'tuto'; o.innerHTML = '<div class="anneau sans"></div><div class="doigt" hidden>👆</div><div class="gav"><div class="cad"><img src="p/adjoint.webp" alt=""></div><div class="bul"><b>Agent Gavroche</b><p></p><small></small></div></div>'; document.body.appendChild(o);
   const an = o.querySelector('.anneau'), dg = o.querySelector('.doigt'), gav = o.querySelector('.gav');
-  let cible = null, suite = null, mode = null;
+  let cible = null, suite = null, mode = null, fin = 0; const au = new Audio('a/tuto_voix.mp3'); au.preload = 'auto';
+  au.addEventListener('timeupdate', () => { if (fin && au.currentTime >= fin) { au.pause(); fin = 0; } });
+  const dit = n => { au.pause(); fin = 0; if (n == null || !soundOn() || !VOIX[n - 1]) return; const [a, b] = VOIX[n - 1]; try { au.currentTime = a; fin = b; au.play().catch(() => { }); } catch { } };
   // on ne laisse passer que la touche demandée (ou n'importe où pour « continuer »)
   // « continuer » se fait au lever du doigt (sur téléphone, bloquer le toucher empêche le « click » d'arriver) ; juste après, on ignore les touches un instant
   let calme = 0;
@@ -35,27 +39,30 @@ export function tutoMenu({ ouvrir }) {
     dg.hidden = mode !== 'tap'; dg.style.left = r.left + r.width / 2 - 14 + 'px'; dg.style.top = r.bottom + 4 + 'px';
     // la bulle se met en haut quand la case brille dans le bas de l'écran
     gav.classList.toggle('haut', r.top > innerHeight * .55); };
-  const etape = (txt, quoi, m) => new Promise(res => { cible = typeof quoi === 'function' ? quoi() : quoi ? document.querySelector(quoi) : null; mode = m; if (m === 'tap' && !cible) { res(); return; }
+  const etape = (txt, quoi, m, v) => new Promise(res => { dit(v); cible = typeof quoi === 'function' ? quoi() : quoi ? document.querySelector(quoi) : null; mode = m; if (m === 'tap' && !cible) { res(); return; }
     gav.querySelector('p').textContent = txt; gav.querySelector('small').textContent = m === 'next' ? '▼ Touche l’écran pour continuer' : 'Touche la case qui brille'; place(); suite = res; sfx('move'); });
   const ong = t => () => [...document.querySelectorAll('.ffm .ffn button')].find(b => b.textContent === t);
   const vue = () => document.querySelector('.ffm .ffv');
-  const tab = async (t, txt) => { if (!ong(t)()) return; await etape(`On ouvre « ${t} » ? Touchez l’onglet qui brille.`, ong(t), 'tap'); await etape(txt, vue, 'next'); };
-  const fin = () => { for (const t of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'mousedown', 'mouseup']) document.removeEventListener(t, garde, true); document.removeEventListener('keydown', clav, true); o.remove(); };
+  const tab = async (t, txt, v) => { if (!ong(t)()) return; await etape(`On ouvre « ${t} » ? Touchez l’onglet qui brille.`, ong(t), 'tap', t === 'Équipe' ? 3 : null); await etape(txt, vue, 'next', v); };
+  const fini = () => { dit(null); for (const t of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'mousedown', 'mouseup']) document.removeEventListener(t, garde, true); document.removeEventListener('keydown', clav, true); o.remove(); };
   const tick = setInterval(() => cible && place(), 300);
   return (async () => { try {
-    await etape('Avant de filer, Inspecteur, je vous montre votre sacoche d’enquêteur. Elle est là, en haut à droite. Touchez-la !', '#bS', 'tap');
+    await etape('Avant de filer, Inspecteur, je vous montre votre sacoche d’enquêteur. Elle est là, en haut à droite. Touchez-la !', '#bS', 'tap', 1);
     for (let i = 0; i < 20 && !document.querySelector('.ffm .ffn button'); i++) { if (i === 3) ouvrir(); await new Promise(r => setTimeout(r, 120)); }
-    await etape('Voilà le menu ! Tout en haut, vous voyez le chapitre de l’histoire, le temps de jeu et nos francs. En dessous, les onglets : on les essaie un par un.', '.ffm .ffn', 'next');
-    await tab('Équipe', 'Ici, c’est notre équipe : vous et moi. Touchez un portrait et la personne vous dit un mot. Moi, je vous rappelle toujours ce qu’on doit faire.');
-    await tab('Objets', 'Tout ce qu’on ramasse arrive ici : les indices, les tickets de métro, les goûters… Touchez un goûter quand vous êtes fatigué : ça redonne des forces !');
-    await tab('Enquête', 'La page la plus importante ! Elle dit ce qu’on doit faire maintenant et où aller. Si un jour vous êtes perdu, venez lire ici.');
-    await tab('Quêtes', 'Les petites missions des Parisiens. Un « ! » au-dessus d’une tête : quelqu’un a besoin d’aide. Un « ? » : une devinette, et des francs à gagner si on trouve !');
-    await tab('Plan', 'Le plan de Paris. Choisissez un départ et une arrivée, et le chemin se dessine : à pied ou en métro. Pratique pour ne jamais se perdre.');
-    await tab('Carnet', 'Le carnet de voyage, c’est pour sauvegarder. Écrivez sur une page, et la prochaine fois vous reprendrez la partie exactement ici.');
-    await tab('Options', 'Et là, on règle la musique, les bruits et la taille du texte. Comme ça, tout le monde y voit et y entend bien.');
-    await etape('C’est tout pour la sacoche ! Pour la refermer, touchez la croix.', '.ffm .ret', 'tap');
+    await etape('Voilà le menu ! Tout en haut, vous voyez le chapitre de l’histoire, le temps de jeu et nos francs. En dessous, les onglets : on les essaie un par un.', '.ffm .ffn', 'next', 2);
+    await tab('Équipe', 'Ici, c’est notre équipe : vous et moi. Touchez un portrait et la personne vous dit un mot. Moi, je vous rappelle toujours ce qu’on doit faire.', 4);
+    await tab('Objets', 'Tout ce qu’on ramasse arrive ici : les indices, les tickets de métro, les goûters… Touchez un goûter quand vous êtes fatigué : ça redonne des forces !', 5);
+    await tab('Enquête', 'La page la plus importante ! Elle dit ce qu’on doit faire maintenant et où aller. Si un jour vous êtes perdu, venez lire ici.', 6);
+    await tab('Quêtes', 'Les petites missions des Parisiens. Un « ! » au-dessus d’une tête : quelqu’un a besoin d’aide. Un « ? » : une devinette, et des francs à gagner si on trouve !', 7);
+    await tab('Plan', 'Le plan de Paris. Choisissez un départ et une arrivée, et le chemin se dessine : à pied ou en métro. Pratique pour ne jamais se perdre.', 8);
+    await tab('Carnet', 'Le carnet de voyage, c’est pour sauvegarder. Écrivez sur une page, et la prochaine fois vous reprendrez la partie exactement ici.', 9);
+    await tab('Options', 'Et là, on règle la musique, les bruits et la taille du texte. Comme ça, tout le monde y voit et y entend bien.', 10);
+    await etape('C’est tout pour la sacoche ! Pour la refermer, touchez la croix.', '.ffm .ret', 'tap', 11);
     await new Promise(r => setTimeout(r, 300));
-    await etape('Pour marcher, glissez le doigt sur le décor. Et quand un nom apparaît au-dessus de quelqu’un ou de quelque chose, le gros bouton « Agir » sert à lui parler ou à fouiller.', '#bA', 'next');
-    await etape('Les taches orange qui brillent par terre, ce sont les passages vers les autres quartiers. Allez, en route, Inspecteur : direction le métro !', null, 'next');
-  } finally { clearInterval(tick); fin(); } })();
+    await etape('Pour marcher, glissez le doigt sur le décor. Et quand un nom apparaît au-dessus de quelqu’un ou de quelque chose, le gros bouton « Agir » sert à lui parler ou à fouiller.', '#bA', 'next', 12);
+    await etape('Et n’oubliez pas : je suis toujours à côté de vous. Si vous ne savez plus quoi faire, ou si vous voulez un renseignement, venez me parler, je vous aiderai !', null, 'next', 14);
+    await etape('Là, sous nos francs, la barre verte, ce sont vos forces. Elles baissent tout doucement pendant qu’on se promène. Quand elles sont presque vides, vous êtes fatigué et vous marchez au ralenti.', '.forces', 'next', 15);
+    await etape('Pour reprendre des forces : achetez à boire ou à manger chez les marchands, ou asseyez-vous un moment sur un banc ou une chaise. Et un conseil : faites attention à nos francs, la vie à Paris, c’est cher !', '.forces', 'next', 16);
+    await etape('Les taches orange qui brillent par terre, ce sont les passages vers les autres quartiers. Allez, en route, Inspecteur : direction le métro !', null, 'next', 13);
+  } finally { clearInterval(tick); fini(); } })();
 }

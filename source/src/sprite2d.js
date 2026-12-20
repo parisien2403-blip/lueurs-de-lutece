@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import P from './sprites2d.json'; import { MODELES } from './gens.js';
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
-const HAUT = { hugo: 1.45, eiffel: 1.74, crieur: .82, detective: 1.55, acolyte: .8, tesla: 1.78, baronParis: 1.78, blaireau: 1.33, bouc: 1.62, canard: 1.3, castor: 1.25, cerf: 1.74, corbeau: 1.55, crapaud: 1.25, ecureuil: .86, hamster: .8, herisson: .84, loutre: 1.25, oie: 1.55, taupe: .84, tortue: .86, raton: 1.27, coq: 1.55, vieillard: 1.64, mamie: 1.44, vieilledame: 1.42, aviateur: 1.37, agent: 1.57, chien1: 1.52, chien2: 1.52, chien3: 1.52, chien4: 1.52, chien5: 1.52, chien6: 1.52, furet: 1.3, roussette: .92, balzac: 1.5, firmin: 1.42 };
+// les petits (Hugo, Gavroche, les petites bêtes) agrandis d'environ 40 % pour ne pas paraître minuscules à côté des grands
+const HAUT = { hugo: 1.7, eiffel: 1.74, crieur: 1.15, detective: 1.55, acolyte: 1.1, tesla: 1.78, baronParis: 1.78, blaireau: 1.45, bouc: 1.62, canard: 1.42, castor: 1.4, cerf: 1.74, corbeau: 1.55, crapaud: 1.38, ecureuil: 1.2, hamster: 1.12, herisson: 1.18, loutre: 1.38, oie: 1.55, taupe: 1.18, tortue: 1.2, raton: 1.4, coq: 1.55, vieillard: 1.64, mamie: 1.5, vieilledame: 1.5, aviateur: 1.48, agent: 1.57, chien1: 1.52, chien2: 1.52, chien3: 1.52, chien4: 1.52, chien5: 1.52, chien6: 1.52, furet: 1.45, roussette: 1.25, balzac: 1.5, firmin: 1.42 };
 // les villageois n°7 à 56 (les passants dessinés par Germain) : la taille suit l'espèce
-const ESP = { chat: 1.4, chien: 1.52, cochon: 1.48, renard: 1.5 }; MODELES.forEach((m, i) => { HAUT['v' + (i + 1)] = ESP[m[0]] || 1.5; });
+const ESP = { chat: 1.5, chien: 1.56, cochon: 1.52, renard: 1.54 }; MODELES.forEach((m, i) => { HAUT['v' + (i + 1)] = ESP[m[0]] || 1.5; });
 const FPS = { firmin: 6, crieur: 9.5, detective: 7.5, acolyte: 9, tesla: 9, vieillard: 7, mamie: 7, vieilledame: 7, tortue: 6.5, ecureuil: 9.5, hamster: 9 };
 export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: HAUT[k] || 1.5, fps: FPS[k], perche: k === 'acolyte' };
 let CAM = null, SUN = null; const EMI = +(new URLSearchParams(location.search).get('emi') ?? .1); const TEX = {};
