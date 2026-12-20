@@ -2,7 +2,7 @@
 // la case à toucher brille, les autres touches sont bloquées le temps de l'explication
 import { sfx, soundOn } from './audio.js';
 // la voix de Gavroche (enregistrée par Germain) : toutes les répliques dans un seul fichier, [début, fin] en secondes
-const VOIX = [[0, 6.572], [7.172, 16.821], [17.421, 19.987], [20.587, 29.298], [29.898, 39.765], [40.365, 50.674], [51.274, 61.879], [62.479, 72.303], [72.903, 81.378], [81.978, 88.395], [88.995, 93.249], [93.849, 105.602], [106.202, 114.942]];
+const VOIX = [[0, 6.572], [7.172, 16.821], [17.421, 19.987], [20.587, 29.298], [29.898, 39.765], [40.365, 50.674], [51.274, 61.879], [62.479, 72.303], [72.903, 81.378], [81.978, 88.395], [88.995, 93.249], [93.849, 105.602], [106.202, 114.942], [115.542, 124.376], [124.976, 136.755], [137.355, 150.14]];
 const css = `
 .tuto{position:fixed;inset:0;z-index:9000;pointer-events:none}
 .tuto .anneau{position:fixed;border-radius:16px;box-shadow:0 0 0 4px #ffd36a,0 0 26px 8px rgba(255,200,90,.85),0 0 0 9999px rgba(8,5,16,.42);transition:all .35s ease;animation:tutoPulse 1.2s ease-in-out infinite}
