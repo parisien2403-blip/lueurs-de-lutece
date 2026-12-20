@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { Rig } from './geo.js';
 export const P3 = {};
-export const charge3D = fetch('m/persos.json').then(r => r.json()).then(j => { Object.assign(P3, j); }).catch(() => {});
+export const charge3D = Promise.all(['m/persos.json', 'm/persos2.json'].map(u => fetch(u).then(r => r.json()).then(j => { Object.assign(P3, j); }).catch(() => {})));
 const dec = (b, T) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); };
 // ---------------------------------------------------------------- visages peints (même dessin que dans Blender)
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
