@@ -9,7 +9,7 @@ export class Actor {
   play(st, dur = 1) { this.st = st; this.p = 0; this.dur = dur; return new Promise(r => { this.done?.(); this.done = r; }); }
   set(st) { if (this.st !== st) { this.st = st; this.p = 0; this.dur = 0; } }
   update(dt) {
-    this.t += dt; this.dt0 = dt; if (this.dur) { this.p += dt / this.dur; if (this.p >= 1 && this.done) { const d = this.done; this.done = null; d(); } }
+    this.post?.(dt); this.t += dt; this.dt0 = dt; if (this.dur) { this.p += dt / this.dur; if (this.p >= 1 && this.done) { const d = this.done; this.done = null; d(); } }
     const r = this.rig, T = {}, o = [0, 0, 0], l = [0, 0, 0], P = cl(this.p), st = this.st, t = this.t, k = r.kind; let sy = 1 + .012 * S(t * 2.1 + this.seed), snap = 14;
     const R = (j, x = 0, y = 0, z = 0) => { const q = T[j] ||= [0, 0, 0]; q[0] += x; q[1] += y; q[2] += z; };
     const ko = st === 'ko';

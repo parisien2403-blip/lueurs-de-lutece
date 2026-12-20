@@ -75,7 +75,7 @@ export function rig3D(key, echelle = 1) {
     { const v = d.face, U = r.face.geometry.attributes.uv, Pp = r.face.geometry.attributes.position; r.yeux3 = [-1, 1].map(sg => { let b = 0, bd = 9; for (let i = 0; i < U.count; i++) { const du = U.getX(i) - (.5 + sg * v.gap), dv = U.getY(i) - v.ey, dd = du * du + dv * dv; if (dd < bd) { bd = dd; b = i; } } return new THREE.Vector3().fromBufferAttribute(Pp, b); }); }
   }
   r.kind = 'human'; r.esp = d.esp; r.hipY = d.hipY * s; r.h = d.h * s; r.p3 = key; r.pose = d.pose;
-  r.build(); fourrure(r); return r;
+  r.build(); return r;
 }
 // ---------------------------------------------------------------- fourrure : quelques coques décalées le long des normales, percées de poils
 // (technique des « shells » : peu coûteuse, et le pelage prend la même lumière que le reste)
