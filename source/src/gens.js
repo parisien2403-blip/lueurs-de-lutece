@@ -816,6 +816,8 @@ export function infirmiere() { if (P3.infirmiere) return rig3D('infirmiere'); co
   cou(r, '#8a6a4a', BLANC); T2.loutre(r, r.R); const R = r.R; r.add('head', tf(sphere(R * .9, 1.1, .45, 1, p => { p.y += .1 * Math.abs(p.x); return p; }), 0, R * .72, -R * .12, -.25, 0, 0), BLANC, 'cloth', BLANC2); r.add('head', tf(ring(R * .9, R * .05, 28, 1.3), 0, R * .6, -R * .06, -.3, 0, 0), BLANC2, 'cloth');
   return fin(r); }
 // la sage-femme : robe brun prune, grand tablier, bonnet à ruché, trousse de cuir
+// le fauteuil roulant du hall (le malade et la sage-femme qui pousse) : une seule image dessinée par Germain, sur le squelette de la sage-femme
+export function fauteuil() { return sagefemme(); }
 export function sagefemme() { if (P3.sagefemme) return rig3D('sagefemme'); const c = '#5a3a4a', c2 = '#3a2430', r = corps({ leg: .16, tor: .33, R: .25, fat: 1.08, pants: c, boots: '#2a2020', boots2: '#140e0e', hi: .06, top: c, top2: c2 });
   jupe(r, c, c2, .31, 1.04); tablier(r, BLANC, BLANC2, { len: .3, bavette: true }); bras(r, c, c2, '#c8a060', { manchette: BLANC });
   cou(r, '#c8a060', BLANC); T2.hamster(r, r.R); const R = r.R; r.add('head', tf(sphere(R * 1.1, 1.02, .75, 1.02, p => { if (p.z > .35 && p.y < .3) p.z *= .45; return p; }), 0, R * .32, -R * .08), BLANC, 'cloth', BLANC2); r.add('head', tf(ring(R * 1.02, R * .1, 30, 1.5), 0, R * .3, R * .08, -.55, 0, 0), BLANC, 'cloth', BLANC2);
