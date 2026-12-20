@@ -1,0 +1,72 @@
+// Personnages refaits dans Blender (méthode « B ») : formes douces, mèches, vêtements à plis, visages peints.
+// Les données (m/persos.json) donnent, pour chaque personnage, ses articulations et ses morceaux de corps ; on les
+// remonte ici en un Rig du jeu, avec les mêmes matières (tissu, peau, poil, métal) que le reste, et un visage peint
+// sur une toile (yeux, sourcils, bouche, clignement, parole).
+import * as THREE from 'three';
+import { Rig } from './geo.js';
+export const P3 = {};
+export const charge3D = fetch('m/persos.json').then(r => r.json()).then(j => { Object.assign(P3, j); }).catch(() => {});
+const dec = (b, T) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); };
+// ---------------------------------------------------------------- visages peints (même dessin que dans Blender)
+const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function oeil(x, cx, cy, s, v, st) {
+  const { w, h, iris, lash = '#2a1610', rnd = .8, pup = .38, pupH = 1.05 } = v; x.save(); x.translate(cx, cy); x.scale(s, 1);
+  if (st === 'blink' || st === 'smile') {   // paupières closes : un trait arrondi
+    x.strokeStyle = lash; x.lineWidth = w * .13; x.lineCap = 'round'; x.beginPath();
+    if (st === 'smile') { x.moveTo(-w * .95, 10); x.quadraticCurveTo(0, -h * .55, w * 1.0, 6); } else { x.moveTo(-w * .95, 0); x.quadraticCurveTo(0, h * .3, w * 1.05, -h * .1); }
+    x.stroke(); x.restore(); return; }
+  const half = st === 'angry' ? .3 : st === 'sad' ? .15 : (v.half || 0), up = -h * rnd * 1.25 + half * h;
+  const forme = () => { x.beginPath(); x.moveTo(-w * .95, 4); x.bezierCurveTo(-w * .75, up, w * .6, up - h * .05, w * 1.05, -h * .25 + half * h * .5); x.bezierCurveTo(w * .95, h * .7, -w * .6, h * .85, -w * .95, 4); x.closePath(); };
+  forme(); x.fillStyle = v.blanc || '#fff8ee'; x.fill(); x.save(); forme(); x.clip();
+  const ix = w * .02, iy = -h * .02, rx = w * .62, ry = h * .78, g = x.createLinearGradient(0, iy - ry, 0, iy + ry);
+  g.addColorStop(0, iris[0]); g.addColorStop(.5, iris[1]); g.addColorStop(1, iris[2]);
+  x.fillStyle = g; x.beginPath(); x.ellipse(ix, iy, rx, ry, 0, 0, 7); x.fill(); x.lineWidth = 4; x.strokeStyle = 'rgba(20,12,8,.9)'; x.stroke();
+  x.fillStyle = '#070504'; x.beginPath(); x.ellipse(ix, iy, rx * pup, ry * pup * pupH, 0, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.97)'; x.beginPath(); x.ellipse(ix - rx * .32, iy - ry * .38, w * .2, w * .15, -.5, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(ix + rx * .32, iy + ry * .36, w * .08, 0, 7); x.fill();
+  const sh = x.createLinearGradient(0, -h, 0, -h * .25); sh.addColorStop(0, 'rgba(50,25,12,.55)'); sh.addColorStop(1, 'rgba(50,25,12,0)'); x.fillStyle = sh; x.fillRect(-w * 1.3, -h * 1.4, w * 2.6, h * 1.2);
+  x.restore();
+  x.strokeStyle = lash; x.lineWidth = w * .13; x.lineCap = 'round'; x.beginPath(); x.moveTo(-w, 6); x.bezierCurveTo(-w * .78, up - 2, w * .6, up - h * .07, w * 1.12, -h * .26 + half * h * .5); x.stroke();
+  if (v.cil) { x.lineWidth = w * .08; x.beginPath(); x.moveTo(w * 1.0, -h * .42); x.lineTo(w * 1.32, -h * .62); x.stroke(); }
+  x.restore();
+}
+const CACHE = {};
+export function visage(v, st) {
+  const k = JSON.stringify(v) + st; if (CACHE[k]) return CACHE[k];
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.scale(.5, .5);   // dessiné en 1024, rendu en 512
+  const P = (u, w) => [u * 1024, (1 - w) * 1024];
+  for (const e of v.masques || []) { const [u, w, rx, ry, rot, col] = e; for (let k = 8; k >= 0; k--) { const [px, py] = P(u, w); x.save(); x.translate(px, py); x.rotate(rot); x.scale(rx + k * 5, ry + k * 5); x.beginPath(); x.arc(0, 0, 1, 0, 7); x.restore(); x.fillStyle = col; x.globalAlpha = k ? .1 : 1; x.fill(); x.globalAlpha = 1; } }
+  if (v.masque === 'V') {   // masque blanc du chat noir et blanc
+    const [px, py] = P(.5, .5); for (let k = 9; k >= 0; k--) { const g = (9 - k) * 2.2; x.globalAlpha = k < 9 ? .12 : 1; x.fillStyle = v.blancM || '#fbf6ee'; x.beginPath(); x.moveTo(px - 28 - g, py - 170 - g); x.bezierCurveTo(px - 40 - g, py + 10, px - 210 - g, py + 120, px - 300 - g, py + 330); x.bezierCurveTo(px - 180, py + 470 + g, px + 180, py + 470 + g, px + 300 + g, py + 330); x.bezierCurveTo(px + 210 + g, py + 120, px + 40 + g, py + 10, px + 28 + g, py - 170 - g); x.closePath(); x.fill(); } x.globalAlpha = 1; }
+  if (v.blush) for (const s of [-1, 1]) { const [px, py] = P(.5 + s * .25, .35), g = x.createRadialGradient(px, py, 0, px, py, 70); g.addColorStop(0, 'rgba(235,110,95,.32)'); g.addColorStop(1, 'rgba(235,110,95,0)'); x.fillStyle = g; x.fillRect(px - 70, py - 70, 140, 140); }
+  if (v.freckles) { let s0 = 3; const R = () => (s0 = (s0 * 9301 + 49297) % 233280) / 233280; for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const [px, py] = P(.5 + s * (.16 + R() * .12), .33 + R() * .07); x.fillStyle = 'rgba(168,96,60,.55)'; x.beginPath(); x.arc(px, py, 3.2 + R() * 1.6, 0, 7); x.fill(); } }
+  for (const s of [-1, 1]) { const [px, py] = P(.5 + s * v.gap, v.ey); oeil(x, px, py, s, v, st);
+    if (v.brow) { const [bx, by] = P(.5 + s * (v.gap + .005), v.ey + (v.browY || .2)), t = st === 'angry' ? 18 : st === 'sad' ? -14 : 0; x.strokeStyle = v.brow; x.lineWidth = v.bw || 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(bx - s * 70, by + 8 + t); x.bezierCurveTo(bx - s * 25, by - 14 - t * .3, bx + s * 30, by - 12, bx + s * 74, by + 4); x.stroke(); } }
+  if (v.nez) { const [px, py] = P(.5, .345); x.strokeStyle = 'rgba(176,100,74,.6)'; x.lineWidth = 4; x.beginPath(); x.moveTo(px + 4, py - 34); x.bezierCurveTo(px + 14, py - 6, px + 10, py + 4, px - 2, py + 6); x.stroke(); }
+  // bouche : fermée et souriante au repos, ouverte quand il parle
+  const b = v.bouche || '#6a1e1c', [mx, my] = P(.5, v.my || .2); x.lineCap = 'round';
+  if (v.type === 'chat') { x.strokeStyle = '#3a1414'; x.lineWidth = 6; x.beginPath(); x.moveTo(mx, my - 30); x.lineTo(mx, my - 8); x.moveTo(mx - 44, my - 10); x.bezierCurveTo(mx - 30, my + 8, mx - 10, my + 4, mx, my - 8); x.bezierCurveTo(mx + 10, my + 4, mx + 30, my + 8, mx + 44, my - 10); x.stroke();
+    if (st === 'talk' || st === 'smile' || st === 'open') { const o = st === 'talk' ? 1.5 : st === 'open' ? .7 : 1; x.fillStyle = b; x.beginPath(); x.moveTo(mx - 24, my + 2); x.bezierCurveTo(mx - 18, my + 38 * o, mx + 18, my + 38 * o, mx + 24, my + 2); x.closePath(); x.fill(); } }
+  else if (st === 'talk') { x.fillStyle = b; x.beginPath(); x.moveTo(mx - 40, my - 10); x.bezierCurveTo(mx - 18, my - 18, mx + 18, my - 18, mx + 40, my - 10); x.bezierCurveTo(mx + 32, my + 48, mx - 32, my + 48, mx - 40, my - 10); x.fill(); x.fillStyle = '#d8706a'; x.beginPath(); x.ellipse(mx, my + 26, 26, 13, 0, 0, 7); x.fill(); }
+  else { x.strokeStyle = b; x.lineWidth = 6; x.beginPath(); if (st === 'sad' || st === 'angry') { x.moveTo(mx - 28, my + 8); x.quadraticCurveTo(mx, my - 6, mx + 28, my + 8); } else { x.moveTo(mx - 32, my - 4); x.quadraticCurveTo(mx, my + (st === 'smile' ? 22 : 12), mx + 32, my - 4); } x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return CACHE[k] = t;
+}
+// ---------------------------------------------------------------- remontage du personnage
+const ORDRE = ['hips', 'coat', 'chest', 'neck', 'head', 'hairB', 'scarf', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'weapon', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'];
+export function rig3D(key, echelle = 1) {
+  const d = P3[key]; if (!d) return null; const s = (P3.echelle || 1) * (d.echelle || 1) * echelle, q = 1 / d.q * s, r = new Rig();
+  for (const n of ORDRE) { const J = d.joints[n]; if (!J) continue; const [p, w] = J, pw = p ? d.joints[p][1] : [0, 0, 0]; r.joint(n, p, (w[0] - pw[0]) * s, (w[1] - pw[1]) * s, (w[2] - pw[2]) * s); }
+  const geo = (m, uv) => { const P = dec(m.p, Int16Array), N = dec(m.n, Int8Array), g = new THREE.BufferGeometry(), pos = new Float32Array(P.length), nrm = new Float32Array(N.length);
+    for (let i = 0; i < P.length; i++) pos[i] = P[i] * q; for (let i = 0; i < N.length; i++) nrm[i] = N[i] / 127;
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setIndex(new THREE.BufferAttribute(dec(m.i, Uint16Array), 1));
+    if (uv) { const U = dec(m.u, Uint16Array), u = new Float32Array(U.length); for (let i = 0; i < U.length; i++) u[i] = U[i] / 65535; g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); }
+    return g; };
+  for (const m of d.parts) r.add(m.j, geo(m), m.c, m.k, m.c2 !== m.c ? m.c2 : null);
+  if (d.faceMesh && d.face) {
+    r.tex = {}; for (const st of ['open', 'blink', 'talk', 'smile', 'angry', 'sad']) r.tex[st] = visage(d.face, st);
+    r.faceMat = new THREE.MeshStandardMaterial({ map: r.tex.open, transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
+    r.face = new THREE.Mesh(geo(d.faceMesh, true), r.faceMat); r.face.renderOrder = 2; r.j.head.add(r.face);
+  }
+  r.kind = 'human'; r.hipY = d.hipY * s; r.h = d.h * s; r.p3 = key; r.pose = d.pose;
+  return r.build();
+}

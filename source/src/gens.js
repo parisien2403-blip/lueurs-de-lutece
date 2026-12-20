@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Rig, loft, sphere, tube, box, ring, plate, tf, mirror } from './geo.js';
 import { human, arm, hand, legs, head, btn, spikes } from './chars.js';
+import { P3, rig3D } from './persos3d.js';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos;
 const OR = '#e2b04a', CUIR = '#7a4a26', CUIR2 = '#4a2a14', CREME = '#f3e8d2', CREME2 = '#d8c6a2';
 // ---------------------------------------------------------------- yeux en relief
@@ -388,6 +389,7 @@ export function peniche() { // péniche de Seine : coque sombre, bâche, cabine 
 
 // ================================================================ le héros : jeune enquêteur en noir, et son acolyte le chat
 export function aurele() { if (TENUE.h !== 'detective') return hugoTenue(TENUE.h);
+  if (P3.hugo) { const r = rig3D('hugo'); r.flame = new THREE.Object3D(); r.flame.position.set(0, 1.03, .15); r.j.weapon.add(r.flame); return r; }
   const N = '#2b292f', N2 = '#121115', K = '#7a4a26', K2 = '#4a2a14', V = '#4a3628', V2 = '#2c1e16', PEAU = '#f3c49c', GANT = '#6a4228', GANT2 = '#432816';
   // proportions d'un garçon de douze ans (et non d'une figurine) : jambes et buste plus longs, tête réduite plus bas
   const r = corps({ leg: .31, tor: .44, R: .25, sh: .158, pants: '#1f1e23', boots: '#1d1c20', boots2: '#0b0b0d', hi: .2, top: '#f4f0e6', top2: '#d8d2c4' });
@@ -415,7 +417,7 @@ export function aurele() { if (TENUE.h !== 'detective') return hugoTenue(TENUE.h
   r.j.head.scale.setScalar(.8); r.j.head.position.y -= .03;
   r.flame = new THREE.Object3D(); r.flame.position.set(0, 1.03, .15); r.j.weapon.add(r.flame); return r.build();
 }
-export function acolyte() { if (TENUE.g !== 'detective') return chatTenue(TENUE.g); // chat noir et blanc : casquette de gavroche, foulard vert, gilet de tweed, besace, loupe et calepin
+export function acolyte() { if (TENUE.g !== 'detective') return chatTenue(TENUE.g); if (P3.gavroche) return rig3D('gavroche'); // chat noir et blanc : casquette de gavroche, foulard vert, gilet de tweed, besace, loupe et calepin
   const n = '#2e2c31', n2 = '#18171b', w = '#fffaf2', r = corps({ leg: .175, tor: .31, R: .28, pants: n, boots: '#8a5632', boots2: '#4e2e18', hi: .1, top: '#f6f0e2', top2: '#dcd2bc', bas: n });
   r.both('foot', tf(ring(.07, .012, 14, 1.4), 0, .03, 0), '#5e3a1e', 'cloth'); r.both('foot', tf(box(.04, .035, .02), .068, .03, .02), OR, 'metal'); r.add('coat', loft([[.1, .145, .132], [-.02, .17, .158], [-.08, .176, .166]], { seg: 26, wave: [.03, 8], cap: false }), '#f6f0e2', 'cloth', '#dcd2bc'); r.add('hips', tf(sphere(.1, 1.1, .9, .6), 0, -.02, .085), w, 'hair');
   r.add('chest', loft([[-.02, .15, .137], [r.Y(.12), .16, .146], [r.Y(.24), .158, .128], [r.Y(.3), .128, .1]], { seg: 26 }), '#6a6a40', 'cloth', '#46462a'); r.add('coat', loft([[.11, .15, .136], [.0, .168, .155]], { seg: 24, cap: false }), '#6a6a40', 'cloth', '#46462a'); r.add('chest', tube([[0, r.Y(.0), .139], [0, r.Y(.24), .13]], .004, { seg: 4 }), '#46462a', 'cloth'); btn(r, 'chest', [[.02, r.Y(.04), .146], [.02, r.Y(.11), .15], [.02, r.Y(.18), .144]], '#3a3a22', .012); for (const q of [-1, 1]) r.add('chest', tf(box(.055, .008, .01), q * .09, r.Y(.07), .137, 0, q * .5, 0), '#46462a', 'cloth');
