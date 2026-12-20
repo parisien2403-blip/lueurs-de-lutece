@@ -8,7 +8,7 @@ export class Actor {
   play(st, dur = 1) { this.st = st; this.p = 0; this.dur = dur; return new Promise(r => { this.done?.(); this.done = r; }); }
   set(st) { if (this.st !== st) { this.st = st; this.p = 0; this.dur = 0; } }
   update(dt) {
-    this.t += dt; if (this.dur) { this.p += dt / this.dur; if (this.p >= 1 && this.done) { const d = this.done; this.done = null; d(); } }
+    this.t += dt; this.dt0 = dt; if (this.dur) { this.p += dt / this.dur; if (this.p >= 1 && this.done) { const d = this.done; this.done = null; d(); } }
     const r = this.rig, T = {}, o = [0, 0, 0], l = [0, 0, 0], P = cl(this.p), st = this.st, t = this.t, k = r.kind; let sy = 1 + .012 * S(t * 2.1 + this.seed), snap = 14;
     const R = (j, x = 0, y = 0, z = 0) => { const q = T[j] ||= [0, 0, 0]; q[0] += x; q[1] += y; q[2] += z; };
     const ko = st === 'ko';
@@ -18,7 +18,13 @@ export class Actor {
       if (r.old && !w) { R('chest', .12); R('head', -.08); }
       if (this.sit && !w) { R('legL', -1.45, 0, .1); R('legR', -1.45, 0, -.1); R('shinL', 1.45); R('shinR', 1.45); o[1] += (this.sit === true ? .47 : this.sit) + .06 - r.hipY; o[2] -= .04; }
       if (r.pose && st !== 'climb') for (const j in r.pose) { const p = r.pose[j]; R(j, p[0], p[1], p[2]); } if (r.j.tail) R('tail', 0, (w ? .35 : .16) * S(t * (w ? 7 : 2.1) + this.seed)); if (r.eyes && this.talk > 0) R('head', .07 * S(t * 11));
-      if (w) { R('legL', -a * S(ph)); R('legR', a * S(ph)); R('shinL', a * 1.15 * cl(C(ph) + .25, 0, 1.3)); R('shinR', a * 1.15 * cl(-C(ph) + .25, 0, 1.3)); R('armL', a * 1.0 * S(ph)); R('armR', -a * 1.0 * S(ph) * (this.armed ? .4 : 1)); R('foreL', -.35 * a * 2); R('foreR', -.35 * a * 2); o[1] = Math.abs(C(ph)) * .045 * (a + .3) - .02; R('chest', st === 'run' ? .2 : .05, .12 * S(ph)); R('hips', 0, -.1 * S(ph)); R('coat', .12 * a + .1 * S(ph * 2), 0, .08 * S(ph)); R('scarf', -.75 * a - .15 * S(ph * 2)); R('head', st === 'run' ? -.15 : 0, -.12 * S(ph)); }
+      if (w) { R('legL', -a * S(ph)); R('legR', a * S(ph)); R('shinL', a * 1.15 * cl(C(ph) + .25, 0, 1.3)); R('shinR', a * 1.15 * cl(-C(ph) + .25, 0, 1.3)); R('armL', a * 1.0 * S(ph)); R('armR', -a * 1.0 * S(ph) * (this.armed ? .4 : this.parapluie ? 0 : 1)); R('foreL', -.35 * a * 2); R('foreR', -.35 * a * 2); o[1] = Math.abs(C(ph)) * .045 * (a + .3) - .02; R('chest', st === 'run' ? .2 : .05, .12 * S(ph)); R('hips', 0, -.1 * S(ph)); R('coat', .12 * a + .1 * S(ph * 2), 0, .08 * S(ph)); R('scarf', -.75 * a - .15 * S(ph * 2)); R('head', st === 'run' ? -.15 : 0, -.12 * S(ph)); }
+      // touche « dessin animé » : respiration, oreilles qui frémissent, queue vivante, poids qui se balance au repos
+      { const sd = this.seed; if (!w) { R('chest', .018 * S(t * 1.7 + sd)); R('hips', 0, .035 * S(t * .45 + sd), .012 * S(t * .45 + sd)); R('coat', .015 * S(t * 1.3 + sd)); }
+        if (r.j.earL) { this.ear = (this.ear ?? 2 + Math.random() * 3) - this.dt0; if (this.ear < -.28) this.ear = 1.5 + Math.random() * 4; const k = this.ear < 0 ? S(-this.ear / .28 * PI) : 0, side = (sd * 10 | 0) % 2;
+          R('earL', w ? .08 * S(ph * 2) : 0, 0, side ? .45 * k : .15 * k); R('earR', w ? .08 * S(ph * 2 + 1) : 0, 0, side ? -.15 * k : -.45 * k); }
+        if (r.j.tail && w) R('tail', .12 * S(ph * 2)); }
+      if (this.parapluie) { R('armR', -.75, 0, -.15); R('foreR', -1.0); }
       if (this.talk > 0 && !w) { R('armR', -.5 - .25 * S(t * 5), 0, -.15); R('foreR', -.9 - .3 * S(t * 6.3)); R('head', .08 * S(t * 7), .1 * S(t * 3.1)); }
       const ready = () => { const b = S(t * 2.6 + this.seed); R('legL', -.42, .2, .06); R('shinL', .5); R('legR', .28, -.2, -.06); R('shinR', .35); o[1] = -.05 + .012 * b; R('chest', .16, .42); R('head', -.06, -.34); R('armR', -.75 + .05 * b, 0, -.28); R('foreR', -.85); R('armL', -.5, 0, .3); R('foreL', -.75); R('weapon', .65, 0, .2); R('coat', .05 * b); };
       if (st === 'ready') ready();

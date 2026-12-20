@@ -4,7 +4,7 @@
 // sur une toile (yeux, sourcils, bouche, clignement, parole).
 import * as THREE from 'three';
 import { Rig } from './geo.js';
-export const P3 = {};
+export const P3 = {}; window.__P3 = P3;
 export const charge3D = Promise.all(['m/persos.json', 'm/persos2.json'].map(u => fetch(u).then(r => r.json()).then(j => { Object.assign(P3, j); }).catch(() => {})));
 const dec = (b, T) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); };
 // ---------------------------------------------------------------- visages peints (même dessin que dans Blender)
@@ -52,7 +52,7 @@ export function visage(v, st) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return CACHE[k] = t;
 }
 // ---------------------------------------------------------------- remontage du personnage
-const ORDRE = ['hips', 'coat', 'chest', 'neck', 'head', 'hairB', 'scarf', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'weapon', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'];
+const ORDRE = ['hips', 'coat', 'tail', 'chest', 'neck', 'head', 'earL', 'earR', 'hairB', 'scarf', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'weapon', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'];
 export function rig3D(key, echelle = 1) {
   const d = P3[key]; if (!d) return null; const s = (P3.echelle || 1) * (d.echelle || 1) * echelle, q = 1 / d.q * s, r = new Rig();
   for (const n of ORDRE) { const J = d.joints[n]; if (!J) continue; const [p, w] = J, pw = p ? d.joints[p][1] : [0, 0, 0]; r.joint(n, p, (w[0] - pw[0]) * s, (w[1] - pw[1]) * s, (w[2] - pw[2]) * s); }
