@@ -21,9 +21,12 @@ export function tutoMenu({ ouvrir }) {
   const an = o.querySelector('.anneau'), dg = o.querySelector('.doigt'), gav = o.querySelector('.gav');
   let cible = null, suite = null, mode = null;
   // on ne laisse passer que la touche demandée (ou n'importe où pour « continuer »)
-  const garde = e => { if (!suite) return; const ok = mode === 'next' || (cible && cible.contains(e.target)); if (!ok) { e.stopPropagation(); e.preventDefault(); return; }
-    if (mode === 'next') { e.stopPropagation(); e.preventDefault(); if (e.type !== 'click') return; } else if (e.type !== 'click') return;
-    const f = suite; suite = null; sfx(mode === 'next' ? 'move' : 'ok'); setTimeout(f, mode === 'next' ? 0 : 250); };
+  // « continuer » se fait au lever du doigt (sur téléphone, bloquer le toucher empêche le « click » d'arriver) ; juste après, on ignore les touches un instant
+  let calme = 0;
+  const garde = e => { if (!suite || performance.now() < calme) { if (suite || performance.now() < calme) { e.stopPropagation(); e.preventDefault(); } return; }
+    const ok = mode === 'next' || (cible && cible.contains(e.target)); if (!ok) { e.stopPropagation(); e.preventDefault(); return; }
+    if (mode === 'next') { e.stopPropagation(); e.preventDefault(); if (e.type !== 'pointerup') return; } else if (e.type !== 'click') return;
+    const f = suite; suite = null; calme = performance.now() + 400; sfx(mode === 'next' ? 'move' : 'ok'); setTimeout(f, mode === 'next' ? 0 : 250); };
   for (const t of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'mousedown', 'mouseup']) document.addEventListener(t, garde, true);
   const clav = e => { if (suite && mode === 'next' && /Enter|Space/.test(e.code)) { e.stopPropagation(); e.preventDefault(); const f = suite; suite = null; f(); } else if (suite) { e.stopPropagation(); if (/Enter|Space/.test(e.code) && cible) { e.preventDefault(); const f = suite; suite = null; cible.click(); setTimeout(f, 250); } } };
   document.addEventListener('keydown', clav, true);
