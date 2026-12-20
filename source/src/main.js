@@ -1,4 +1,4 @@
-import { setToon } from './geo.js'; import { hugo2D } from './hugo2d.js';
+import { setToon } from './geo.js'; import { sprite2d, initSprites } from './sprite2d.js';
 import { tn, chargeTenues } from './tenues.js'; chargeTenues;
 import { charge3D } from './persos3d.js'; import * as CH3 from './chars.js';
 import { IMG_TICKET } from './metro_img.js'; import { billetImg } from './billet.js'; import * as FOOD from './food_img.js';
@@ -6,7 +6,7 @@ import CADRE from './cadre_gen.js'; import { IMG_BOUSSOLE, IMG_PLAN, IMG_SAC, IM
 import { penderie } from './garde.js'; import CHAPS from './chapitres.json'; import VERSION from './version.js';
 import { Stage } from './stage.js'; import * as CH from './chars.js'; import * as MINI from './mini.js'; import { carteSVG, surCarte, PT_ICI, PT, NOM, STA, LIEUX, itineraire } from './carte.js'; import { Field } from './field.js'; import { Battle } from './battle.js'; import { makeStory } from './visite.js'; import { chapitre, missionPop, $, el, ui, advance, sleep, fade, toast, kb, bar, choose , quiz} from './ui.js'; import { musicLevel, setMusicLevel, musicDuck, musicScene, initAudio, setMusic, musicOn, sfx, setSound, soundOn, music, pauseAudio } from './audio.js'; import { G, join, give, stats, HERO, SK, ITEMS, GEAR, skills, need, load, restore, save, fiches, loadPage, effacePage, NB_PAGES, CHAP_T, ALIM } from './data.js'; import { B } from './stage.js'; import * as THREE from 'three';
 const S = new Stage($('#jeu')); ui.stage = S; const F = new Field(S), battle = new Battle(S), game = { S, F, battle }, FRESH = JSON.stringify(G); game.cine = (...a) => cine(...a); const story = makeStory(game); game.story = story; battle.game = game; window.__g = { Bf: B, setToon: v => setToon(v, S.S), quizTest: o => quiz(o), ui, mini: MINI, missionPop, chapitre, G, S, F, battle, story, game, CH };
-const H2 = hugo2D(F.hero, S.cam, 1.45, S.key); window.__h2 = H2;
+initSprites(S.cam, S.key); const H2 = sprite2d(F.hero, 'hugo'); window.__h2 = H2;
 charge3D.then(() => { const a = F.hero.armed; F.hero.reskin(CH3.aurele()); F.hero.arm = a; const g = F.npcs.gavroche; if (g) g.reskin(CH3.acolyte()); for (const x of [F.hero, g]) if (x) x.masque = null; window.__masques?.(); window.__p3ok = 1; });
 let last = 0, low = 0, fr = 0; function loop(t) { requestAnimationFrame(loop); const d = Math.min(.05, (t - last) / 1000 || .016), raw = t - last; last = t; pad(t); if (window.__pause) return; try { if (battle.tick) battle.tick(d * (window.__fast ? 2 : 1)); else if (S.m) F.update(d); S.frame(d); } catch (e) { console.error('ERR boucle', e); } if (S.m && !$('#ui .titre')) G.time += d;
   if (raw < 200) { fr = fr * .97 + raw * .03; if (fr > 27 && ++low > 120 && (S.dpr || 2) > 1) { S.dpr = Math.max(1, (S.dpr || Math.min(2, devicePixelRatio)) - .25); S.resize(); low = 0; } else if (fr <= 27) low = 0; } }
