@@ -9,7 +9,7 @@ const S = new Stage($('#jeu')); ui.stage = S; const F = new Field(S), battle = n
 initSprites(S.cam, S.key); const H2 = sprite2d(F.hero, 'hugo'); window.__h2 = H2;
 charge3D.then(() => { const a = F.hero.armed; F.hero.reskin(CH3.aurele()); F.hero.arm = a; const g = F.npcs.gavroche; if (g) g.reskin(CH3.acolyte()); for (const x of [F.hero, g]) if (x) x.masque = null; window.__masques?.(); window.__p3ok = 1; });
 let last = 0, low = 0, fr = 0; function loop(t) { requestAnimationFrame(loop); const d = Math.min(.05, (t - last) / 1000 || .016), raw = t - last; last = t; pad(t); if (window.__pause) return; try { if (battle.tick) battle.tick(d * (window.__fast ? 2 : 1)); else if (S.m) F.update(d); S.frame(d); } catch (e) { console.error('ERR boucle', e); } if (S.m && !$('#ui .titre')) G.time += d;
-  if (raw < 200) { fr = fr * .97 + raw * .03; if (fr > 27 && ++low > 120 && (S.dpr || 2) > 1) { S.dpr = Math.max(1, (S.dpr || Math.min(2, devicePixelRatio)) - .25); S.resize(); low = 0; } else if (fr <= 27) low = 0; } }
+  if (raw < 200) { fr = fr * .97 + raw * .03; if (fr > 24 && ++low > 90 && (S.dpr || 2) > 1) { S.dpr = Math.max(1, (S.dpr || Math.min(2, devicePixelRatio)) - .25); S.resize(); low = 0; } else if (fr <= 24) low = 0; } }
 // ------------------------------------------------------------- manette (Gamepad API)
 // navigation « au toucher » sans écran tactile : le bouton choisi brille, on le déplace à la croix
 const NAVSEL = '.bq button, .ffm button, .rz button, .pz button, .ligne button, button.dest, .titre .inst button, #carteFin button';

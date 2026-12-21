@@ -1,4 +1,7 @@
 import * as THREE from 'three'; import META from './meta.json'; import { RIM } from './geo.js'; import { FX } from './fx.js';
+// libère la mémoire graphique d'un objet retiré du décor (sinon elle s'accumule de map en map et le jeu finit par saccader)
+const GARDE = new Set(); export const garde3d = t => GARDE.add(t);
+export function jette(o) { o.traverse?.(q => { if (q.geometry && !GARDE.has(q.geometry)) q.geometry.dispose(); for (const m of [].concat(q.material || [])) if (!GARDE.has(m)) m.dispose(); }); }
 export const W0 = 2048, H0 = 1152, B = (x, y, z = 0) => new THREE.Vector3(x, z, -y);
 const ACES = 'vec3 CustomToneMapping(vec3 x){x*=toneMappingExposure;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}';
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/, ACES);
@@ -54,7 +57,7 @@ export class Stage {
         #include <colorspace_fragment>
       }` })); this.flq.frustumCulled = false; this.flq.renderOrder = -50; this.flq.visible = false; S.add(this.flq);
     this.hemi = new THREE.HemisphereLight(); S.add(this.hemi); const k = this.key = new THREE.DirectionalLight(); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.radius = 5; k.shadow.bias = -.002; k.shadow.normalBias = .03; const c = k.shadow.camera; c.left = c.bottom = -7; c.right = c.top = 7; c.near = 1; c.far = 40; S.add(k, k.target);
-    this.pl = [0, 1, 2].map(() => { const p = new THREE.PointLight('#ff9a48', 0, 12, 1.7); S.add(p); return p; }); this.pool = [0, 1, 2, 3].map(() => { const p = new THREE.PointLight('#ffa04a', 0, 8.5, 1.6); S.add(p); return p; }); this.halos = new THREE.Group(); S.add(this.halos); this.ground = new THREE.Group(); S.add(this.ground); this.actors = new THREE.Group(); S.add(this.actors); this.props = new THREE.Group(); S.add(this.props); this.fx = new FX(S); this.focus = B(0, 0);
+    this.pl = [0, 1, 2].map(() => { const p = new THREE.PointLight('#ff9a48', 0, 12, 1.7); S.add(p); return p; }); this.pool = [0, 1, 2, 3].map(() => { const p = new THREE.PointLight('#ffa04a', 0, 8.5, 1.6); S.add(p); return p; }); this.halos = new THREE.Group(); S.add(this.halos); this.ground = new THREE.Group(); S.add(this.ground); this.actors = new THREE.Group(); S.add(this.actors); this.props = new THREE.Group(); S.add(this.props); for (const g of [this.actors, this.props, this.ground]) { const r0 = g.remove.bind(g); g.remove = (...L) => { r0(...L); L.forEach(o => { if (o && !o.parent) jette(o); }); return g; }; } this.fx = new FX(S); this.focus = B(0, 0);
     this.sh = new THREE.ShadowMaterial({ opacity: .42, color: '#0a0618', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -60, depthWrite: false });
     const bc = document.createElement('canvas'); bc.width = bc.height = 64; const x = bc.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(6,3,14,.85)'); g.addColorStop(.5, 'rgba(6,3,14,.42)'); g.addColorStop(1, 'rgba(6,3,14,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); this.blobT = new THREE.CanvasTexture(bc); this.resize();
   }
@@ -73,7 +76,7 @@ export class Stage {
     this.pl.forEach((p, i) => { const l = m.lamps.filter(q => q.g === 'L' + i)[0]; if (l && n !== 'pano') p.position.copy(B(...l.p)); p.userData.on = l && n !== 'pano' ? 1 : 0; p.intensity = 0; });
     // toutes les lampes de la carte, chacune avec sa flamme : un halo qui respire, et les quatre plus proches du héros éclairent vraiment les personnages
     this.halos.clear(); this.LP = n === 'pano' ? [] : m.lamps.map((l, i) => { const v = B(...l.p), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: 0xffb060, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, toneMapped: false })); sp.position.copy(v); sp.scale.set(2.2, 2.2, 1); sp.renderOrder = 15; this.halos.add(sp); return { v, g: +l.g.slice(1) || 0, sp, ph: i * 1.7 + Math.random() * 3 }; });
-    this.fenetres(T[0]); this.u.pluie.value = this.pluieW = this.pluieT || 0;
+    for (const t of T) this.R.initTexture?.(t); /* envoi des images au GPU pendant le fondu, pas à la première image */ this.fenetres(T[0]); this.u.pluie.value = this.pluieW = this.pluieT || 0;
     this.ground.clear(); const add = P => { const g = new THREE.BufferGeometry().setFromPoints([0, 1, 2, 0, 2, 3].map(i => B(P[i][0], P[i][1], P[i][2] + .015))); g.computeVertexNormals(); const q = new THREE.Mesh(g, this.sh); q.receiveShadow = true; q.renderOrder = -4; this.ground.add(q); }; add([[-14, -12, 0], [14, -12, 0], [14, 7.9, 0], [-14, 7.9, 0]]); (m.walk || []).filter(p => p.some(q => q[2] > .1)).forEach(add);
     const fq = m.flaques || []; this.flaq = fq.length ? fq.map(f => f[2]).sort((a, b) => a - b)[fq.length >> 1] : null; this.flq.visible = this.flaq != null;
     this.tint(1, 1, 1); this.dark = this.darkT = 1; this.fx.clear();
@@ -105,7 +108,7 @@ export class Stage {
     const R = this.rain; R.visible = k > .02 && EXT.has(this.name); if (!R.visible) return; R.material.opacity = .2 * k * (.6 + .4 * this.dark); const P = R.geometry.attributes.position.array, sd = R.sd, c = this.focus, t = this.t, N = sd.length / 2;
     for (let i = 0; i < N; i++) { const x = c.x + (sd[i * 2] - .5) * 34, z = c.z + (sd[i * 2 + 1] - .5) * 26 - 4, y = 12 - ((t * 13 + sd[i * 2] * 97 + sd[i * 2 + 1] * 53) % 14); P[i * 6] = x; P[i * 6 + 1] = y; P[i * 6 + 2] = z; const ln = .35 + sd[i * 2 + 1] * .4; P[i * 6 + 3] = x + .05 * ln; P[i * 6 + 4] = y - ln; P[i * 6 + 5] = z; }
     R.geometry.attributes.position.needsUpdate = true; }
-  miroir() { const R = this.R, S = this.S, sz = R.getDrawingBufferSize(this._v2 ||= new THREE.Vector2()), w = Math.max(2, sz.x >> 1), h = Math.max(2, sz.y >> 1);
+  miroir() { if ((this._mf = (this._mf || 0) + 1) % 2 && this._mf > 2) return; /* le reflet des flaques : une image sur deux suffit */ const R = this.R, S = this.S, sz = R.getDrawingBufferSize(this._v2 ||= new THREE.Vector2()), w = Math.max(2, sz.x >> 1), h = Math.max(2, sz.y >> 1);
     if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h); this.uR.res.value.set(sz.x, sz.y);
     const vis = [this.bg.visible, this.ground.visible, this.flq.visible], au = R.shadowMap.autoUpdate, old = R.getRenderTarget(), cc = R.getClearColor(this._cc ||= new THREE.Color()), ca = R.getClearAlpha();
     this.bg.visible = this.ground.visible = this.flq.visible = false; R.shadowMap.autoUpdate = false; S.scale.y = -1; S.position.y = 2 * this.flaq; S.updateMatrixWorld(true);

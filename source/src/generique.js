@@ -28,7 +28,7 @@ const CSS = `
 #gen .gq-rouleau{position:absolute;left:0;right:0;top:0;will-change:transform}
 #gen .gq-ligne{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;align-items:center;height:44vh;margin-bottom:9vh}
 #gen .gq-ligne .gq-img{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
-#gen .gq-ligne .gq-img img{max-height:100%;max-width:88%;width:auto;height:auto;display:block;filter:url(#gen-sepia);-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent 100%);mask-image:linear-gradient(180deg,#000 90%,transparent 100%)}
+#gen .gq-ligne .gq-img img{max-height:80%;max-width:70%;width:auto;height:auto;display:block;filter:url(#gen-sepia);-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent 100%);mask-image:linear-gradient(180deg,#000 90%,transparent 100%)}
 #gen .gq-ligne .gq-nom{align-self:center;text-align:center;padding:0 4%;display:flex;flex-direction:column;align-items:center}
 #gen .gq-ligne .gq-nom b{display:block;font:400 clamp(20px,4.6vmin,48px)/1.1 'Rye',serif;color:#7a2c1c;-webkit-text-stroke:.4px #5a1c10}
 #gen .gq-ligne .gq-nom i{display:block;font:italic 400 clamp(13px,2.7vmin,26px) Almendra,serif;color:#8a4a2a;margin-top:1vmin}
@@ -76,7 +76,10 @@ function cadre(s) { const W = innerWidth, H = innerHeight, m = Math.min(W, H) * 
 
 export async function generique() {
   if (!document.getElementById('gen-css')) el(`<style id="gen-css">${CSS}</style>`, document.head);
-  let k = 0; const ligne = ([im, n, r]) => `<div class="gq-ligne ${k++ % 2 ? 'g' : 'd'}"><div class="gq-nom"><b>${n}</b>${r ? `<i>${r}</i>` : ''}${orne()}</div><div class="gq-img"><img src="p/${im}.webp" alt=""></div></div>`;
+  // les portraits dont le dessin touche un bord s'y fondent doucement dans le parchemin (pas de coupure nette)
+  const COUPE = {"adjoint": "r", "antiquaire": "tlr", "archiviste": "tlr", "aviateur": "l", "baron": "tlr", "baroncochon": "lr", "blaireau": "r", "bouc": "l", "boulanger": "tlr", "brocanteur": "tlr", "canard": "r", "castor": "l", "chatte": "tlr", "coq": "lr", "corbeau": "t", "crapaud": "lr", "eiffel": "t", "fermiere": "lr", "forgeron": "tr", "hamster": "l", "horloger": "r", "inspecteur": "t", "juge": "tlr", "loutre": "lr", "oie": "tl", "policier": "tlr", "raton": "t", "scribe": "r", "taupe": "t", "tesla": "tlr", "tortue": "tl", "vieillard": "r"}, FOND = { t: '0deg', l: '270deg', r: '90deg' };
+  const masque = im => { const g = ['linear-gradient(180deg,#000 90%,transparent 100%)', ...[...(COUPE[im] || '')].map(c => `linear-gradient(${FOND[c]},#000 84%,transparent 100%)`)].join(','); return `-webkit-mask-image:${g};mask-image:${g};-webkit-mask-composite:source-in;mask-composite:intersect`; };
+  let k = 0; const ligne = ([im, n, r]) => `<div class="gq-ligne ${k++ % 2 ? 'g' : 'd'}"><div class="gq-nom"><b>${n}</b>${r ? `<i>${r}</i>` : ''}${orne()}</div><div class="gq-img"><img src="p/${im}.webp" alt="" style="${masque(im)}"></div></div>`;
   const sect = (t, ss) => `<div class="gq-sect">${orne()}<div class="gq-titre">${t}</div>${ss ? `<div class="gq-ss">${ss}</div>` : ''}${orne()}</div>`;
 
   const g = el(`<div id="gen">
@@ -92,7 +95,7 @@ export async function generique() {
       ${sect('Musique')}<div class="gq-pistes">${MUSIQUES.map(([t, r]) => `<div>${t}<i>${r}</i></div>`).join('')}</div>
       <div style="height:20vh"></div></div></div>
     <div class="gq-planche"><div class="gq-txt">${orne()}<div class="gq-titre">FIN</div>${orne()}<div class="gq-merci">Merci d’avoir joué</div><div class="gq-ss">Paris vous doit ses lueurs.</div></div>
-      <div class="gq-signe"><div class="gq-prod">Une production</div><img class="gq-mb" src="a/maisonbouks.webp" alt="La Maison Bouks, studio de jeux"><div class="gq-dev">Paris, ses lueurs, ses histoires</div></div></div>
+      <div class="gq-signe"><div class="gq-prod">Une production</div><img class="gq-mb" src="a/maisonbouks_gen.webp" alt="La Maison Bouks, studio de jeux"><div class="gq-dev">Paris, ses lueurs, ses histoires</div></div></div>
   </div>`, document.body);
   const sv = g.querySelector('.gq-cadre'), dessine = () => cadre(sv); dessine(); addEventListener('resize', dessine);
   const fen = g.querySelector('.gq-fenetre'), rou = g.querySelector('.gq-rouleau'), pl = g.querySelector('.gq-planche'), tx = g.querySelector('.gq-txt'), sg = g.querySelector('.gq-signe');
