@@ -487,10 +487,10 @@ export function makeStory(game) {
       const b = parle(ba, 'Le Baron de Paris', 'baronParis'), e = parle(ei, 'Monsieur Eiffel', 'eiffel'), n = parle(ts, 'Nikola Tesla', 'tesla');
       await sleep(60); placeH(); regard(); await sleep(540); await b('Encore vous, Inspecteur ? Trop tard ! La bobine est en place. Regardez bien : Paris va m’obéir.', 'angry'); await e('Inspecteur ! Il ne sait pas ce qu’il fait !', 'sad');
       // le réquisitoire, tout de suite : Hugo confond le Baron avec les preuves de son enquête
-      F.face(A, ba); F.face(ba, A); await hu('C’est fini, Baron.', 'acolyte', 'angry'); await b('Fini ? Vous n’avez rien contre moi, Inspecteur ! Pas la moindre preuve !', 'angry');
+      F.face(A, ba); F.face(ba, A); await hu('C’est fini, Baron.', 'baronParis', 'angry'); await b('Fini ? Vous n’avez rien contre moi, Inspecteur ! Pas la moindre preuve !', 'angry');
       {
         const Q = [['Oh si, Baron. Vous êtes entré dans l’atelier de Tesla, la nuit où il a disparu.', 'Je n’ai jamais mis les pieds dans l’atelier de ce Tesla !', 0, 'Ce gant était dans l’atelier, plein de suie de gaz. Et sur le bouton, un « B » doré : vos armoiries, Baron.'], ['Et vous aviez un complice dans la police : l’Inspecteur Truffe.', 'Cet Inspecteur Truffe ? Je ne le connais même pas !', 1, 'Alors pourquoi ce billet, signé de votre B, dormait-il dans son tiroir ? « Une lanterne en or » pour l’avoir aidé.'], ['Ce sont vos hommes qui ont enlevé Tesla, chez la Comtesse.', 'Et mes hommes n’ont jamais touché à Tesla !', 2, 'Tesla a arraché ce tissu à son ravisseur, chez la Comtesse. Le manteau à carreaux de votre complice, Truffe.']];
-        for (const [accuse, nie, , rep] of Q) { await hu(accuse, 'acolyte', 'angry'); await b(nie, 'angry'); await hu(rep, 'acolyte', 'angry'); }
+        for (const [accuse, nie, , rep] of Q) { await hu(accuse, 'baronParis', 'angry'); await b(nie, 'angry'); await hu(rep, 'baronParis', 'angry'); }
         await b('Grr… Ce n’est… ce n’est pas possible !', 'angry'); }
       await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry');
       // la tour est encore illuminée (comme dans la cinématique de l'arrivée de Gavroche) : Tesla avertit le Baron
