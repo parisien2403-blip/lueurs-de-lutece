@@ -148,7 +148,7 @@ export function makeStory(game) {
     'a/noir.mp4': [[0.3, 'Si je ne peux pas avoir Paris, personne ne l’aura !', 3.4, 'Le Baron de Paris', 1]],
     'a/fin_a.mp4': [[14.0, 'Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 6.4, HUGO]],
     // le câlin d'Hugo et Gavroche, au ralenti : le dernier mot d'Hugo
-    'a/fin_b.mp4': [[3.0, 'Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.', 6.3, 'Hugo, en pensée']],
+    'a/fin_b.mp4': [[5.45, 'Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.', 6.3, 'Hugo, en pensée']],
     // l'arrestation
     'a/fin4.mp4': [[.3, 'Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.', 6.45, 'Sergent Médor', 0, 1.05], [6.8, 'Grrr… Battu par un gamin et un chat !', 4.0, 'Le Baron de Paris']],
     'a/chap2.mp4': [[.1, 'Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.', 6.8], [6.95, 'Des hommes du gaz sont entrés par la fenêtre, sans un bruit. L’un d’eux a perdu ce gant.', 5.9], [12.85, 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.', 9.15], [22.2, 'Le temps qu’ils reprennent leurs esprits, il avait brûlé sa lettre et filé. Il est vivant, Gavroche. Il se cache.', 7.85]],
@@ -537,7 +537,7 @@ export function makeStory(game) {
       await n('Ma lumière, offerte à chaque maison. Gratuitement, pour tout le monde. Merci, Inspecteur Hugo.', 'smile'); await e('Inspecteur Hugo, Paris vous doit ses lueurs. Et moi, je vous dois mon ami.', 'smile');
       F.z = zoom0; F.camFix = null; G.f.fin = 1; G.chap = 8; G.mis = { t: 'Profiter de Paris illuminé', d: 'L’enquête est résolue ! Paris brille de mille lueurs. Promène-toi où tu veux, et va saluer tes amis.', lieu: null }; (G.journal ||= []).unshift({ t: 'Rendre la lumière à Paris', fait: 1 });
       // Hugo se retourne et sourit, puis « Fin », puis le générique qui défile
-      if (!auto()) { musiqueFinale(10.4 + 5.3); /* la musique s'achève sur le mot « Fin » */ await film('a/fin_b.mp4', 'garde'); await carteFin(); const gn = await generique(); await fade(true, 0); gn.remove(); save(); retourTitre = true; } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
+      if (!auto()) { musiqueFinale(12.85 + 5.3); /* la musique s'achève sur le mot « Fin » */ await film('a/fin_b.mp4', 'garde'); await carteFin(); const gn = await generique(); await fade(true, 0); gn.remove(); save(); retourTitre = true; } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
     });
     // après le générique : retour à l'écran-titre (la partie est sauvegardée, « Continuer » ramène au sommet de la tour)
     if (retourTitre) { retourTitre = false; await game.title(); }
