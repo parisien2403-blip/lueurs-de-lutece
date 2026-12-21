@@ -146,7 +146,11 @@ export class Stage {
       for (const q of L) { const k = (this.lampW[q.g] || 0) * fl(q.ph); q.sp.material.opacity = Math.min(1, k * .38) * this.dark; q.k = k; q.d = q.v.distanceTo(F_); }
       const P = [...L].sort((a, b) => a.d - b.d); this.pool.forEach((p, i) => { const q = P[i]; if (!q || q.d > 14) { p.intensity = 0; return; } p.position.copy(q.v); p.intensity = q.k * 16 * this.dark * Math.min(1, (14 - q.d) / 4); });
       // l'ombre des personnages part à l'opposé du réverbère le plus proche
-      const q = P[0]; let kd = this.kd; if (q && q.k > .3 && q.d < 7) { const w = (1 - q.d / 7) * .85, dir = q.v.clone().sub(F_); dir.y = Math.max(dir.y, 2.5); dir.normalize().multiplyScalar(16); kd = this.kd.clone().lerp(dir, w); } this.key.position.copy(F_).add(kd); }
+      // près d'un réverbère, elle s'allonge franchement à l'opposé de la lampe, comme celle des objets du décor ; loin des lampes, la lune reprend la main, en douceur
+      const but = (this._kb ||= new THREE.Vector3()).copy(this.kd); let pr = 0; const vis = P.filter(q => q.k > .3 && q.d < 9).slice(0, 2);
+      if (vis.length) { const D = (this._kl ||= new THREE.Vector3()).set(0, 0, 0); for (const q of vis) { const dx = q.v.x - F_.x, dz = q.v.z - F_.z, d = Math.hypot(dx, dz) || .01, p = Math.max(0, 1 - d / 8.5) ** 2; D.x += dx / d * p; D.z += dz / d * p; D.y += p * Math.max(.62, Math.min(1.5, (q.v.y - F_.y - 1.5) / Math.max(1.1, d))); pr = Math.max(pr, Math.min(1, (8.5 - d) / 3.5)); }
+        if (D.lengthSq() > 1e-5) { D.normalize().multiplyScalar(16); but.lerp(D, pr); but.y = Math.max(but.y, 6.5); but.setLength(16); } }
+      const kd = this._kd ||= but.clone(); if (this._kn !== this.name) { this._kn = this.name; kd.copy(but); } else kd.lerp(but, 1 - Math.exp(-dt * 4)).setLength(16); this.sh.opacity = .42 + .16 * pr; this.key.position.copy(F_).add(kd); }
     this.pluieW = this.pluieW || 0; this.pluieW += ((this.pluieT || 0) - this.pluieW) * (1 - Math.exp(-dt * .5)); this.u.pluie.value = this.pluieW; this.pluieFX(dt); this.fenFX(dt);
     this.hemi.intensity = LOOK[this.name.replace('b_', '')][2] * (.35 + .65 * this.dark); this.key.intensity = LOOK[this.name.replace('b_', '')][4] * this.dark; this.key.target.position.copy(this.focus);
     this.fx.update(dt, this.R.domElement.height / (2 * Math.tan(this.cam.fov * Math.PI / 360)) * (H0 / vh)); if (!this.noRender) { if (this.flaq != null && this.refl !== false) this.miroir(); this.R.render(this.S, this.cam); }
