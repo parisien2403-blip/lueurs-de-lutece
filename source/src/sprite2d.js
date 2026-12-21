@@ -4,10 +4,12 @@ import P from './sprites2d.json'; import { MODELES } from './gens.js';
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
 // les petits (Hugo, Gavroche, les petites bêtes) agrandis d'environ 40 % pour ne pas paraître minuscules à côté des grands
-const HAUT = { hugo: 1.7, eiffel: 1.74, crieur: 1.15, detective: 1.55, acolyte: 1.1, tesla: 1.78, baronParis: 1.6, blaireau: 1.45, bouc: 1.62, canard: 1.42, castor: 1.4, cerf: 1.74, corbeau: 1.55, crapaud: 1.38, ecureuil: 1.2, hamster: 1.12, herisson: 1.18, loutre: 1.38, oie: 1.55, taupe: 1.18, tortue: 1.2, raton: 1.4, coq: 1.55, vieillard: 1.64, mamie: 1.5, vieilledame: 1.5, aviateur: 1.48, agent: 1.57, chien1: 1.52, chien2: 1.52, chien3: 1.52, chien4: 1.52, chien5: 1.52, chien6: 1.52, furet: 1.45, roussette: 1.25, balzac: 1.5, firmin: 1.42, soeur: 1.6, infirmiere: 1.62, sagefemme: 1.62, fauteuil: 1.62,
+const HAUT = { hugo: 1.7, eiffel: 1.74, crieur: 1.15, detective: 1.55, acolyte: 1.1, tesla: 1.78, baronParis: 1.84, blaireau: 1.45, bouc: 1.62, canard: 1.42, castor: 1.4, cerf: 1.74, corbeau: 1.55, crapaud: 1.38, ecureuil: 1.2, hamster: 1.12, herisson: 1.18, loutre: 1.38, oie: 1.55, taupe: 1.18, tortue: 1.2, raton: 1.4, coq: 1.55, vieillard: 1.64, mamie: 1.5, vieilledame: 1.5, aviateur: 1.48, agent: 1.57, chien1: 1.52, chien2: 1.52, chien3: 1.52, chien4: 1.52, chien5: 1.52, chien6: 1.52, furet: 1.45, roussette: 1.25, balzac: 1.5, firmin: 1.42, soeur: 1.6, infirmiere: 1.62, sagefemme: 1.62, fauteuil: 1.62,
   horloger: 1.76, notable: 1.72, laitiere: 1.76, mecano: 1.76, gardien: 1.15, boulanger: 1.64, epicier: 1.76, erudit: 1.82, chatte: 1.64, pecheurChat: 1.76, pecheurChien: 1.76, minou: .6, facteur: 1.12, cure: 1.74, ermite: 1.74, herboriste: 1.68, garcon: 1.36, fille: 1.32 };
 // les villageois n°7 à 56 (les passants dessinés par Germain) : la taille suit l'espèce
 const ESP = { chat: 1.5, chien: 1.56, cochon: 1.52, renard: 1.54 }; MODELES.forEach((m, i) => { HAUT['v' + (i + 1)] = ESP[m[0]] || 1.5; });
+// la carrure : les planches trop fines à côté des autres sont un peu élargies
+const LARG = { baronParis: 1.08 };
 const FPS = { firmin: 6, fauteuil: 6, crieur: 9.5, detective: 7.5, acolyte: 9, tesla: 9, vieillard: 7, mamie: 7, vieilledame: 7, tortue: 6.5, ecureuil: 9.5, hamster: 9 };
 export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: HAUT[k] || 1.5, fps: FPS[k], perche: k === 'acolyte' };
 let CAM = null, SUN = null; const EMI = +(new URLSearchParams(location.search).get('emi') ?? .1); const TEX = {};
@@ -19,7 +21,7 @@ const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion
 export function sprite2d(actor, key) {
   if (actor.sprite) return actor.sprite; const { M, haut, fps = 8, perche } = SPR[key], cam = CAM, sun = SUN;
   const t = tex(key).copie(); t.repeat.set(M.cw / M.W, M.ch / M.H);
-  const k = haut / M.th, w = M.cw * k, h = M.ch * k, geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2 - M.bot * k, 0);
+  const k = haut / M.th, w = M.cw * k * (LARG[key] || 1), h = M.ch * k, geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2 - M.bot * k, 0);
   // éclairé par les lumières du décor comme les personnages 3D (normales un peu levées vers le ciel), avec à peine de lumière propre
   { const N = geo.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .55, .835); }
   const mat = new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(EMI, EMI, EMI), transparent: true, alphaTest: .32, side: THREE.DoubleSide });
