@@ -13,7 +13,12 @@ const LARG = { baronParis: 1.08 };
 const FPS = { firmin: 6, fauteuil: 6, crieur: 9.5, detective: 7.5, acolyte: 9, tesla: 9, vieillard: 7, mamie: 7, vieilledame: 7, tortue: 6.5, ecureuil: 9.5, hamster: 9 };
 export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: HAUT[k] || 1.5, fps: FPS[k], perche: k === 'acolyte' };
 let CAM = null, SUN = null; const EMI = +(new URLSearchParams(location.search).get('emi') ?? .1); const TEX = {};
-export const initSprites = (cam, sun) => { CAM = cam; SUN = sun; tex('hugo'); tex('acolyte'); }; // les autres planches se chargent quand le personnage apparaît
+// chaque personnage prend la lumière du décor autour de lui : plus sombre dans l'ombre, réchauffé sous une lanterne, teinté par le lieu
+let SCENE = null; const L3 = [0, 0, 0], M3 = [0, 0, 0], PV = new THREE.Vector3(); export const REGL = { ref: .13, force: .5, min: .52, max: 1.1, teinte: .36, heros: .84 }; window.__regl = REGL;
+export function eclaire(mat, pos, h, dt, E) {
+  if ((E.t -= dt) <= 0) { E.t = .12; if (SCENE?.lueur(PV.copy(pos), L3)) { SCENE.lueur(PV.set(pos.x, pos.y + h * .5, pos.z), M3); const mini = E.h ? REGL.heros : REGL.min; const r = L3.map((v, k) => v * .65 + M3[k] * .35), l = Math.max(1e-4, r[0] * .3 + r[1] * .55 + r[2] * .15), g = Math.max(mini, Math.min(REGL.max, (l / REGL.ref) ** REGL.force)); E.l = l; E.b = r.map(v => g * (1 + REGL.teinte * (Math.max(.45, Math.min(1.7, v / l)) - 1))); if (!E.c) E.c = [...E.b]; } }
+  if (!E.c) return; const q = 1 - Math.exp(-dt * 5); for (let k = 0; k < 3; k++) E.c[k] += (E.b[k] - E.c[k]) * q; mat.color.setRGB(...E.c); mat.emissive.setRGB(EMI * E.c[0], EMI * E.c[1], EMI * E.c[2]); }
+export const initSprites = (cam, sun, scene) => { CAM = cam; SUN = sun; SCENE = scene; tex('hugo'); tex('acolyte'); }; // les autres planches se chargent quand le personnage apparaît
 // une planche par personnage, chargée à sa première apparition ; chaque personnage en utilise une copie (décalage propre), remplie dès que l'image arrive
 const charge = src => TEX[src] ||= (() => { const C = []; const t = new THREE.TextureLoader().load(src, () => { for (const c of C) { c.image = t.image; c.needsUpdate = true; } C.length = 0; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.copie = () => { const c = t.clone(); if (t.image) c.needsUpdate = true; else C.push(c); return c; }; return t; })();
 const tex = k => charge(SPR[k].src);
@@ -37,8 +42,9 @@ export function sprite2d(actor, key) {
   // sens d'après un vecteur au sol, vu de la caméra : de profil, de dos (on s'éloigne) ou de face (on vient vers nous)
   const classe = (dx, dz) => { cam.getWorldDirection(V); V.y = 0; V.normalize(); const fx = V.x, fz = V.z, rx = -fz, rz = fx;
     const a = dx * rx + dz * rz, b = dx * fx + dz * fz; if (Math.abs(a) > Math.abs(b) * .9) return ['profil', a < 0]; return [b > 0 ? 'monte' : 'descend', false]; };
+  const ecl = { t: 0, h: key === 'hugo' || key === 'acolyte' }; /* Hugo et Gavroche, vêtus de sombre, gardent toujours assez de lumière pour qu'on les suive */ actor.ecl = ecl;
   actor.post = dt => {
-    m.getWorldPosition(W); const p = actor.g.position;
+    m.getWorldPosition(W); eclaire(mat, W, haut, dt, ecl); const p = actor.g.position;
     const cp = cam.getWorldPosition(V); Q.setFromAxisAngle(UP, Math.atan2(cp.x - W.x, cp.z - W.z)); actor.g.getWorldQuaternion(Q2); m.quaternion.copy(Q2.invert().multiply(Q));
     if (sun) { SV.copy(sun.position).sub(sun.target.position); Q.setFromAxisAngle(UP, Math.atan2(SV.x, SV.z)); actor.g.getWorldQuaternion(Q2); om.quaternion.copy(Q2.invert().multiply(Q)); }
     om.visible = m.visible = actor.g.visible !== false;
@@ -71,7 +77,7 @@ export function caleche2d() {
   m.name = 'sprite2d'; m.renderOrder = 3; g.add(m);
   const om = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, colorWrite: false, depthWrite: false, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })); om.castShadow = true; om.name = 'sprite2d_ombre'; g.add(om);
   let ph = 0, cur = -1; const dx = (w / 2 - CX * k); // de la caisse au milieu de l'image
-  g.maj = (dt, dir, v) => { if (v) ph += dt * 6 * Math.min(1.3, v / 2.1); const n = (dir > 0 ? 4 : 0) + ((ph | 0) % 4);
+  const ecl = { t: 0 }; g.maj = (dt, dir, v) => { eclaire(m.material, g.position, 1.6, dt, ecl); if (v) ph += dt * 6 * Math.min(1.3, v / 2.1); const n = (dir > 0 ? 4 : 0) + ((ph | 0) % 4);
     if (n !== cur) { cur = n; t.offset.set((n % 2) * CW / W2, 1 - (((n / 2) | 0) + 1) * CH / H2); }
     m.position.x = dir * dx; m.getWorldPosition(V); const cp = CAM.getWorldPosition(W); m.rotation.y = Math.atan2(cp.x - V.x, cp.z - V.z) - g.rotation.y;
     om.position.x = m.position.x; if (SUN) { SV.copy(SUN.position).sub(SUN.target.position); om.rotation.y = Math.atan2(SV.x, SV.z) - g.rotation.y; } };
