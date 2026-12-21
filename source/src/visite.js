@@ -509,17 +509,9 @@ export function makeStory(game) {
       if (vu3) await fade(false, 500); regard(); await b('Assez ! Rendez-moi cette étincelle, sale matou !', 'angry');
       // le combat final façon FF7 : Hugo et Gavroche contre le Baron ; la victoire mène à la cinématique où Gavroche frappe le Baron
       await combatBaron({ S, F, A, g, ba, auto: auto() && !window.__bossLent }); regard(); G.f.apresCombat = 1; ambiance();
-      const vuC = await film('a/combat.mp4', 'garde'); if (!vuC) { sfx('off'); await fade(true, 250); } S.lamps([0, 0, 1]); F.amb = null; /* la bobine avale les flammes de Paris (cinématique) */ if (await film('a/noir.mp4')) ambiance(); ba.g.visible = false; /* le Baron est parti sur le pylône contempler Paris dans le noir : il ne revient qu'avec la lumière */ F.face(g, A); await fade(false, 900);
+      const vuC = await film('a/combat.mp4', 'garde'); if (!vuC) { sfx('off'); await fade(true, 250); } S.lamps([0, 0, 1]); F.amb = null; /* la bobine avale les flammes de Paris (cinématique) */ if (await film('a/noir.mp4')) ambiance(); ba.g.visible = false; /* le Baron est parti sur le pylône contempler Paris dans le noir : il ne revient qu'avec la lumière */ ei.g.remove(corde); ei.g.rotation.y = 0; F.face(g, A); await fade(false, 900);
       // en 1889 Paris s'éclaire au gaz : le levier ne coupe pas un courant, il lance la bobine à vide, qui avale toutes les flammes de la ville
-      // Hugo délivre Monsieur Eiffel, avec l'aide des griffes de Gavroche
-      await seul('D’abord, libérer Monsieur Eiffel.');
-      F.face(A, ei); await hu('Ces nœuds sont serrés comme un étau…', 'acolyte', 'sad'); await ga('Laissez, Inspecteur, je m’occupe du nœud ! Des pattes de chat, c’est fait pour ça.', 'smile');
-      await F.walk(g, .35, .2, 'walk', 2); F.face(g, ei); sfx('pas'); for (let i = 0; i < 12; i++) { corde.scale.setScalar(1 + i * .04); corde.position.y = -i * .06; corde.children.forEach(t => t.material.opacity = 1 - i / 12); await sleep(45); } ei.g.remove(corde); F.face(g, A); ei.g.rotation.y = 0;
-      await e('Merci, mes amis ! Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.', 'smile');
-      await n('Ma bobine a avalé trop de lumière : les fils de contact ont sauté ! Tant qu’ils ne sont pas reliés, je ne peux pas poser l’étincelle.', 'sad'); await e('Les fils de la bobine passent sous la plateforme. Je vous montre !');
-      /* Eiffel montre les fils qui ont sauté, Tesla s'agenouille (cinématique) */ if (await film('a/fils.mp4')) { ambiance(); await fade(false, 500); }
-      await ga('À vous de jouer, Inspecteur : reliez les fils, et rendez la lumière à Paris !');
-      while (!(await circuit(auto()))) await seul('Je ne peux pas abandonner maintenant. Paris compte sur nous !');
+      // Eiffel est libéré hors champ, pendant le noir ; on enchaîne directement sur l'étincelle de Tesla
       G.f.lumiere = 1;
       await n('Maintenant, l’étincelle ! Avec elle, ma bobine rend la lumière à chaque maison, par les airs, sans gaz ni fil… et gratuitement.', 'smile');
       const vuL = await film('a/fin_a.mp4'); ba.g.visible = true; if (vuL) S.lamps([1, 1, 1]); else { musicScene('ch7'); sfx('trans'); for (let i = 0; i < 4; i++) { await fade(true, 80, '#fff6d8'); await fade(false, 160, '#fff6d8'); } } S.lamps([1, 1, 1]); ei.g.remove(corde); /* dans la cinématique de la lumière revenue, Eiffel est déjà libéré */
