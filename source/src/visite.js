@@ -505,7 +505,7 @@ export function makeStory(game) {
       F.face(A, ei); await hu('Ces nœuds sont serrés comme un étau…', 'acolyte', 'sad'); await ga('Laissez, Inspecteur, je m’occupe du nœud ! Des pattes de chat, c’est fait pour ça.', 'smile');
       await F.walk(g, .35, .2, 'walk', 2); F.face(g, ei); sfx('pas'); for (let i = 0; i < 12; i++) { corde.scale.setScalar(1 + i * .04); corde.position.y = -i * .06; corde.children.forEach(t => t.material.opacity = 1 - i / 12); await sleep(45); } ei.g.remove(corde); F.face(g, ba); F.face(ei, A);
       /* Eiffel remercie Gavroche et montre les fils arrachés ; Tesla s'agenouille (cinématique) */ if (await film('a/fils.mp4', 'muet')) { ambiance(); await fade(false, 500); }
-      await e('Merci, mes amis ! Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.', 'smile');
+      await e('Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.', 'smile');
       await n('Dans la bagarre, les fils de contact ont été arrachés ! Tant qu’ils ne sont pas reliés, je ne peux pas poser l’étincelle.', 'sad'); await e('Les fils de la bobine passent sous la plateforme. Je vous montre !'); await ga('À vous de jouer, Inspecteur : reliez les fils, et rendez la lumière à Paris !');
       while (!(await circuit(auto()))) await seul('Je ne peux pas abandonner maintenant. Paris compte sur nous !');
       await n('Maintenant, l’étincelle ! Avec elle, ma bobine rend la lumière à chaque maison, par les airs, sans gaz ni fil… et gratuitement.', 'smile');
