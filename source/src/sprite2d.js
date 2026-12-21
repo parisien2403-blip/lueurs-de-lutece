@@ -44,11 +44,11 @@ export function sprite2d(actor, key) {
     om.visible = m.visible = actor.g.visible !== false;
     let vx = 0, vz = 0; if (last) { vx = (p.x - last.x) / Math.max(dt, 1e-3); vz = (p.z - last.z) / Math.max(dt, 1e-3); } last = (last || new THREE.Vector3()).copy(p);
     const v = Math.hypot(vx, vz), marche = v > .25 && dt > 0;
-    if (marche) { arret = 0; [sens, mir] = classe(vx, vz); ph += dt * fps * (v > 3.2 ? 1.4 : 1);
+    if (marche) { arret = 0; [sens, mir] = classe(vx, vz); ph += dt * fps * (v > 2.7 ? 1.18 : 1);
       // profil gauche : la planche dédiée si elle existe, sinon le profil droit en miroir
       const L = sens === 'profil' && mir && M.f.profilG ? M.f.profilG : M.f[sens]; pose(L[(ph | 0) % L.length], sens === 'profil' && mir && !M.f.profilG); return; }
     arret += dt; if (arret < .12 && cur >= 0 && !actor.sit) return; // un petit délai évite le clignotement entre deux pas
-    const ry = actor.g.rotation.y, [s2, mi2] = classe(Math.sin(ry), Math.cos(ry)), F = M.f.vues, A2 = M.f.assis;
+    const ry = actor.g.rotation.y + (actor.porteur?.g.rotation.y || 0), [s2, mi2] = classe(Math.sin(ry), Math.cos(ry)), F = M.f.vues, A2 = M.f.assis;
     // assis : les poses assises dessinées par Germain ; Gavroche se perche sur le siège (pattes arrière sur l'assise)
     if (actor.sit && A2) { const lift = perche ? (typeof actor.sit === 'number' ? actor.sit : .47) : 0; m.position.y = om.position.y = lift; m.position.z = om.position.z = .2; // un peu en avant sur l'assise : le dossier reste derrière lui, sans le traverser
             // de dos sans pose assise de dos : on le montre assis de profil

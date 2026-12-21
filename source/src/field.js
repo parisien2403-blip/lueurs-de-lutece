@@ -28,7 +28,7 @@ export class Field {
   blocks() { const L = this.gr ? [] : this.S.m.block.map(b => [b[0], b[1], b[2] + .16]); for (const k in this.npcs) { const a = this.npcs[k]; if (a.solid && Math.abs(a.zz - this.h) < 1) L.push([a.x, a.y, a.solid + .18]); } for (const b of this.xb || []) L.push(b); for (const c of this.cals || []) if (c.on) for (const k of [-1.5, -.75, 0, .75, 1.5, 2.25]) L.push([c.x + c.dir * k, c.y, .72]); return L; }
   step(dt) {
     const I = this.input, m = Math.min(1, Math.hypot(I.x, I.y)), H = this.hero; if (this.lock || m < .15) { if (!this.lock || H.st === 'run') if (H.st === 'walk' || H.st === 'run') H.set('idle'); this.mv = false; return; }
-    const fo = G.fat ?? 100, sp = (m > .6 ? 3.9 : 1.9) * (fo < 20 ? .58 + .42 * fo / 20 : 1), a = Math.atan2(I.x, -I.y); let nx = this.pos[0] + I.x / m * sp * dt, ny = this.pos[1] + I.y / m * sp * dt; const ok = (x, y) => this.can(x, y);
+    const fo = G.fat ?? 100, sp = (m > .6 ? 3.2 : 1.65) * (fo < 20 ? .58 + .42 * fo / 20 : 1), a = Math.atan2(I.x, -I.y); let nx = this.pos[0] + I.x / m * sp * dt, ny = this.pos[1] + I.y / m * sp * dt; const ok = (x, y) => this.can(x, y);
     for (const [bx, by, r] of this.blocks()) { const dx = nx - bx, dy = ny - by, d = Math.hypot(dx, dy); if (d < r && d > 1e-4) { nx = bx + dx / d * r; ny = by + dy / d * r; } }
     if (!ok(nx, ny)) { const [px, py] = this.pos, L = Math.hypot(nx - px, ny - py), d0 = Math.atan2(ny - py, nx - px); let t = null; const q = this.gr ? this.gr.q : .25, petit = [2.5, 3.5].some(k => ok(px + Math.cos(d0) * q * k, py + Math.sin(d0) * q * k));
       // un petit obstacle (lampadaire, ossements, pierre) : on le contourne en glissant de côté au lieu de rester collé
