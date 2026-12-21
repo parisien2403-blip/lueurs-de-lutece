@@ -482,7 +482,7 @@ export function makeStory(game) {
       const ba = pnj('baron', 'baronParis', 2.3, -.5, '', null, { ry: PI }), ei = pnj('eiffel', 'eiffel', .8, .9, '', null, { ry: PI }), ts = pnj('tesla', 'tesla', -2.1, .5, '', null, { ry: 0 });
       const zoom0 = F.z; F.z = 2.7; F.camFix = B(.1, -1.5, 0); F.follow(true); const regard = () => { F.face(A, ba); ts.g.rotation.y = 0; F.face(ba, A); ei.g.rotation.y = 0; }; regard();
       const corde = new THREE.Group(), hE = ei.rig?.h || 1.6, mC = new THREE.MeshStandardMaterial({ color: '#9a7444', roughness: .9, transparent: true });
-      for (const [f, r] of [[.42, .2], [.52, .21], [.62, .2]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r * hE * .62, .018 * hE, 6, 20), mC); t.rotation.x = PI / 2; t.position.y = f * hE; corde.add(t); }
+      for (const [f, r] of [[.5, .165], [.57, .172], [.64, .168]]) { /* la corde serre les bras contre le corps */ const t = new THREE.Mesh(new THREE.TorusGeometry(r * hE, .02 * hE, 8, 28), mC); t.rotation.x = PI / 2; t.position.y = f * hE; corde.add(t); }
       ei.g.add(corde);
       const b = parle(ba, 'Le Baron de Paris', 'baronParis'), e = parle(ei, 'Monsieur Eiffel', 'eiffel'), n = parle(ts, 'Nikola Tesla', 'tesla');
       await sleep(60); placeH(); regard(); await sleep(540); await b('Encore vous, Inspecteur ? Trop tard ! La bobine est en place. Regardez bien : Paris va m’obéir.', 'angry'); await e('Inspecteur ! Il ne sait pas ce qu’il fait !', 'sad');
