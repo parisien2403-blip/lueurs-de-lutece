@@ -148,9 +148,7 @@ export function makeStory(game) {
     'a/noir.mp4': [[0.3, 'Si je ne peux pas avoir Paris, personne ne l’aura !', 3.4, 'Le Baron de Paris', 1]],
     'a/fin_a.mp4': [[14.0, 'Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 6.4, HUGO]],
     // le câlin d'Hugo et Gavroche, au ralenti : le dernier mot d'Hugo
-    'a/fin_b.mp4': [[5.45, 'Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.', 6.3, 'Hugo, en pensée']],
-    // l'arrestation
-    'a/fin4.mp4': [[.3, 'Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.', 6.45, 'Sergent Médor', 0, 1.05], [6.8, 'Grrr… Battu par un gamin et un chat !', 4.0, 'Le Baron de Paris']],
+    'a/fin_b.mp4': [[14.45, 'Merci, Mačak… mon ami. Tant que tu seras là, Paris ne manquera jamais de lumière.', 6.3, 'Hugo, en pensée']],
     'a/chap2.mp4': [[.1, 'Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.', 6.8], [6.95, 'Des hommes du gaz sont entrés par la fenêtre, sans un bruit. L’un d’eux a perdu ce gant.', 5.9], [12.85, 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.', 9.15], [22.2, 'Le temps qu’ils reprennent leurs esprits, il avait brûlé sa lettre et filé. Il est vivant, Gavroche. Il se cache.', 7.85]],
     'a/chap6.mp4': [[.3, 'Tesla dormait ici, à l’abri chez la Comtesse. Il se croyait en sécurité.', 5.25], [5.75, 'Les hommes du Baron sont entrés au milieu de la nuit, avec une lanterne verte. Il n’a même pas eu le temps de se défendre.', 7.8], [13.75, 'Ils l’ont tiré du lit et emmené de force. Et en se débattant, il a arraché ce morceau de manteau.', 6.7]] };
   const VOIX = { 'a/chap2.mp4': [['a/explosion.mp3', 13.9, { vol: .45 }]], 'a/chap3.mp4': [['a/voix3.mp3', 8.3]], 'a/chap5.mp4': [['a/voix5.mp3', 7.0]], 'a/promenade.mp4': [['a/g_promenade.mp3', 9.2], ['a/voixp.mp3', 25.8]], 'a/combat.mp4': [['a/vx_finale.mp3#27.38-28.12', 3.6], ['a/vx_finale.mp3#27.38-28.12', 9.6], ['a/vx_fin2.mp3#0.00-1.12', 3.95], ['a/vx_fin2.mp3#0.00-1.12', 9.95], ['a/vx_fin2.mp3#30.58-31.48', 5.3], ['a/vx_fin2.mp3#30.58-31.48', 10.1], ['a/vx_fin2.mp3#30.58-31.48', 3.85], ['a/vx_fin2.mp3#30.58-31.48', 9.85]], 'a/fin_a.mp4': [['a/vx_fin2.mp3#31.98-34.48', 2.6], ['a/vx_fin2.mp3#17.28-21.28', 7.5], ['a/vx_fin2.mp3#21.78-24.58', 9.4], ['a/vx_fin2.mp3#17.28-21.28', 11.2], ['a/vx_fin2.mp3#25.08-30.08', 12.4], ['a/vx_fin2.mp3#40.68-46.68', 16.6]], 'a/noir.mp4': [['a/vx_fin2.mp3#31.98-34.48', 0.1], ['a/vx_fin2.mp3#8.68-11.68', 2.55], ['a/vx_fin2.mp3#34.98-40.18', 4.0], ['a/vx_fin2.mp3#34.98-40.18', 8.7], ['a/vx_fin2.mp3#17.28-21.28', 10.9], ['a/vx_fin2.mp3#1.62-6.52', 13.3]] };
@@ -514,22 +512,16 @@ export function makeStory(game) {
       // Eiffel est libéré hors champ, pendant le noir ; on enchaîne directement sur l'étincelle de Tesla
       G.f.lumiere = 1;
       await n('Maintenant, l’étincelle ! Avec elle, ma bobine rend la lumière à chaque maison, par les airs, sans gaz ni fil… et gratuitement.', 'smile');
-      const vuL = await film('a/fin_a.mp4'); ba.g.visible = true; if (vuL) S.lamps([1, 1, 1]); else { musicScene('ch7'); sfx('trans'); for (let i = 0; i < 4; i++) { await fade(true, 80, '#fff6d8'); await fade(false, 160, '#fff6d8'); } } S.lamps([1, 1, 1]); ei.g.remove(corde); /* dans la cinématique de la lumière revenue, Eiffel est déjà libéré */
+      const vuL = await film('a/fin_a.mp4'); /* le Baron ne revient pas sur la plateforme : on le voit arrêté dans la cinématique finale */ if (vuL) S.lamps([1, 1, 1]); else { musicScene('ch7'); sfx('trans'); for (let i = 0; i < 4; i++) { await fade(true, 80, '#fff6d8'); await fade(false, 160, '#fff6d8'); } } S.lamps([1, 1, 1]); ei.g.remove(corde); /* dans la cinématique de la lumière revenue, Eiffel est déjà libéré */
       const ph = P.phare ? B(...P.phare) : B(0, 5, 3.6); F.upd.push(dt => { for (let k = 0; k < 3; k++) if (R() < dt * 40) S.fx.emit({ x: ph.x + (R() - .5) * 2, y: ph.y + R(), z: ph.z + (R() - .5) * 2, vx: (R() - .5) * 6, vy: 2 + R() * 4, vz: (R() - .5) * 6, l: 2.5, s: .5, s1: .05, k: 1, c: [1, .8 + R() * .2, .4 + R() * .4], a: 1 }); });
       if (!vuL) await seul('Regardez ! Toutes les fenêtres, toutes les lanternes… Paris s’illumine !', 'smile');
-      // l'arrestation : Médor passe les menottes au Baron dans la cinématique
-      // le Sergent Médor arrive en courant par l'escalier de la tour, juste à temps pour les menottes
-      // le réquisitoire : le Baron nie tout, Hugo le confond avec les preuves de son enquête
-      if (vuL) await fade(false, 700);
-      const ag = pnj('medor', 'agent', -.25, -6.2, '', null); const sm = parle(ag, 'Sergent Médor', 'agent');
-      await sleep(300); sfx('pas'); const mv = F.walk(ag, -.25, -1.7, 'run', 3.4); await sm('Halte-là ! Police ! Que personne ne bouge !', 'angry'); await mv; ag.set('idle'); F.face(ag, ba); F.face(ba, ag); F.face(A, ag);
-      const vu4 = await film('a/fin4.mp4', 'garde'); if (!vu4) { await fade(false, 500); await sm('Baron de Paris, au nom de la loi, vous êtes en état d’arrestation ! Et l’Inspecteur Truffe nous a tout raconté.'); await b('Grrr… Battu par un gamin et un chat !', 'angry'); }
-      { /* après les menottes, Médor tient le Baron : il se place juste à côté de lui */ const mx = ba.g.position.x - .75, my = -ba.g.position.z - .15; ag.g.position.copy(B(mx, my, F.height(mx, my, ag.g.position.y))); ag.set('idle'); F.face(ag, ba); F.face(ba, A); }
-      if (vu4) await fade(false, 500); F.face(g, ba); await ga('Échec et mat, Baron !', 'smile'); await fade(true, 600); for (const k of ['h_baron', 'h_medor']) if (F.npcs[k]) { S.actors.remove(F.npcs[k].g); delete F.npcs[k]; } ei.g.remove(corde); ei.g.rotation.y = 0; ts.g.rotation.y = 0; F.face(g, A); await fade(false, 600);
+      // l'arrestation se voit dans la cinématique finale : sur la plateforme, il ne reste que les remerciements
+      if (F.npcs.h_baron) { S.actors.remove(F.npcs.h_baron.g); delete F.npcs.h_baron; }
+      if (vuL) await fade(false, 700); ts.g.rotation.y = 0; F.face(g, A);
       await n('Ma lumière, offerte à chaque maison. Gratuitement, pour tout le monde. Merci, Inspecteur Hugo.', 'smile'); await e('Inspecteur Hugo, Paris vous doit ses lueurs. Et moi, je vous dois mon ami.', 'smile');
       F.z = zoom0; F.camFix = null; G.f.fin = 1; G.chap = 8; G.mis = { t: 'Profiter de Paris illuminé', d: 'L’enquête est résolue ! Paris brille de mille lueurs. Promène-toi où tu veux, et va saluer tes amis.', lieu: null }; (G.journal ||= []).unshift({ t: 'Rendre la lumière à Paris', fait: 1 });
-      // Hugo se retourne et sourit, puis « Fin », puis le générique qui défile
-      if (!auto()) { musiqueFinale(12.85 + 5.3); /* la musique s'achève sur le mot « Fin » */ await film('a/fin_b.mp4', 'garde'); await carteFin(); const gn = await generique(); await fade(true, 0); gn.remove(); save(); retourTitre = true; } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
+      // le regard d'Hugo, il se retourne sur l'arrestation du Baron, puis le câlin avec Gavroche, puis « Fin », puis le générique qui défile
+      if (!auto()) { musiqueFinale(21.83 + 5.3); /* la musique s'achève sur le mot « Fin » */ await film('a/fin_b.mp4', 'garde'); await carteFin(); const gn = await generique(); await fade(true, 0); gn.remove(); save(); retourTitre = true; } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
     });
     // après le générique : retour à l'écran-titre (la partie est sauvegardée, « Continuer » ramène au sommet de la tour)
     if (retourTitre) { retourTitre = false; await game.title(); }
