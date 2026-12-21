@@ -496,7 +496,7 @@ export function makeStory(game) {
       const vu3 = await film('a/fin3.mp4', 'garde'); if (!vu3) { if (vu1) await fade(false, 500); await ga('Avant d’être l’Agent Gavroche, je m’appelais Mačak. Je suis le chat de Monsieur Tesla. C’est moi qui garde l’étincelle, depuis le début, au fond de ma besace.', 'smile'); await n('Mon fidèle compagnon ! Je savais que tu viendrais.', 'smile'); }
       // le Baron, furieux, abaisse le levier : tout Paris s'éteint, seule sa machine reste allumée
       // Gavroche met le Baron à terre ; furieux, il se relève et abaisse le levier : la cinématique s'achève sur Paris qui s'éteint
-      const vuC = await film('a/combat.mp4', 'garde'); if (!vuC) { if (vu3) await fade(false, 500); await b('Assez ! Rendez-moi cette étincelle, sale matou !', 'angry'); sfx('off'); await fade(true, 250); } S.lamps([0, 0, 1]); F.amb = null; await fade(false, 900); await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry');
+      const vuC = await film('a/combat.mp4', 'garde'); if (!vuC) { if (vu3) await fade(false, 500); await b('Assez ! Rendez-moi cette étincelle, sale matou !', 'angry'); sfx('off'); await fade(true, 250); } S.lamps([0, 0, 1]); F.amb = null; /* la bobine avale les flammes de Paris (cinématique) */ if (await film('a/noir.mp4', 'muet')) ambiance(); await fade(false, 900); await b('Ha ! Désormais, chaque lueur de Paris sera à moi. Et ceux qui voudront la lumière la paieront… très cher !', 'angry');
       // en 1889 Paris s'éclaire au gaz : le levier ne coupe pas un courant, il lance la bobine à vide, qui avale toutes les flammes de la ville
       await n('Il a lancé la bobine à vide ! Elle avale toutes les flammes de Paris, jusqu’à la dernière bougie !', 'sad'); await seul('Toutes les lumières de Paris… éteintes !', 'sad');
       // Hugo délivre Monsieur Eiffel, avec l'aide des griffes de Gavroche
@@ -504,6 +504,7 @@ export function makeStory(game) {
         await choose('Que fait Hugo ?', ['Détacher Monsieur Eiffel'], { auto: 0 }); F.upd = F.upd.filter(f => f !== pulse); S.props.remove(halo); }
       F.face(A, ei); await hu('Ces nœuds sont serrés comme un étau…', 'acolyte', 'sad'); await ga('Laissez, Inspecteur, mes griffes vont plus vite qu’un couteau !', 'smile');
       await F.walk(g, .35, .2, 'walk', 2); F.face(g, ei); sfx('pas'); for (let i = 0; i < 12; i++) { corde.scale.setScalar(1 + i * .04); corde.position.y = -i * .06; corde.children.forEach(t => t.material.opacity = 1 - i / 12); await sleep(45); } ei.g.remove(corde); F.face(g, ba); F.face(ei, A);
+      /* Eiffel remercie Gavroche et montre les fils arrachés ; Tesla s'agenouille (cinématique) */ if (await film('a/fils.mp4', 'muet')) { ambiance(); await fade(false, 500); }
       await e('Merci, mes amis ! Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.', 'smile');
       await n('Dans la bagarre, les fils de contact ont été arrachés ! Tant qu’ils ne sont pas reliés, je ne peux pas poser l’étincelle.', 'sad'); await e('Les fils de la bobine passent sous la plateforme. Je vous montre !'); await ga('À vous de jouer, Inspecteur : reliez les fils, et rendez la lumière à Paris !');
       while (!(await circuit(auto()))) await seul('Je ne peux pas abandonner maintenant. Paris compte sur nous !');
