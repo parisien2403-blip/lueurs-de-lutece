@@ -502,7 +502,7 @@ export function makeStory(game) {
       // Hugo délivre Monsieur Eiffel, avec l'aide des griffes de Gavroche
       await seul('D’abord, libérer Monsieur Eiffel.'); { const halo = new THREE.Mesh(haloG, new THREE.MeshBasicMaterial({ map: haloT, transparent: true, opacity: .8, depthWrite: false, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending })); halo.renderOrder = -1; halo.scale.set(1.9, 1, 1.9); halo.position.copy(B(.8, .9, F.height(.8, .9) + .05)); S.props.add(halo); let th = 0; const pulse = dt => { th += dt; halo.material.opacity = .55 + .2 * Math.sin(th * 4); }; F.upd.push(pulse);
         await choose('Que fait Hugo ?', ['Détacher Monsieur Eiffel'], { auto: 0 }); F.upd = F.upd.filter(f => f !== pulse); S.props.remove(halo); }
-      F.face(A, ei); await hu('Ces nœuds sont serrés comme un étau…', 'acolyte', 'sad'); await ga('Laissez, Inspecteur, mes griffes vont plus vite qu’un couteau !', 'smile');
+      F.face(A, ei); await hu('Ces nœuds sont serrés comme un étau…', 'acolyte', 'sad'); await ga('Laissez, Inspecteur, je m’occupe du nœud ! Des pattes de chat, c’est fait pour ça.', 'smile');
       await F.walk(g, .35, .2, 'walk', 2); F.face(g, ei); sfx('pas'); for (let i = 0; i < 12; i++) { corde.scale.setScalar(1 + i * .04); corde.position.y = -i * .06; corde.children.forEach(t => t.material.opacity = 1 - i / 12); await sleep(45); } ei.g.remove(corde); F.face(g, ba); F.face(ei, A);
       /* Eiffel remercie Gavroche et montre les fils arrachés ; Tesla s'agenouille (cinématique) */ if (await film('a/fils.mp4', 'muet')) { ambiance(); await fade(false, 500); }
       await e('Merci, mes amis ! Voilà pourquoi je vous l’avais envoyé, Inspecteur. Lui seul pouvait vous guider jusqu’au bout.', 'smile');
