@@ -39,7 +39,7 @@ export function magasin(id, G, fin) {
       vue.querySelectorAll('.tn').forEach(b => b.onclick = async () => { const k = b.dataset.k, p = TENUES[k][1];
         if (G.tenues.includes(k)) { sfx('no'); return dessine('Vous l’avez déjà ! Elle vous attend dans la penderie de la sacoche.'); }
         if (G.francs < p) { sfx('no'); return dessine(`Il vous manque ${p - G.francs} francs. Les petites affaires de quartier rapportent quelques francs, et les bonnes réponses aux questions des habitants aussi.`); }
-        G.francs -= p; G.tenues.push(k); sfx('heal'); toast(`<b>${TENUES[k][0]}</b> rangée dans la penderie`); fin?.(k); dessine(`Merci, Inspecteur ! La tenue « ${TENUES[k][0]} » est dans votre penderie.`);
+        G.francs -= p; G.tenues.push(k); sfx('pieces'); sfx('heal'); toast(`<b>${TENUES[k][0]}</b> rangée dans la penderie`); fin?.(k); dessine(`Merci, Inspecteur ! La tenue « ${TENUES[k][0]} » est dans votre penderie.`);
         const ok = el(`<div class="essai"><p>La porter tout de suite ?</p><button class="oui">Oui, je la mets</button><button class="non">Plus tard</button></div>`, vue);
         ok.querySelector('.oui').onclick = () => { sfx('ok'); G.tenue = { h: k, g: k }; close(k); }; ok.querySelector('.non').onclick = () => { sfx('move'); ok.remove(); }; });
     };
