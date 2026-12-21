@@ -2,7 +2,7 @@ let ac, master, rev, sfxG, on = true;
 // musiques fournies par Germain, en boucle : Midnight in Lutèce sur la page d'accueil, The Midnight Ledger dès l'arrivée en bateau, The Pendulum Study pendant les cinématiques de chapitre
 let mu = null, muOn = true; try { muOn = localStorage.getItem('lueurs-musique') !== '0'; } catch { }
 const PISTE = { titre: 'a/accueil.mp3', intro: 'a/intro.mp3', jeu: 'a/jeu.mp3', cine: 'a/cine.mp3', montmartre: 'a/montmartre.mp3', interieur: 'a/interieur.mp3', danger: 'a/danger.mp3', ciel: 'a/ciel.mp3', enquete: 'a/enquete.mp3', marais: 'a/marais.mp3', generique: 'a/generique.mp3', gare: 'a/gare.mp3', boss: 'a/boss.mp3', ch7: 'a/ch7.mp3' }, MU = {}, GAIN = {};
-// chapitre 7 : « After the Great Rain » sur tout le chapitre (sauf le combat), et elle s'achève sur le mot « Fin »
+// chapitre 7 : « Iron Will and Velvet Tears » sur tout le chapitre (sauf le combat), et elle s'achève sur le mot « Fin »
 const BOUCLE = {}; let scene = 'titre', duck = 1, rampe = null;
 // la musique reste toujours un cran sous les voix (enregistrées plus fort) : doux .18, normal .3, fort .45
 let niv = .3; try { niv = +(localStorage.getItem('lueurs-vol2') || .3) || .3; } catch { }
@@ -11,7 +11,7 @@ const vol = () => { for (const s in MU) MU[s].volume = Math.max(0, Math.min(1, n
 // fondu enchaîné entre les musiques : l'ancienne s'éteint pendant que la nouvelle monte, sans coupure
 const glisse = (ms = 1800) => { clearInterval(rampe); let t0 = performance.now(), d0 = { ...GAIN }; rampe = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); for (const s in MU) { const but = s === scene ? 1 : 0; GAIN[s] = (d0[s] ?? 0) + (but - (d0[s] ?? 0)) * k; } vol(); if (k >= 1) { clearInterval(rampe); rampe = null; for (const s in MU) if (s !== scene) { MU[s].pause(); MU[s].currentTime = 0; } } }, 40); };
 // la musique de victoire doit s'achever sur le mot « Fin » : fondu vers ses dernières secondes, calé pour finir dans `sec` secondes
-const FIN7 = 176.0; // fin du dernier accord de « After the Great Rain » (puis silence)
+const FIN7 = 147.0; // fin du dernier accord de « Iron Will and Velvet Tears » (puis silence)
 export function musiqueFinale(sec) { if (!PISTE.ch7) return; PISTE.fin7 = PISTE.ch7; let m = MU.fin7; if (!m) { m = MU.fin7 = new Audio(PISTE.fin7); m.preload = 'auto'; GAIN.fin7 = 0; m.volume = 0; } m.loop = false; const t0 = performance.now();
   const go = () => { m.currentTime = Math.max(0, FIN7 - sec + (performance.now() - t0) / 1000); musicScene('fin7'); }; m.readyState >= 1 ? go() : m.addEventListener('loadedmetadata', go, { once: true }); }
 export const musicScene = v => { const s = v === true ? 'jeu' : v === false ? 'titre' : v; if (s === scene && mu && !mu.paused) return; if ((s === 'cine' || s === 'fin' || s === 'generique' || s === 'intro') && MU[s] && (MU[s].paused || MU[s].ended)) MU[s].currentTime = 0; scene = s; playMu(); };
