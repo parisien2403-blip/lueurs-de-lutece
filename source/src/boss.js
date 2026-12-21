@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { el, kb, ui, sleep } from './ui.js';
 import { sfx, musicScene } from './audio.js';
 import { B } from './stage.js';
+import { IMG_LIMONADE, IMG_BEIGNETS, IMG_GAUFRE } from './food_img.js';
 
 const CSS = `
 #boss{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:Almendra,Georgia,serif;color:#fff}
@@ -24,6 +25,7 @@ const CSS = `
 #boss .cmd button.cur,#boss .cmd button:hover{background:#ffffff1c}
 #boss .cmd button.cur::before{content:'☞';position:absolute;left:.2em;color:#fff;animation:bossMain .6s ease-in-out infinite alternate}
 #boss .cmd button.lim{color:#ffe36a;text-shadow:0 0 8px #ffb000,0 2px 0 #000c;animation:bossLim 1s ease-in-out infinite alternate}
+#boss .cmd button img{width:1.5em;height:1.5em;object-fit:contain;vertical-align:middle;margin-right:.35em;filter:drop-shadow(0 1px 1px #000)}#boss .cmd button.ret{opacity:.8;font-size:min(3.3vw,17px)}
 #boss .cmd small{display:block;font-size:.62em;opacity:.75;font-family:system-ui,sans-serif}
 @keyframes bossMain{to{transform:translateX(4px)}}@keyframes bossLim{to{text-shadow:0 0 16px #ffd000,0 2px 0 #000c}}
 #boss .equipe{flex:1;padding:.45em .7em;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:.25em .8em;align-items:center;font-size:min(3.5vw,19px)}
@@ -68,8 +70,9 @@ export async function combatBaron({ S, F, A, g, ba, auto }) {
 
   // ---- les combattants
   const H = [{ id: 'hugo', nom: 'Hugo', a: A, pv: 340, max: 340, vit: 1 / 3.0, atb: .35, h: 1.0, lent: 0 }, { id: 'gav', nom: 'Gavroche', a: g, pv: 280, max: 280, vit: 1 / 2.5, atb: .7, h: .55, lent: 0 }];
-  const E = { a: ba, pv: 1800, max: 1800, vit: 1 / 4.2, atb: 0, tour: 0, etourdi: 0, h: 1.35, colere: false };
-  let lim = 0, occupe = false, choix = null, fini = false;
+  const E = { a: ba, pv: 1300, max: 1300, vit: 1 / 3.0, atb: 0, tour: 0, etourdi: 0, h: 1.35, colere: false };
+  let lim = 0, fini = false;
+  const SAC = [{ k: 'beignets', nom: 'Beignets', img: IMG_BEIGNETS, n: 2, soin: 150, tous: false, aide: 'Rend 150 PV au plus blessé' }, { k: 'gaufre', nom: 'Gaufre', img: IMG_GAUFRE, n: 1, soin: 220, tous: false, aide: 'Rend 220 PV au plus blessé' }, { k: 'limonade', nom: 'Limonade', img: IMG_LIMONADE, n: 2, soin: 100, tous: true, aide: 'Rend 100 PV à tous les deux' }];
   for (const h of H) { h.el = { n: el(`<span class="n">${h.nom}</span>`, eq), pvt: null, pv: (() => { const c = el(`<span class="pvc"><em></em><span class="jauge pv"><b></b></span></span>`, eq); return c; })(), lim: el(`<span class="jauge lim"><b></b></span>`, eq), atb: el(`<span class="jauge atb"><b></b></span>`, eq) }; }
   const majUI = () => {
     for (const h of H) { const e = h.el; e.pv.querySelector('b').style.width = 100 * h.pv / h.max + '%'; e.pv.querySelector('em').textContent = `${h.pv}/${h.max}`; e.lim.firstChild.style.width = lim + '%'; e.lim.classList.toggle('plein', lim >= 100);
@@ -122,30 +125,49 @@ export async function combatBaron({ S, F, A, g, ba, auto }) {
 
   // ---- les attaques
   const ATT = {
-    canne: { nom: 'Coup de canne', aide: 'Un bon coup bien placé', go: async h => { await titre('Coup de canne', 700); sfx('swing'); await elan(h, E, .62, async () => { sfx('hit'); touche(E, ri(85, 112), 'or'); }); } },
-    sifflet: { nom: 'Sifflet de police', aide: 'Étourdit le Baron un moment', go: async h => { await titre('Sifflet de police', 700); sfx('sifflet'); const q = haut(h, .8), t = haut(E, .7), an = Math.atan2(t.y - q.y, t.x - q.x);
+    poing: { nom: 'Coup de poing', aide: 'Un bon direct bien placé', go: async h => { await titre('Coup de poing', 550); sfx('swing'); await elan(h, E, .62, async () => { sfx('hit'); touche(E, ri(85, 112), 'or'); }); } },
+    sifflet: { nom: 'Sifflet de police', aide: 'Étourdit le Baron un moment', go: async h => { await titre('Sifflet de police', 550); sfx('sifflet'); const q = haut(h, .8), t = haut(E, .7), an = Math.atan2(t.y - q.y, t.x - q.x);
       for (let i = 0; i < 5; i++) { P.push({ k: 'onde', x: q.x * dpr, y: q.y * dpr, r: Math.hypot(t.x - q.x, t.y - q.y) * dpr, a: an, t: -i * .09, d: .55, c: PAL.bleu }); } await dort(520); sfx('hit'); touche(E, ri(25, 38), 'bleu', .7); if (E.immun > 0) { await titre('Le Baron se bouche les oreilles !', 1000); } else { E.atb *= .4; E.etourdi = 2.5; E.immun = 9; P.push({ k: 'etourdi', o: E, t: 0, d: 2.5 }); } } },
-    griffes: { nom: 'Griffes', aide: 'Deux coups rapides', go: async h => { await titre('Griffes', 700); sfx('swing'); await elan(h, E, .66, async () => { sfx('hit'); touche(E, ri(40, 55), 'or', .8); await dort(170); sfx('swing'); sfx('hit'); touche(E, ri(40, 55), 'or', .8); }); } },
-    bond: { nom: 'Bond félin', aide: 'Gros coup, mais Gavroche souffle après', go: async h => { await titre('Bond félin', 700); sfx('elan'); const s = h.a.home.clone(), t = E.a.g.position.clone(), but = s.clone().lerp(t, .7), v = new THREE.Vector3(); h.a.set('run');
+    griffes: { nom: 'Griffes', aide: 'Deux coups rapides', go: async h => { await titre('Griffes', 550); sfx('swing'); await elan(h, E, .66, async () => { sfx('hit'); touche(E, ri(40, 55), 'or', .8); await dort(170); sfx('swing'); sfx('hit'); touche(E, ri(40, 55), 'or', .8); }); } },
+    bond: { nom: 'Bond félin', aide: 'Gros coup, mais Gavroche souffle après', go: async h => { await titre('Bond félin', 550); sfx('elan'); const s = h.a.home.clone(), t = E.a.g.position.clone(), but = s.clone().lerp(t, .7), v = new THREE.Vector3(); h.a.set('run');
       await tween(420, k => { v.lerpVectors(s, but, ease(k)); v.y = s.y + Math.sin(k * Math.PI) * 1.1; place(h.a, v); }); sfx('crit'); touche(E, ri(150, 190), 'or', 1.6, 'gros'); eclair(.35, 160, '#ffe9a0'); await dort(160); h.a.set('walk'); await tween(320, k => place(h.a, v.lerpVectors(but, s, ease(k)))); h.a.set('idle'); F.face(h.a, E.a); h.lent = 1; } },
   };
-  const limite = async () => { lim = 0; majUI(); await titre('Limite : Inspecteur et Mačak', 1300); eclair(.5, 300, '#fff7d0'); sfx('buff');
-    const [hu, ga] = H; for (let i = 0; i < 6; i++) { const o = i % 2 ? ga : hu; if (o.pv <= 0) continue; sfx('swing'); await elan(o, E, .6 + (i % 3) * .05, async () => { sfx('hit'); touche(E, ri(45, 60), 'limite', .9); }); }
-    sfx('bolt'); eclair(.85, 420); for (let k = 0; k < 3; k++) { const q = haut(E, .4 + k * .25); etincelles({ x: q.x + rnd(-30, 30), y: q.y }, PAL.limite, 1.8); } touche(E, ri(340, 400), 'limite', 2.2, 'gros'); secousse(22, 700); };
+  const limite = async () => { lim = 0; majUI(); const [hu, ga] = H; await titre('Limite : Inspecteur et Mačak', 1200); eclair(.45, 300, '#fff7d0'); sfx('buff');
+    const v = new THREE.Vector3(), sH = hu.a.home.clone(), sG = ga.a.home.clone(), t = E.a.g.position.clone(), devant = sH.clone().lerp(t, .38), elanG = sH.clone().lerp(sG, 1.6), saut = devant.clone().lerp(t, .78);
+    // Hugo s'avance et se baisse pour faire la courte échelle
+    if (hu.pv > 0) { hu.a.set('run'); await tween(300, k => place(hu.a, v.lerpVectors(sH, devant, ease(k)))); hu.a.set('idle'); F.face(hu.a, E.a); await tween(160, k => { hu.a.g.scale.y = 1 - .22 * k; }); }
+    // Gavroche recule pour prendre son élan, passe derrière Hugo…
+    ga.a.set('run'); await tween(260, k => place(ga.a, v.lerpVectors(sG, elanG, ease(k)))); F.face(ga.a, E.a); sfx('elan');
+    await tween(380, k => place(ga.a, v.lerpVectors(elanG, devant, k)));
+    // …rebondit sur son dos et retombe d'un coup de pied sur le Baron
+    if (hu.pv > 0) { await tween(120, k => { hu.a.g.scale.y = .78 - .1 * Math.sin(k * Math.PI); }); }
+    sfx('wind'); await tween(520, k => { v.lerpVectors(devant, saut, k); v.y = devant.y + Math.sin(k * Math.PI * .92) * 1.6 + .2 * k; place(ga.a, v); ga.a.g.rotation.z = -.5 * Math.sin(k * Math.PI); });
+    ga.a.g.rotation.z = 0; sfx('crit'); sfx('bolt'); eclair(.9, 450); secousse(26, 800);
+    for (let k = 0; k < 3; k++) { const q = haut(E, .45 + k * .22); etincelles({ x: q.x + rnd(-35, 35), y: q.y }, PAL.limite, 1.9); }
+    touche(E, ri(430, 500), 'limite', 2.4, 'gros'); { const s0 = E.a.home.clone(), d = new THREE.Vector3(.9, 0, 0); tween(500, k => place(E.a, v.copy(s0).addScaledVector(d, Math.sin(k * Math.PI)))); E.a.g.rotation.z = -.25; }
+    await dort(650); E.a.g.rotation.z = 0; if (hu.pv > 0) { hu.a.g.scale.y = 1; hu.a.set('walk'); } ga.a.set('walk');
+    const pH = hu.a.g.position.clone(), pG = ga.a.g.position.clone(); await tween(380, k => { if (hu.pv > 0) place(hu.a, v.lerpVectors(pH, sH, ease(k))); place(ga.a, new THREE.Vector3().lerpVectors(pG, sG, ease(k))); });
+    hu.a.set('idle'); ga.a.set('idle'); F.face(hu.a, E.a); F.face(ga.a, E.a); };
+
+  // ---- objets : les douceurs qu'on achète dans Paris
+  const soigne = (h, n) => { if (h.pv <= 0) h.a.g.rotation.z = 0; h.pv = Math.min(h.max, h.pv + n); chiffre(h, n, 'soin'); etincelles(haut(h, .55), PAL.vert, .6); majUI(); };
+  const objet = async (h, o) => { o.n--; await titre(o.nom, 700); sfx('heal'); if (o.tous) { for (const x of H) soigne(x, o.soin); } else { const x = [...H].sort((a, b) => a.pv / a.max - b.pv / b.max)[0]; soigne(x, o.soin); } await dort(500); };
 
   // ---- tour du Baron
   const tourBaron = async () => { E.tour++; const vivants = H.filter(h => h.pv > 0); if (!vivants.length) return;
     if (!E.colere && E.pv < E.max / 2) { E.colere = true; E.vit *= 1.2; await titre('« Assez joué ! »', 1300); }
-    if (E.tour % 3 === 0) { await titre('Jet de vapeur', 800); sfx('wind'); const q = haut(E, .45); for (let i = 0; i < 26; i++) P.push({ k: 'vapeur', x: q.x * dpr, y: q.y * dpr, vx: -rnd(500, 1100) * dpr, vy: rnd(-160, 120) * dpr, r: rnd(14, 30) * dpr, t: -i * .02, d: rnd(.8, 1.3) });
+    if (E.tour % 3 === 0) { await titre('Jet de vapeur', 650); sfx('wind'); const q = haut(E, .45); for (let i = 0; i < 26; i++) P.push({ k: 'vapeur', x: q.x * dpr, y: q.y * dpr, vx: -rnd(500, 1100) * dpr, vy: rnd(-160, 120) * dpr, r: rnd(14, 30) * dpr, t: -i * .02, d: rnd(.8, 1.3) });
       await dort(420); for (const h of vivants) { sfx('hit'); touche(h, ri(32, 48), 'vert', .9); await dort(120); } }
-    else { const c = vivants[Math.random() * vivants.length | 0]; await titre('Coup de canne du Baron', 800); sfx('swing'); await elan(E, c, .6, async () => { sfx('hit'); touche(c, ri(52, 74), 'vert', 1.1, 'rouge'); }); } };
+    else { const c = vivants[Math.random() * vivants.length | 0]; await titre('Coup de canne du Baron', 650); sfx('swing'); await elan(E, c, .6, async () => { sfx('hit'); touche(c, ri(52, 74), 'vert', 1.1, 'rouge'); }); } };
 
   // ---- menu de commandes (le temps s'arrête pendant le choix)
-  const menu = h => new Promise(r => { cmd.innerHTML = `<h4>${h.nom}</h4>`; const L = h.id === 'hugo' ? ['canne', 'sifflet'] : ['griffes', 'bond'];
-    const pick = k => { ui.list = null; cmd.classList.remove('vu'); cmd.innerHTML = ''; r(k); };
-    for (const k of L) { const b = el(`<button>${ATT[k].nom}<small>${ATT[k].aide}</small></button>`, cmd); b.onclick = e => { e.stopPropagation(); sfx('ok'); pick(k); }; }
-    if (lim >= 100) { const b = el(`<button class="lim">Inspecteur et Mačak<small>Attaque en duo (Limite)</small></button>`, cmd); b.onclick = e => { e.stopPropagation(); sfx('ok'); pick('limite'); }; }
-    cmd.classList.add('vu'); kb(cmd); if (auto) setTimeout(() => (lim >= 100 ? cmd.querySelector('.lim') : cmd.querySelector('button'))?.click(), 20); });
+  const menu = h => new Promise(r => { const pick = k => { ui.list = null; cmd.classList.remove('vu'); cmd.innerHTML = ''; r(k); };
+    const btn = (html, cls, f) => { const b = el(`<button class="${cls || ''}">${html}</button>`, cmd); b.onclick = e => { e.stopPropagation(); sfx('ok'); f(); }; return b; };
+    const principal = () => { cmd.innerHTML = `<h4>${h.nom}</h4>`; for (const k of (h.id === 'hugo' ? ['poing', 'sifflet'] : ['griffes', 'bond'])) btn(`${ATT[k].nom}<small>${ATT[k].aide}</small>`, '', () => pick(k));
+      if (lim >= 100) btn(`Inspecteur et Mačak<small>Attaque en duo (Limite)</small>`, 'lim', () => pick('limite'));
+      if (SAC.some(o => o.n > 0)) btn(`Objets<small>Les douceurs de la sacoche</small>`, '', objets); kb(cmd); };
+    const objets = () => { cmd.innerHTML = `<h4>Objets</h4>`; for (const o of SAC) if (o.n > 0) btn(`<img src="${o.img}" alt="">${o.nom} ×${o.n}<small>${o.aide}</small>`, '', () => pick(o)); btn('← Retour', 'ret', principal); kb(cmd); };
+    principal(); cmd.classList.add('vu'); if (auto) setTimeout(() => (lim >= 100 ? cmd.querySelector('.lim') : cmd.querySelector('button'))?.click(), 20); });
 
   // ---- la boucle ATB
   await titre('Le Baron de Paris attaque !', 1400);
@@ -158,7 +180,7 @@ export async function combatBaron({ S, F, A, g, ba, auto }) {
     // tout le monde à terre : Gavroche relève l'équipe
     if (H.every(h => h.pv <= 0)) { await dort(500); await titre('Gavroche : « On se relève, Inspecteur ! »', 1800); sfx('heal'); for (const h of H) { h.pv = h.max; h.atb = .5; h.a.g.rotation.z = 0; etincelles(haut(h), PAL.vert, .7); } lim = 100; majUI(); continue; }
     const pret = H.find(h => h.pv > 0 && h.atb >= 1);
-    if (pret) { const k = await menu(pret); pret.atb = 0; if (pret.id === 'gav' && k !== 'bond') pret.lent = 0; majUI(); if (k === 'limite') await limite(); else await ATT[k].go(pret); if (pret.id === 'gav' && k === 'bond') pret.lent = 1; majUI(); }
+    if (pret) { const k = await menu(pret); pret.atb = 0; if (pret.id === 'gav' && k !== 'bond') pret.lent = 0; majUI(); if (k === 'limite') await limite(); else if (typeof k === 'object') await objet(pret, k); else await ATT[k].go(pret); if (pret.id === 'gav' && k === 'bond') pret.lent = 1; majUI(); }
     if (E.pv <= 0) fini = true;
   }
   // ---- victoire : le Baron chancelle, une gerbe de lumière, puis on passe à la cinématique
