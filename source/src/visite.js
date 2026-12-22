@@ -725,7 +725,7 @@ export function makeStory(game) {
   const haloG = new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2);
   const fleche = (x, y, dx, dy, max = 30) => { const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
     // on avance dans la direction de la sortie jusqu'au bord de ce qui se parcourt à pied : la flèche se pose là, à l'extrémité
-    let q = F.snap(x, y); if (F.gr) { const q0 = q; let vide = 0; for (let k = 1; k * .25 <= max; k++) { const p = [q0[0] + ux * k * .25, q0[1] + uy * k * .25]; if (F.cell(p[0], p[1])) { q = p; vide = 0; } else if (++vide > 6) break; } q = F.snap(q[0] - ux * .85, q[1] - uy * .85);
+    let q = F.snap(x, y); if (F.gr && max >= 0) { const q0 = q; let vide = 0; for (let k = 1; k * .25 <= max; k++) { const p = [q0[0] + ux * k * .25, q0[1] + uy * k * .25]; if (F.cell(p[0], p[1])) { q = p; vide = 0; } else if (++vide > 6) break; } q = F.snap(q[0] - ux * .85, q[1] - uy * .85);
       // la caméra ne montre pas tout le terrain : on recule la flèche jusqu'à ce qu'elle soit dans l'image (au bord de l'écran, côté sortie)
       const cam = S.cam.clone(); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const vu = (a, b) => { const v = B(a, b, F.zOf(a, b) + .1).project(cam); return Math.abs(v.x) < .9 && v.y > -.9 && v.y < .84; };
       { const L = Math.hypot(q[0], 2 - q[1]) || 1, bx = -q[0] / L, by = (2 - q[1]) / L; for (let k = 0; k < 80 && !vu(q[0], q[1]); k++) q = [q[0] + bx * .25, q[1] + by * .25]; } q = F.snap(q[0], q[1]); }
@@ -737,8 +737,12 @@ export function makeStory(game) {
   const sentier = () => { };
   const y0 = () => F.gr.y0, xs = (a, b) => { let m = 0, n = 0; const g = F.gr; for (let i = 0; i < g.nx; i++) { const x = g.x0 + (i + .5) * g.q; if (x > a && x < b && (g.a[2 * g.nx + i] || g.a[3 * g.nx + i])) { m += x; n++; } } return n ? m / n : (Math.max(a, -6) + Math.min(b, 6)) / 2; };
   // une sortie = une tache orange : on part en marchant dessus, pas avant, pas après
+  // les sorties dont la place est fixée à la main : le calcul automatique les posait devant une vitrine, sur l'eau ou sous un arbre
+  // règle : une sortie à gauche, une à droite, une en bas au centre, toujours sur un sol dégagé ; en plus, seulement les vrais passages du décor (arche, escalier, rue qui s'enfonce)
+  const TACHES = { 'butte>lepic': [-10.2, -3.6, -1, 0], 'louvre>rivoli': [0, -8.8, 0, -1], 'opera>gare_n_f': [12.4, -6, 1, 0], 'pont>berges': [8.9, -3, 0, -1], 'berges>pont': [-9.7, -1.9, -1, 0],
+    'lepic>pigalle': [-12.4, 1.2, -1, 0], 'lepic>tertre': [12.6, 1.2, 1, 0], 'pigalle>lepic': [13, -1.4, 1, 0], 'pigalle>avenue': [0, -4.2, 0, -1], 'arc>rivoli': [10.6, -7.2, 1, 0], 'sacre>tertre': [0, -3.2, 0, -1], 'gare_sl>gare_sl_f': [0, -12, 0, -1], 'gare_n>gare_n_f': [0, -12, 0, -1], 'gare_sl_f>champ': [0, -12.7, 0, -1], 'gare_n_f>opera': [0, -11.5, 0, -1] };
   const sortie = (test, to, ch, fl) => { const e = { test, to: to[0], at: to[1], fn: () => go(...to) }; F.exits.push(e); const n0 = (F.fl ||= []).length;
-    if (fl) fleche(...fl); else if (ch) { const [x0, y0, x1, y1] = ch; fleche(x0 + (x1 - x0) * .45, y0 + (y1 - y0) * .45, x1 - x0, y1 - y0); }
+    const TA = TACHES[G.scene + '>' + to[0]]; if (TA) fleche(...TA, -1); else if (fl) fleche(...fl); else if (ch) { const [x0, y0, x1, y1] = ch; fleche(x0 + (x1 - x0) * .45, y0 + (y1 - y0) * .45, x1 - x0, y1 - y0); }
     const mk = F.fl[n0]; if (mk) { e.mk = mk; e.test = (x, y) => Math.hypot(x - mk[0], y - mk[1]) < 1.05; } };
   // on ne quitte un lieu qu'au tout bout de ce qu'on peut parcourir à pied, dans la direction de la sortie
   const auBout = (x, y, dx, dy) => { const g = F.gr; if (!g) return true; for (let k = 1; k < 200; k++) { const xx = x + dx * k * g.q, yy = y + dy * k * g.q; if (xx < g.x0 || yy < g.y0 || xx > g.x0 + g.nx * g.q || yy > g.y0 + g.ny * g.q) return true; if (F.cell(xx, yy) && k > 2) return false; } return true; };
@@ -1427,7 +1431,7 @@ export function makeStory(game) {
     champ: { t: ['Le Champ-de-Mars', 'Au pied de la tour Eiffel'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); porte(S.m.pts.tour, 'Monter', ['tour'], 1.7); sortie((x, y) => y > 22.3 && auBout(x, y, 0, 1), ['arc', BAS(0)], null, [0, 21.4, 0, 1]); bas(['gare_sl_f', BAS(0)], 'Gare Montparnasse'); } },
     tour: { t: ['La tour Eiffel', 'Le sommet'], start: [0, -4.4], set() { glowLamps(); F.amb = motes([1, .4, .9], 8, .12); bas(['champ', [0, 6.4]], 'Redescendre'); } },
     lepic: { t: ['La rue qui monte', 'Vers la Butte Montmartre'], start: G_, set() { glowLamps(); F.amb = soir; bord(-1, ['pigalle', D_], 'Pigalle'); bord(1, ['tertre', ['g', YB.tertre]], 'Place du Tertre'); const [x] = S.m.pts.fond; fond(x, 6.4, ['butte', ['g', -1.2]], 'Place du Moulin', 1.7); } },
-    butte: { t: ['La Butte Montmartre', 'La place du Moulin'], start: BAS(.3), set() { wings(); glowLamps(); F.amb = soir; porte(S.m.pts.porte, 'Entrer', ['atelier'], 1.35); cote(-1, ['lepic', [-3.5, 4.4]], 'La rue qui monte', -1.2); cote(1, ['tertre', [0, 8.6]], 'Place du Tertre', .2); fond(0, 15.2, ['tertre', [0, 8.6]], 'Place du Tertre', 9, 3.6); } },
+    butte: { t: ['La Butte Montmartre', 'La place du Moulin'], start: BAS(.3), set() { wings(); glowLamps(); F.amb = soir; porte(S.m.pts.porte, 'Entrer', ['atelier'], 1.35); cote(-1, ['lepic', [-3.5, 4.4]], 'La rue qui monte', -1.2); fond(0, 15.2, ['tertre', [0, 8.6]], 'Place du Tertre', 9, 3.6); } },
     atelier: { t: ['Horlogerie Cadence', 'Quarante-deux pendules, aucune à l’heure'], start: [-4.2, -1.0], set() { F.amb = dt => { const v = B(...S.m.lamps[0].p); if (R() < dt * 45) S.fx.flame(v.x + (R() - .5) * .7, v.y - .4, v.z - .25, .75); motes([1, .75, .4], 2, .07)(dt); }; F.thing(-5.0, -1.4, 1.5, 'Sortir', async () => { sfx('door'); await go('butte', [4.9, -.4]); }); } },
     tertre: { t: ['La place du Tertre', 'Cafés, parasols et chevalets'], start: BAS(-5), set() { glowLamps(); F.amb = soir; cote(-1, ['lepic', D_], 'La rue qui monte', YB.tertre); cote(1, ['butte', ['d', .2]], 'Place du Moulin', YB.tertre); fond(0, 11, ['sacre', BAS(0)], 'Le Sacré-Cœur'); /* l'escalier qui monte vers le dôme mène au Sacré-Cœur */ } },
     sacre: { t: ['Le Sacré-Cœur', 'Le parvis'], start: BAS(0), set() { glowLamps(); F.amb = soir; bas(['tertre', ['d', YB.tertre]], 'Place du Tertre'); /* on redescend l'escalier vers la place du Tertre */ } },
