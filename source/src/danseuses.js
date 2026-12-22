@@ -2,7 +2,10 @@
 export const NOM = { f: 'Framboise', s: 'Saphir', e: 'Émeraude' }, CLE = { f: 'framboise', s: 'saphir', e: 'emeraude' };
 export const PLACE = { f: [-1.75, 3.0], s: [0, 3.35], e: [1.75, 3.0] };
 // une conversation : qui parle (f, s, e : les danseuses ; h : Hugo ; g : Gavroche), ce qu'il dit
-export const BONJOUR = [['s', 'Oh ! Un haut-de-forme de cette taille, ça ne peut être que le jeune inspecteur !'], ['f', 'Moi, c’est Framboise. Elle, c’est Saphir, et la verte, c’est Émeraude.'], ['e', 'On prend l’air entre deux danses. Et vous, vous prenez racine ?'], ['h', 'Euh… bonsoir, mesdemoiselles.']];
+// la première rencontre : elles invitent le petit nouveau au spectacle (la cinématique et la musique de Germain)
+export const INVITE = [['s', 'Oh, tiens ! Un nouveau à Paris !'], ['g', 'Oui, mesdames, effectivement ! Il vient de Rouen.'], ['f', 'De Rouen ! Alors il a tout à apprendre.'], ['e', 'Ici, chaque nouveau Parisien doit apprendre à danser. C’est la coutume !'], ['h', 'Curieux, comme coutume…'], ['g', 'Moi, je ne la connaissais pas, celle-là.']];
+export const VENEZ = [['s', 'Venez, mes choux !']], REVENEZ = [['f', 'Alors, mes choux ? Ça vous a plu ?'], ['s', 'N’hésitez pas à venir nous revoir !']];
+export const BONJOUR = [['s', 'Oh ! Revoilà notre nouveau Parisien. On ne s’est même pas présentées !'], ['f', 'Moi, c’est Framboise. Elle, c’est Saphir, et la verte, c’est Émeraude.'], ['e', 'On prend l’air entre deux danses. Et vous, vous prenez racine ?'], ['h', 'Euh… bonsoir, mesdemoiselles.']];
 export const SUJETS = [
   // Framboise, la lapine en rouge : gourmande, bavarde, toujours en mouvement
   [['f', 'Dites, inspecteur ! Vous savez combien il y a de volants à ma robe ?'], ['h', 'Douze ?'], ['f', 'Dix-sept ! Et j’en ai perdu un dans l’escalier. Si vous le croisez, il est rouge.']],
@@ -56,8 +59,10 @@ export function sujet(G, q, R = Math.random) {
   let L = SUJETS.map((_, i) => i).filter(i => !D.v.includes(i)); if (!L.length) { D.v = D.v.slice(-12); L = SUJETS.map((_, i) => i).filter(i => !D.v.includes(i)); }
   const M = L.filter(i => SUJETS[i][0][0] === q), P = M.length ? M : L, i = P[R() * P.length | 0]; D.v.push(i); return SUJETS[i]; }
 export function danseuses(X) {
-  const { F, G, creer, dire, save, libre } = X, T = {}; let arme = false, pres = 0;
-  const parle = async q => { arme = false; const S = sujet(G, q); save(); for (const [w, t] of S) await dire(w, t, T[w], T[S.find(l => T[l[0]])[0]], w === 'h' ? null : 'smile'); };
+  const { F, G, creer, dire, save, libre, spectacle } = X, T = {}; let arme = false, pres = 0;
+  const parle = async q => { arme = false; let der = T[q]; const joue = async S => { for (const [w, t] of S) { if (T[w]) der = T[w]; await dire(w, t, T[w], der, w === 'h' ? null : 'smile'); } };
+    if (!G.danse?.c) { await joue(INVITE); await spectacle(() => joue(VENEZ), () => joue(REVENEZ)); (G.danse ||= { v: [] }).c = 1; arme = false; save(); return; }
+    const S = sujet(G, q); save(); await joue(S); };
   for (const q in PLACE) { const a = T[q] = creer(CLE[q], NOM[q], ...PLACE[q], () => parle(q)); a.danse = q; a.occupe = 1; }
   F.upd.push(dt => { let q = null, m = 9; for (const k in T) { const d = Math.hypot(T[k].x - F.pos[0], T[k].y - F.pos[1]); if (d < m) { m = d; q = k; } }
     if (m > 3.1) arme = true; if (!arme || F.lock || m > 1.7 || !libre()) { pres = 0; return; }
