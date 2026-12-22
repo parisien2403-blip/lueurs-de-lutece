@@ -1,6 +1,6 @@
 // personnages en sprites (une seule image pour toutes les planches) : planches en rendu 3D fournies par Germain, découpées et posées sur un panneau tourné vers la caméra
 import { IMG_PASSAGERS } from './caleche_img.js';
-import * as THREE from 'three';
+import { DANSEUSES } from './danseuses_img.js'; import * as THREE from 'three';
 import P from './sprites2d.json'; import { MODELES } from './gens.js';
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
@@ -12,7 +12,7 @@ const ESP = { chat: 1.5, chien: 1.56, cochon: 1.52, renard: 1.54 }; MODELES.forE
 // la carrure : les planches trop fines à côté des autres sont un peu élargies
 const LARG = { baronParis: 1.08 };
 const FPS = { firmin: 6, fauteuil: 6, crieur: 9.5, detective: 7.5, acolyte: 9, tesla: 9, vieillard: 7, mamie: 7, vieilledame: 7, tortue: 6.5, ecureuil: 9.5, hamster: 9 };
-P.sergent = P.agent; HAUT.sergent = HAUT.agent; HAUT.voleur = 1.42; export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: HAUT[k] || 1.5, fps: FPS[k], perche: k === 'acolyte' || k === 'facteur' };
+P.sergent = P.agent; HAUT.sergent = HAUT.agent; HAUT.voleur = 1.42; for (const k in DANSEUSES) { P[k] = DANSEUSES[k]; HAUT[k] = 1.86 * P[k].th / DANSEUSES.framboise.th; } export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: HAUT[k] || 1.5, fps: FPS[k], perche: k === 'acolyte' || k === 'facteur' };
 let CAM = null, SUN = null; const EMI = +(new URLSearchParams(location.search).get('emi') ?? .1); const TEX = {};
 // chaque personnage prend la lumière du décor autour de lui : plus sombre dans l'ombre, réchauffé sous une lanterne, teinté par le lieu
 let SCENE = null; const L3 = [0, 0, 0], M3 = [0, 0, 0], PV = new THREE.Vector3(); export const REGL = { ref: .13, force: .5, min: .52, max: 1.1, teinte: .36, heros: .84 }; window.__regl = REGL;
@@ -34,7 +34,7 @@ const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion
 export function sprite2d(actor, key) {
   if (actor.sprite) return actor.sprite; const { M, haut, fps = 8, perche } = SPR[key], cam = CAM, sun = SUN;
   const t = tex(key).copie(); t.repeat.set(M.cw / M.W, M.ch / M.H);
-  const k = haut / M.th, w = M.cw * k * (LARG[key] || 1), h = M.ch * k, geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2 - M.bot * k, 0);
+  const k = haut / M.th, w = M.cw * k * (LARG[key] || 1), h = M.ch * k, geo = new THREE.PlaneGeometry(w, h); geo.translate(M.pied ? (M.cw / 2 - M.pied) * k : 0, h / 2 - M.bot * k, 0);
   // éclairé par les lumières du décor comme les personnages 3D (normales un peu levées vers le ciel), avec à peine de lumière propre
   { const N = geo.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .55, .835); }
   const mat = new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(EMI, EMI, EMI), transparent: true, alphaTest: .32, side: THREE.DoubleSide });

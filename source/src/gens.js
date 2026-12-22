@@ -539,6 +539,7 @@ const sombre = (h, k = .72) => { const n = parseInt(h.slice(1), 16), f = v => Ma
 const OS = [['hips', null, 0, .56, 0], ['chest', 'hips', 0, .1, 0], ['head', 'chest', 0, .32, 0], ['armR', 'chest', -.17, .2, 0], ['foreR', 'armR', -.05, -.17, 0], ['handR', 'foreR', 0, -.16, 0]];
 const squelette = esp => { const r = new Rig(); for (const o of OS) r.joint(...o); r.kind = 'human'; r.esp = esp; r.hipY = .56; r.h = 1.5; return r; };
 export const voleur = () => squelette('renard'); // Fantomus, le pickpocket : une image, un masque
+export const framboise = () => squelette('renard'); export const saphir = framboise, emeraude = framboise;
 export const sergent = () => squelette('chien');
 export function passant() { if (MOD && DESSINE(MOD)) { const m = MODELES[MOD - 1]; DERNIER = { dame: !!m[10], esp: m[0], mod: MOD }; MOD = 0; return squelette(m[0]); }
   if (MOD && P3['p' + MOD]) { const m = MODELES[MOD - 1]; DERNIER = { dame: !!m[10], esp: m[0], mod: MOD }; const r = rig3D('p' + MOD, 1, DESSINE(MOD)); MOD = 0; return r; }
