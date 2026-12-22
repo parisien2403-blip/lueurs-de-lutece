@@ -40,8 +40,8 @@ export function sprite2d(actor, key) {
   const pose = (n, mi) => { if (n === cur && mi === curMir) return; cur = n; curMir = mi; const c = n % M.cols, r = (n / M.cols) | 0;
     t.repeat.x = (mi ? -1 : 1) * M.cw / M.W; t.offset.set((M.x0 + (c + (mi ? 1 : 0)) * M.cw) / M.W, 1 - (M.y0 + (r + 1) * M.ch) / M.H); };
   // sens d'après un vecteur au sol, vu de la caméra : de profil, de dos (on s'éloigne) ou de face (on vient vers nous)
-  const classe = (dx, dz) => { cam.getWorldDirection(V); V.y = 0; V.normalize(); const fx = V.x, fz = V.z, rx = -fz, rz = fx;
-    const a = dx * rx + dz * rz, b = dx * fx + dz * fz; if (Math.abs(a) > Math.abs(b) * .9) return ['profil', a < 0]; return [b > 0 ? 'monte' : 'descend', false]; };
+  const classe = (dx, dz, dg) => { cam.getWorldDirection(V); V.y = 0; V.normalize(); const fx = V.x, fz = V.z, rx = -fz, rz = fx;
+    const a = dx * rx + dz * rz, b = dx * fx + dz * fz; if (dg && M.f.diagA) { const t = Math.atan2(Math.abs(b), Math.abs(a)), q = /^diag/.test(sens) ? .07 : 0; if (t > .46 - q && t < 1.13 + q) return [b > 0 ? 'diagR' : 'diagA', a < 0]; } if (Math.abs(a) > Math.abs(b) * .9) return ['profil', a < 0]; return [b > 0 ? 'monte' : 'descend', false]; };
   const ecl = { t: 0, h: key === 'hugo' || key === 'acolyte' }; /* Hugo et Gavroche, vêtus de sombre, gardent toujours assez de lumière pour qu'on les suive */ actor.ecl = ecl;
   actor.post = dt => {
     m.getWorldPosition(W); eclaire(mat, W, haut, dt, ecl); const p = actor.g.position;
@@ -50,6 +50,8 @@ export function sprite2d(actor, key) {
     om.visible = m.visible = actor.g.visible !== false;
     let vx = 0, vz = 0; if (last) { vx = (p.x - last.x) / Math.max(dt, 1e-3); vz = (p.z - last.z) / Math.max(dt, 1e-3); } last = (last || new THREE.Vector3()).copy(p);
     const v = Math.hypot(vx, vz), marche = v > .25 && dt > 0;
+    // nouvelles planches (8 temps et diagonales) : le pas suit la distance parcourue, les pieds ne glissent plus ; un changement de direction garde le même temps du pas
+    if (marche && M.pas) { arret = 0; [sens, mir] = classe(vx, vz, 1); ph = (ph + dt * Math.max(.8, Math.min(1.55, v / M.pas))) % 1; const L = M.f[sens], u = M.demi?.includes(sens) ? ph * 2 % 1 : ph; pose(L[Math.min(L.length - 1, u * L.length | 0)], mir); return; }
     if (marche) { arret = 0; [sens, mir] = classe(vx, vz); ph += dt * fps * (v > 2.7 ? 1.18 : 1);
       // profil gauche : la planche dédiée si elle existe, sinon le profil droit en miroir
       const L = sens === 'profil' && mir && M.f.profilG ? M.f.profilG : M.f[sens]; pose(L[(ph | 0) % L.length], sens === 'profil' && mir && !M.f.profilG); return; }
