@@ -1,3 +1,4 @@
+import { IMG_O } from './objets_img.js';
 import { branche } from './vivant.js'; import { setToon } from './geo.js'; import { tutoMenu } from './tuto.js'; import { sprite2d, initSprites } from './sprite2d.js';
 import { tn, chargeTenues } from './tenues.js'; chargeTenues;
 import { charge3D } from './persos3d.js'; import * as CH3 from './chars.js';
@@ -114,7 +115,7 @@ let tx = 1; try { tx = +(localStorage.getItem('lueurs-texte') || 1) || 1; } catc
 const CARNET = '<img class="ic3" src="i/voyage.webp" alt="">';
 const LOUPE = '<img class="ic3" src="i/enquete.webp" alt="">';
 const PLAN = '<img class="ic3" src="i/plan.webp" alt="">';
-const IMGO = k => k === 'billetT' ? billetImg(G.billet) : k === 'feuillet' ? 'i/feuillet_1.webp' : k === 'ticket' ? IMG_TICKET : ALIM[k] ? FOOD['IMG_' + k.toUpperCase()] : `i/${k}.webp`; const ICO = k => `<img class="ic3" src="${IMGO(k)}" alt="">`;
+const IMGO = k => k === 'billetT' ? billetImg(G.billet) : k === 'feuillet' ? 'i/feuillet_1.webp' : k === 'ticket' ? IMG_TICKET : ALIM[k] ? FOOD['IMG_' + k.toUpperCase()] : IMG_O[k] || `i/${k}.webp`; const ICO = k => `<img class="ic3" src="${IMGO(k)}" alt="">`;
 const OBJ = {
   billetT: [ICO('billetT'), 'Billet de train', 'Petite Ceinture', 'Un billet du chemin de fer de Ceinture, seconde classe, trois francs. Le numéro de la voiture est écrit en gros : il faut monter dans la bonne, le contrôleur y veille.'],
   feuillet: [ICO('feuillet'), 'Feuillet de Balzac', 'Pour le fantôme', 'Un feuillet couvert d’une écriture serrée et pressée, qui luit d’une douce lueur dorée. Il appartient au dernier chapitre d’Honoré de Balzac.'],
@@ -260,7 +261,7 @@ function morceaux(t, max = 84) { if (t.length <= max) return [t]; const ph = t.m
   const pousse = x => { x = x.trim(); if (!x) return; if (x.length > max) { const v = x.split(/(?<=[,;:])\s+/); let c = ''; for (const y of v) { if (c && (c + ' ' + y).length > max) { out.push(c); c = y; } else c = c ? c + ' ' + y : y; } if (c) out.push(c); } else out.push(x); };
   for (const x of ph) { if (cur && (cur + ' ' + x.trim()).length > max) { pousse(cur); cur = x.trim(); } else cur = cur ? cur + ' ' + x.trim() : x.trim(); } pousse(cur); return out; }
 // les vidéos dont la bande-son contient déjà les voix : on les joue avec leur son
-const VIDEO_SON = new Set([]); // les cinématiques sont muettes : la musique du chapitre les couvre
+const VIDEO_SON = new Set(['a/caleche.mp4']); /* le trajet en calèche garde son propre son : sabots et voix */ // les cinématiques sont muettes : la musique du chapitre les couvre
 async function cine(L, voix, titre) {
   if (window.__fast || window.__auto) return false; const c = el('<div id="cine"></div>', document.body), V = L.map(s => { const v = el('<video playsinline muted preload="auto"></video>', c); v.src = s; if (VIDEO_SON.has(s) && soundOn()) { v.muted = false; v.volume = 1; } return v; }), T = .7; const son = soundOn(), VL = (voix ? (Array.isArray(voix) ? voix : [voix]) : []).filter(v => son || v.txt).map(v => { let a = null; if (son && v.src) { const sp = /^(.*)#([\d.]+)-([\d.]+)$/.exec(v.src); a = new Audio(sp ? sp[1] : v.src); if (sp) { const a0 = +sp[2], a1 = +sp[3], au = a; au.addEventListener('loadedmetadata', () => { au.currentTime = a0; }, { once: true }); au.addEventListener('timeupdate', () => { if (au.currentTime >= a1) au.pause(); }); } a.preload = 'auto'; a.volume = v.vol ?? 1; if (v.rate) a.playbackRate = v.rate; } return { ...v, a }; }); const st = el('<div class="csub"></div>', c); st.k = 0; const ti = titre && el('<div class="ctitre"><img src="a/titre.webp" alt="Lueurs de Lutèce"></div>', c).firstChild;
   // le titre du jeu apparaît sur la vidéo, comme au cinéma

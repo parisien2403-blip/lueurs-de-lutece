@@ -1,4 +1,5 @@
 // personnages en sprites (une seule image pour toutes les planches) : planches en rendu 3D fournies par Germain, découpées et posées sur un panneau tourné vers la caméra
+import { IMG_PASSAGERS } from './caleche_img.js';
 import * as THREE from 'three';
 import P from './sprites2d.json'; import { MODELES } from './gens.js';
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
@@ -91,9 +92,17 @@ export function caleche2d() {
   const g = new THREE.Group(), m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(EMI, EMI, EMI), transparent: true, alphaTest: .32, side: THREE.DoubleSide }));
   m.name = 'sprite2d'; m.renderOrder = 3; g.add(m);
   const om = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, colorWrite: false, depthWrite: false, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })); om.castShadow = true; om.name = 'sprite2d_ombre'; g.add(om);
+  // Hugo et Gavroche assis dedans : lui à la portière ouverte, le chat derrière la vitre
+  let P = null; g.passagers = on => { if (on && !P) { const pt = new THREE.TextureLoader().load(IMG_PASSAGERS); pt.colorSpace = THREE.SRGBColorSpace; pt.repeat.set(.5, .25); P = new THREE.Mesh(new THREE.PlaneGeometry(280 * k, 210 * k), new THREE.MeshLambertMaterial({ map: pt, emissiveMap: pt, emissive: new THREE.Color(EMI, EMI, EMI), transparent: true, side: THREE.DoubleSide, depthWrite: false })); { const N = P.geometry.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .55, .835); } P.name = 'sprite2d'; P.renderOrder = 4; P.position.z = .012; m.add(P); cur = -1; } if (P) P.visible = !!on; };
+  // sa plaque : un numéro peint sur émail, comme sur tous les fiacres de Paris
+  const PQ = [[0, 0], [-10, -10], [-4, -9], [1, -8]]; let Q_ = null; g.numero = n => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#c9a24a'; x.beginPath(); x.roundRect(2, 2, 124, 60, 12); x.fill(); x.fillStyle = '#15203c'; x.beginPath(); x.roundRect(8, 8, 112, 48, 8); x.fill(); x.fillStyle = '#f6ecd2'; x.font = '700 42px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 64, 34); const t_ = new THREE.CanvasTexture(c); t_.colorSpace = THREE.SRGBColorSpace; t_.anisotropy = 4; Q_ = new THREE.Mesh(new THREE.PlaneGeometry(50 * k, 25 * k), new THREE.MeshLambertMaterial({ map: t_, emissiveMap: t_, emissive: new THREE.Color(.16, .15, .13), transparent: true, side: THREE.DoubleSide, depthWrite: false })); { const N = Q_.geometry.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .55, .835); } Q_.name = 'sprite2d'; Q_.renderOrder = 4; Q_.position.z = .014; m.add(Q_); cur = -1; };
+  // la portière dans le monde : c'est de là que partent les bulles
+  g.fenetre = (qui, dir, v) => v.copy(g.position).add(W.set(dir * (qui === 'c' ? 1.35 : qui === 'h' ? .28 : -.95), qui === 'c' ? 2.35 : 1.95, 0));
   let ph = 0, cur = -1; const dx = (w / 2 - CX * k); // de la caisse au milieu de l'image
-  const ecl = { t: 0 }; g.maj = (dt, dir, v) => { eclaire(m.material, g.position, 1.6, dt, ecl); if (v) ph += dt * 6 * Math.min(1.3, v / 2.1); const n = (dir > 0 ? 4 : 0) + ((ph | 0) % 4);
-    if (n !== cur) { cur = n; t.offset.set((n % 2) * CW / W2, 1 - (((n / 2) | 0) + 1) * CH / H2); }
+  const ecl = { t: 0 }; g.maj = (dt, dir, v) => { eclaire(m.material, g.position, 1.6, dt, ecl); if (v) ph += dt * 6 * Math.min(1.3, v / 2.1); if (!v) ph = Math.floor(ph / 4) * 4 + 3; /* arrêté : le cheval se tient droit */ const n = (dir > 0 ? 4 : 0) + ((ph | 0) % 4);
+    if (n !== cur) { cur = n; t.offset.set((n % 2) * CW / W2, 1 - (((n / 2) | 0) + 1) * CH / H2); if (P) { P.material.map.offset.set((n % 2) * .5, 1 - (((n / 2) | 0) + 1) * .25); P.position.x = ((n < 4 ? 670 : 158) - CW / 2) * k; P.position.y = (CH - 205 - SOL) * k; } if (Q_) { const [qx, qy] = PQ[n % 4], X_ = 650 + qx; Q_.position.x = ((n < 4 ? X_ : CW - X_) - CW / 2) * k; Q_.position.y = (CH - (290 + qy) - SOL) * k; Q_.rotation.z = n < 4 ? .035 : -.035; } }
+    if (Q_) Q_.material.color.copy(m.material.color).multiplyScalar(1.15);
+    if (P) { P.material.color.copy(m.material.color).multiplyScalar(1.5); /* une petite lanterne éclaire l'intérieur */ P.material.emissive.setRGB(.34, .29, .22); P.material.emissiveIntensity = m.material.emissiveIntensity; }
     m.position.x = dir * dx; m.getWorldPosition(V); const cp = CAM.getWorldPosition(W); m.rotation.y = Math.atan2(cp.x - V.x, cp.z - V.z) - g.rotation.y;
     om.position.x = m.position.x; if (SUN) { SV.copy(SUN.position).sub(SUN.target.position); om.rotation.y = Math.atan2(SV.x, SV.z) - g.rotation.y; } };
   return g;
