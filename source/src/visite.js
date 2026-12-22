@@ -93,6 +93,7 @@ export function makeStory(game) {
     // la rencontre sur le quai
     // fin de l’Exposition, Hugo muté de Rouen (22 décembre)
     "Un guide, il m’en faudra un : j’arrive de Rouen. Le préfet de police vient de me nommer à Paris, et je ne commence que lundi.": 'a/h_rouen.mp3',
+    "Lundi ? Les ennuis, eux, n’attendent pas lundi, Inspecteur.": 'a/g_lundi.mp3',
     "Un savant qui s’évapore, à quelques jours de la fin de l’Exposition… Voilà qui ne me plaît pas du tout.": 'a/r_quai6.mp3',
     "Deux hommes du Baron, masqués, sont entrés par la porte du fond, en pleine nuit. Quand il s’est réveillé, il était trop tard.": 'a/h_boutique2.mp3',
     "Inspecteur Hugo ! Merci d’être venu si vite de Rouen. Gustave Eiffel. Et voici ma tour… Le monde entier est venu l’admirer. Mais mercredi, l’Exposition ferme ses portes.": 'a/e_ren1.mp3',
