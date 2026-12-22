@@ -558,7 +558,7 @@ export function makeStory(game) {
     if (!g) { const [hx, hy] = F.pos, r = A.g.rotation.y, p = F.snap(hx - Math.sin(r) * 1.9, hy + Math.cos(r) * 1.9); g = F.npc('gavroche', 'acolyte', p[0], p[1], { solid: 0 }); g._neuf = 1; } else { g.solid = 0; F.npcs.gavroche = g; for (const k in F.npcs) if (F.npcs[k] === g && k !== 'gavroche') delete F.npcs[k]; }
     g.arm = false; let st = 'idle';
     // Gavroche suit Hugo partout ; on peut lui parler en chemin (où en est-on, ou bavarder d'autre chose)
-    F.things.push({ a: g, r: 1.6, label: 'Parler à Gavroche', fn: () => bloque(() => gavrocheParle(g)) });
+    F.things.push({ a: g, r: 1.6, dernier: 1, label: 'Parler à Gavroche', fn: () => bloque(() => gavrocheParle(g)) });
     F.upd.push(dt => { if (!g.g.parent || g.libre) return; const [hx, hy] = F.pos, dx = hx - g.x, dy = hy - g.y, d = Math.hypot(dx, dy);
       if (d > 7) { const p = F.snap(hx - 1.1, hy - .6); g.x = p[0]; g.y = p[1]; }
       else if (d > 1.5) { const v = Math.min(d > 3 ? 4 : 2.3, (d - 1.2) * 3) * dt, nx = g.x + dx / d * v, ny = g.y + dy / d * v; if (!F.gr || F.cell(nx, ny)) { g.x = nx; g.y = ny; } else { g.x += dx / d * v * .5; g.y += dy / d * v * .5; } g.g.rotation.y = Math.atan2(dx, -dy); const s = d > 3 ? 'run' : 'walk'; if (st !== s) { st = s; g.set(s); } }
