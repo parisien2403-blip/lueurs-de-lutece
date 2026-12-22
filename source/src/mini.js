@@ -157,7 +157,10 @@ const CSS = `
 .rz-x{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:3;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f6dc96,#c58e34 55%,#7a4a14);border:2px solid #4a2a0c;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .rz-x svg{width:18px;height:18px;stroke:#3a1e08;stroke-width:3.2;stroke-linecap:round}
 .rz-ok{display:none;padding:8px 24px;border-radius:30px;font:700 clamp(18px,3vh,24px) Almendra,Georgia,serif;color:#3a1e08;background:linear-gradient(180deg,#fff2c4,#e8b858);box-shadow:0 0 30px rgba(255,210,120,.8);animation:pzF .8s .5s both}.rz.fin .rz-ok{display:block}.rz.fin .rz-q,.rz.fin .rz-bt,.rz.fin .rz-pi,.rz.fin .rz-m{display:none}
-@media (orientation:portrait){.rz-in{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;align-content:center}.rz-ro{width:min(92vw,56vh)}.rz-co{width:min(420px,92vw)}.rz-ti{grid-row:1}}
+@media (orientation:portrait){.rz-in{grid-template-columns:1fr;grid-template-rows:auto 1fr auto!important;align-content:center}.rz-ro{width:min(92vw,56vh)}.rz-co{width:min(420px,92vw)}.rz-ti{grid-row:1}}
+/* petits téléphones couchés : la croix ne couvre plus le titre, et tout tient dans la hauteur */
+.rz-in{grid-template-rows:minmax(0,1fr)}
+@media (max-height:460px) and (orientation:landscape){.rz-x{width:40px;height:40px;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right))}.rz-ti{padding:0 30px 0 6px}.rz-ti small{display:none}.rz-ti h3{font-size:20px}.rz-co{gap:7px;width:min(270px,36vw)}.rz-ct{gap:7px}.rz-m{min-height:0}.rz-gb{min-height:44px}}
 /* ===== coque commune des énigmes plein écran ===== */
 .rz-vi{position:relative;justify-self:center;display:grid;place-items:center;width:min(62vw,120vh);height:min(90vh,100%);max-height:calc(100dvh - 20px)}
 .rz-ct{display:grid;gap:10px;justify-items:center;width:100%}
@@ -217,7 +220,7 @@ const CSS = `
 .ix .gr{display:grid;gap:3px}
 .ix .gr{--tu:clamp(40px,min(8vw,15vh),76px)}@media (orientation:portrait){.ix .gr{--tu:clamp(40px,min(11.5vw,9vh),76px)}}.ix .gr>span{height:var(--tu);min-width:0;padding:0;margin:0}.ix .gr>button{width:var(--tu);height:var(--tu);padding:0;border:0;border-radius:6px;background:linear-gradient(160deg,#4a3a2a,#2a2018);box-shadow:inset 0 0 0 1.5px #6a5034}
 .ix .gr>button svg{width:100%;height:100%;transition:transform .22s}
-.ix .bo{display:grid;place-items:center;align-content:center;gap:3px;width:58px;height:var(--tu);overflow:visible;text-align:center;line-height:1.15;font:700 10px 'Alegreya Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#d8c8a8}
+.ix .bo{display:grid;place-items:center;align-content:center;gap:3px;width:58px;height:var(--tu);overflow:visible;text-align:center;line-height:1.15;font:700 11.5px 'Alegreya Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#d8c8a8}
 .ix .bo i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid #0e0c0a}
 .ix .so i{background:radial-gradient(circle at 35% 30%,#bfe8ff,#2f7ad0 60%,#0a2a5a);box-shadow:0 0 16px #6ac0ff}
 .ix .ci i{background:radial-gradient(circle at 35% 30%,#fff2c0,#6a5a40 60%,#2a1a08)}.ix .ci.on i{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd060 55%,#c07a10);box-shadow:0 0 22px #ffd060}
@@ -287,7 +290,7 @@ export function rosace(auto) { style();
   w.querySelectorAll('.rz-bt button').forEach(b => b.onclick = () => tourne(+b.dataset.k)); G_.forEach(g => g.addEventListener('click', () => tourne(+g.dataset.k)));
   w.querySelector('.rz-ind').onclick = () => { sfx('ok'); M.textContent = '« ' + IND[Math.min(ni, IND.length - 1)] + ' »'; ni++; };
   w.querySelector('.rz-aide').onclick = () => { sfx('move'); w.querySelector('.rz-q').classList.toggle('cache'); };
-  rend(); return new Promise(r => { res = r; w.querySelector('.rz-x').onclick = () => { sfx('no'); w.remove(); r(false); }; if (auto) setTimeout(() => { fini = true; w.remove(); r(true); }, 50); });
+  rend(); cale(w); return new Promise(r => { res = r; w.querySelector('.rz-x').onclick = () => { sfx('no'); w.remove(); r(false); }; if (auto) setTimeout(() => { fini = true; w.remove(); r(true); }, 50); });
 }
 export const suite = (titre, aide, pions, bonne, auto) => rosace(auto);
 
@@ -302,6 +305,8 @@ const tourneB = (m, r) => { for (let i = 0; i < r; i++) m = ((m << 1) | (m >> 3)
 const TUYAU = m => `<svg viewBox="0 0 60 60">${[[1, 'M30 30V0'], [2, 'M30 30H60'], [4, 'M30 30V60'], [8, 'M30 30H0']].filter(([b]) => m & b).map(([, d]) => `<path d="${d}" stroke="#2a1606" stroke-width="16" stroke-linecap="butt"/><path class="cu" d="${d}" stroke="#c87a3a" stroke-width="10"/><path d="${d}" stroke="#ffd0a0" stroke-width="2.5" opacity=".6" transform="translate(-1.5 -1.5)"/>`).join('')}<circle cx="30" cy="30" r="9" fill="#a8582a" stroke="#2a1606" stroke-width="3"/></svg>`;
 
 // ---------------------------------------------------------------- coque commune : l'énigme en plein écran (décor flou, visuel à gauche, commandes à droite)
+// tout tient à l'écran sur chaque téléphone : la colonne ou le visuel trop hauts sont réduits d'autant (recalculé quand un message s'ajoute ou que l'écran change)
+const cale = w => { if (typeof ResizeObserver === 'undefined') return; let att = false; const co = w.querySelector('.rz-co'), f = () => { att = false; if (!w.isConnected) return ob.disconnect(); if (innerHeight > innerWidth) return; const H = w.clientHeight - 16; for (const d of [co, w.querySelector('.rz-vi')?.firstElementChild]) { if (!d) continue; d.style.zoom = 1; const h = d.getBoundingClientRect().height, z = h > H ? Math.max(.6, H / h) : 1; d.style.zoom = z; } }, ob = new ResizeObserver(() => { if (!att) { att = true; requestAnimationFrame(f); } }); ob.observe(co); ob.observe(w); };
 const plein = o => { style(); const w = el(`<div class="jeu rz ${o.cls || ''}"><div class="rz-f" style="background-image:url(${o.img || `i/pzf_${o.fond}.webp`})"></div><div class="rz-rai"></div><button class="rz-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="rz-in"><div class="rz-vi"></div><div class="rz-co"><div class="rz-ti"><small></small><h3></h3></div><div class="rz-ok"></div><p class="rz-q"></p><div class="rz-ct"><button class="rz-gb rz-go">Continuer</button></div><p class="rz-m"></p>
   <div class="rz-pi">${o.indices?.length ? '<button class="rz-ind"><img src="p/adjoint.webp" alt="">Un indice, Gavroche ?</button>' : ''}<button class="rz-aide">Consigne</button></div></div></div></div>`, $('#ui'));
@@ -310,7 +315,7 @@ const plein = o => { style(); const w = el(`<div class="jeu rz ${o.cls || ''}"><
   w.querySelector('.rz-ind')?.addEventListener('click', () => { sfx('ok'); M.textContent = '« ' + o.indices[Math.min(ni, o.indices.length - 1)] + ' »'; ni++; });
   w.querySelector('.rz-aide').onclick = () => { sfx('move'); w.querySelector('.rz-q').classList.toggle('cache'); };
   const fin = new Promise(r => { res = r; w.querySelector('.rz-x').onclick = () => { sfx('no'); w.remove(); r(false); }; });
-  return { w, vi: w.querySelector('.rz-vi'), ct, fin, get fini() { return fini; },
+  cale(w); return { w, vi: w.querySelector('.rz-vi'), ct, fin, get fini() { return fini; },
     add: h => { const e = el(h, ct); ct.insertBefore(e, go); return e; },
     msg: (t, non) => { M.textContent = t; if (non) sfx('no'); },
     gagne: async (lire, attente = 2600) => { if (fini) return; fini = true; sfx('heal'); w.classList.add('fin'); if (window.__fast || window.__auto) { w.remove(); return res(true); }

@@ -20,9 +20,13 @@ export function eclaire(mat, pos, h, dt, E) {
   if (!E.c) return; const q = 1 - Math.exp(-dt * 5); for (let k = 0; k < 3; k++) E.c[k] += (E.b[k] - E.c[k]) * q; mat.color.setRGB(...E.c); mat.emissive.setRGB(EMI * E.c[0], EMI * E.c[1], EMI * E.c[2]); }
 export const initSprites = (cam, sun, scene) => { CAM = cam; SUN = sun; SCENE = scene; tex('hugo'); tex('acolyte'); }; // les autres planches se chargent quand le personnage apparaît
 // une planche par personnage, chargée à sa première apparition ; chaque personnage en utilise une copie (décalage propre), remplie dès que l'image arrive
-let ATT = 0; { const M = THREE.DefaultLoadingManager, d = M.itemStart.bind(M), f = M.itemEnd.bind(M); M.itemStart = u => { ATT++; d(u); }; M.itemEnd = u => { ATT--; f(u); }; } export const enCharge = () => ATT; // images encore en route
-const charge = src => TEX[src] ||= (() => { const C = []; const t = new THREE.TextureLoader().load(src, () => { for (const c of C) { c.image = t.image; c.needsUpdate = true; } C.length = 0; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.copie = () => { const c = t.clone(); if (t.image) c.needsUpdate = true; else C.push(c); return c; }; return t; })();
+window.__planches = () => { let o = 0, n = 0; for (const k in TEX) { const i = TEX[k].image; if (i) { o += i.width * i.height * 5.33; n++; } } return [n, Math.round(o / 1048576)]; }; let ATT = 0; { const M = THREE.DefaultLoadingManager, d = M.itemStart.bind(M), f = M.itemEnd.bind(M); M.itemStart = u => { ATT++; d(u); }; M.itemEnd = u => { ATT--; f(u); }; } export const enCharge = () => ATT; // images encore en route
+const charge = src => TEX[src] ||= (() => { const C = []; const t = new THREE.TextureLoader().load(src, () => { for (const c of C) { c.image = t.image; c.needsUpdate = true; } C.length = 0; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.cop = []; t.copie = () => { const c = t.clone(); t.cop.push(c); if (t.image) c.needsUpdate = true; else C.push(c); return c; }; return t; })();
 const tex = k => charge(SPR[k].src);
+// la mémoire du téléphone : les planches des personnages absents du lieu sont rendues (sauf les dernières vues, Hugo et Gavroche) ; sans cela, visiter tout Paris remplirait la mémoire et le jeu se fermerait
+let VUE = 0; export function menage(garde = 6) { VUE++; const la = new Set(); SCENE?.S.traverse(o => { const m = o.material?.map; if (m?.source) la.add(m.source); }); const L = [];
+  for (const src in TEX) { const t = TEX[src]; if (la.has(t.source) || t.cop.some(c => la.has(c.source)) || /s_(hugo|acolyte)\./.test(src)) t.vu = VUE; else if (t.image) L.push([t.vu || 0, src]); else continue; }
+  L.sort((a, b) => b[0] - a[0]); for (const [, src] of L.slice(garde)) { const t = TEX[src]; t.cop.forEach(c => c.dispose()); t.dispose(); delete TEX[src]; } return Object.keys(TEX).length; }
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), SV = new THREE.Vector3();
 export function sprite2d(actor, key) {
   if (actor.sprite) return actor.sprite; const { M, haut, fps = 8, perche } = SPR[key], cam = CAM, sun = SUN;

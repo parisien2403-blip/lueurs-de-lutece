@@ -46,6 +46,9 @@ const CSS = `
 #boss .deg.rouge{color:#ff8a7a}
 @keyframes bossDeg{0%{transform:translate(-50%,-10%) scale(.4);opacity:0}12%{transform:translate(-50%,-90%) scale(1.25);opacity:1}30%{transform:translate(-50%,-60%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-75%) scale(1);opacity:0}}
 #boss .voile{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+/* téléphone couché : les panneaux restent dans les coins, le combat reste visible au milieu */
+@media (max-height:780px) and (orientation:landscape){#boss .ennemi{font-size:16px;min-width:190px;padding:.3em .7em;left:max(2%,env(safe-area-inset-left))}#boss .bas{justify-content:space-between;align-items:flex-end;left:max(1.5%,env(safe-area-inset-left));right:max(1.5%,env(safe-area-inset-right))}#boss .cmd{flex:0 0 auto;width:min(31vw,250px);gap:0;padding:.2em .4em}#boss .cmd h4{font-size:14px;margin:0 0 0 .3em}#boss .cmd button{font-size:18px;min-height:40px;padding:.15em .3em .15em 1.3em}#boss .cmd button.ret{font-size:16px}#boss .cmd small{font-size:11px;line-height:1.05}#boss .equipe{flex:0 0 min(44vw,380px);font-size:16px;padding:.25em .7em .4em;gap:.3em .7em}#boss .equipe .h{font-size:11.5px}}
+@media (max-height:350px) and (orientation:landscape){#boss .cmd small{display:none}}
 `;
 
 const PAL = { or: ['#ffffff', '#ffe08a', '#ff9a2e', '#ff5a1a'], vert: ['#ffffff', '#b8ffcc', '#4dff8a', '#11b866'], limite: ['#ffffff', '#bdf4ff', '#ffe36a', '#ff8ad8'], bleu: ['#ffffff', '#cfe6ff', '#6ab8ff', '#3a6aff'] };
