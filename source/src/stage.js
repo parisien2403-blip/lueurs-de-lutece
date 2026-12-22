@@ -21,10 +21,10 @@ export class Stage {
   constructor(canvas) {
     const R = this.R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.toneMapping = THREE.CustomToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.autoClear = true; R.setClearColor(0);
     const S = this.S = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(36, W0 / H0, .5, 400); this.view = { x: W0 / 2, y: H0 / 2, z: 1.2 }; this.want = { x: W0 / 2, y: H0 / 2, z: 1.2 }; this.ease = 10; this.lampW = [0, 0, 0]; this.lampT = [0, 0, 0]; this.dark = 1; this.darkT = 1; this.shake = 0; this.t = 0; this.cache = new Map();
-    this.u = { tB: { value: null }, tL0: { value: null }, tL1: { value: null }, tL2: { value: null }, tD: { value: null }, w: { value: new THREE.Vector3() }, rect: { value: new THREE.Vector4(0, 0, 1, 1) }, pz: { value: new THREE.Vector2() }, time: { value: 0 }, dark: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, tW: { value: null }, tS: { value: null }, tR: { value: null }, pluie: { value: 0 }, rayons: { value: 0 }, fen: { value: 0 } };
+    this.u = { tB: { value: null }, tL0: { value: null }, tL1: { value: null }, tL2: { value: null }, tD: { value: null }, w: { value: new THREE.Vector3() }, rect: { value: new THREE.Vector4(0, 0, 1, 1) }, pz: { value: new THREE.Vector2() }, time: { value: 0 }, dark: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, tW: { value: null }, tS: { value: null }, tR: { value: null }, pluie: { value: 0 }, grain: { value: 1 }, rayons: { value: 0 }, fen: { value: 0 } };
     this.bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.u, depthFunc: THREE.AlwaysDepth, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 q;uniform sampler2D tB,tL0,tL1,tL2,tD,tW,tS,tR;uniform vec3 w,tint;uniform vec4 rect;uniform vec2 pz;uniform float time,dark,pluie,rayons,fen;
       vec3 dec(vec4 c){return pow(c.rgb,vec3(2.2))*4.;}
-      float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      uniform float grain;float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       void main(){vec2 p=rect.xy+q*rect.zw;vec4 D=texture2D(tD,p);float iz=(D.r*255.*256.+D.g*255.)/65535.;float d=1./(iz*(.5-.0025)+.0025);vec2 r=p;
         if(D.b>.75){vec2 o=vec2(sin(p.y*150.+time*1.5)*.0011+sin(p.y*310.-time*2.1+p.x*22.)*.0006,sin(p.x*70.+time*1.1+p.y*90.)*.0006);r=p+o;if(texture2D(tD,r).b<.75)r=p;}
         // le feuillage frémit
@@ -47,7 +47,7 @@ export class Stage {
         gl_FragColor=vec4(c,1.);gl_FragDepth=clamp(((pz.x*-d+pz.y)/d)*.5+.5,0.,.999999);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-        gl_FragColor.rgb+=(hs(gl_FragCoord.xy+fract(time))-.5)/190.;}` })); this.bg.frustumCulled = false; this.bg.renderOrder = -100; S.add(this.bg);
+        gl_FragColor.rgb+=(hs(gl_FragCoord.xy+fract(time))-.5)/190.*grain;}` })); this.bg.frustumCulled = false; this.bg.renderOrder = -100; S.add(this.bg);
     // les reflets dans les flaques : la scène vivante (personnages, fiacres, particules) rendue en miroir sous le sol, puis montrée seulement là où le décor a une flaque
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); this.uR = { tR: { value: this.rt.texture }, res: { value: new THREE.Vector2(1, 1) } };
     this.flq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { ...this.u, ...this.uR }, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 q;uniform sampler2D tD,tR;uniform vec4 rect;uniform vec2 res;uniform float time,dark;

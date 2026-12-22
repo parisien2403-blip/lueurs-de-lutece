@@ -12,7 +12,7 @@ export class Cinema {
       float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       vec3 A(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
       vec3 hi(sampler2D b){vec3 c=texture2D(b,q).rgb;float l=max(c.r,max(c.g,c.b));return c*smoothstep(.55,1.7,l);}
-      void main(){float d=pz.y/(texture2D(z,q).r*2.-1.-pz.x);d=abs(d);float fl=smoothstep(44.,84.,d)*.42*k*loin;vec3 c=mix(texture2D(t,q).rgb,texture2D(f,q).rgb,fl);
+      void main(){float d=pz.y/(texture2D(z,q).r*2.-1.-pz.x);d=abs(d);float fl=smoothstep(44.,84.,d)*.42*k*loin;vec3 c=mix(texture2D(t,q).rgb,texture2D(f,q).rgb,fl);c=max(c,vec3(0.));
         vec3 g=hi(b1)*.3+hi(b2)*.3+hi(b3)*.26+hi(b4)*.24;c+=g*vec3(1.,.78,.56)*.48*k;
         float m=max(c.r,max(c.g,c.b));vec3 a=A(c),h=c/max(m,1e-4)*A(vec3(m)).r;h=mix(h,vec3(1.,.93,.8)*max(h.r,max(h.g,h.b)),smoothstep(1.4,5.,m)*.75);a=mix(a,h,.62*k);
         // étalonnage : ombres bleu nuit, lumières dorées
@@ -82,5 +82,5 @@ export class Oeil { constructor(S) { this.S = S; this.t = 0; this.v = 0; this.k0
   fin() { this.S.zk = 1; } }
 export const DEDANS = new Set(['cafe', 'metro', 'rame', 'bal', 'labo', 'atelier', 'opint', 'nef', 'galerie', 'souterrain', 'repaire', 'boutique', 'commissariat', 'forge', 'cata', 'salpe_a', 'salpe_s', 'gare_sl', 'gare_n', 'tailleur', 'aventure', 'cire', 'quai_sl_1', 'quai_sl_2', 'quai_sl_3', 'quai_n_1', 'quai_n_2', 'quai_n_3']);
 export function branche(S, F, G, combat) { let cine = null, nom = '', vie = null, oeil = null; const dehors = () => !DEDANS.has(S.name.replace('b_', ''));
-  S.rendu = () => { if (window.__avant || S.sobre || !G.scene) return S.R.render(S.S, S.cam); cine ||= new Cinema(S); const u = cine.mF.uniforms, d = dehors(); u.deh.value = d ? 1 : .25; u.k.value = d ? 1 : .42; u.loin.value = d ? 1 : 0; cine.rendu(); };
+  S.rendu = () => { if (window.__avant || S.sobre || !G.scene) { S.u.grain.value = 1; return S.R.render(S.S, S.cam); } S.u.grain.value = 0; /* le grain est ajouté à la fin par l’image de cinéma */ cine ||= new Cinema(S); const u = cine.mF.uniforms, d = dehors(); u.deh.value = d ? 1 : .25; u.k.value = d ? 1 : .42; u.loin.value = d ? 1 : 0; cine.rendu(); };
   return dt => { const id = G.scene === S.name && F.gr ? S.name : ''; if (id !== nom || vie && F._vie !== vie) { nom = id; vie?.fin(); oeil?.fin(); vie = oeil = null; F._vie = null; if (id && !document.querySelector('#ui .titre')) { try { vie = new Vie(S, F, dehors()); } catch (e) { console.error('ERR vie', e); } F._vie = vie; oeil = new Oeil(S); window.__vie = vie; } } try { vie?.pos(dt); } catch (e) { console.error('ERR vie', e); vie?.fin(); vie = F._vie = null; nom = id; } if (F.camFix) S.zk = 1; else oeil?.pas(dt); }; }
