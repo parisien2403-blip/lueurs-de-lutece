@@ -20,6 +20,7 @@ export function eclaire(mat, pos, h, dt, E) {
   if (!E.c) return; const q = 1 - Math.exp(-dt * 5); for (let k = 0; k < 3; k++) E.c[k] += (E.b[k] - E.c[k]) * q; mat.color.setRGB(...E.c); mat.emissive.setRGB(EMI * E.c[0], EMI * E.c[1], EMI * E.c[2]); }
 export const initSprites = (cam, sun, scene) => { CAM = cam; SUN = sun; SCENE = scene; tex('hugo'); tex('acolyte'); }; // les autres planches se chargent quand le personnage apparaît
 // une planche par personnage, chargée à sa première apparition ; chaque personnage en utilise une copie (décalage propre), remplie dès que l'image arrive
+let ATT = 0; { const M = THREE.DefaultLoadingManager, d = M.itemStart.bind(M), f = M.itemEnd.bind(M); M.itemStart = u => { ATT++; d(u); }; M.itemEnd = u => { ATT--; f(u); }; } export const enCharge = () => ATT; // images encore en route
 const charge = src => TEX[src] ||= (() => { const C = []; const t = new THREE.TextureLoader().load(src, () => { for (const c of C) { c.image = t.image; c.needsUpdate = true; } C.length = 0; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.copie = () => { const c = t.clone(); if (t.image) c.needsUpdate = true; else C.push(c); return c; }; return t; })();
 const tex = k => charge(SPR[k].src);
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), SV = new THREE.Vector3();
