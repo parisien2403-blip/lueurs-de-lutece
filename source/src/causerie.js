@@ -56,7 +56,7 @@ export const CAUSE = {
   raton: { nom: 'Chiffon', bonjour: 'Salut, Inspecteur ! Chiffon, je répare tout ce qui grince à Pigalle. Et j’ouvre grand les oreilles, aussi.',
     a: ['La place Pigalle porte le nom d’un sculpteur du temps de Louis XV, Jean-Baptiste Pigalle.',
       'Les peintres viennent chercher leurs modèles autour de la fontaine de la place Pigalle. Ils posent pour quelques sous.',
-      'Un grand cabaret avec un moulin rouge sur le toit vient d’ouvrir ses portes, au pied de la Butte, cette année même : 1889 !'],
+      'Un grand cabaret avec un moulin rose sur le toit vient d’ouvrir ses portes, au pied de la Butte, cette année même : 1889 !'],
     q: [['Pigalle porte le nom de…', ['Un sculpteur', 'Un boulanger', 'Un général'], 'Jean-Baptiste Pigalle, un sculpteur du XVIIIe siècle.']] },
   oie: { nom: 'Madame Plume', bonjour: 'Bonsoir, Inspecteur ! Madame Plume. Je fais ma promenade du soir sous les arcades. C’est la plus belle place de Paris, vous savez.',
     a: ['La place des Vosges s’appelait autrefois la place Royale. Elle a été inaugurée en 1612.',

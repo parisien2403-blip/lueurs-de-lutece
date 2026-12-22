@@ -1,7 +1,7 @@
 // Les mini-jeux de l'enquête, façon carnet d'énigmes : une page de parchemin bordée de laiton, un ruban « Énigme »,
 // un tampon « Résolu ! » à la fin. Chacun renvoie true (réussi) ou false (abandonné).
 import { $, el, sleep } from './ui.js'; import { sfx } from './audio.js'; import { G } from './data.js';
-const LIEU = { louvre: 'Le Louvre', boutique: 'Antiquités de la Comtesse', labo: 'La chambre de Tesla', nef: 'Notre-Dame', pigalle: 'Le Moulin Rouge', cata: 'Les Catacombes', repaire: 'L’usine à gaz', tour: 'La tour Eiffel' };
+const LIEU = { louvre: 'Le Louvre', boutique: 'Antiquités de la Comtesse', labo: 'La chambre de Tesla', nef: 'Notre-Dame', pigalle: 'Le Moulin Rose', cata: 'Les Catacombes', repaire: 'L’usine à gaz', tour: 'La tour Eiffel' };
 
 const BRUIT = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E\")";
 const COIN = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M4 56V24C4 12 12 4 24 4h32" fill="none" stroke="#9a6a24" stroke-width="2.4"/><path d="M10 56V28c0-10 8-18 18-18h28" fill="none" stroke="#c9963e" stroke-width="1.2"/><circle cx="12" cy="12" r="5" fill="#d6a24a" stroke="#7a4a18" stroke-width="1.5"/><path d="M20 12c6-6 12 4 18-2M12 20c-6 6 4 12-2 18" fill="none" stroke="#9a6a24" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -294,7 +294,7 @@ export function rosace(auto) { style();
 }
 export const suite = (titre, aide, pions, bonne, auto) => rosace(auto);
 
-// 5. le mécanisme du Moulin Rouge : trois leviers, chacun tourne les ailes et le verrou à sa façon.
+// 5. le mécanisme du Moulin Rose : trois leviers, chacun tourne les ailes et le verrou à sa façon.
 //    Il faut l'aile dorée tout en haut ET le verrou ouvert pour que la tranche de clé tombe.
 const LANT = `<svg viewBox="0 0 100 170"><path d="M50 2v14" stroke="#2a2420" stroke-width="4"/><circle cx="50" cy="8" r="6" fill="none" stroke="#2a2420" stroke-width="3"/><path d="M28 30 L50 16 L72 30Z" fill="#2c2a2e" stroke="#151316" stroke-width="2"/><rect x="24" y="30" width="52" height="6" fill="#3a3640"/>
   <path class="ve" d="M28 36 L72 36 L66 118 L34 118Z" fill="#26303a"/><g class="fl"><ellipse cx="50" cy="84" rx="20" ry="30" fill="#ffd27a" opacity=".55"/><path d="M50 62 C60 78 60 92 50 100 C40 92 40 78 50 62Z" fill="#fff3c0"/><path d="M50 72 C55 82 55 90 50 96 C45 90 45 82 50 72Z" fill="#ff9a2a"/></g>
@@ -372,10 +372,10 @@ export function cryptex(titre, question, mot, indices, auto) {
   rend(); if (auto) setTimeout(P.auto, 50); return P.fin;
 }
 
-// 4. le mécanisme du Moulin Rouge : trois leviers bougent les ailes et le verrou
+// 4. le mécanisme du Moulin Rose : trois leviers bougent les ailes et le verrou
 const LEVIER = c => `<svg viewBox="0 0 60 90"><rect x="14" y="62" width="32" height="22" rx="4" fill="#5a3a1a" stroke="#1a0e06" stroke-width="2.5"/><g class="ba"><path d="M30 70 L30 14" stroke="#1a0e06" stroke-width="9" stroke-linecap="round"/><path d="M30 70 L30 14" stroke="#c99a48" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="12" r="10" fill="${c}" stroke="#1a0e06" stroke-width="2.5"/><circle cx="27" cy="9" r="3" fill="#fff" opacity=".5"/></g><circle cx="30" cy="70" r="6" fill="#c99a48" stroke="#1a0e06" stroke-width="2"/></svg>`;
 export function moulin(auto) {
-  const P = plein({ fond: 'pigalle', lieu: 'Pigalle · le Moulin Rouge', titre: 'Le mécanisme du moulin', ok: 'La tranche de clé tombe !', q: 'La tranche de clé est accrochée à l’aile dorée. Elle ne tombera que si l’aile dorée est tout en haut ET que le verrou est ouvert. Chaque levier bouge les deux à sa façon.', indices: ['Le verrou a trois positions, les ailes quatre. Compte ce que fait chaque levier.', 'Regarde ce que fait le levier rouge si tu le tires plusieurs fois de suite… Trois tirages suffisent.'] });
+  const P = plein({ fond: 'pigalle', lieu: 'Pigalle · le Moulin Rose', titre: 'Le mécanisme du moulin', ok: 'La tranche de clé tombe !', q: 'La tranche de clé est accrochée à l’aile dorée. Elle ne tombera que si l’aile dorée est tout en haut ET que le verrou est ouvert. Chaque levier bouge les deux à sa façon.', indices: ['Le verrou a trois positions, les ailes quatre. Compte ce que fait chaque levier.', 'Regarde ce que fait le levier rouge si tu le tires plusieurs fois de suite… Trois tirages suffisent.'] });
   const aile = (rot, or) => `<g transform="rotate(${rot})"><path d="M-3 -8 L-3 -86 L3 -86 L3 -8Z" fill="#5a2a14"/><rect x="-18" y="-86" width="15" height="68" fill="${or ? '#f2c24a' : '#f1e4cc'}" stroke="#5a1410" stroke-width="2.5"/>${[-74, -60, -46, -32].map(y => `<path d="M-18 ${y}h15" stroke="#8a3a20" stroke-width="1.4"/>`).join('')}${or ? '<g transform="translate(-10.5 -52) rotate(90)"><circle r="4" fill="none" stroke="#7a3a10" stroke-width="2"/><path d="M4 0h10M10 0v4" stroke="#7a3a10" stroke-width="2"/></g>' : ''}</g>`;
   const w = el(`<div class="mx"><svg viewBox="-100 -100 200 200"><image href="i/pz_moulin.webp" x="-100" y="-100" width="200" height="200"/><g transform="translate(0 -27.3) scale(.8)"><g class="ai">${aile(0, true)}${aile(90)}${aile(180)}${aile(270)}</g><circle r="8" fill="#d8a248" stroke="#5a1410" stroke-width="2.5"/></g><path d="M0 -91 L-7 -100 L7 -100Z" fill="#7aff9a" stroke="#1a4a24" stroke-width="1"/></svg><svg class="ke" viewBox="0 0 46 24"><circle cx="9" cy="12" r="7" fill="none" stroke="#f2c24a" stroke-width="4"/><path d="M16 12h26M34 12v7M40 12v5" stroke="#f2c24a" stroke-width="4" stroke-linecap="round"/></svg><div class="ve">Verrou <i></i><i></i><i></i><span></span></div></div>`, P.vi);
   const L = P.add(`<div class="lv3"><button>${LEVIER('#d0402e')}Rouge<small>ailes ¼ de tour<br>verrou +1</small></button><button>${LEVIER('#3a9a4a')}Vert<small>ailes ½ tour</small></button><button>${LEVIER('#2f6ad0')}Bleu<small>ailes ¼ à l’envers<br>verrou +2</small></button></div>`);

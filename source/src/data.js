@@ -59,7 +59,7 @@ export const DEVINETTES = [
   ["Comment s’appelait l’empereur des Français de 1852 à 1870 ?", ["Napoléon III", "Louis XIV", "Charlemagne", "Jules César"], 2, "Napoléon III, le neveu du grand Napoléon."],
   ["Quel baron a fait construire les grands boulevards de Paris ?", ["Le baron Haussmann", "Le baron de Münchhausen", "Le baron Rouge", "Le Baron de Paris"], 2, "Le baron Haussmann ! Pas le Baron de Paris, heureusement…"],
   ["Que trouve-t-on sous les rues de Paris, avec des milliers d’os rangés en tas ?", ["Les catacombes", "Une piscine", "Un zoo", "Un volcan"], 1, "Les catacombes ! Vous en savez quelque chose, Inspecteur."],
-  ["Quel grand musée de Paris était autrefois le palais des rois ?", ["Le Louvre", "La Bastille", "La gare du Nord", "Le Moulin-Rouge"], 1, "Le Louvre ! Les rois y ont vécu bien avant les tableaux."],
+  ["Quel grand musée de Paris était autrefois le palais des rois ?", ["Le Louvre", "La Bastille", "La gare du Nord", "Le Moulin-Rose"], 1, "Le Louvre ! Les rois y ont vécu bien avant les tableaux."],
   ["Sur quelle colline de Paris trouve-t-on des moulins et des peintres ?", ["Montmartre", "Le mont Blanc", "L’Everest", "Le Vésuve"], 1, "Montmartre ! On y monte par des escaliers… beaucoup d’escaliers."],
   ["Comment appelait-on les grandes fêtes où le monde entier montrait ses inventions à Paris ?", ["Les Expositions universelles", "Les Jeux olympiques", "La Coupe du monde", "Le Tour de France"], 2, "Les Expositions universelles ! Paris en a organisé en 1855, 1867 et 1878."],
   ["Quelle machine arrive dans les grandes gares de Paris en crachant de la vapeur ?", ["La locomotive", "Le sous-marin", "La montgolfière", "Le skateboard"], 1, "La locomotive à vapeur ! Tchou-tchou !"],

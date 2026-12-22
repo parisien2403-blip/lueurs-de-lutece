@@ -1,6 +1,6 @@
 // la visite guidée du menu : au tout début, Gavroche (en dessin) montre à Hugo la sacoche et chaque onglet ;
 // la case à toucher brille, les autres touches sont bloquées le temps de l'explication
-import { sfx, soundOn } from './audio.js';
+import { sfx, soundOn } from './audio.js'; import { active, touche } from './manette.js';
 // la voix de Gavroche (enregistrée par Germain) : toutes les répliques dans un seul fichier, [début, fin] en secondes
 const VOIX = [[0, 6.572], [7.172, 16.821], [17.421, 19.987], [20.587, 29.298], [29.898, 39.765], [40.365, 50.674], [51.274, 61.879], [62.479, 72.303], [72.903, 81.378], [81.978, 88.395], [88.995, 93.249], [93.849, 105.602], [106.202, 114.942], [115.542, 124.376], [124.976, 136.755], [137.355, 150.14]];
 const css = `
@@ -9,6 +9,7 @@ const css = `
 .tuto .anneau.sans{box-shadow:0 0 0 9999px rgba(8,5,16,.25);animation:none}
 @keyframes tutoPulse{50%{box-shadow:0 0 0 6px #fff0b8,0 0 40px 14px rgba(255,210,110,.95),0 0 0 9999px rgba(8,5,16,.42)}}
 .tuto .doigt{position:fixed;font-size:44px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));animation:tutoDoigt .9s ease-in-out infinite;transition:left .35s,top .35s}
+  .tuto .doigt.btn{min-width:40px;height:40px;padding:0 9px;box-sizing:border-box;border-radius:22px;display:grid;place-items:center;font:700 20px 'Alegreya Sans',sans-serif;color:#3a1e08;background:#ffe2a0;border:3px solid #4a2a0c}.tuto .doigt.btn[hidden]{display:none}
 @keyframes tutoDoigt{50%{transform:translate(6px,8px)}}
 .tuto .gav{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,760px);display:flex;align-items:center;gap:16px;pointer-events:none}
 .tuto .gav.haut{bottom:auto;top:max(12px,env(safe-area-inset-top))}
@@ -34,13 +35,16 @@ export function tutoMenu({ ouvrir }) {
   for (const t of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'mousedown', 'mouseup']) document.addEventListener(t, garde, true);
   const clav = e => { if (suite && mode === 'next' && /Enter|Space/.test(e.code)) { e.stopPropagation(); e.preventDefault(); const f = suite; suite = null; f(); } else if (suite) { e.stopPropagation(); if (/Enter|Space/.test(e.code) && cible) { e.preventDefault(); const f = suite; suite = null; cible.click(); setTimeout(f, 250); } } };
   document.addEventListener('keydown', clav, true);
+  // à la manette : le bouton « agir » vaut un toucher ; pour ouvrir la sacoche ou fermer une page, leur bouton marche aussi
+  o.manette = a => { if (!suite || performance.now() < calme) return; if (mode === 'tap') { const ok = a === 'agir' || a === 'sacoche' && cible?.id === 'bS' || a === 'retour' && cible?.matches('.ret'); if (!ok) return; const f = suite, c = cible; suite = null; calme = performance.now() + 300; sfx('ok'); c.click(); setTimeout(f, 250); } else { const f = suite; suite = null; calme = performance.now() + 250; sfx('move'); f(); } };
+  const consigne = m => { if (!active()) return m === 'next' ? '▼ Touche l’écran pour continuer' : 'Touche la case qui brille'; const s = cible?.id === 'bS' ? touche('sacoche') : cible?.matches?.('.ret') ? touche('retour') : touche('agir'); return m === 'next' ? `▼ Appuie sur ${touche('agir')} pour continuer` : `Appuie sur ${s}`; };
   const place = () => { if (!cible) { an.className = 'anneau sans'; an.style.cssText = 'left:50%;top:50%;width:0;height:0'; dg.hidden = true; return; }
     const r = cible.getBoundingClientRect(), m = 6; an.className = 'anneau'; Object.assign(an.style, { left: r.left - m + 'px', top: r.top - m + 'px', width: r.width + 2 * m + 'px', height: r.height + 2 * m + 'px' });
-    dg.hidden = mode !== 'tap'; dg.style.left = r.left + r.width / 2 - 14 + 'px'; dg.style.top = r.bottom + 4 + 'px';
+    dg.hidden = mode !== 'tap'; { const p = active(), t = p ? (cible.id === 'bS' ? touche('sacoche') : cible.matches('.ret') ? touche('retour') : touche('agir')) : '👆'; if (dg.textContent !== t) { dg.textContent = t; dg.classList.toggle('btn', p); gav.querySelector('small').textContent = consigne(mode); } } dg.style.left = r.left + r.width / 2 - 14 + 'px'; dg.style.top = r.bottom + 4 + 'px';
     // la bulle se met en haut quand la case brille dans le bas de l'écran
     gav.classList.toggle('haut', r.top > innerHeight * .55); };
   const etape = (txt, quoi, m, v) => new Promise(res => { dit(v); cible = typeof quoi === 'function' ? quoi() : quoi ? document.querySelector(quoi) : null; mode = m; if (m === 'tap' && !cible) { res(); return; }
-    gav.querySelector('p').textContent = txt; gav.querySelector('small').textContent = m === 'next' ? '▼ Touche l’écran pour continuer' : 'Touche la case qui brille'; place(); suite = res; sfx('move'); });
+    gav.querySelector('p').textContent = txt; gav.querySelector('small').textContent = consigne(m); place(); suite = res; sfx('move'); });
   const ong = t => () => [...document.querySelectorAll('.ffm .ffn button')].find(b => b.textContent === t);
   const vue = () => document.querySelector('.ffm .ffv');
   const tab = async (t, txt, v) => { if (!ong(t)()) return; await etape(`On ouvre « ${t} » ? Touchez l’onglet qui brille.`, ong(t), 'tap', t === 'Équipe' ? 3 : null); await etape(txt, vue, 'next', v); };
