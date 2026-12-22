@@ -49,14 +49,19 @@ export function sprite2d(actor, key) {
     if (sun) { SV.copy(sun.position).sub(sun.target.position); Q.setFromAxisAngle(UP, Math.atan2(SV.x, SV.z)); actor.g.getWorldQuaternion(Q2); om.quaternion.copy(Q2.invert().multiply(Q)); }
     om.visible = m.visible = actor.g.visible !== false;
     let vx = 0, vz = 0; if (last) { vx = (p.x - last.x) / Math.max(dt, 1e-3); vz = (p.z - last.z) / Math.max(dt, 1e-3); } last = (last || new THREE.Vector3()).copy(p);
-    const v = Math.hypot(vx, vz), marche = v > .25 && dt > 0;
+    const v = Math.hypot(vx, vz), marche = v > .25 && dt > 0 && !(actor.gst && actor.gst.t < .2);
     // nouvelles planches (8 temps et diagonales) : le pas suit la distance parcourue, les pieds ne glissent plus ; un changement de direction garde le même temps du pas
+    if (marche) actor.gst = null;
     if (marche && M.pas) { arret = 0; [sens, mir] = classe(vx, vz, 1); ph = (ph + dt * Math.max(.8, Math.min(1.55, v / M.pas))) % 1; const L = M.f[sens], u = M.demi?.includes(sens) ? ph * 2 % 1 : ph; pose(L[Math.min(L.length - 1, u * L.length | 0)], mir); return; }
     if (marche) { arret = 0; [sens, mir] = classe(vx, vz); ph += dt * fps * (v > 2.7 ? 1.18 : 1);
       // profil gauche : la planche dédiée si elle existe, sinon le profil droit en miroir
       const L = sens === 'profil' && mir && M.f.profilG ? M.f.profilG : M.f[sens]; pose(L[(ph | 0) % L.length], sens === 'profil' && mir && !M.f.profilG); return; }
     arret += dt; if (arret < .12 && cur >= 0 && !actor.sit) return; // un petit délai évite le clignotement entre deux pas
     const ry = actor.g.rotation.y + (actor.porteur?.g.rotation.y || 0), [s2, mi2] = classe(Math.sin(ry), Math.cos(ry)), F = M.f.vues, A2 = M.f.assis;
+    // se baisser pour ramasser ou examiner : il descend, touche le sol, puis se relève
+    if (actor.gst && M.f.baisser) { const g = actor.gst; g.t += dt; const n = 4, i = g.t < .44 ? g.t / .11 | 0 : g.t < .86 ? 3 : 3 - ((g.t - .86) / .1 | 0); if (g.t > .62 && g.ok) { g.ok(); g.ok = null; } if (i < 0) actor.gst = null; else { const pr = s2 !== 'descend'; pose(M.f.baisser[pr ? 1 : 0][Math.min(n - 1, i)], pr && mi2); return; } }
+    // s'asseoir et se relever en douceur
+    if (M.f.asseoir) { actor.sit0 = actor.sit ? (actor.sit0 || 0) + dt : 0; const u = actor.leve ?? (actor.sit ? .26 - actor.sit0 : 0); if (actor.sit && u > 0 && s2 !== 'monte') { m.position.z = om.position.z = .2; const pr = s2 === 'profil'; pose(M.f.asseoir[pr ? 1 : 0][u > .13 ? 0 : 1], pr && !mi2); return; } }
     // assis : les poses assises dessinées par Germain ; Gavroche se perche sur le siège (pattes arrière sur l'assise)
     if (actor.sit && A2) { const lift = perche ? (typeof actor.sit === 'number' ? actor.sit : .47) : 0; m.position.y = om.position.y = lift; m.position.z = om.position.z = .2; // un peu en avant sur l'assise : le dossier reste derrière lui, sans le traverser
             // de dos sans pose assise de dos : on le montre assis de profil
