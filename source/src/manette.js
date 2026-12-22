@@ -9,7 +9,7 @@ const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(CFG)); } ca
 export const bouton = i => (ps ? PS : NOMS)[i], touche = a => bouton(CFG[a]), active = () => document.body.classList.contains('pad-on');
 const badges = () => { for (const [id, a] of [['bA', 'agir'], ['bS', 'sacoche'], ['bP', 'plan'], ['bB', 'boussole']]) { const b = document.getElementById(id); if (b) b.dataset.b = touche(a); } };
 // ------------------------------------------------------------ l'écran du dessus : c'est lui que la manette commande
-const COUCHES = ['#manette', '#logo', '.tuto', '.papier.ouvert', '.apparait.tenu', '.plangrand', '.choixlieu', '.quiz', '#boss', '.bq-voile', '#cine', '.choixp', '.modal', '.rz', '.pz', '.ligne', '#carteFin', '.titre'];
+const COUCHES = ['#manette', '#logo', '.tuto', '.papier.albf', '.papier.ouvert', '.apparait.tenu', '.plangrand', '.choixlieu', '.quiz', '#boss', '.bq-voile', '#cine', '.choixp', '.modal', '.rz', '.pz', '.ligne', '#carteFin', '.titre'];
 const visible = e => { if (!e.getClientRects().length) return false; const s = getComputedStyle(e); return s.visibility !== 'hidden' && +s.opacity > .05; };
 const dessus = () => { for (const s of COUCHES) { const L = [...document.querySelectorAll(s)].filter(e => !e.classList.contains('part') && visible(e)); if (L.length) return [s, L[L.length - 1]]; } return null; };
 const FERME = '.ret, .bqx, .qs, .rz-x, .pz-x, .pgx, .reste, .fermer, .mnx', RIEN = '.passer, .rz-aide';
@@ -67,6 +67,7 @@ export function manette({ F, G, battle, menu, story, doigt }) {
         if (page.att) { if (P[9] || P[8]) return page.annule(); for (let i = 0; i < 8; i++) if (P[i]) { page.pose(i); return; } return; } if (P[9] || A('retour')) return page.fermer(); if (pas) { deplace(o, nd); const k = [...o.querySelectorAll('.mnl .mnr')].indexOf(nav); if (k >= 0) page.vise(Object.keys(ACTIONS)[k]); } if (A('agir')) appuie(o); return; }
       if (s === '#logo') { if (actif && !armes) { armes = true; touch(o); setTimeout(() => { armes = false; }, 350); } return; }
       if (s === '.tuto') { if (A('agir') || A('sacoche') || P[9] || A('retour')) o.manette?.(A('agir') ? 'agir' : A('retour') ? 'retour' : 'sacoche'); return; }
+      if (s === '.papier.albf') { if (A('agir') || A('retour') || P[9]) o.querySelector('.fermer').click(); return; }
       if (s === '.papier.ouvert') { if (A('agir') || A('retour') || P[9]) o.click(); return; }
       if (s === '.apparait.tenu') { if (A('agir') || A('retour')) ui.list?.ok(); return; }
       if (s === '#cine') { if (A('retour') || P[9]) touch(o.querySelector('.passer')); return; }
