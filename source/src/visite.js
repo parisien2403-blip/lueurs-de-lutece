@@ -243,9 +243,9 @@ export function makeStory(game) {
   // les pêcheurs des berges ont vu passer la barque du Baron, avec Tesla, vers l’usine à gaz
   const temoin = async (a, k, nom) => { const r = parle(a, nom, k), h = moi(k); F.face(A, a);
     await h('Bonsoir, monsieur. Inspecteur Hugo. Cette nuit, avez-vous vu passer une barque sur la Seine ?');
-    await r('Une barque ? Pour sûr ! Vers deux heures du matin, sans un bruit, avec une lanterne verte à l’avant. Ça a fait fuir tous mes poissons.', 'angry');
+    await r('Une barque ? Pour sûr ! Vers deux heures du matin, sans un mot, toutes lumières éteintes. Ils ramaient si fort qu’ils ont fait fuir tous mes poissons.', 'angry');
     await r('Il y avait trois gaillards en casquette du gaz, et un monsieur à moustache, ficelé comme un saucisson. Il criait des histoires d’électricité.');
-    await h('Monsieur Tesla ! Et où allait cette barque ?'); await r('Elle a remonté la Seine, vers l’est. Jusqu’à la grande usine à gaz au bord de l’eau, celle des cheminées de briques. J’ai vu la lanterne verte entrer sous le porche.');
+    await h('Monsieur Tesla ! Et où allait cette barque ?'); await r('Elle a remonté la Seine, vers l’est. Jusqu’à la grande usine à gaz au bord de l’eau, celle des cheminées de briques. J’ai vu la barque disparaître sous le porche.');
     await r('Mais n’y allez pas en barque, petit : le Baron a des guetteurs sur tous les quais. Par les airs, peut-être…');
     await h('Par les airs… Le ballon de la Comtesse ! Merci, monsieur !', 'smile');
     G.f.t1 = 1; mission('Rejoindre le ballon de la Comtesse', 'Tesla est enfermé dans la grande usine à gaz du Baron, au bord de la Seine. Ses hommes surveillent les quais : y aller en ballon, avec la Comtesse des Nuages, depuis le parvis de Notre-Dame.', 'parvis'); };
