@@ -78,6 +78,6 @@ export function manette({ F, G, battle, menu, story, doigt }) {
         if (A('retour') || P[9] && s !== '.titre') { const f = [...o.querySelectorAll(FERME)].find(visible); if (f) f.click(); else if (s === '.choixlieu') o.click(); return; } return; } }
     if (P[0] || A('agir')) { const ac = document.querySelector('.accoster:not([hidden])'); if (ac && !document.querySelector('.bulle') && A('agir')) { ac.click(); return; } }
     if (A('agir')) { if (!advance()) { if (ui.list) ui.list.ok(); else F.act(); } }
-    if (ui.list) { fige(); if (pas) ui.list.mv(nd === 'h' || nd === 'g' ? -1 : 1); if (A('retour')) { const r = $('#ui .ret') || [...(ui.list.d?.querySelectorAll('button') || [])].reverse().find(e => /^(Non|Plus tard|Pas |Rien|Annuler|Laisser|Revenir|Une autre fois|Rester)/.test(e.textContent.trim())); r?.click(); } return; }
+    if (ui.list) { fige(); if (pas) ui.list.pas ? ui.list.pas(nd) : ui.list.mv(nd === 'h' || nd === 'g' ? -1 : 1); if (A('retour') && ui.list?.non) { ui.list.non(); return; } if (A('retour')) { const r = $('#ui .ret') || [...(ui.list.d?.querySelectorAll('button') || [])].reverse().find(e => /^(Non|Plus tard|Pas |Rien|Annuler|Laisser|Revenir|Une autre fois|Rester)/.test(e.textContent.trim())); r?.click(); } return; }
     if (P[9]) raccourci('sacoche'); else if (P[8]) raccourci('plan'); else for (const a of ['sacoche', 'plan', 'boussole', 'mission', 'quetes', 'carnet']) if (A(a)) { raccourci(a); break; }
     if (!doigt() && (n > 0 || bouge)) { F.input.x = x; F.input.y = y; } bouge = n > 0; }; }

@@ -1,3 +1,4 @@
+import { CARTES, RUBAN, PLAQUE } from './cartes_img.js';
 import { IMG_COCHER } from './cocher_img.js'; import { IMG_VOLEUR } from './voleur_img.js';
 import { IMG_FURET } from './metro_img.js'; import { IMG_FIRMIN, IMG_ROUSSETTE } from './salpe_img.js'; import { IMG_TITI } from './titi_img.js'; import { IMG_BALZAC } from './balzac_img.js';
 import { sfx, soundOn } from './audio.js';
@@ -44,6 +45,14 @@ export async function say(who, text, o = {}) {
   if (vx) { vx.pause(); if (voixEnCours === vx) voixEnCours = null; } if (a) { a.talk = 0; a.mood = null; } b.remove(); if (lay) LAY.k = setTimeout(() => { if (LAY.el === lay) { lay.remove(); LAY.el = null; } }, 140);
 }
 const LAY = { el: null, pf: null, k: 0 };
+// où va-t-on ? les cartes postales de Germain, une par destination, et la plaque « on marche » ; rend le rang choisi (le dernier : on marche)
+export function cartesCourse(L, noms) { return new Promise(r => { const w = el(`<div class="course" role="dialog" aria-label="Où va-t-on ? Un franc la course"><img class="rub" src="${RUBAN}" alt="Où va-t-on ? Un franc la course"><div class="cc"></div><button class="marche" aria-label="Non merci, on marche"><img src="${PLAQUE}" alt="Non merci, on marche"></button></div>`, root()), cc = w.querySelector('.cc'); let fini = false;
+  const B = [...L.map((k, i) => { const b = el(`<button class="carte" style="--i:${i}"><img alt=""></button>`, cc); b.setAttribute('aria-label', noms[k]); b.firstChild.src = CARTES[k]; b.firstChild.alt = noms[k]; return b; }), w.querySelector('.marche')];
+  const vise = i => { cur = i; B.forEach((b, k) => b.classList.toggle('cur', k === i)); }; let cur = 0; const prend = i => { if (fini) return; fini = true; vise(i); sfx('ok'); w.classList.add('pris'); B[i].classList.add('elu'); setTimeout(() => { w.classList.add('part'); setTimeout(() => { w.remove(); ui.list = null; r(i); }, window.__fast ? 0 : 260); }, window.__fast ? 0 : 380); };
+  // gauche / droite d'une carte à l'autre, bas vers la plaque, haut pour revenir aux cartes
+  let der = 0; const pas = d => { const n = L.length; if (fini) return; if (d === 'b') { if (cur < n) { der = cur; vise(n); } } else if (d === 'h') { if (cur === n) vise(der); } else { const s = d === 'd' ? 1 : -1; vise(cur === n ? der : (cur + s + n) % n); } sfx('move'); };
+  B.forEach((b, i) => { b.onclick = e => { e.stopPropagation(); prend(i); }; b.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !fini) vise(i); }); }); w.addEventListener('pointerdown', e => e.stopPropagation()); vise(0);
+  ui.list = { d: w, pas, mv(k) { pas(k > 0 ? 'd' : 'g'); }, ok() { prend(cur); }, non() { prend(L.length); } }; if (window.__auto) setTimeout(() => prend(0), 30); }); }
 export function choose(title, L, o = {}) { return new Promise(r => { const w = el(`<div class="win choix"><h3></h3><div></div></div>`, root()); w.querySelector('h3').textContent = title; const d = w.querySelector('div'); L.forEach((t, i) => { const b = el('<button class="li"></button>', d); b.textContent = t; b.onclick = e => { e.stopPropagation(); sfx('ok'); w.remove(); ui.list = null; r(i); }; }); kb(d); if (window.__auto) setTimeout(() => d.children[window.__pick ?? o.auto ?? 0]?.click(), 30); }); }
 // l'écran des devinettes : portrait à gauche, panneau bleu nuit à dorures, question sur parchemin, quatre réponses A-D et « Passer »
 // rend l'indice choisi, ou -1 pour passer ; o.bon (indice de la bonne réponse) colore la réponse en vert ou rouge avant de fermer
