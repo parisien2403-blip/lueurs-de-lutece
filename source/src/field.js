@@ -1,5 +1,6 @@
 import { SPR, sprite2d } from './sprite2d.js';
 import * as THREE from 'three'; import * as C from './chars.js'; import { Actor } from './anim.js'; import { B } from './stage.js'; import { $, el, sleep, ui, fade } from './ui.js'; import { sfx } from './audio.js'; import { G } from './data.js';
+C.dessines(n => !!(SPR["chien" + n] || SPR["v" + n]));
 export class Field {
   constructor(stage) { this.S = stage; this.pos = [0, 0]; this.h = 0; this.npcs = {}; this.things = []; this.exits = []; this.input = { x: 0, y: 0 }; this.lock = 1; this.steps = 0; this.next = 16; this.hero = new Actor(C.aurele(), { armed: true }); this.hero.arm = true; stage.actors.add(this.hero.g); stage.blob(this.hero.g); this.tag = el('<div class="bulleA"></div>', $('#ui')); this.tag.hidden = true; this.amb = null; this.z = 1.3; }
   clear() { this.cals = []; this.xb = []; this.xbz = []; for (const k in this.npcs) this.S.actors.remove(this.npcs[k].g); this.npcs = {}; this.things = []; this.exits = []; this.S.props.clear(); this.near = null; this.upd = []; this.amb = null; }
@@ -22,7 +23,7 @@ export class Field {
   // la caméra regarde un peu devant le héros, dans le sens où il marche, pour qu'on voie où l'on va
   follow(now) { const h = this.camFix || this.hero.g.position, p = h.clone(), t = performance.now(), L = this._lead ||= { x: h.x, z: h.z, t, ax: 0, az: 0 }, dt = Math.min(.1, (t - L.t) / 1000) || .016;
     const vx = (h.x - L.x) / dt, vz = (h.z - L.z) / dt, sp = Math.hypot(vx, vz), k = 1 - Math.exp(-dt * 6), far = sp > .4 && sp < 12 ? 1.5 / Math.max(sp, 1) : 0;
-    L.ax += ((far ? vx * far : 0) - L.ax) * k; L.az += ((far ? vz * far : 0) - L.az) * k; L.x = h.x; L.z = h.z; L.t = t; if (now) L.ax = L.az = 0;
+    if (L.tenu) { const q = this.veut?.(); if (sp > .4 || !q || Math.hypot(q.x, q.y) < .2) L.tenu = false; } if (!L.tenu) L.ax += ((far ? vx * far : 0) - L.ax) * k; if (!L.tenu) L.az += ((far ? vz * far : 0) - L.az) * k; L.x = h.x; L.z = h.z; L.t = t; if (now) { const q = this.veut?.(), m = q ? Math.hypot(q.x, q.y) : 0; L.ax = m > .2 ? q.x / m * 1.5 : 0; L.az = m > .2 ? -q.y / m * 1.5 : 0; L.tenu = m > .2; } /* arrivée en marchant : la caméra regarde déjà devant */
     p.x += L.ax; p.z += L.az; p.y += 1.0; this.S.focus.copy(h); this.S.look(p, (innerWidth / innerHeight < .8 ? 1.4 : this.z) * (this.S.zk || 1), now); }
   can(x, y) { if (this.gr) { const c = this.cell(x, y); return !!c && Math.abs((c - 1) / 50 - .5 - this.h) < .5; } const P = this.polys(x, y); if (!P.length) return false; const z = this.height(x, y); return Math.abs(z - this.h) < .5; }
   blocks() { const L = this.gr ? [] : this.S.m.block.map(b => [b[0], b[1], b[2] + .16]); for (const k in this.npcs) { const a = this.npcs[k]; if (a.solid && Math.abs(a.zz - this.h) < 1) L.push([a.x, a.y, a.solid + .18]); } for (const b of this.xb || []) L.push(b); for (const c of this.cals || []) if (c.on) for (const k of [-1.5, -.75, 0, .75, 1.5, 2.25]) L.push([c.x + c.dir * k, c.y, .72]); return L; }

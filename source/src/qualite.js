@@ -8,7 +8,8 @@ const devine = () => { const m = navigator.deviceMemory || 0, c = navigator.hard
 export function qualite(S) {
   const forcee = new URLSearchParams(location.search).get('qualite'), s = lit(); let n = forcee != null ? Math.max(0, Math.min(4, +forcee || 0)) : s ? s.n : devine(), M = [], repos = performance.now() + 2500, avant = null, depart = n, sansGain = 0, fige = forcee != null || s?.fige, cale = 0;
   const pose = () => { const q = NIV[n]; S.niv = n; S.dpr = q.dpr; S.sobre = q.sobre || 0; S.refl = q.refl !== 0; if (S.flq) S.flq.visible = S.refl && S.flaq != null; S.ech = q.ech || 2; S.vieOK = q.vie !== 0; S.deco = q.deco || 0; S.reserve = n >= 2 ? 2 : 4; const o = S.R.shadowMap, t = q.omb ?? 1024; o.enabled = t > 0; if (t) { const k = S.key.shadow; if (k.mapSize.x !== t) { k.mapSize.set(t, t); k.map?.dispose(); k.map = null; } } S.key.castShadow = t > 0; S.resize(); };
-  pose(); const med = () => { const L = [...M].sort((a, b) => a - b); return L[L.length >> 1]; };
+  pose(); // la cadence retenue : l'image du milieu, ou les images lentes si une sur sept saccade
+  const med = () => { const L = [...M].sort((a, b) => a - b), m = L[L.length >> 1], q = L[L.length * .86 | 0]; return q > 30 ? Math.max(m, q * .8) : m; };
   // un changement de lieu, une vidéo, un chargement : on ne mesure pas pendant ces moments-là
   const calme = (ms = 1500) => { repos = performance.now() + ms; M = []; };
   let sc = ''; const mesure = raw => { if (fige) return; const now = performance.now(); if (S.name !== sc) { sc = S.name; return calme(); } if (raw > 180 || document.hidden) return calme(800); if (now < repos) return; M.push(raw); const N = n ? 60 : 45; if (M.length < N) return; const m = med(); M = [];

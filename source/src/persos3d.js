@@ -58,9 +58,11 @@ export function visage(v, st) {
 }
 // ---------------------------------------------------------------- remontage du personnage
 const ORDRE = ['hips', 'coat', 'tail', 'chest', 'neck', 'head', 'earL', 'earR', 'hairB', 'scarf', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'weapon', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'];
-export function rig3D(key, echelle = 1) {
+// léger : le squelette seul, sans le corps en 3D, pour les personnages montrés en image (les construire en pleine marche faisait sauter des images)
+export function rig3D(key, echelle = 1, leger = false) {
   const d = P3[key]; if (!d) return null; const s = (P3.echelle || 1) * (d.echelle || 1) * echelle, q = 1 / d.q * s, r = new Rig();
   for (const n of ORDRE) { const J = d.joints[n]; if (!J) continue; const [p, w] = J, pw = p ? d.joints[p][1] : [0, 0, 0]; r.joint(n, p, (w[0] - pw[0]) * s, (w[1] - pw[1]) * s, (w[2] - pw[2]) * s); }
+  if (leger) { r.kind = 'human'; r.esp = d.esp; r.hipY = d.hipY * s; r.h = d.h * s; r.p3 = key; r.pose = d.pose; return r; }
   const geo = (m, uv) => { const P = dec(m.p, Int16Array), N = dec(m.n, Int8Array), g = new THREE.BufferGeometry(), pos = new Float32Array(P.length), nrm = new Float32Array(N.length);
     for (let i = 0; i < P.length; i++) pos[i] = P[i] * q; for (let i = 0; i < N.length; i++) nrm[i] = N[i] / 127;
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setIndex(new THREE.BufferAttribute(dec(m.i, Uint16Array), 1));
