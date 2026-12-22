@@ -49,7 +49,7 @@ export function sprite2d(actor, key) {
     if (sun) { SV.copy(sun.position).sub(sun.target.position); Q.setFromAxisAngle(UP, Math.atan2(SV.x, SV.z)); actor.g.getWorldQuaternion(Q2); om.quaternion.copy(Q2.invert().multiply(Q)); }
     om.visible = m.visible = actor.g.visible !== false;
     let vx = 0, vz = 0; if (last) { vx = (p.x - last.x) / Math.max(dt, 1e-3); vz = (p.z - last.z) / Math.max(dt, 1e-3); } last = (last || new THREE.Vector3()).copy(p);
-    const v = Math.hypot(vx, vz), marche = v > .25 && dt > 0 && !(actor.gst && actor.gst.t < .2);
+    const v = Math.hypot(vx, vz), marche = v > .25 && dt > 0 && !(actor.gst && actor.gst.t < .2) && !actor.embarque; /* debout dans la barque : il ne marche pas sur place */
     // nouvelles planches (8 temps et diagonales) : le pas suit la distance parcourue, les pieds ne glissent plus ; un changement de direction garde le même temps du pas
     if (marche) actor.gst = null;
     if (marche && M.pas) { arret = 0; [sens, mir] = classe(vx, vz, 1); ph = (ph + dt * Math.max(.8, Math.min(1.55, v / M.pas))) % 1; const L = M.f[sens], u = M.demi?.includes(sens) ? ph * 2 % 1 : ph; pose(L[Math.min(L.length - 1, u * L.length | 0)], mir); return; }
@@ -69,6 +69,7 @@ export function sprite2d(actor, key) {
       pose(s2 === 'monte' && A2[2] != null ? A2[2] : A2[0], false); return; }
     m.position.y = om.position.y = 0; m.position.z = om.position.z = 0;
     // poses fixes : face, profil droit, dos, (profil gauche)
+    if (M.f.vuesD) { const [s3, mi3] = classe(Math.sin(ry), Math.cos(ry), 1); if (s3 === 'diagA' || s3 === 'diagR') { pose(M.f.vuesD[s3 === 'diagR' ? 1 : 0], mi3); return; } }
     if (s2 === 'profil') { if (mi2 && F[3] != null) pose(F[3], false); else pose(F[1], mi2); } else pose(s2 === 'monte' ? F[2] : F[0], false); };
   return m;
 }
