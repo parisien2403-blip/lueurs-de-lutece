@@ -1,16 +1,16 @@
 // Personnages refaits dans Blender (méthode « B ») : formes douces, mèches, vêtements à plis, visages peints.
-// Les données (m/persos.bin) donnent, pour chaque personnage, ses articulations et ses morceaux de corps ; on les
+// Les données (m/persos.json) donnent, pour chaque personnage, ses articulations et ses morceaux de corps ; on les
 // remonte ici en un Rig du jeu, avec les mêmes matières (tissu, peau, poil, métal) que le reste, et un visage peint
 // sur une toile (yeux, sourcils, bouche, clignement, parole).
 import * as THREE from 'three';
 import { Rig } from './geo.js';
 export const P3 = {}; window.__P3 = P3;
 // fichiers compressés : contenu identique, deux fois plus légers à télécharger. Les données binaires y sont rangées octet par octet (paquets de 12) après l'en-tête
-const charge = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); const z = new Uint8Array(await r.arrayBuffer());
+const charge = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); const q = atob((await r.json()).g), z = new Uint8Array(q.length); for (let i = 0; i < q.length; i++) z[i] = q.charCodeAt(i);
   const t = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = new DataView(t.buffer).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(t.subarray(4, 4 + n))); let o = 4 + n;
   const L = h.l.map(k => { const v = new Uint8Array(k), m = k / 12 | 0; for (let c = 0; c < 12; c++) for (let i = 0; i < m; i++) v[i * 12 + c] = t[o + c * m + i]; for (let i = m * 12; i < k; i++) v[i] = t[o + i]; o += k; return v; });
   const w = x => { if (typeof x === 'string') return x[0] === '@' ? L[+x.slice(1)] : x; if (x && typeof x === 'object') for (const k in x) x[k] = w(x[k]); return x; }; return w(h.d); };
-export const charge3D = Promise.all(['m/persos.bin', 'm/persos2.bin'].map(u => charge(u).catch(() => charge(u)).then(j => { Object.assign(P3, j); }).catch(e => console.error('ERR persos', e))));
+export const charge3D = Promise.all(['m/persos.json', 'm/persos2.json'].map(u => charge(u).catch(() => charge(u)).then(j => { Object.assign(P3, j); }).catch(e => console.error('ERR persos', e))));
 const dec = (b, T) => { if (b instanceof Uint8Array) return new T(b.buffer); const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); };
 // ---------------------------------------------------------------- visages peints (même dessin que dans Blender)
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
