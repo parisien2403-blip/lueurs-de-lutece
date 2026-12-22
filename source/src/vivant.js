@@ -1,0 +1,86 @@
+// image de cinéma, vie du décor (brume, papillons de nuit, pigeons, fumées, feuilles) et caméra, dans tous les lieux
+import * as THREE from 'three'; import { B } from './stage.js';
+const R = Math.random, FS = 'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}';
+// ------------------------------------------------------------------ l'image : halo, flou au loin, couleurs
+export class Cinema {
+  constructor(S) { this.S = S; const rt = (o = {}) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, ...o }); this.A = rt({ samples: 4, depthBuffer: true, depthTexture: new THREE.DepthTexture(4, 4) }); this.L = [1, 2, 3, 4].map(() => [rt(), rt()]); this.F = [rt(), rt()];
+    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.sc = new THREE.Scene(); this.qd = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.qd.frustumCulled = false; this.sc.add(this.qd);
+    const mk = (u, f) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: FS, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false });
+    this.mS = mk({ t: { value: null }, e: { value: new THREE.Vector2() } }, `varying vec2 q;uniform sampler2D t;uniform vec2 e;void main(){vec3 c=texture2D(t,q).rgb*4.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=texture2D(t,q+o*e).rgb*2.;}gl_FragColor=vec4(min(c/12.,vec3(5.)),1.);}`);
+    this.mB = mk({ t: { value: null }, d: { value: new THREE.Vector2() } }, `varying vec2 q;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,q).rgb*.227;c+=(texture2D(t,q+d*1.385).rgb+texture2D(t,q-d*1.385).rgb)*.316;c+=(texture2D(t,q+d*3.23).rgb+texture2D(t,q-d*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}`);
+    this.mF = mk({ t: { value: null }, z: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, b4: { value: null }, f: { value: null }, pz: { value: new THREE.Vector2() }, time: { value: 0 }, asp: { value: 1 }, k: { value: 1 }, deh: { value: 1 }, loin: { value: 1 } }, `varying vec2 q;uniform sampler2D t,z,b1,b2,b3,b4,f;uniform vec2 pz;uniform float time,asp,k,deh,loin;
+      float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      vec3 A(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+      vec3 hi(sampler2D b){vec3 c=texture2D(b,q).rgb;float l=max(c.r,max(c.g,c.b));return c*smoothstep(.55,1.7,l);}
+      void main(){float d=pz.y/(texture2D(z,q).r*2.-1.-pz.x);d=abs(d);float fl=smoothstep(44.,84.,d)*.42*k*loin;vec3 c=mix(texture2D(t,q).rgb,texture2D(f,q).rgb,fl);
+        vec3 g=hi(b1)*.3+hi(b2)*.3+hi(b3)*.26+hi(b4)*.24;c+=g*vec3(1.,.78,.56)*.48*k;
+        float m=max(c.r,max(c.g,c.b));vec3 a=A(c),h=c/max(m,1e-4)*A(vec3(m)).r;h=mix(h,vec3(1.,.93,.8)*max(h.r,max(h.g,h.b)),smoothstep(1.4,5.,m)*.75);a=mix(a,h,.62*k);
+        // étalonnage : ombres bleu nuit, lumières dorées
+        a=mix(a,pow(a,vec3(.92)),k);float l=dot(a,vec3(.3,.55,.15));vec3 e=a*mix(vec3(1.),mix(vec3(.93,.99,1.13),vec3(1.05,1.,.93),smoothstep(.03,.5,l)),deh);e=mix(vec3(l),e,1.1);e=mix(e,e*e*(3.-2.*e),.22);a=mix(a,e,k);
+        vec2 v=(q-.5)*vec2(min(asp,1.3),1.);a*=1.-k*.34*smoothstep(.32,.85,length(v));
+        a=pow(max(a,0.),vec3(1./2.2));a+=(hs(gl_FragCoord.xy+fract(time))-.5)/110.;gl_FragColor=vec4(a,1.);}`); }
+  passe(m, cible) { this.qd.material = m; this.S.R.setRenderTarget(cible); this.S.R.render(this.sc, this.cam); }
+  rendu() { const S = this.S, Rr = S.R, v = Rr.getDrawingBufferSize(this._v ||= new THREE.Vector2()), w = v.x, h = v.y; if (this.A.width !== w || this.A.height !== h) { this.A.setSize(w, h); this.L.forEach((p, i) => p.forEach(r => r.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))))); this.F.forEach(r => r.setSize(w >> 1, h >> 1)); }
+    Rr.setRenderTarget(this.A); Rr.render(S.S, S.cam); let src = this.A.texture; const au = Rr.shadowMap.autoUpdate; Rr.shadowMap.autoUpdate = false;
+    this.L.forEach(([a, b], i) => { this.mS.uniforms.t.value = src; this.mS.uniforms.e.value.set(.5 / a.width, .5 / a.height); this.passe(this.mS, a); for (let n = 0; n < (i ? 2 : 1); n++) { this.mB.uniforms.t.value = a.texture; this.mB.uniforms.d.value.set((1 + n) / a.width, 0); this.passe(this.mB, b); this.mB.uniforms.t.value = b.texture; this.mB.uniforms.d.value.set(0, (1 + n) / a.height); this.passe(this.mB, a); } src = a.texture; });
+    const u = this.mF.uniforms, e = S.cam.projectionMatrix.elements; u.t.value = this.A.texture; u.z.value = this.A.depthTexture; u.f.value = this.L[0][0].texture; this.L.forEach(([a], i) => u['b' + (i + 1)].value = a.texture); u.pz.value.set(-e[10], e[14]); u.time.value = S.t % 10; u.asp.value = w / h; this.passe(this.mF, null); Rr.shadowMap.autoUpdate = au; }
+}
+// ------------------------------------------------------------------ image détourée, rendue dans la même lumière que le décor
+const TX = {}; const tex = (n, f = THREE.LinearFilter) => TX[n] ||= (() => { const t = new THREE.TextureLoader().load(n); t.colorSpace = THREE.NoColorSpace; t.minFilter = t.magFilter = f; t.generateMipmaps = false; return t; })();
+const image = (n, col = 1, lig = 1) => new THREE.ShaderMaterial({ uniforms: { t: { value: tex(n) }, f: { value: new THREE.Vector4(0, 0, 1 / col, 1 / lig) }, c: { value: new THREE.Vector3(1, 1, 1) }, mi: { value: 1 } }, transparent: true, side: THREE.DoubleSide, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 q;uniform sampler2D t;uniform vec4 f;uniform vec3 c;uniform float mi;void main(){vec2 u=q;if(mi<0.)u.x=1.-u.x;vec4 x=texture2D(t,f.xy+u*f.zw);if(x.a<.06)discard;gl_FragColor=vec4(pow(x.rgb,vec3(2.2))*4.*c,x.a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }` });
+const lum = (S, p) => { const o = [0, 0, 0]; if (!S.lueur(p, o)) return 1; const l = o[0] * .3 + o[1] * .55 + o[2] * .15; return Math.max(.42, Math.min(1.5, (l / .1) ** .55)); };
+const BRUME = { quais: [[9.6, -1.2, 36, 2.2, .3], [14, -.7, 54, 3.2, .4], [20, .1, 74, 5.0, .5]] };
+const PIGEONS = { quais: [[-2.6, 1.2], [-2.0, .7], [-1.5, 1.5], [-2.9, .4], [-1.1, .9], [2.4, -2.4], [2.9, -1.9], [1.9, -1.8], [.4, 3.4], [1.0, 3.7], [-.1, 3.8]] };
+const SANS_PIGEON = { usine: 1, tour: 1, butte: 1, seine: 1 };
+// où se posent les pigeons : deux petits groupes sur le pavé dégagé, loin des gens, des portes et de l'arrivée
+function troupe(S, F) { const n = S.name, g = F.gr; if (SANS_PIGEON[n] || !g) return []; const libre = (x, y) => F.cell(x, y) && !F.herbe?.(x, y); let L = PIGEONS[n];
+  if (!L) { const C = [], gens = Object.values(F.npcs).map(a => [a.x, a.y]), ex = F.exits.map(e => e.mk || [e.x, e.y]).filter(e => isFinite(e?.[0])); for (let j = 0; j < g.ny; j += 2) for (let i = 0; i < g.nx; i += 2) { const x = g.x0 + (i + .5) * g.q, y = g.y0 + (j + .5) * g.q; let ok = y < 8 && y > -7; for (let a = 0; ok && a < 8; a++) ok = !!libre(x + Math.cos(a * .785) * 1.1, y + Math.sin(a * .785) * .9) && Math.abs(F.zOf(x + Math.cos(a * .785) * 1.1, y + Math.sin(a * .785) * .9) - F.zOf(x, y)) < .05; if (!ok || !libre(x, y)) continue; const d = Math.min(...gens.map(q => Math.hypot(q[0] - x, q[1] - y)), ...ex.map(q => Math.hypot(q[0] - x, q[1] - y) - .8), Math.hypot(F.pos[0] - x, F.pos[1] - y) - 1.4, 9); if (d > 1.6) C.push([x, y, d + ((x * 12.9 + y * 78.2) % 1)]); }
+    C.sort((a, b) => b[2] - a[2]); const P = []; for (const c of C) if (P.length < 2 && P.every(p => Math.hypot(p[0] - c[0], p[1] - c[1]) > 4)) P.push(c); L = []; for (const c of P) for (let i = 0; i < 5; i++) { const a = i * 2.4 + c[0], r = .3 + .17 * i; L.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r * .8]); } }
+  return L.filter(([x, y]) => libre(x, y)).map(([x, y]) => [x, y, F.height(x, y, F.zOf(x, y))]); }
+export class Vie {
+  constructor(S, F, dehors) { this.S = S; this.F = F; this.g = new THREE.Group(); S.S.add(this.g); this.t = 0; const g = this.g;
+    // la brume au ras de la Seine
+    this.br = (BRUME[S.name] || []).map(([y, z, w, h, a], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, a: { value: a }, s: { value: i * 7.3 }, r: { value: w / h } }, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 q;uniform float t,a,s,r;
+        float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+        float b(vec2 p){float v=0.,k=.5;for(int i=0;i<5;i++){v+=k*n(p);p=p*2.03+3.1;k*=.5;}return v;}
+        void main(){vec2 p=vec2(q.x*r,q.y)*1.5+s;float w=b(p*vec2(.5,1.3)+vec2(t*.035,-t*.012)+b(p*.8+vec2(-t*.02,t*.015))*.7);float m=smoothstep(.3,.95,w)*smoothstep(0.,.18,q.y)*smoothstep(1.,.3,q.y)*smoothstep(0.,.12,q.x)*smoothstep(1.,.88,q.x);vec3 c=mix(vec3(.17,.13,.2),vec3(.27,.17,.19),smoothstep(.45,.9,w));gl_FragColor=vec4(c,m*a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        }` })); m.position.copy(B(0, y, z)); m.renderOrder = 6 - i; g.add(m); return m; });
+    // les papillons de nuit autour des lanternes
+    this.mo = null; const L = dehors ? (S.m.lamps || []).filter(l => l.p && l.p[1] < 14).slice(0, 14) : []; if (L.length) { const N = L.length * 9, ge = new THREE.BufferGeometry(), sd = new Float32Array(N * 4), ce = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const p = B(...L[i / 9 | 0].p); ce.set([p.x, p.y, p.z], i * 3); sd.set([R() * 6.28, .5 + R(), R(), R() * 6.28], i * 4); } ge.setAttribute('position', new THREE.BufferAttribute(ce, 3)); ge.setAttribute('sd', new THREE.BufferAttribute(sd, 4));
+    this.mo = new THREE.Points(ge, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, H: { value: 800 } }, vertexShader: 'attribute vec4 sd;uniform float t,H;varying float a;void main(){float u=t*sd.y;float r=.22+.4*sd.z+.12*sin(u*2.7+sd.w);vec3 p=position+vec3(cos(u*2.1+sd.x)*r,.05+sin(u*3.3+sd.w)*.28+.1*sin(u*7.),sin(u*1.7+sd.x)*r+.15);a=.45+.55*abs(sin(t*23.+sd.x*9.));vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=.075*H/-v.z;}', fragmentShader: `varying float a;void main(){float r=length(gl_PointCoord*2.-1.);float k=smoothstep(1.,.1,r);if(k<.02)discard;gl_FragColor=vec4(vec3(1.5,1.05,.6)*k*a,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }` })); this.mo.frustumCulled = false; this.mo.renderOrder = 18; g.add(this.mo); }
+    // les pigeons : ils picorent, marchent, et s'envolent quand on approche
+    this.pi = (dehors ? troupe(S, F) : []).map(([x, y, h], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.96, .96), image('a/pigeons.webp', 3, 2)); m.renderOrder = 3; const o = new THREE.Mesh(new THREE.PlaneGeometry(.5, .3), new THREE.MeshBasicMaterial({ map: S.blobT, transparent: true, opacity: .75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -90, toneMapped: false })); o.rotation.x = -Math.PI / 2; o.renderOrder = -5; g.add(m, o); return { m, o, x, y, h, hx: x, hy: y, z: 0, st: 0, t: R() * 2, d: R() < .5 ? 1 : -1, im: 0, vx: 0, vy: 0, vz: 0, k: i }; });
+    this.pos(0); }
+  fin() { this.S.S.remove(this.g); this.g.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
+  pos(dt) { const { S, F } = this, t = this.t += dt, fx = S.fx; for (const m of this.br) m.material.uniforms.t.value = t; if (this.mo) { this.mo.material.uniforms.t.value = t; this.mo.material.uniforms.H.value = fx.mat.uniforms.H.value; }
+    // la fumée de la péniche
+    const Q = S.name === 'quais'; if (Q && R() < dt * 7) { const p = B(-2.6, 8.8, 1.45); fx.emit({ x: p.x, y: p.y, z: p.z, vy: .5 + R() * .2, vx: .16 + R() * .12, w: .5, l: 4.2, s: .2, s1: 1.25, c: [.2, .17, .2], a: .34, k: 1 }); }
+    // les feuilles de l'arbre qui se détachent en tournoyant
+    if (Q && R() < dt * 1.3) { const a = R() * 6.28, r = R() * 1.8, p = B(-4.75 + Math.cos(a) * r, 3.9 + Math.sin(a) * r, 4.6 + R()); fx.emit({ x: p.x, y: p.y, z: p.z, vx: .25 + R() * .35, vy: -.62, vz: .15, w: 2.6, l: 6.5, s: .15, k: 4, c: R() < .5 ? [.85, .34, .08] : [.85, .55, .12], a: 1 }); }
+    const [hx, hy] = F.pos, gens = Object.values(F.npcs).filter(a => !a._fige); let peur = 0; for (const p of this.pi) if (p.st < 2 && (Math.hypot(p.x - hx, p.y - hy) < 1.9 || gens.some(a => Math.hypot(p.x - a.x, p.y - a.y) < .95))) { peur = 1; p.st = 2; p.t = 0; p.src = [hx, hy]; }
+    if (peur) for (const p of this.pi) if (p.st < 2) for (const q of this.pi) if (q.st === 2 && q.t === 0 && Math.hypot(p.x - q.x, p.y - q.y) < 1.7 && R() < .8) { p.st = 2; p.t = -.05 - R() * .3; p.src = q.src; break; }
+    for (const p of this.pi) { p.t += dt;
+      if (p.st === 0) { p.im = p.im < 3 ? p.im : 0; if (p.t > p.du || !p.du) { p.t = 0; const r = R(); if (r < .45) { p.im = 2; p.du = .25 + R() * .3; } else if (r < .75) { p.im = R() < .5 ? 0 : 1; p.du = .4 + R() * 1.2; if (R() < .3) p.d *= -1; } else { p.st = 1; p.du = .5 + R() * .8; const a = R() * 6.28; p.vx = Math.cos(a) * .32; p.vy = Math.sin(a) * .22; if (Math.hypot(p.x + p.vx * 2 - p.hx, p.y + p.vy * 2 - p.hy) > 1.1) { p.vx = (p.hx - p.x) * .4; p.vy = (p.hy - p.y) * .4; } p.d = p.vx > 0 ? 1 : -1; } } p.z = 0; }
+      else if (p.st === 1) { p.x += p.vx * dt; p.y += p.vy * dt; p.im = (t * 7 + p.k | 0) % 2; if (p.t > p.du) { p.st = 0; p.t = 0; p.du = 0; } }
+      else if (p.st === 2 && p.t > 0) { if (!p.v0) { p.v0 = 1; const a = Math.atan2(p.y - p.src[1], p.x - p.src[0]) + (R() - .5) * .9; p.vx = Math.cos(a) * (2.2 + R()); p.vy = Math.sin(a) * 1.6 + 1.6; p.vz = 2.6 + R() * .9; p.d = p.vx > 0 ? 1 : -1; } p.vz += (1.7 - p.vz) * dt * .7; p.vx *= 1 + dt * .25; p.vy += dt * 1.1; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.im = 3 + [0, 1, 2, 1][(p.t * 15 + p.k | 0) % 4]; if (p.t > 7) { p.st = 3; p.t = 0; p.v0 = 0; p.at = 5 + R() * 4; } }
+      else if (p.st === 3) { p.m.visible = p.o.visible = false; if (p.t > p.at && Math.hypot(p.hx - hx, p.hy - hy) > 3.4 && !gens.some(a => Math.hypot(p.hx - a.x, p.hy - a.y) < 1.6)) { p.st = 4; p.t = 0; p.sx = p.hx + (R() < .5 ? -7 : 7); p.d = p.sx < p.hx ? 1 : -1; } }
+      else if (p.st === 4) { const u = Math.min(1, p.t / 2.6), e = 1 - (1 - u) ** 2; p.x = p.sx + (p.hx - p.sx) * e; p.y = p.hy + (1 - e) * 4; p.z = 6 * (1 - u) ** 1.6; p.m.visible = p.o.visible = true; p.im = 3 + [0, 1, 2, 1][(p.t * 13 + p.k | 0) % 4]; if (u >= 1) { p.st = 0; p.du = 0; } }
+      const w = this._w ||= new THREE.Vector3(), m = p.m; w.copy(B(p.x, p.y, p.h + p.z)); m.position.copy(w); m.position.y += .235; m.quaternion.copy(S.cam.quaternion); const im = p.im; m.material.uniforms.f.value.set((im % 3) / 3, im < 3 ? .5 : 0, 1 / 3, .5); m.material.uniforms.mi.value = p.d; if (!((this.n = (this.n || 0) + 1) % 5) || !p.l) p.l = lum(S, w); const c = m.material.uniforms.c.value; c.x += (p.l - c.x) * .1; c.y = c.x; c.z = c.x; p.o.position.copy(B(p.x, p.y, p.h + .02)); p.o.material.opacity = .75 * Math.max(0, 1 - p.z / 2.2); } }
+}
+// ------------------------------------------------------------------ la caméra : plan plus large à l'arrivée, puis elle s'approche ; elle se resserre un peu pendant les dialogues
+const VUS = new Set(); // plan large complet à la première visite d'un lieu, discret ensuite
+export class Oeil { constructor(S) { this.S = S; this.t = 0; this.v = 0; this.k0 = VUS.has(S.name) ? .9 : .7; this.d = VUS.has(S.name) ? .5 : 1.5; VUS.add(S.name); S.zk = this.k0; }
+  pas(dt) { const S = this.S; if (window.__fixe) { S.zk = 1; return; } this.t += dt; const dia = !!document.querySelector('.bulle'), but = dia ? 1.13 : this.t < this.d ? this.k0 : 1, r = this.t < 5 && !dia ? 1.3 : 1.7; this.v += ((but - S.zk) * r - this.v) * Math.min(1, dt * 2.8); S.zk += this.v * dt; }
+  fin() { this.S.zk = 1; } }
+export const DEDANS = new Set(['cafe', 'metro', 'rame', 'bal', 'labo', 'atelier', 'opint', 'nef', 'galerie', 'souterrain', 'repaire', 'boutique', 'commissariat', 'forge', 'cata', 'salpe_a', 'salpe_s', 'gare_sl', 'gare_n', 'tailleur', 'aventure', 'cire', 'quai_sl_1', 'quai_sl_2', 'quai_sl_3', 'quai_n_1', 'quai_n_2', 'quai_n_3']);
+export function branche(S, F, G, combat) { let cine = null, nom = '', vie = null, oeil = null; const dehors = () => !DEDANS.has(S.name.replace('b_', ''));
+  S.rendu = () => { if (window.__avant || S.sobre || !G.scene) return S.R.render(S.S, S.cam); cine ||= new Cinema(S); const u = cine.mF.uniforms, d = dehors(); u.deh.value = d ? 1 : .25; u.k.value = d ? 1 : .42; u.loin.value = d ? 1 : 0; cine.rendu(); };
+  return dt => { const id = G.scene === S.name && F.gr ? S.name : ''; if (id !== nom || vie && F._vie !== vie) { nom = id; vie?.fin(); oeil?.fin(); vie = oeil = null; F._vie = null; if (id && !document.querySelector('#ui .titre')) { try { vie = new Vie(S, F, dehors()); } catch (e) { console.error('ERR vie', e); } F._vie = vie; oeil = new Oeil(S); window.__vie = vie; } } try { vie?.pos(dt); } catch (e) { console.error('ERR vie', e); vie?.fin(); vie = F._vie = null; nom = id; } if (F.camFix) S.zk = 1; else oeil?.pas(dt); }; }

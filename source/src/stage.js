@@ -27,6 +27,8 @@ export class Stage {
       float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       void main(){vec2 p=rect.xy+q*rect.zw;vec4 D=texture2D(tD,p);float iz=(D.r*255.*256.+D.g*255.)/65535.;float d=1./(iz*(.5-.0025)+.0025);vec2 r=p;
         if(D.b>.75){vec2 o=vec2(sin(p.y*150.+time*1.5)*.0011+sin(p.y*310.-time*2.1+p.x*22.)*.0006,sin(p.x*70.+time*1.1+p.y*90.)*.0006);r=p+o;if(texture2D(tD,r).b<.75)r=p;}
+        // le feuillage frémit
+        if(D.b>.2&&D.b<.3){float gs=.6+.4*sin(time*.5+p.x*9.);vec2 o=vec2(sin(time*1.3+p.x*70.+p.y*40.)*.0007+sin(time*2.9+p.y*190.+p.x*120.)*.00045,sin(time*1.7+p.x*110.)*.0007)*gs;float bb=texture2D(tD,p+o).b;if(bb>.2&&bb<.3)r=p+o;}
         vec3 c=dec(texture2D(tB,r));vec3 l=vec3(0.);if(w.x>.002)l+=dec(texture2D(tL0,r))*w.x;if(w.y>.002)l+=dec(texture2D(tL1,r))*w.y;if(w.z>.002)l+=dec(texture2D(tL2,r))*w.z;
         // les fenêtres : certaines s'éteignent, d'autres s'allument, une silhouette passe derrière le rideau
         if(fen>.5){vec4 W=texture2D(tW,p);if(W.r>0.){vec4 st=texture2D(tS,vec2(W.r*255./256.+.5/256.,.5));c*=mix(.16,1.,st.r);
@@ -153,7 +155,7 @@ export class Stage {
       const kd = this._kd ||= but.clone(); if (this._kn !== this.name) { this._kn = this.name; kd.copy(but); } else kd.lerp(but, 1 - Math.exp(-dt * 4)).setLength(16); this.sh.opacity = .42 + .16 * pr; this.key.position.copy(F_).add(kd); }
     this.pluieW = this.pluieW || 0; this.pluieW += ((this.pluieT || 0) - this.pluieW) * (1 - Math.exp(-dt * .5)); this.u.pluie.value = this.pluieW; this.pluieFX(dt); this.fenFX(dt);
     this.hemi.intensity = LOOK[this.name.replace('b_', '')][2] * (.35 + .65 * this.dark); this.key.intensity = LOOK[this.name.replace('b_', '')][4] * this.dark; this.key.target.position.copy(this.focus);
-    this.fx.update(dt, this.R.domElement.height / (2 * Math.tan(this.cam.fov * Math.PI / 360)) * (H0 / vh)); if (!this.noRender) { if (this.flaq != null && this.refl !== false) this.miroir(); this.R.render(this.S, this.cam); }
+    this.fx.update(dt, this.R.domElement.height / (2 * Math.tan(this.cam.fov * Math.PI / 360)) * (H0 / vh)); if (!this.noRender) { if (this.flaq != null && this.refl !== false) this.miroir(); this.rendu ? this.rendu() : this.R.render(this.S, this.cam); }
   }
   // swirling transition toward battle : freeze the current picture then twist it
   async swirl(wait) {

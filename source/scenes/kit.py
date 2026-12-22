@@ -119,6 +119,10 @@ def shop(x, w, h=2.5, mat='woodG', sign=None, aw=None, doorx=None, goods='book',
                         elif goods == 'key':
                             if i % 3 == 0: lathe(xx, -.1, zz+.05, [(.05, 0), (.06, .02), (.06, .1), (.05, .12)], 'iron', 10); tube([(xx-.035, -.1, zz+.12), (xx-.035, -.1, zz+.19), (xx+.035, -.1, zz+.19), (xx+.035, -.1, zz+.12)], .012, 'iron', 6)
                             else: line((xx, -.1, zz+.36), (xx, -.1, zz+.36-hh*.6), .006, 'iron', 4); lathe(xx, -.1, zz+.36-hh*.6-.02, [(.012, 0), (.03, 0), (.03, .02), (.012, .02)], R.choice(['brass', 'iron']), 8); line((xx, -.1, zz+.33-hh*.6), (xx, -.1, zz+.2-hh*.6), .008, R.choice(['brass', 'iron']), 4)
+                        elif goods == 'habit':
+                            if i % 3 == 1: lathe(xx, -.1, zz+.03, [(.012, 0), (.012, .18), (.07, .2), (.09, .3), (.07, .4), (.09, .5), (.06, .56), (.02, .6)], R.choice(['clothR', 'clothB', 'clothW', 'woodG']), 10)
+                        elif goods == 'chapeau':
+                            if i % 2 == 0: line((xx, -.1, zz+.03), (xx, -.1, zz+.22), .008, 'woodL', 4); lathe(xx, -.1, zz+.22, [(.11, 0), (.11, .015), (.06, .02), (.06, .14), (.0, .15)], R.choice(['black', 'clothB', 'woodG', 'clothR']), 12)
                         elif goods == 'clock': lathe(xx, -.1, zz+.03, [(.05, 0), (.06, .05), (.035, .1), (.07, .2), (.03, .28)], 'brass', 8)
                         else: lathe(xx, -.1, zz+.03, [(.04, 0), (.05, hh*.5), (.02, hh*.7), (.02, hh)], R.choice(['woodG', 'pot', 'woodR', 'brass']), 8)
     if aw: awning(x, z+h+.05, w+.2, *aw)
@@ -210,8 +214,15 @@ def house(w, d, floors, wall='plasterA', timber=False, roofk='gable', rmat='slat
     return z+rh
 
 # ---------------------------------------------------------------- props
+def flamme_gaz(x, y, z, s=1, group=None):
+    """le bec de gaz : petit brûleur de laiton et sa flamme jaune en papillon, bien visible derrière la vitre"""
+    lathe(x, y, z, [(.022*s, 0), (.022*s, .05*s), (.012*s, .07*s), (.008*s, .09*s)], 'brass', 10)
+    with G.grp(group):
+        lathe(x, y, z+.085*s, [(0, 0), (.026*s, .012*s), (.042*s, .04*s), (.044*s, .07*s), (.032*s, .1*s), (.014*s, .13*s), (0, .155*s)], 'flammeG', 12)
+        lathe(x, y, z+.088*s, [(0, 0), (.018*s, .006*s), (.02*s, .022*s), (0, .03*s)], 'flammeB', 10)
 def lantern_glass(x, y, z, s=1, group=None, mat='lampG'):
     with G.grp(group): lathe(x, y, z, [(.10*s, 0), (.17*s, .34*s)], mat, 6, False)
+    flamme_gaz(x, y, z+.06*s, s, group)
 def lamppost(x, y, z=0, h=3.1, name=None, energy=220, mat='ironG', s=1.25, col=(1, .62, .26), off=(0, 0)):
     """Paris style street lamp ; name => own light group (switchable)"""
     lathe(x, y, z, [(.26, 0), (.26, .1), (.2, .14), (.17, .45), (.19, .5), (.12, .56), (.09, .9), (.11, .95), (.07, 1.0), (.05, h-.5), (.08, h-.45), (.05, h-.38), (.045, h-.1), (.1, h-.04), (.06, h)], mat, 14)
@@ -222,6 +233,29 @@ def lamppost(x, y, z=0, h=3.1, name=None, energy=220, mat='ironG', s=1.25, col=(
     lathe(x, y, z+h-.01, [(.12*s, 0), (.12*s, .03)], mat, 12)
     lantern_glass(x, y, z+h+.01, s, name); lamp_light(x, y, z+h+.2, name, energy, col)
     G.sem['block'].append((x, y, .32))
+def flamme_huile(x, y, z, s=1, group=None):
+    """mèche de lampe à pétrole : flamme plate et haute dans son verre de lampe (cheminée de verre clair)"""
+    lathe(x, y, z, [(.04*s, 0), (.045*s, .02*s), (.03*s, .04*s)], 'brass', 12)
+    with G.grp(group):
+        lathe(x, y, z+.04*s, [(0, 0), (.02*s, .01*s), (.03*s, .04*s), (.026*s, .08*s), (.012*s, .12*s), (0, .15*s)], 'flammeG', 12)
+        lathe(x, y, z+.03*s, [(.038*s, 0), (.042*s, .05*s), (.06*s, .1*s), (.04*s, .16*s), (.032*s, .3*s)], 'lampG', 12, cap=False)
+def lampe_huile(x, y, z, name=None, E=120, s=1):
+    """lampe à pétrole de table : pied de laiton, réservoir de verre ambré, verre de lampe, abat-jour en tulipe opaline"""
+    lathe(x, y, z, [(.11*s, 0), (.12*s, .02*s), (.05*s, .05*s), (.035*s, .18*s), (.05*s, .22*s)], 'brass', 16)
+    lathe(x, y, z+.22*s, [(.05*s, 0), (.11*s, .05*s), (.11*s, .1*s), (.05*s, .14*s)], 'brass', 16)
+    flamme_huile(x, y, z+.36*s, s, name)
+    with G.grp(name): lathe(x, y, z+.4*s, [(.07*s, 0), (.16*s, .06*s), (.2*s, .16*s), (.17*s, .2*s)], 'opale', 18, cap=False)
+    lamp_light(x, y, z+.46*s, name, E, (1, .6, .26), .08)
+def suspension(x, y, z, n=None, E=420, h=None, s=1.25):
+    """suspension à pétrole : chaînes de laiton, réservoir, verre de lampe avec sa flamme, grand abat-jour d'opaline blanche au-dessus"""
+    if h:
+        for k in range(3): a = k*2*pi/3; line((x+.22*s*math.cos(a), y+.22*s*math.sin(a), z+.32*s), (x, y, h), .009, 'brass', 4)
+        line((x, y, z+.9*s), (x, y, h), .012, 'brass', 5)
+    lathe(x, y, z-.12*s, [(0, 0), (.09*s, .03*s), (.12*s, .1*s), (.08*s, .16*s), (.06*s, .18*s)], 'brass', 16)
+    lathe(x, y, z+.04*s, [(.24*s, 0), (.25*s, .02*s), (.07*s, .05*s)], 'brass', 18)
+    flamme_huile(x, y, z+.04*s, s*1.1, n)
+    with G.grp(n): lathe(x, y, z+.3*s, [(.34*s, 0), (.35*s, .02*s), (.26*s, .1*s), (.12*s, .2*s), (.07*s, .24*s)], 'opale', 22, cap=False)
+    lamp_light(x, y, z+.2*s, n, E, (1, .62, .3), .18)
 def lamp_light(x, y, z, name, energy=200, col=(1, .62, .26), r=.12):
     P = G.xf(np.array([[x, y, z]]))[0]; li = bpy.data.lights.new('l', 'POINT'); li.energy = energy; li.color = col; li.shadow_soft_size = r
     o = bpy.data.objects.new('l', li); o.location = P; bpy.context.scene.collection.objects.link(o)
@@ -232,6 +266,7 @@ def wall_lantern(x, z, y=-.1, mat='iron', name=None, energy=35, s=.8):
     tube([(x, y, z+.5), (x, y-.2, z+.62), (x, y-.42, z+.5), (x, y-.42, z+.36*s+.1)], .02, mat, 6); 
     lathe(x, y-.42, z+.3*s, [(.19*s, 0), (.08*s, .13*s), (.02, .2*s)], mat, 8); lathe(x, y-.42, z-.03, [(.09*s, 0), (.11*s, .03)], mat, 8)
     with G.grp(name): lathe(x, y-.42, z, [(.09*s, 0), (.15*s, .3*s)], 'lampG', 6, False)
+    flamme_gaz(x, y-.42, z+.04*s, s*.9, name)
     lamp_light(x, y-.42, z+.14, name, energy)
 
 def barrel(x, y, z=0, r=.32, h=.85, rz=0):
@@ -306,18 +341,146 @@ def camera(pos, look, fov=42):
     c = bpy.data.cameras.new('c'); c.sensor_fit = 'VERTICAL'; c.angle_y = math.radians(fov) if hasattr(c, 'angle_y') else 0; c.clip_end = 2000; o = bpy.data.objects.new('c', c); o.location = pos
     o.rotation_euler = (Vector(pos)-Vector(look)).to_track_quat('Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o); bpy.context.scene.camera = o; return dict(pos=list(pos), look=list(look), fov=fov)
 
-def lampmat():
-    Glow('lampG', '#ff9a3a', 5, .0); nt = MATS['lampG'].node_tree; N = nt.nodes; L = nt.links
+def _sans_ombre(nom, voile=0.):
+    # ne projette pas d'ombre ; voile > 0 : verre en partie transparent (on voit la flamme au travers)
+    nt = MATS[nom].node_tree; N = nt.nodes; L = nt.links
     o = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; e = [n for n in N if n.type == 'EMISSION'][0]
-    lp = N.new('ShaderNodeLightPath'); tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
-    L.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); L.new(e.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0])
+    lp = N.new('ShaderNodeLightPath'); tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader'); src = e.outputs[0]
+    if voile:
+        tv = N.new('ShaderNodeBsdfTransparent'); tv.inputs['Color'].default_value = (1, .93, .82, 1); mv = N.new('ShaderNodeMixShader'); mv.inputs[0].default_value = voile
+        L.new(e.outputs[0], mv.inputs[1]); L.new(tv.outputs[0], mv.inputs[2]); src = mv.outputs[0]
+    L.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); L.new(src, mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0])
+def lampmat():
+    # 1881 : le gaz. La vitre de la lanterne n'est qu'à peine teintée par la flamme ; c'est la flamme qu'on voit.
+    Glow('lampG', '#ffa850', .9, .05, '#ffc080'); _sans_ombre('lampG', .78)
+    Glow('flammeG', '#ffa22c', 13, .08, '#ffd27a'); _sans_ombre('flammeG')
+    Glow('flammeB', '#7aa8ff', 14, .1); _sans_ombre('flammeB')
+    Glow('opale', '#ffe2b8', 1.9, .08, '#fff0d8'); _sans_ombre('opale')
+    Glow('lampE', '#ff9a3a', 5, .0); _sans_ombre('lampE')  # électricité : réservée aux grands monuments et au labo de Tesla  # opaline éclairée par la flamme au-dessous
 
 os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'
+# ------------------------------------------------------------------ flaques : il a plu un peu plus tôt (reflets des façades et des lanternes)
+FLAQ = {'salpe_f', 'arc', 'avenue', 'berges', 'butte', 'lachaise', 'lepic', 'louvre', 'marais', 'opera', 'parvis', 'pigalle', 'pont', 'quais', 'quais_t', 'rivoli', 'sacre', 'tertre', 'vosges'}
+_FLAQ_NON = ('leaf', 'mousse', 'grass', 'herbe', 'gazon', 'water', 'flower', 'ivy', 'cloth', 'toile', 'win', 'lamp', 'wood', 'bois')
+def _flaque_mats():
+    if 'waterFlaque' in bpy.data.materials: return bpy.data.materials['waterFlaque'], bpy.data.materials['waterMouille']
+    def mk(name, see, rough, refl0, refl1, edge, bumpk):
+        # l'eau : on voit le sol mouillé au travers (assombri), et le décor s'y reflète, de plus en plus en rasant (Fresnel exagéré façon peinture)
+        m = bpy.data.materials.new(name); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; N.remove(N['Principled BSDF']); out = N['Material Output']
+        tr = N.new('ShaderNodeBsdfTransparent'); tr.inputs['Color'].default_value = (*see, 1); gl = N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = rough; gl.inputs['Color'].default_value = (.92, .95, 1, 1)
+        lw = N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5; mr = N.new('ShaderNodeMapRange'); L.new(lw.outputs['Facing'], mr.inputs['Value']); mr.inputs['To Min'].default_value = refl0; mr.inputs['To Max'].default_value = refl1
+        ca = N.new('ShaderNodeVertexColor'); ca.layer_name = 'bord'; mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; L.new(mr.outputs[0], mu.inputs[0]); L.new(ca.outputs['Color'], mu.inputs[1])
+        mx = N.new('ShaderNodeMixShader'); L.new(mu.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(gl.outputs[0], mx.inputs[2])
+        # le bord se fond dans le sol : transparent pur au bord
+        tr2 = N.new('ShaderNodeBsdfTransparent'); mr2 = N.new('ShaderNodeMapRange'); L.new(ca.outputs['Color'], mr2.inputs['Value']); mr2.inputs['From Max'].default_value = edge
+        mx2 = N.new('ShaderNodeMixShader'); L.new(mr2.outputs[0], mx2.inputs[0]); L.new(tr2.outputs[0], mx2.inputs[1]); L.new(mx.outputs[0], mx2.inputs[2]); L.new(mx2.outputs[0], out.inputs['Surface'])
+        if bumpk:
+            tc = N.new('ShaderNodeNewGeometry'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.6; nz.inputs['Detail'].default_value = 2; L.new(tc.outputs['Position'], nz.inputs['Vector'])
+            bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bumpk; bp.inputs['Distance'].default_value = .01; L.new(nz.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], gl.inputs['Normal'])
+        m.blend_method = 'HASHED' if hasattr(m, 'blend_method') else None
+        return m
+    if os.environ.get('RICHE'): return mk('waterFlaque', (.62, .61, .64), .015, .16, .5, 1.0, .06), mk('waterMouille', (.86, .85, .87), .3, .04, .14, 1.0, 0)
+    return mk('waterFlaque', (.28, .28, .31), .012, .24, .58, .5, .03), mk('waterMouille', (.5, .5, .53), .25, .06, .22, 1.0, 0)
+def flaques(name):
+    import random as _r
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    sc = bpy.context.scene; cam = sc.camera; dg = bpy.context.evaluated_depsgraph_get(); R = _r.Random(hash(name) % 9973); mf, mm = _flaque_mats(); pts = []
+    C = cam.location; cand = []
+    for l in G.sem.get('lamps', []):  # là où chaque lanterne se reflète, vue de la caméra
+        lx, ly, lz = l['p']; t = C.z/(C.z+lz); cand += [(C.x+t*(lx-C.x)+R.uniform(-.3, .3), C.y+t*(ly-C.y)+R.uniform(-.3, .3))]
+    for k in range(5000):
+        x, y = cand[k] if k < len(cand) else (R.uniform(-24, 24), R.uniform(-20, 30)); ok, loc, nor, i, ob, mw = sc.ray_cast(dg, Vector((x, y, 60)), Vector((0, 0, -1)))
+        if not ok or nor.z < .985 or loc.z > .7 or loc.z < -.6: continue
+        mn = (ob.active_material.name if ob and ob.active_material else ob.name if ob else '').lower()
+        if any(k in mn for k in _FLAQ_NON): continue
+        v = w2c(sc, cam, loc)
+        if not (.04 < v.x < .96 and .02 < v.y < .62 and v.z > 0): continue
+        if any((loc.x-p.x)**2+(loc.y-p.y)**2 < 3.4**2 for p in pts): continue
+        # jamais à cheval sur deux sols (trottoir / chaussée, bordure, marche) : tout le pourtour doit tomber sur la même matière, à la même hauteur
+        bon = True
+        for j in range(24):
+            for rr in (1.2, 2.0, 2.9):
+                t = j*math.pi/12; ok2, l2, n2, i2, ob2, mw2 = sc.ray_cast(dg, Vector((loc.x+math.cos(t)*rr, loc.y+math.sin(t)*rr, 60)), Vector((0, 0, -1)))
+                m2 = (ob2.active_material.name if ob2 and ob2.active_material else ob2.name if ob2 else '').lower()
+                if not ok2 or m2.split('.')[0] not in (mn.split('.')[0], 'joint') or abs(l2.z-loc.z) > .14: bon = False; break
+            if not bon: break
+        if not bon: continue
+        pts.append(loc.copy())
+        if len(pts) >= {'champ': 5}.get(name, int(os.environ.get('NFLAQ', 13))): break
+    for k, p in enumerate(pts):
+        r0 = R.uniform(.45, 1.25) * (.7 if name == 'champ' else 1); el = R.uniform(1.0, 1.9); a0 = R.uniform(0, math.pi); ph = [R.uniform(0, 6.3) for _ in range(4)]; am = [R.uniform(.08, .2), R.uniform(.05, .14), R.uniform(.03, .08), R.uniform(.02, .05)]
+        def rad(t): return r0*(1+sum(am[j]*math.sin((j+2)*t+ph[j]) for j in range(4)))
+        zs = [p.z]  # posée sur le haut des pavés autour, sinon les pierres la cachent
+        for j in range(12):
+            t = j*math.pi/6; ok, l2, n2, *_ = sc.ray_cast(dg, Vector((p.x+math.cos(t)*r0*1.2, p.y+math.sin(t)*r0*1.2, 60)), Vector((0, 0, -1)))
+            if ok and abs(l2.z-p.z) < .2: zs.append(l2.z)
+        p = Vector((p.x, p.y, max(zs))); G.sem.setdefault('flaques', []).append([round(p.x, 3), round(p.y, 3), round(p.z, 3), round(r0*1.25*el, 3)])
+        for (mat, kk, dz) in ((mm, 1.35 if os.environ.get('RICHE') else 1.45, .004), (mf, 1.0, .009)):
+            n = 64; V = [(0, 0, 0)]; F = []; C = [1.0]
+            for ring_, (f, c) in enumerate((((.7 if mat is mf else .55) if os.environ.get('RICHE') else .86, 1.0), (1.0, 0.0))):
+                for j in range(n):
+                    t = 2*math.pi*j/n; rr = rad(t)*kk*f; u, w = rr*math.cos(t)*el, rr*math.sin(t)
+                    V.append((u*math.cos(a0)-w*math.sin(a0), u*math.sin(a0)+w*math.cos(a0), 0)); C.append(c)
+            for j in range(n):
+                F.append((0, 1+j, 1+(j+1) % n)); F.append((1+j, 1+n+j, 1+n+(j+1) % n, 1+(j+1) % n))
+            me = bpy.data.meshes.new('waterFlaque'); me.from_pydata(V, [], F); me.update()
+            col = me.color_attributes.new('bord', 'FLOAT_COLOR', 'POINT')
+            for vi, c in enumerate(C): col.data[vi].color = (c, c, c, 1)
+            me.materials.append(mat); ob = bpy.data.objects.new('waterFlaque', me); ob.location = (p.x, p.y, p.z+dz); sc.collection.objects.link(ob)
+            if mat is mf: G.sem.setdefault('flaq_poly', []).append([(p.x+V[1+n+j][0]*.92, p.y+V[1+n+j][1]*.92, p.z+dz) for j in range(0, n, 2)])
+    print('flaques', name, len(pts), flush=True)
+
+def trous():
+    """perce le sol (pavés, trottoirs, herbe…) au-dessus des escaliers de métro : coupe nette le long du rectangle, puis retire ce qui est dedans"""
+    import bmesh
+    T = G.sem.get('trous') or []
+    if not T: return
+    GARDE = ('metroM', 'metroN', 'metroP', 'metroL', 'verreG')
+    def dedans(P, c, m=0.0):
+        for i in range(4):
+            a, b = P[i], P[(i+1) % 4]; cr = (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+            if cr < -m: return False
+        return True
+    for P in T:
+        # sens trigonométrique
+        ar = sum(P[i][0]*P[(i+1) % 4][1]-P[(i+1) % 4][0]*P[i][1] for i in range(4))
+        if ar < 0: P = P[::-1]
+        for ob in [o for o in bpy.context.scene.objects if o.type == 'MESH']:
+            if any(m and (m.name.split('.')[0] in GARDE or m.name.startswith('metro')) for m in ob.data.materials): continue
+            mw = ob.matrix_world; bb = [mw @ Vector(c) for c in ob.bound_box]
+            if max(v.z for v in bb) < -.9 or min(v.z for v in bb) > .45: continue
+            if max(v.x for v in bb) < min(p[0] for p in P)-.5 or min(v.x for v in bb) > max(p[0] for p in P)+.5: continue
+            if max(v.y for v in bb) < min(p[1] for p in P)-.5 or min(v.y for v in bb) > max(p[1] for p in P)+.5: continue
+            bm = bmesh.new(); bm.from_mesh(ob.data); bm.transform(mw)
+            X0, X1, Y0, Y1 = min(p[0] for p in P)-.05, max(p[0] for p in P)+.05, min(p[1] for p in P)-.05, max(p[1] for p in P)+.05
+            def pres():
+                R_ = []
+                for f in bm.faces:
+                    vs = [v.co for v in f.verts]
+                    if max(v.x for v in vs) < X0 or min(v.x for v in vs) > X1 or max(v.y for v in vs) < Y0 or min(v.y for v in vs) > Y1: continue
+                    if max(v.z for v in vs) < -.9 or min(v.z for v in vs) > .45: continue
+                    R_.append(f)
+                return R_
+            F = pres()
+            if not F: bm.free(); continue
+            for i in range(4):
+                a, b = P[i], P[(i+1) % 4]; nx, ny = b[1]-a[1], -(b[0]-a[0]); L = math.hypot(nx, ny)
+                G_ = list({v for f in F for v in f.verts}) + list({e for f in F for e in f.edges}) + F
+                bmesh.ops.bisect_plane(bm, geom=G_, plane_co=(a[0], a[1], 0), plane_no=(nx/L, ny/L, 0)); F = pres()
+            D = [f for f in bm.faces if -.9 < f.calc_center_median().z < .45 and dedans(P, f.calc_center_median(), -.002)]
+            if D:
+                bmesh.ops.delete(bm, geom=D, context='FACES'); bm.transform(mw.inverted()); bm.to_mesh(ob.data); ob.data.update()
+            bm.free()
+    print('trous', len(T), flush=True)
+
 def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem=True):
     """fog=(color, start, end, max)"""
     import cv2
     t0 = time.time(); sc = bpy.context.scene; G.flush()
-    c = camera(**cam); sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .05
+    if os.environ.get('LG') and not name.startswith('b_'): W = int(os.environ['LG']); H = W*9//16; prev = 1.
+    c = camera(**cam); trous()
+    if name in FLAQ and not os.environ.get('SANSFLAQUES'): flaques(name)
+    sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .05
     cy.max_bounces = 5; cy.diffuse_bounces = 3; cy.glossy_bounces = 2; cy.transmission_bounces = 2; cy.caustics_reflective = False; cy.caustics_refractive = False; cy.sample_clamp_indirect = 6; cy.use_denoising = False
     sc.render.resolution_x = int(W*prev); sc.render.resolution_y = int(H*prev); sc.render.resolution_percentage = 100; sc.render.film_transparent = False; sc.render.use_persistent_data = False
     vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_object_index = True; vl.cycles.denoising_store_passes = True
@@ -326,21 +489,39 @@ def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem
     fo.file_slots.clear(); outs = {o.name: o for o in rl.outputs}
     def slot(n, s, dn=False, bits=None):
         fo.file_slots.new(n)
-        if dn:
+        if dn and not os.environ.get('RAW'):
             d = T.nodes.new('CompositorNodeDenoise'); d.use_hdr = True; T.links.new(s, d.inputs['Image']); T.links.new(outs['Denoising Normal'], d.inputs['Normal']); T.links.new(outs['Denoising Albedo'], d.inputs['Albedo']); s = d.outputs[0]
         T.links.new(s, fo.inputs[n])
     slot('all', outs['Image'], True); slot('z', outs['Depth']); slot('id', outs['IndexOB'])
     for g in groups: slot('g_'+g, outs['Combined_'+g], True)
+    if os.environ.get('RAW'):   # sans débruitage ici (trop de mémoire en 4096) : on garde tout, puis debruite.py finit par bandes
+        _x = T.nodes.new('CompositorNodeSeparateXYZ'); _c = T.nodes.new('CompositorNodeCombineColor'); T.links.new(outs['Denoising Normal'], _x.inputs[0]); [T.links.new(_x.outputs[i], _c.inputs[i]) for i in range(3)]
+        slot('nor', _c.outputs[0]); slot('alb', outs['Denoising Albedo'])
+        for o in bpy.data.objects:
+            m = [q.material.name for q in getattr(o, 'material_slots', []) if q.material]
+            if m and all(n.startswith(('leaf', 'ivy', 'feuille')) for n in m): o.pass_index = 3; print('feuillage', o.name, m, flush=True)
     fs = fo.file_slots['z']; fs.use_node_format = False; fs.format.file_format = 'OPEN_EXR'; fs.format.color_depth = '32'
     for f in os.listdir(tmp) if os.path.isdir(tmp) else []: os.remove(f'{tmp}/{f}')
     bpy.ops.render.render(write_still=False)
+    if os.environ.get('RAW'):
+        import shutil, subprocess; shutil.rmtree(tmp+'/b', ignore_errors=True); subprocess.run([sys.executable, f'{HERE}/debruite.py', tmp, *(['all'] + ['g_'+g for g in groups])], check=True)
     rd = lambda n: cv2.imread(f'{tmp}/{n}0001.exr', cv2.IMREAD_UNCHANGED)
     A = np.maximum(rd('all')[..., :3], 0); gs = {g: np.maximum(rd('g_'+g)[..., :3], 0) for g in groups}
     for g in gs: A = np.maximum(A-gs[g], 0)
     z = rd('z'); z = z[..., 0] if z.ndim == 3 else z; idm = rd('id'); idm = idm[..., 0] if idm.ndim == 3 else idm
-    np.savez(f'{HERE}/out/{name}.npz', A=A.astype('f2'), z=z.astype('f4'), id=(idm > .5), **{'g_'+g: v.astype('f2') for g, v in gs.items()})
+    idm = np.round(idm).astype('u1')
+    if G.sem.get('flaq_poly'):   # le masque des flaques (pour les reflets en jeu) : projeté depuis la caméra, caché derrière ce qui passe devant
+        from bpy_extras.object_utils import world_to_camera_view as w2c
+        Hh, Ww = z.shape; mk = np.zeros((Hh, Ww), 'u1')
+        for P in G.sem['flaq_poly']:
+            vs = [w2c(sc, sc.camera, Vector(q)) for q in P]
+            if all(v.z <= 0 for v in vs): continue
+            pol = np.array([[v.x*Ww, (1-v.y)*Hh] for v in vs], 'f4').round().astype('i4'); one = np.zeros_like(mk); cv2.fillPoly(one, [pol], 1)
+            dz = [v.z for v in vs]; ok = (z > min(dz)-.6) & (z < max(dz)+.6); mk |= one & ok.astype('u1')
+        idm = np.where((mk > 0) & (idm == 0), 2, idm).astype('u1')
+    np.savez(f'{HERE}/out/{name}.npz', A=A.astype('f2'), z=z.astype('f4'), id=idm, **{'g_'+g: v.astype('f2') for g, v in gs.items()})
     meta = dict(cam=c, lamps=G.sem['lamps'], groups=list(groups), fog=fog); 
-    if sem: meta.update({k: G.sem[k] for k in ('walk', 'block', 'pts', 'exits')}); meta['sun'] = G.sem.get('sun')
+    if sem: meta.update({k: G.sem[k] for k in ('walk', 'block', 'pts', 'exits')}); meta['sun'] = G.sem.get('sun'); meta['flaques'] = G.sem.get('flaques', [])
     json.dump(meta, open(f'{HERE}/out/{name}.json', 'w'), default=float); preview(name); print(name, 'OK %.0fs' % (time.time()-t0), flush=True)
 
 def tone(x): # same curve as the shader
@@ -372,7 +553,8 @@ def go(name, cam, groups=(), **k):
     else: render(name, cam, spp=int(os.environ.get('SPP', 16)), groups=groups, **k)
 
 # ------------------------------------------------------------------ grille de marche calculée sur le décor
-ZMAX = dict(butte=3.9, sacre=2.7, opera=1.6, opint=2.5, nef=.95, metro=1.3, berges=1.3)
+HCHK = dict(lachaise=(.3, .42, 1.05))  # au Père-Lachaise, les dalles basses des tombes bloquent aussi le passage
+ZMAX = dict(lachaise=.15, quai_sl_1=1, quai_sl_2=1, quai_sl_3=1, quai_n_1=1, quai_n_2=1, quai_n_3=1, butte=3.9, sacre=2.7, opera=1.6, opint=2.5, nef=.95, metro=1.3, berges=1.3)
 _NOFLOOR = ('leaf', 'ivy', 'flower', 'cloth', 'win', 'lamp', 'rose', 'vit', 'pyr', 'water', 'spark', 'or', 'cad', 'flam', 'braise', 'feu', 'crys', 'mush', 'toile', 'silk', 'glass')
 _NOSEE = ('leaf', 'ivy', 'flower', 'cloth', 'toile', 'win', 'lamp', 'spark', 'silk')
 _NOHIT = ('win', 'lamp', 'water', 'spark', 'rose', 'vit', 'cad', 'or')
@@ -380,7 +562,13 @@ def walkgrid(name, c):
     import base64
     from bpy_extras.object_utils import world_to_camera_view
     t0 = time.time(); sc = bpy.context.scene; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); camo = sc.camera; cp = Vector(c['pos']); zmax = ZMAX.get(name, .5)
-    q = .25; X0, Y0, X1, Y1 = -20., -13., 20., 24.; nx = int((X1-X0)/q); ny = int((Y1-Y0)/q); Fz = np.full((ny, nx), np.nan, 'f4'); Hd = np.zeros((ny, nx), bool)
+    q = .25; X0, Y0, X1, Y1 = (-24., -19., 24., 24.) if os.environ.get('LARGE') else (-20., -13., 20., 24.); cx_ = round(c['look'][0]); X0, X1 = X0+cx_, X1+cx_; nx = int((X1-X0)/q); ny = int((Y1-Y0)/q); Fz = np.full((ny, nx), np.nan, 'f4'); Hd = np.zeros((ny, nx), bool); Hb = np.zeros((ny, nx), bool); Hv = np.zeros((ny, nx), bool)
+    # l'herbe : le sol touché a une matière gazon/herbe (les passants n'y marchent pas)
+    def herbe(ob, fi):
+        try:
+            me = ob.data; mi = me.polygons[fi].material_index; m = ob.material_slots[mi].material if mi < len(ob.material_slots) else None
+            return bool(m) and any(k in m.name.lower() for k in ('grass', 'gazon', 'herbe', 'pelouse', 'mousse'))
+        except Exception: return False
     def first(o, d, L, skip):
         t = 0.
         while t < L:
@@ -396,11 +584,18 @@ def walkgrid(name, c):
         for i in range(nx):
             x = X0+(i+.5)*q
             # sol : la plus haute surface tournée vers le haut sous zmax
+            # JOINT : le milieu de la case peut tomber dans un joint entre deux dalles ; on prend alors la dalle voisine
+            if os.environ.get('JOINT'):
+                bz = -9; bp = (x, y)
+                for ax, ay in ((0, 0), (.07, 0), (-.07, 0), (0, .07), (0, -.07), (.07, .07), (-.07, -.07)):
+                    h, loc, n, fi, ob, _ = sc.ray_cast(dg, Vector((x+ax, y+ay, zmax+.02)), DN, distance=zmax+1.5)
+                    if h and n.z > .7 and not ob.name.startswith(_NOFLOOR) and loc.z > bz+.05: bz = loc.z; bp = (x+ax, y+ay)
+                x, y = bp
             o = Vector((x, y, zmax+.02)); t = 0.; zf = None
             while t < zmax+1.5:
-                h, loc, n, _, ob, _ = sc.ray_cast(dg, o+DN*t, DN, distance=zmax+1.5-t)
+                h, loc, n, fi, ob, _ = sc.ray_cast(dg, o+DN*t, DN, distance=zmax+1.5-t)
                 if not h: break
-                if n.z > .7 and not ob.name.startswith(_NOFLOOR): zf = loc.z; break
+                if n.z > .7 and not ob.name.startswith(_NOFLOOR): zf = loc.z; hb = herbe(ob, fi); break
                 t = (loc-o).length+2e-3
             if zf is None: continue
             P = Vector((x, y, zf))
@@ -413,15 +608,23 @@ def walkgrid(name, c):
                     T = P+Vector((dx, 0, dz)); d = T-cp; L = d.length; d = d/L; r = first(cp, d, L-.1, _NOSEE)
                     if r is None: vis += 1
             caché = vis < 4
+            # vu en entier (des pieds à la tête d'un grand personnage) : sinon, pas de passant ni de figurant posé là
+            entier = vis == 6
+            if entier:
+                for dz in (.55, .9, 1.65):
+                    for dx in (-.28, .28):
+                        T = P+Vector((dx, 0, dz)); d = T-cp; L = d.length; d = d/L
+                        if first(cp, d, L-.1, _NOSEE) is not None: entier = False; break
+                    if not entier: break
             # dégagement vertical puis horizontal (rayon du personnage)
             if first(P+Vector((0, 0, 1.7)), DN, 1.45, _NOHIT) is not None: continue
             ok = True
-            for hh in (.42, 1.05):
+            for hh in HCHK.get(name, (.25, .42, .62, .8, 1.05)):  # chaises et tables de café (assise, plateau) bloquent aussi
                 o2 = P+Vector((0, 0, hh))
                 for d in H8:
                     if first(o2, d, .3, _NOHIT) is not None: ok = False; break
                 if not ok: break
-            if ok: Fz[j, i] = zf; Hd[j, i] = caché
+            if ok: Fz[j, i] = zf; Hd[j, i] = caché; Hb[j, i] = hb; Hv[j, i] = not entier
     # derrière un objet mince (kiosque, réverbère, tronc) on passe : les cases cachées restent ouvertes si elles touchent
     # de près une case visible ; derrière un mur, seule une étroite lisière reste ouverte
     if os.environ.get('WDUMP'): np.save('/tmp/wd_fz.npy', Fz); np.save('/tmp/wd_hd.npy', Hd)
@@ -442,7 +645,8 @@ def walkgrid(name, c):
     J, I = np.where(R_); j0, j1, i0, i1 = J.min(), J.max()+1, I.min(), I.max()+1
     Bq = np.zeros((ny, nx), 'u1'); Bq[R_] = np.clip(np.round((Fz[R_]+.5)*50)+1, 1, 255).astype('u1'); Bq = Bq[j0:j1, i0:i1]
     print(name, 'grille %dx%d, %d cases, %.0fs' % (Bq.shape[1], Bq.shape[0], R_.sum(), time.time()-t0), flush=True)
-    return dict(x0=float(X0+i0*q), y0=float(Y0+j0*q), q=q, nx=int(Bq.shape[1]), ny=int(Bq.shape[0]), d=base64.b64encode(Bq.tobytes()).decode())
+    Hq = (Hb & R_)[j0:j1, i0:i1]; print(name, 'herbe : %d cases' % Hq.sum(), flush=True)
+    return dict(x0=float(X0+i0*q), y0=float(Y0+j0*q), q=q, nx=int(Bq.shape[1]), ny=int(Bq.shape[0]), d=base64.b64encode(Bq.tobytes()).decode(), h=base64.b64encode(np.packbits(Hq.ravel())).decode() if Hq.any() else '', v=base64.b64encode(np.packbits((Hv & R_)[j0:j1, i0:i1].ravel())).decode())
 _go0 = go
 def go(name, cam, groups=(), **kw):
     if os.environ.get('GRIDONLY'):

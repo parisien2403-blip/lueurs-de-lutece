@@ -5,7 +5,9 @@
 import * as THREE from 'three';
 import { Rig } from './geo.js';
 export const P3 = {}; window.__P3 = P3;
-export const charge3D = Promise.all(['m/persos.json', 'm/persos2.json'] /* m/persos3.json (les passants en 3D) n'est plus chargé : les 56 passants sont dessinés par Germain */.map(u => fetch(u).then(r => r.json()).then(j => { Object.assign(P3, j); }).catch(() => {})));
+// fichiers compressés (gzip) : deux fois plus légers à télécharger, contenu identique
+const charge = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(); };
+export const charge3D = Promise.all(['m/persos.bin', 'm/persos2.bin'].map(u => charge(u).catch(() => charge(u)).then(j => { Object.assign(P3, j); }).catch(e => console.error('ERR persos', e))));
 const dec = (b, T) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); };
 // ---------------------------------------------------------------- visages peints (même dessin que dans Blender)
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];

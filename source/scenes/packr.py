@@ -1,0 +1,35 @@
+import sys, os, json, numpy as np, cv2
+sys.path.insert(0,'/home/claude/sr'); noms=sys.argv[1:]; sys.argv=sys.argv[:1]
+import kit
+from PIL import Image
+dst=os.environ.get('DST','/home/claude/game/dist/a'); Q=int(os.environ.get('Q',86)); p='/home/claude/game/src/meta.json'; rng=np.random.default_rng(1)
+lu=lambda X:X[...,0]*.15+X[...,1]*.55+X[...,2]*.3
+rs=lambda X,w,h:X if X.shape[1]==w else cv2.resize(X,(w,h),interpolation=cv2.INTER_AREA if w<X.shape[1] else cv2.INTER_CUBIC)
+enc=lambda X:(np.clip(X/4,0,1)**(1/2.2)*255+rng.random(X.shape,'f4')*.8+.1).astype('u1')
+def expo(n,A,gs):
+    # même luminosité d'ensemble que le décor d'origine
+    o=np.load(f'/home/claude/sc/out/{n}.npz'); m=json.load(open(f'/home/claude/sc/out/{n}.json')); a=o['A'].astype('f4')+sum(o['g_'+g].astype('f4') for g in m['groups']) if m['groups'] else o['A'].astype('f4')
+    b=A+sum(gs) if gs else A; f=lambda X:cv2.resize(np.minimum(X,2).astype('f4'),(48,27),interpolation=cv2.INTER_AREA); r=np.log((lu(f(a))+.003)/(lu(f(b))+.003)); return float(np.clip(np.exp(np.median(r)),.88,1.7))
+FX={'quais':['#75669c',33,102,.56]}
+def un(n):
+    if n in FX: j=json.load(open(f'out/{n}.json')); j['fog']=FX[n]; json.dump(j,open(f'out/{n}.json','w'))
+    MERGE=n.startswith(('gare_','quai_')); A,gs,z,idm,m=kit.grade(n); W=A.shape[1]; H=A.shape[0]; e_=expo(n,A,gs)
+    e_=e_**.85*(1.06 if e_>1 else 1)*(1.12 if n=='quais' else 1.); A=A*e_; gs=[g*e_*1.18 for g in gs]
+    if MERGE and gs: A=A+sum(gs); gs=[]
+    if gs:
+        S_=sum(gs); la=A.mean(2); ls=S_.mean(2); cf=np.clip((la/(ls*.34+2e-3)-.15)/.7,0,1).astype('f4')[...,None]; sg=H/1152*7
+        sm=cv2.GaussianBlur(A*cf,(0,0),sg)/np.maximum(cv2.GaussianBlur(cf[...,0],(0,0),sg)[...,None],.05); sm=.25*sm+.75*sm.mean(2,keepdims=True); A=A*cf+np.minimum(sm,A.mean(2,keepdims=True)*1.3+.02)*(1-cf)
+    if 'butte' in n:
+        sk=(z>1000); sk[:int(z.shape[0]*.47)]=0; sk[:, :int(z.shape[1]*.16)]&=(n=='butte'); k=cv2.dilate(sk.astype('u1'),np.ones((5,3))).astype('f4')[...,None]; dn=np.roll(A,-int(9*z.shape[0]/1152)-3,0)*.25; A=A*(1-k)+dn*k; gs=[g*(1-k) for g in gs]; z=np.where(sk,np.roll(z,-8,0),z)
+    e=(np.clip(A/4,0,1)**(1/2.2)).astype('f4'); e=np.clip(e+.4*(e-cv2.GaussianBlur(e,(0,0),1.0)),0,1); A=4*e**2.2
+    def out(f,im,**k): q=f'{dst}/{n}_{f}.webp'; os.path.lexists(q) and os.remove(q); Image.fromarray(im).save(q,**k); return os.path.getsize(q)//1024
+    t=[out('b',enc(np.maximum(A,0))[...,::-1],quality=Q,method=5)]
+    if gs: t.append(out('l',np.concatenate([enc(np.maximum(rs(g,1280,720),0))[...,::-1] for g in gs]),quality=86,method=5))
+    dw=2048 if W>=2048 else W; dh=dw*9//16; idm=np.asarray(idm).astype('u1'); NN=cv2.INTER_NEAREST; z=cv2.resize(z,(dw,dh),interpolation=NN); idm=cv2.resize(idm,(dw,dh),interpolation=NN)
+    zm=cv2.medianBlur(cv2.medianBlur(z.astype('f4'),5),5); fe=cv2.dilate((idm==3).astype('u1'),np.ones((3,3))); z=np.where((idm==3)&(fe>0),zm,z)  # feuillage : profondeur lissée, bien plus légère
+    d=np.clip(z,2,400); iz=((1/d-.0025)/(.5-.0025)*65535).round().astype('u4'); iz=np.minimum(iz+1,65534)&~1; D=np.zeros(z.shape+(3,),'u1'); D[...,0]=iz>>8; D[...,1]=iz&255; D[...,2]=np.select([idm==2,idm==3,idm>0],[128,64,255],0)
+    t.append(out('d',D,lossless=True,method=6,quality=100,exact=True))
+    M=json.load(open(p)); q=json.load(open(f'/home/claude/sr/out/{n}.json')); g0,g1=M[n].get('grid'),q.get('grid')
+    if n in kit.FLAQ and 'flaques' in q and dst.endswith('game/dist/a'): M[n]['flaques']=json.loads(json.dumps(q['flaques']),parse_float=lambda x:round(float(x),3)); json.dump(M,open(p,'w'))
+    print(n,W,'expo %.2f'%e_,t,'Ko',flush=True)
+for n in noms: un(n)
