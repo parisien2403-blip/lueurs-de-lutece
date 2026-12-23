@@ -693,7 +693,7 @@ def walkgrid(name, c):
         a, b = stack.pop()
         for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             u, w = a+da, b+db
-            if 0 <= u < ny and 0 <= w < nx and not R_[u, w] and not np.isnan(Fz[u, w]) and abs(Fz[u, w]-Fz[a, b]) < .3: R_[u, w] = True; stack.append((u, w))
+            if 0 <= u < ny and 0 <= w < nx and not R_[u, w] and not np.isnan(Fz[u, w]) and abs(Fz[u, w]-Fz[a, b]) < (.38 if name == 'sacre' else .3): R_[u, w] = True; stack.append((u, w))
     J, I = np.where(R_); j0, j1, i0, i1 = J.min(), J.max()+1, I.min(), I.max()+1
     Bq = np.zeros((ny, nx), 'u1'); Bq[R_] = np.clip(np.round((Fz[R_]+.5)*50)+1, 1, 255).astype('u1'); Bq = Bq[j0:j1, i0:i1]
     print(name, 'grille %dx%d, %d cases, %.0fs' % (Bq.shape[1], Bq.shape[0], R_.sum(), time.time()-t0), flush=True)
