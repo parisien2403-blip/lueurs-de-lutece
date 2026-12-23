@@ -15,7 +15,7 @@ const FPS = { firmin: 6, fauteuil: 6, crieur: 9.5, detective: 7.5, acolyte: 9, t
 P.sergent = P.agent; HAUT.sergent = HAUT.agent; HAUT.voleur = 1.42; for (const k in DANSEUSES) { P[k] = DANSEUSES[k]; HAUT[k] = 1.86 * P[k].th / DANSEUSES.framboise.th; } export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: HAUT[k] || 1.5, fps: FPS[k], perche: k === 'acolyte' || k === 'facteur' };
 let CAM = null, SUN = null; const EMI = +(new URLSearchParams(location.search).get('emi') ?? .1); const TEX = {};
 // chaque personnage prend la lumière du décor autour de lui : plus sombre dans l'ombre, réchauffé sous une lanterne, teinté par le lieu
-let SCENE = null; const L3 = [0, 0, 0], M3 = [0, 0, 0], PV = new THREE.Vector3(); export const REGL = { ref: .13, force: .5, min: .52, max: 1.1, teinte: .36, heros: .84 }; window.__regl = REGL;
+let SCENE = null; const L3 = [0, 0, 0], M3 = [0, 0, 0], PV = new THREE.Vector3(); export const REGL = { ref: .13, force: .5, min: .52, max: 1.1, teinte: .36, heros: .95 }; window.__regl = REGL;
 export function eclaire(mat, pos, h, dt, E) {
   if ((E.t -= dt) <= 0) { E.t = .12; if (SCENE?.lueur(PV.copy(pos), L3)) { SCENE.lueur(PV.set(pos.x, pos.y + h * .5, pos.z), M3); const mini = E.h ? REGL.heros : REGL.min; const r = L3.map((v, k) => v * .65 + M3[k] * .35), l = Math.max(1e-4, r[0] * .3 + r[1] * .55 + r[2] * .15), g = Math.max(mini, Math.min(REGL.max, (l / REGL.ref) ** REGL.force)); E.l = l; E.b = r.map(v => g * (1 + REGL.teinte * (Math.max(.45, Math.min(1.7, v / l)) - 1))); if (!E.c) E.c = [...E.b]; } }
   if (!E.c) return; const q = 1 - Math.exp(-dt * 5); for (let k = 0; k < 3; k++) E.c[k] += (E.b[k] - E.c[k]) * q; mat.color.setRGB(...E.c); mat.emissive.setRGB(EMI * E.c[0], EMI * E.c[1], EMI * E.c[2]); }
@@ -33,8 +33,8 @@ let VUE = 0; export function menage(garde = 6) { VUE++; const la = new Set(); SC
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), SV = new THREE.Vector3();
 export function sprite2d(actor, key) {
   if (actor.sprite) return actor.sprite; const { M, haut, fps = 8, perche } = SPR[key], cam = CAM, sun = SUN;
-  const t = tex(key).copie(); t.repeat.set(M.cw / M.W, M.ch / M.H);
-  const k = haut / M.th, w = M.cw * k * (LARG[key] || 1), h = M.ch * k, geo = new THREE.PlaneGeometry(w, h); geo.translate(M.pied ? (M.cw / 2 - M.pied) * k : 0, h / 2 - M.bot * k, 0);
+  const t = tex(key).copie(); if (!M.r) t.repeat.set(M.cw / M.W, M.ch / M.H);
+  const k = haut / M.th, w = M.r ? 1 : M.cw * k * (LARG[key] || 1), h = M.r ? 1 : M.ch * k, geo = new THREE.PlaneGeometry(w, h); if (M.r) geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, haut / 2, 0), haut); else geo.translate(M.pied ? (M.cw / 2 - M.pied) * k : 0, h / 2 - M.bot * k, 0);
   // éclairé par les lumières du décor comme les personnages 3D (normales un peu levées vers le ciel), avec à peine de lumière propre
   { const N = geo.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .55, .835); }
   const mat = new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(EMI, EMI, EMI), transparent: true, alphaTest: .32, side: THREE.DoubleSide });
@@ -44,12 +44,16 @@ export function sprite2d(actor, key) {
   om.castShadow = true; om.name = 'sprite2d_ombre'; actor.g.add(om);
   const cache = () => { for (const kd of actor.kids || []) kd.visible = false; };
   cache(); const reskin = actor.reskin.bind(actor); actor.reskin = rig => { reskin(rig); cache(); };
-  let last = null, mir = false, ph = 0, cur = -1, curMir = null, arret = 9, sens = 'descend';
-  const pose = (n, mi) => { if (n === cur && mi === curMir) return; cur = n; curMir = mi; const c = n % M.cols, r = (n / M.cols) | 0;
+  let last = null, mir = false, ph = 0, cur = -1, curMir = null, arret = 9, sens = 'descend', court = false;
+  const pose = (n, mi) => { if (n === cur && mi === curMir) return; cur = n; curMir = mi;
+    // nouvelles planches : chaque image est rognée au plus juste ; le panneau prend sa taille exacte, posée sur les pieds
+    if (M.r) { const [x, y, w, h, px, py] = M.r[n], P_ = geo.attributes.position, g = (mi ? px - w : -px) * k, d = g + w * k, ht = py * k, ba = (py - h) * k; t.repeat.set((mi ? -1 : 1) * w / M.W, h / M.H); t.offset.set((x + (mi ? w : 0)) / M.W, 1 - (y + h) / M.H); P_.setXY(0, g, ht); P_.setXY(1, d, ht); P_.setXY(2, g, ba); P_.setXY(3, d, ba); P_.needsUpdate = true; return; }
+    const c = n % M.cols, r = (n / M.cols) | 0;
     t.repeat.x = (mi ? -1 : 1) * M.cw / M.W; t.offset.set((M.x0 + (c + (mi ? 1 : 0)) * M.cw) / M.W, 1 - (M.y0 + (r + 1) * M.ch) / M.H); };
   // sens d'après un vecteur au sol, vu de la caméra : de profil, de dos (on s'éloigne) ou de face (on vient vers nous)
   const classe = (dx, dz, dg) => { cam.getWorldDirection(V); V.y = 0; V.normalize(); const fx = V.x, fz = V.z, rx = -fz, rz = fx;
     const a = dx * rx + dz * rz, b = dx * fx + dz * fz; if (dg && M.f.diagA) { const t = Math.atan2(Math.abs(b), Math.abs(a)), q = /^diag/.test(sens) ? .07 : 0; if (t > .46 - q && t < 1.13 + q) return [b > 0 ? 'diagR' : 'diagA', a < 0]; } if (Math.abs(a) > Math.abs(b) * .9) return ['profil', a < 0]; return [b > 0 ? 'monte' : 'descend', false]; };
+  if (M.r) pose(M.f.vues[0], false);
   const ecl = { t: 0, h: key === 'hugo' || key === 'acolyte' }; /* Hugo et Gavroche, vêtus de sombre, gardent toujours assez de lumière pour qu'on les suive */ actor.ecl = ecl;
   actor.post = dt => {
     m.getWorldPosition(W); eclaire(mat, W, haut, dt, ecl); const p = actor.g.position;
@@ -60,16 +64,16 @@ export function sprite2d(actor, key) {
     const v = Math.hypot(vx, vz), marche = v > .25 && dt > 0 && !(actor.gst && actor.gst.t < .2) && !actor.embarque; /* debout dans la barque : il ne marche pas sur place */
     // nouvelles planches (8 temps et diagonales) : le pas suit la distance parcourue, les pieds ne glissent plus ; un changement de direction garde le même temps du pas
     if (marche) actor.gst = null;
-    if (marche && M.pas) { arret = 0; [sens, mir] = classe(vx, vz, 1); ph = (ph + dt * Math.max(.8, Math.min(1.55, v / M.pas))) % 1; const L = M.f[sens], u = M.demi?.includes(sens) ? ph * 2 % 1 : ph; pose(L[Math.min(L.length - 1, u * L.length | 0)], mir); return; }
+    if (marche && M.pas) { arret = 0; [sens, mir] = classe(vx, vz, 1); /* au-delà d'un certain pas, il court */ court = !!M.f.course && v > (court ? 2.1 : 2.45); const CD = M.cad || [.8, 1.55]; ph = (ph + dt * Math.max(CD[0], Math.min(CD[1], v / (court ? M.pasC : M.pas)))) % 1; const L = (court ? M.f.course : M.f)[sens], u = M.demi?.includes(sens) ? ph * 2 % 1 : ph; pose(L[Math.min(L.length - 1, u * L.length | 0)], mir); return; }
     if (marche) { arret = 0; [sens, mir] = classe(vx, vz); ph += dt * fps * (v > 2.7 ? 1.18 : 1);
       // profil gauche : la planche dédiée si elle existe, sinon le profil droit en miroir
       const L = sens === 'profil' && mir && M.f.profilG ? M.f.profilG : M.f[sens]; pose(L[(ph | 0) % L.length], sens === 'profil' && mir && !M.f.profilG); return; }
     arret += dt; if (arret < .12 && cur >= 0 && !actor.sit) return; // un petit délai évite le clignotement entre deux pas
     const ry = actor.g.rotation.y + (actor.porteur?.g.rotation.y || 0), [s2, mi2] = classe(Math.sin(ry), Math.cos(ry)), F = M.f.vues, A2 = M.f.assis;
     // se baisser pour ramasser ou examiner : il descend, touche le sol, puis se relève
-    if (actor.gst && M.f.baisser) { const g = actor.gst; g.t += dt; const n = 4, i = g.t < .44 ? g.t / .11 | 0 : g.t < .86 ? 3 : 3 - ((g.t - .86) / .1 | 0); if (g.t > .62 && g.ok) { g.ok(); g.ok = null; } if (i < 0) actor.gst = null; else { const pr = s2 !== 'descend'; pose(M.f.baisser[pr ? 1 : 0][Math.min(n - 1, i)], pr && mi2); return; } }
+    if (actor.gst && M.f.baisser) { const g = actor.gst; g.t += dt; const n = M.f.baisser[0].length, i = g.t < .44 ? g.t / .44 * n | 0 : g.t < .86 ? n - 1 : n - 1 - ((g.t - .86) / (.4 / n) | 0); if (g.t > .62 && g.ok) { g.ok(); g.ok = null; } if (i < 0) actor.gst = null; else { const pr = s2 !== 'descend'; pose(M.f.baisser[pr ? 1 : 0][Math.min(n - 1, i)], pr && mi2); return; } }
     // s'asseoir et se relever en douceur
-    if (M.f.asseoir) { actor.sit0 = actor.sit ? (actor.sit0 || 0) + dt : 0; const u = actor.leve ?? (actor.sit ? .26 - actor.sit0 : 0); if (actor.sit && u > 0 && s2 !== 'monte') { m.position.z = om.position.z = actor.chaise && s2 === 'descend' ? .36 : .2; const pr = s2 === 'profil'; pose(M.f.asseoir[pr ? 1 : 0][u > .13 ? 0 : 1], pr && !mi2); return; } }
+    if (M.f.asseoir) { actor.sit0 = actor.sit ? (actor.sit0 || 0) + dt : 0; const u = actor.leve ?? (actor.sit ? .26 - actor.sit0 : 0); if (actor.sit && u > 0 && s2 !== 'monte') { m.position.z = om.position.z = actor.chaise && s2 === 'descend' ? .36 : .2; const pr = s2 === 'profil'; const AS = M.f.asseoir[pr ? 1 : 0]; pose(AS[Math.max(0, Math.min(AS.length - 1, (1 - u / .26) * AS.length | 0))], pr && (M.r ? mi2 : !mi2)); return; } }
     // assis : les poses assises dessinées par Germain ; Gavroche se perche sur le siège (pattes arrière sur l'assise)
     if (actor.sit && A2) { const lift = perche ? (typeof actor.sit === 'number' ? actor.sit : .47) : 0; m.position.y = om.position.y = lift; m.position.z = om.position.z = actor.chaise && s2 === 'descend' ? .36 : .2; // un peu en avant sur l'assise : le dossier reste derrière lui, sans le traverser
             // de dos sans pose assise de dos : on le montre assis de profil
