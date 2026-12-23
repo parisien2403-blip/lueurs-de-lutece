@@ -2,7 +2,7 @@
 // la case à toucher brille, les autres touches sont bloquées le temps de l'explication
 import { sfx, soundOn } from './audio.js'; import { active, touche } from './manette.js';
 // la voix de Gavroche (enregistrée par Germain) : toutes les répliques dans un seul fichier, [début, fin] en secondes
-const VOIX = [[0, 6.572], [7.172, 16.821], [17.421, 19.987], [20.587, 29.298], [29.898, 39.765], [40.365, 50.674], [51.274, 61.879], [62.479, 72.303], [72.903, 81.378], [81.978, 88.395], [88.995, 93.249], [93.849, 105.602], [106.202, 114.942], [115.542, 124.376], [124.976, 136.755], [137.355, 150.14]];
+const VOIX = [[0, 6.572], [7.172, 16.821], [17.421, 19.987], [20.587, 29.298], [29.898, 39.765], [40.365, 50.674], [51.274, 61.879], [62.479, 72.303], [72.903, 81.378], [81.978, 88.395], [88.995, 93.249], [93.849, 105.602], [106.202, 114.942], [115.542, 124.376], [124.976, 136.755], [137.355, 150.14], [150.74, 160.65]];
 const css = `
 .tuto{position:fixed;inset:0;z-index:9000;pointer-events:none}
 .tuto .anneau{position:fixed;border-radius:16px;box-shadow:0 0 0 4px #ffd36a,0 0 26px 8px rgba(255,200,90,.85),0 0 0 9999px rgba(8,5,16,.42);transition:all .35s ease;animation:tutoPulse 1.2s ease-in-out infinite}
@@ -58,7 +58,7 @@ export function tutoMenu({ ouvrir }) {
     await tab('Objets', 'Tout ce qu’on ramasse arrive ici : les indices, les tickets de métro, les goûters… Touchez un goûter quand vous êtes fatigué : ça redonne des forces !', 5);
     await tab('Enquête', 'La page la plus importante ! Elle dit ce qu’on doit faire maintenant et où aller. Si un jour vous êtes perdu, venez lire ici.', 6);
     await tab('Quêtes', 'Les petites missions des Parisiens. Un « ! » au-dessus d’une tête : quelqu’un a besoin d’aide. Un « ? » : une devinette, et des francs à gagner si on trouve !', 7);
-    await tab('Parisiens', 'Et voici l’album des Parisiens ! Au début, on ne voit que des ombres. Parlez aux gens dans la rue : leur portrait apparaît, avec leur nom et leur petite histoire.', null);
+    await tab('Parisiens', 'Et voici l’album des Parisiens ! Au début, on ne voit que des ombres. Parlez aux gens dans la rue : leur portrait apparaît, avec leur nom et leur petite histoire.', 17);
     await tab('Plan', 'Le plan de Paris. Choisissez un départ et une arrivée, et le chemin se dessine : à pied ou en métro. Pratique pour ne jamais se perdre.', 8);
     await tab('Carnet', 'Le carnet de voyage, c’est pour sauvegarder. Écrivez sur une page, et la prochaine fois vous reprendrez la partie exactement ici.', 9);
     await tab('Options', 'Et là, on règle la musique, les bruits et la taille du texte. Comme ça, tout le monde y voit et y entend bien.', 10);
