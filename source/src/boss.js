@@ -5,50 +5,47 @@ import * as THREE from 'three';
 import { el, kb, ui, sleep } from './ui.js';
 import { sfx, musicScene } from './audio.js';
 import { B } from './stage.js';
-import { IMG_LIMONADE, IMG_BEIGNETS, IMG_GAUFRE } from './food_img.js';
+import { CADRE } from './boss_img.js'; import { IMG_LIMONADE, IMG_BEIGNETS, IMG_GAUFRE } from './food_img.js';
 
 const CSS = `
 #boss{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:Almendra,Georgia,serif;color:#fff}
 #boss canvas{position:absolute;inset:0;width:100%;height:100%}
-#boss .ff{position:absolute;background:linear-gradient(180deg,#3a4fb4 0%,#1b2a86 45%,#0a1250 100%);border:2px solid #e6e9f6;border-radius:10px;box-shadow:0 0 0 2px #2a2f55,0 6px 18px rgba(0,0,0,.55);text-shadow:0 2px 0 #000c;pointer-events:auto}
-#boss .cap{left:50%;top:3.5%;transform:translate(-50%,-30px);padding:.35em 1.4em;font-size:min(4.4vw,26px);opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;pointer-events:none}
+#boss{--cw:min(29vw,62vh);--tw:min(41vw,82vh);--nw:min(31vw,62vh)}
+@media (max-aspect-ratio:3/2){#boss{--cw:min(37vw,460px);--tw:min(58vw,720px);--nw:min(37vw,470px)}}
+#boss .cap{position:absolute;left:50%;top:4%;transform:translate(-50%,-30px);padding:.32em 1.5em;font-size:min(4.4vw,26px);color:#ffe9bd;background:linear-gradient(180deg,#5a4527,#33261a);border:2px solid #c9a052;border-radius:10px;box-shadow:inset 0 0 0 2px #2b1d10,inset 0 0 0 3px #c9a05299,0 5px 14px #000a;text-shadow:0 2px 2px #000c;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;pointer-events:none}
 #boss .cap.vu{opacity:1;transform:translate(-50%,0)}
-#boss .ennemi{left:2%;top:3%;padding:.35em .8em;font-size:min(3.6vw,20px);min-width:min(40vw,250px);pointer-events:none}
-#boss .ennemi i{display:block;height:7px;margin-top:.3em;border-radius:4px;background:#0006;overflow:hidden}
-#boss .ennemi i b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a4a,#ffb24a);transition:width .35s}
-#boss .bas{position:absolute;left:1.5%;right:1.5%;bottom:2%;display:flex;gap:1.5%;pointer-events:none}
-#boss .bas .ff{position:relative;pointer-events:auto}
-#boss .cmd{flex:0 0 38%;padding:.4em .5em;display:flex;flex-direction:column;gap:.25em;visibility:hidden}
+#boss .ennemi{position:absolute;left:max(1.4%,env(safe-area-inset-left));top:2.5%;width:var(--nw);aspect-ratio:807/219;background:url(${CADRE.ennemi}) center/100% 100% no-repeat;filter:drop-shadow(0 5px 9px #0009);font-size:0;pointer-events:none}
+#boss .ennemi i{position:absolute;left:9.6%;width:81.2%;top:61.6%;height:10.6%;border-radius:99px;overflow:hidden}
+#boss .ennemi i b{display:block;height:100%;width:100%;background:linear-gradient(180deg,#fff4 0,#fff0 45%,#0003 100%),linear-gradient(90deg,#b3213a,#e8513a 60%,#ffa64a);border-radius:99px 0 0 99px;transition:width .35s}
+#boss .bas{position:absolute;left:max(1.4%,env(safe-area-inset-left));right:max(1.4%,env(safe-area-inset-right));bottom:max(1.6%,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#boss .cmd{position:relative;flex:0 0 auto;box-sizing:border-box;width:var(--cw);border-style:solid;border-width:calc(var(--cw)*.142) calc(var(--cw)*.052) calc(var(--cw)*.055);border-image:url(${CADRE.ordres}) 114 62 100 62 fill/calc(var(--cw)*.142) calc(var(--cw)*.077) calc(var(--cw)*.125) stretch;filter:drop-shadow(0 6px 12px #000a);display:flex;flex-direction:column;gap:calc(var(--cw)*.006);visibility:hidden;pointer-events:auto;color:#3b2413}
 #boss .cmd.vu{visibility:visible}
-#boss .cmd h4{margin:0 0 .15em .3em;font-size:min(3.4vw,18px);color:#ffe9a8;font-weight:400}
-#boss .cmd button{font:inherit;font-size:min(3.9vw,21px);text-align:left;color:#fff;background:none;border:0;padding:.28em .4em .28em 1.4em;border-radius:6px;position:relative;text-shadow:0 2px 0 #000c;cursor:pointer}
-#boss .cmd button.cur,#boss .cmd button:hover{background:#ffffff1c}
-#boss .cmd button.cur::before{content:'☞';position:absolute;left:.2em;color:#fff;animation:bossMain .6s ease-in-out infinite alternate}
-#boss .cmd button.lim{color:#ffe36a;text-shadow:0 0 8px #ffb000,0 2px 0 #000c;animation:bossLim 1s ease-in-out infinite alternate}
-#boss .cmd button img{width:1.5em;height:1.5em;object-fit:contain;vertical-align:middle;margin-right:.35em;filter:drop-shadow(0 1px 1px #000)}#boss .cmd button.ret{opacity:.8;font-size:min(3.3vw,17px)}
-#boss .cmd small{display:block;font-size:.62em;opacity:.75;font-family:system-ui,sans-serif}
-@keyframes bossMain{to{transform:translateX(4px)}}@keyframes bossLim{to{text-shadow:0 0 16px #ffd000,0 2px 0 #000c}}
-#boss .equipe{flex:1;padding:.45em .7em;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:.25em .8em;align-items:center;font-size:min(3.5vw,19px)}
-#boss .equipe .h{font-size:.68em;color:#bfc8ff;font-family:system-ui,sans-serif;letter-spacing:.05em}
-#boss .equipe .n.pret{color:#ffe36a;animation:bossLim .5s ease-in-out infinite alternate}
-#boss .equipe .n.ko{color:#ff7b7b}
-#boss .jauge{height:8px;border-radius:4px;background:#0007;overflow:hidden;position:relative}
-#boss .jauge b{position:absolute;inset:0 auto 0 0;width:0}
-#boss .pv b{background:linear-gradient(90deg,#4ae0ff,#7affc0);transition:width .3s}
-#boss .pvc{display:flex;flex-direction:column;gap:2px}#boss .pvc em{font-style:normal;font-size:.78em;font-family:system-ui,sans-serif;text-align:right;line-height:1}
-#boss .lim b{background:linear-gradient(90deg,#ff4ad2,#ffb04a)}
+#boss .cmd h4{position:absolute;left:3.5%;top:calc(var(--cw)*-.112);margin:0;font-size:calc(var(--cw)*.078);line-height:1;color:#f0cf95;font-weight:700;text-shadow:0 2px 2px #0008}
+#boss .cmd button{font:inherit;font-weight:700;font-size:calc(var(--cw)*.072);line-height:1.05;text-align:left;color:#3b2413;background:none;border:0;padding:.42em .4em .42em 1.55em;position:relative;cursor:pointer;min-height:calc(var(--cw)*.15);-webkit-tap-highlight-color:transparent;outline:none}
+#boss .cmd button::after{content:'';position:absolute;inset:0;border-style:solid;border-width:0;z-index:-1;pointer-events:none}
+#boss .cmd button.cur::after{border-width:calc(var(--cw)*.04);border-image:url(${CADRE.choix}) 42 42 42 42 fill/calc(var(--cw)*.052) stretch;filter:drop-shadow(0 2px 3px #5a3a1055)}
+#boss .cmd button.cur::before{content:'';position:absolute;left:calc(var(--cw)*-.062);top:50%;width:calc(var(--cw)*.09);height:calc(var(--cw)*.07);margin-top:calc(var(--cw)*-.035);background:url(${CADRE.fleche}) center/contain no-repeat;filter:drop-shadow(0 1px 2px #0008);animation:bossMain .6s ease-in-out infinite alternate}
+#boss .cmd button.lim{color:#a3400c;animation:bossLim 1s ease-in-out infinite alternate}
+#boss .cmd button img{position:absolute;left:.28em;top:50%;transform:translateY(-50%);width:1.12em;height:1.12em;object-fit:contain}#boss .cmd button.ret{font-size:calc(var(--cw)*.062);opacity:.85;min-height:calc(var(--cw)*.11)}
+#boss .cmd small{display:block;font:italic 500 .66em/1.1 'Alegreya Sans',system-ui,sans-serif;color:#4d3420;margin-top:.12em}
+@keyframes bossMain{to{transform:translateX(4px)}}@keyframes bossLim{to{text-shadow:0 0 12px #ff9a1f}}
+#boss .equipe{position:relative;flex:0 0 auto;width:var(--tw);aspect-ratio:1275/607;background:url(${CADRE.equipe}) center/100% 100% no-repeat;filter:drop-shadow(0 6px 12px #000a);color:#3b2413;font-size:calc(var(--tw)*.04);pointer-events:none}
+#boss .equipe .h{display:none}#boss .equipe .n{position:absolute;left:4.2%;font-size:1.08em;font-weight:700;line-height:1;transform:translateY(-50%)}#boss .equipe .n.pret{color:#a3400c;animation:bossLim .5s ease-in-out infinite alternate}#boss .equipe .n.ko{color:#a02a2a;opacity:.7}
+#boss .jauge{position:absolute;height:3.3%;border-radius:99px;overflow:hidden;transform:translateY(-50%)}#boss .jauge b{position:absolute;inset:0 auto 0 0;width:0;box-shadow:inset 0 .12em .1em #fff5,inset 0 -.12em .12em #0003}
+#boss .pvc{position:static}#boss .pvc em{position:absolute;right:56.2%;font:700 1em/1 'Alegreya Sans',system-ui,sans-serif;transform:translateY(-50%)}
+${[0, 1].map(i => { const y = [38.1, 77.0][i], z = [42.5, 81.3][i]; return `#boss .r${i}.n{top:${y}%}#boss .r${i} em{top:${[33.6, 72.4][i]}%}#boss .r${i} .pv{top:${z}%;left:26%;width:19.2%}#boss .r${i}.lim{top:${y}%;left:50.9%;width:19.2%}#boss .r${i}.atb{top:${y}%;left:75.7%;width:19.2%}`; }).join('')}
+#boss .pv b{background:linear-gradient(90deg,#3c8fb4,#5fd0a4);transition:width .3s}
+#boss .lim b{background:linear-gradient(90deg,#e0457c,#ff9ab0)}
 #boss .lim.plein b{background:linear-gradient(90deg,#fff2a0,#ffd000,#fff2a0);background-size:200% 100%;animation:bossPlein .8s linear infinite}
 @keyframes bossPlein{to{background-position:-200% 0}}
-#boss .atb b{background:linear-gradient(90deg,#d9d9d9,#ffffff)}
-#boss .atb.plein b{background:linear-gradient(90deg,#ffe36a,#fff5c0)}
+#boss .atb b{background:linear-gradient(90deg,#d5d2cc,#fff)}
+#boss .atb.plein b{background:linear-gradient(90deg,#f7ae4c,#ffe9a0)}
 #boss .deg{position:absolute;font:700 min(7vw,40px)/1 Georgia,serif;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill;transform:translate(-50%,-50%);animation:bossDeg 1.1s ease-out forwards;pointer-events:none}
 #boss .deg.soin{color:#7affc0}#boss .deg.gros{color:#ffe36a;font-size:min(10vw,58px)}
 #boss .deg.rouge{color:#ff8a7a}
 @keyframes bossDeg{0%{transform:translate(-50%,-10%) scale(.4);opacity:0}12%{transform:translate(-50%,-90%) scale(1.25);opacity:1}30%{transform:translate(-50%,-60%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-75%) scale(1);opacity:0}}
 #boss .voile{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-/* téléphone couché : les panneaux restent dans les coins, le combat reste visible au milieu */
-@media (max-height:780px) and (orientation:landscape){#boss .ennemi{font-size:16px;min-width:190px;padding:.3em .7em;left:max(2%,env(safe-area-inset-left))}#boss .bas{justify-content:space-between;align-items:flex-end;left:max(1.5%,env(safe-area-inset-left));right:max(1.5%,env(safe-area-inset-right))}#boss .cmd{flex:0 0 auto;width:min(31vw,250px);gap:0;padding:.2em .4em}#boss .cmd h4{font-size:14px;margin:0 0 0 .3em}#boss .cmd button{font-size:18px;min-height:40px;padding:.15em .3em .15em 1.3em}#boss .cmd button.ret{font-size:16px}#boss .cmd small{font-size:11px;line-height:1.05}#boss .equipe{flex:0 0 min(44vw,380px);font-size:16px;padding:.25em .7em .4em;gap:.3em .7em}#boss .equipe .h{font-size:11.5px}}
-@media (max-height:350px) and (orientation:landscape){#boss .cmd small{display:none}}
+@media (max-height:350px) and (orientation:landscape){#boss .cmd button{min-height:36px}}
 `;
 
 const PAL = { or: ['#ffffff', '#ffe08a', '#ff9a2e', '#ff5a1a'], vert: ['#ffffff', '#b8ffcc', '#4dff8a', '#11b866'], limite: ['#ffffff', '#bdf4ff', '#ffe36a', '#ff8ad8'], bleu: ['#ffffff', '#cfe6ff', '#6ab8ff', '#3a6aff'] };
@@ -58,8 +55,8 @@ export async function combatBaron({ S, F, A, g, ba, auto }) {
   const V = auto ? 8 : 1, dort = ms => sleep(ms / V);
   if (!document.getElementById('boss-css')) el(`<style id="boss-css">${CSS}</style>`, document.head);
   const W = el(`<div id="boss"><canvas></canvas><div class="voile"></div>
-    <div class="ff ennemi">Le Baron de Paris<i><b></b></i></div><div class="ff cap"></div>
-    <div class="bas"><div class="ff cmd"></div><div class="ff equipe"><span class="h"></span><span class="h">PV</span><span class="h">LIMITE</span><span class="h">TEMPS</span></div></div></div>`, document.body);
+    <div class="ennemi">Le Baron de Paris<i><b></b></i></div><div class="cap"></div>
+    <div class="bas"><div class="cmd"></div><div class="equipe"><span class="h"></span><span class="h">PV</span><span class="h">LIMITE</span><span class="h">TEMPS</span></div></div></div>`, document.body);
   const cv = W.querySelector('canvas'), cx = cv.getContext('2d'), cap = W.querySelector('.cap'), cmd = W.querySelector('.cmd'), eq = W.querySelector('.equipe'), voile = W.querySelector('.voile');
   const dpr = Math.min(2, devicePixelRatio || 1), taille = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }; taille(); addEventListener('resize', taille);
 
@@ -68,7 +65,7 @@ export async function combatBaron({ S, F, A, g, ba, auto }) {
   const place = (a, v) => { a.g.position.copy(v); if (a === F.hero) { F.pos = [v.x, -v.z]; F.h = v.y; } };
   const pose = (a, x, y) => { place(a, B(x, y, F.height(x, y, a.g.position.y))); a.home = a.g.position.clone(); };
   pose(A, -1.35, -.75); pose(g, -.8, -1.85); pose(ba, 1.55, -1.1); F.face(A, ba); F.face(g, ba); F.face(ba, A);
-  F.z = 3.05; F.camFix = B(.1, -1.2, 0); F.follow(true);
+  F.z = 3.05; F.camFix = B(.1, innerWidth / innerHeight > 1.5 ? -2.0 : -1.35, 0); F.follow(true);
   musicScene('boss'); const CACHE = ['hud', 'bA', 'bB', 'joy'].map(i => document.getElementById(i)).filter(Boolean); CACHE.forEach(e => e.style.visibility = 'hidden');
 
   // ---- les combattants
@@ -76,7 +73,7 @@ export async function combatBaron({ S, F, A, g, ba, auto }) {
   const E = { a: ba, pv: 1300, max: 1300, vit: 1 / 3.0, atb: 0, tour: 0, etourdi: 0, h: 1.35, colere: false };
   let lim = 0, fini = false;
   const SAC = [{ k: 'beignets', nom: 'Beignets', img: IMG_BEIGNETS, n: 2, soin: 150, tous: false, aide: 'Rend 150 PV au plus blessé' }, { k: 'gaufre', nom: 'Gaufre', img: IMG_GAUFRE, n: 1, soin: 220, tous: false, aide: 'Rend 220 PV au plus blessé' }, { k: 'limonade', nom: 'Limonade', img: IMG_LIMONADE, n: 2, soin: 100, tous: true, aide: 'Rend 100 PV à tous les deux' }];
-  for (const h of H) { h.el = { n: el(`<span class="n">${h.nom}</span>`, eq), pvt: null, pv: (() => { const c = el(`<span class="pvc"><em></em><span class="jauge pv"><b></b></span></span>`, eq); return c; })(), lim: el(`<span class="jauge lim"><b></b></span>`, eq), atb: el(`<span class="jauge atb"><b></b></span>`, eq) }; }
+  for (const [i, h] of H.entries()) { h.el = { n: el(`<span class="n r${i}">${h.nom}</span>`, eq), pvt: null, pv: (() => { const c = el(`<span class="pvc r${i}"><em></em><span class="jauge pv"><b></b></span></span>`, eq); return c; })(), lim: el(`<span class="jauge lim r${i}"><b></b></span>`, eq), atb: el(`<span class="jauge atb r${i}"><b></b></span>`, eq) }; }
   const majUI = () => {
     for (const h of H) { const e = h.el; e.pv.querySelector('b').style.width = 100 * h.pv / h.max + '%'; e.pv.querySelector('em').textContent = `${h.pv}/${h.max}`; e.lim.firstChild.style.width = lim + '%'; e.lim.classList.toggle('plein', lim >= 100);
       e.atb.firstChild.style.width = 100 * Math.min(1, h.atb) + '%'; e.atb.classList.toggle('plein', h.atb >= 1 && h.pv > 0); e.n.classList.toggle('pret', h.atb >= 1 && h.pv > 0); e.n.classList.toggle('ko', h.pv <= 0); }
@@ -166,9 +163,9 @@ export async function combatBaron({ S, F, A, g, ba, auto }) {
   // ---- menu de commandes (le temps s'arrête pendant le choix)
   const menu = h => new Promise(r => { const pick = k => { ui.list = null; cmd.classList.remove('vu'); cmd.innerHTML = ''; r(k); };
     const btn = (html, cls, f) => { const b = el(`<button class="${cls || ''}">${html}</button>`, cmd); b.onclick = e => { e.stopPropagation(); sfx('ok'); f(); }; return b; };
-    const principal = () => { cmd.innerHTML = `<h4>${h.nom}</h4>`; for (const k of (h.id === 'hugo' ? ['poing', 'sifflet'] : ['griffes', 'bond'])) btn(`${ATT[k].nom}<small>${ATT[k].aide}</small>`, '', () => pick(k));
+    const principal = () => { cmd.innerHTML = `<h4>${h.nom}</h4>`; for (const k of (h.id === 'hugo' ? ['poing', 'sifflet'] : ['griffes', 'bond'])) btn(`<img src="${CADRE[k]}" alt="">${ATT[k].nom}<small>${ATT[k].aide}</small>`, '', () => pick(k));
       if (lim >= 100) btn(`Inspecteur et Mačak<small>Attaque en duo (Limite)</small>`, 'lim', () => pick('limite'));
-      if (SAC.some(o => o.n > 0)) btn(`Objets<small>Les douceurs de la sacoche</small>`, '', objets); kb(cmd); };
+      if (SAC.some(o => o.n > 0)) btn(`<img src="${CADRE.sac}" alt="">Objets<small>Les douceurs de la sacoche</small>`, '', objets); kb(cmd); };
     const objets = () => { cmd.innerHTML = `<h4>Objets</h4>`; for (const o of SAC) if (o.n > 0) btn(`<img src="${o.img}" alt="">${o.nom} ×${o.n}<small>${o.aide}</small>`, '', () => pick(o)); btn('← Retour', 'ret', principal); kb(cmd); };
     principal(); cmd.classList.add('vu'); if (auto) setTimeout(() => (lim >= 100 ? cmd.querySelector('.lim') : cmd.querySelector('button'))?.click(), 20); });
 
