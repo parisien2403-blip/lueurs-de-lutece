@@ -38,6 +38,8 @@ export function sprite2d(actor, key) {
   // éclairé par les lumières du décor comme les personnages 3D (normales un peu levées vers le ciel), avec à peine de lumière propre
   { const N = geo.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .55, .835); }
   const mat = new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(EMI, EMI, EMI), transparent: true, alphaTest: .32, side: THREE.DoubleSide });
+  // les pattes dessinées un peu sous la ligne du sol ne s'enfoncent plus dans les pavés : le bas du panneau est rapproché de la caméra en profondeur, sans bouger à l'écran
+  if (M.r) { mat.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 pr = projectionMatrix * vec4(mvPosition.xyz * (1. - .3 * (1. - uv.y) / max(1., -mvPosition.z)), 1.); gl_Position.z = pr.z / pr.w * gl_Position.w; }'); }; mat.customProgramCacheKey = () => 'pattes'; }
   const m = new THREE.Mesh(geo, mat); m.name = 'sprite2d'; m.renderOrder = 3; actor.g.add(m); actor.sprite = m;
   // l'ombre portée : un second panneau, invisible à l'écran, tourné vers le soleil ; il ne compte que pour la carte des ombres (silhouette découpée)
   const om = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, colorWrite: false, depthWrite: false, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
