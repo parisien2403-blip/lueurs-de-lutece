@@ -291,6 +291,13 @@ def panneau(x, y, z, t, w=1.5):
     bx(x-w/2, x+w/2, y, y+.06, z, z+.5, 'email', .02); bx(x-w/2-.05, x+w/2+.05, y+.01, y+.05, z-.05, z+.55, 'emailB', .02); text(t, x, y-.01, z+.25, .26, 'emailB')
 
 # ------------------------------------------------------------------ une belle horloge de façade : cadre de pierre mouluré, anneau doré, cadran émaillé éclairé, chiffres romains, aiguilles dorées
+def horloge_reine(x, y, z, r=1.0, zs=None, dx=1.95):
+    """la grande horloge du hall : couronne de feuillage dorée, et deux anges au flambeau qui la gardent, debout sur la poutre"""
+    if 'doreH' not in MATS: M('doreH', '#e6b24c', '#8e5a1a', metal=1, rough=.26, scale=2.2, bump=.12, var=.18); M('marbreH', '#ece2ce', '#bfb298', scale=1.6, bump=.08, var=.06, rough=.4)
+    sculpture('horloge', x, y-.08, z, 'doreH', r); horloge_belle(x, y, z, r, 'ironG')
+    if zs is not None:
+        for q in (-1, 1): lathe(x+q*dx*r, y+.05, zs, [(.62, 0), (.62, .1), (.5, .16), (.46, .34), (.56, .42)], 'doreH', 12); sculpture('ange', x+q*dx*r, y+.05, zs+.4, 'marbreH', 1.12, q*.22)
+    lamp_light(x, y-2.6, z-1.2, None, 95, (1, .74, .44), .4)
 def horloge_belle(x, y, z, r=1.0, cadre='stone'):
     with G.at(x, y, z, rx=pi/2):
         lathe(0, 0, -.1, [(r*1.04, 0), (r*1.3, 0), (r*1.36, .1), (r*1.3, .28), (r*1.04, .3)], cadre, 48, cap=False)

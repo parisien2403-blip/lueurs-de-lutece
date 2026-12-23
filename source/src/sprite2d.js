@@ -6,7 +6,7 @@ import P from './sprites2d.json'; import { MODELES } from './gens.js';
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
 // les petits (Hugo, Gavroche, les petites bêtes) agrandis d'environ 40 % pour ne pas paraître minuscules à côté des grands
 const HAUT = { hugo: 1.7, eiffel: 1.74, crieur: 1.15, detective: 1.55, acolyte: 1.1, tesla: 1.78, baronParis: 1.84, blaireau: 1.45, bouc: 1.62, canard: 1.42, castor: 1.4, cerf: 1.74, corbeau: 1.55, crapaud: 1.38, ecureuil: 1.2, hamster: 1.12, herisson: 1.18, loutre: 1.38, oie: 1.55, taupe: 1.18, tortue: 1.2, raton: 1.4, coq: 1.55, vieillard: 1.64, mamie: 1.5, vieilledame: 1.5, aviateur: 1.48, agent: 1.57, chien1: 1.52, chien2: 1.52, chien3: 1.52, chien4: 1.52, chien5: 1.52, chien6: 1.52, furet: 1.45, roussette: 1.25, balzac: 1.5, firmin: 1.42, soeur: 1.6, infirmiere: 1.62, sagefemme: 1.62, fauteuil: 1.62,
-  horloger: 1.76, notable: 1.72, laitiere: 1.76, mecano: 1.76, gardien: 1.15, boulanger: 1.64, epicier: 1.76, erudit: 1.82, chatte: 1.64, pecheurChat: 1.76, pecheurChien: 1.76, minou: .6, facteur: 1.12, cure: 1.74, ermite: 1.74, herboriste: 1.68, garcon: 1.36, fille: 1.32 };
+  horloger: 1.76, notable: 1.72, laitiere: 1.76, mecano: 1.76, gardien: 1.15, boulanger: 1.64, epicier: 1.76, erudit: 1.82, chatte: 1.64, pecheurChat: 1.76, pecheurChien: 1.76, minou: .6, facteur: 1.12, cure: 1.74, ermite: 1.74, herboriste: 1.68, garcon: 1.42, fille: 1.58 };
 // les villageois n°7 à 56 (les passants dessinés par Germain) : la taille suit l'espèce
 const ESP = { chat: 1.5, chien: 1.56, cochon: 1.52, renard: 1.54 }; MODELES.forEach((m, i) => { HAUT['v' + (i + 1)] = ESP[m[0]] || 1.5; });
 // la carrure : les planches trop fines à côté des autres sont un peu élargies
@@ -69,9 +69,9 @@ export function sprite2d(actor, key) {
     // se baisser pour ramasser ou examiner : il descend, touche le sol, puis se relève
     if (actor.gst && M.f.baisser) { const g = actor.gst; g.t += dt; const n = 4, i = g.t < .44 ? g.t / .11 | 0 : g.t < .86 ? 3 : 3 - ((g.t - .86) / .1 | 0); if (g.t > .62 && g.ok) { g.ok(); g.ok = null; } if (i < 0) actor.gst = null; else { const pr = s2 !== 'descend'; pose(M.f.baisser[pr ? 1 : 0][Math.min(n - 1, i)], pr && mi2); return; } }
     // s'asseoir et se relever en douceur
-    if (M.f.asseoir) { actor.sit0 = actor.sit ? (actor.sit0 || 0) + dt : 0; const u = actor.leve ?? (actor.sit ? .26 - actor.sit0 : 0); if (actor.sit && u > 0 && s2 !== 'monte') { m.position.z = om.position.z = .2; const pr = s2 === 'profil'; pose(M.f.asseoir[pr ? 1 : 0][u > .13 ? 0 : 1], pr && !mi2); return; } }
+    if (M.f.asseoir) { actor.sit0 = actor.sit ? (actor.sit0 || 0) + dt : 0; const u = actor.leve ?? (actor.sit ? .26 - actor.sit0 : 0); if (actor.sit && u > 0 && s2 !== 'monte') { m.position.z = om.position.z = actor.chaise && s2 === 'descend' ? .36 : .2; const pr = s2 === 'profil'; pose(M.f.asseoir[pr ? 1 : 0][u > .13 ? 0 : 1], pr && !mi2); return; } }
     // assis : les poses assises dessinées par Germain ; Gavroche se perche sur le siège (pattes arrière sur l'assise)
-    if (actor.sit && A2) { const lift = perche ? (typeof actor.sit === 'number' ? actor.sit : .47) : 0; m.position.y = om.position.y = lift; m.position.z = om.position.z = .2; // un peu en avant sur l'assise : le dossier reste derrière lui, sans le traverser
+    if (actor.sit && A2) { const lift = perche ? (typeof actor.sit === 'number' ? actor.sit : .47) : 0; m.position.y = om.position.y = lift; m.position.z = om.position.z = actor.chaise && s2 === 'descend' ? .36 : .2; // un peu en avant sur l'assise : le dossier reste derrière lui, sans le traverser
             // de dos sans pose assise de dos : on le montre assis de profil
       if ((s2 === 'profil' || (s2 === 'monte' && A2[2] == null)) && A2[1] != null) { const d = s2 === 'profil' ? mi2 : false; pose(A2[1], M.f.assisPG ? !d : d); return; }
       pose(s2 === 'monte' && A2[2] != null ? A2[2] : A2[0], false); return; }

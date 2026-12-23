@@ -56,7 +56,8 @@ with G.at(0, 8.0, 0):
         plate([(-2.6, 4.85), (2.6, 4.85), (0, 6.0)], -.4, .1, 'stone'); plate([(-2.0, 5.0), (2.0, 5.0), (0, 5.75)], -.45, -.4, 'pierreG')
         lathe(0, -.3, 5.6, [(.38, 0), (.42, .5), (.2, .9), (.32, 1.1), (.001, 1.25)], 'stone', 14); ball(0, -.3, 6.9, .1, 'brass')
         line((0, .6, 6.0), (0, .6, 8.2), .03, 'ironG')
-        for q in (-1, 1): G.add([(q*2.3, -.1, 3.4), (q*3.4, -.1, 2.6), (q*3.4, -.1, 2.2), (q*2.3, -.1, 1.6)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'stone')
+        pierre('statP', '#e6dac0', '#bfae8e', '#f0e6d0', '#fbf4e2', '#7a6c56', var=.06, sc=2.0, mq=.03)
+        for q in (-1, 1): bx(q*3.25-.62, q*3.25+.62, -.55, .7, .4, 1.15, 'stone', .04); sculpture('ville' if q < 0 else 'ville2', q*3.25, .0, 1.15, 'statP', 1.45, q*.12); lamp_light(q*3.6, -3.2, 2.4, None, 150, (1, .72, .44), .5)
     # les deux pavillons d'angle, en avancée : grande baie cintrée, hauts combles à œil-de-bœuf et épis
     for s_ in (-1, 1):
         with G.at(s_*16.2, -.9, 0):

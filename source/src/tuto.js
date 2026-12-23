@@ -27,16 +27,16 @@ export function tutoMenu({ ouvrir }) {
   const dit = n => { au.pause(); fin = 0; if (n == null || !soundOn() || !VOIX[n - 1]) return; const [a, b] = VOIX[n - 1]; try { au.currentTime = a; fin = b; au.play().catch(() => { }); } catch { } };
   // on ne laisse passer que la touche demandée (ou n'importe où pour « continuer »)
   // « continuer » se fait au lever du doigt (sur téléphone, bloquer le toucher empêche le « click » d'arriver) ; juste après, on ignore les touches un instant
-  let calme = 0;
-  const garde = e => { if (!suite || performance.now() < calme) { if (suite || performance.now() < calme) { e.stopPropagation(); e.preventDefault(); } return; }
+  let calme = 0, passe = false; const clic = c => { passe = true; try { c.click(); } finally { passe = false; } }; // un appui à la manette ou au clavier ouvre vraiment la case
+  const garde = e => { if (passe) return; if (!suite || performance.now() < calme) { if (suite || performance.now() < calme) { e.stopPropagation(); e.preventDefault(); } return; }
     const ok = mode === 'next' || (cible && cible.contains(e.target)); if (!ok) { e.stopPropagation(); e.preventDefault(); return; }
     if (mode === 'next') { e.stopPropagation(); e.preventDefault(); if (e.type !== 'pointerup') return; } else if (e.type !== 'click') return;
     const f = suite; suite = null; calme = performance.now() + 400; sfx(mode === 'next' ? 'move' : 'ok'); setTimeout(f, mode === 'next' ? 0 : 250); };
   for (const t of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'mousedown', 'mouseup']) document.addEventListener(t, garde, true);
-  const clav = e => { if (suite && mode === 'next' && /Enter|Space/.test(e.code)) { e.stopPropagation(); e.preventDefault(); const f = suite; suite = null; f(); } else if (suite) { e.stopPropagation(); if (/Enter|Space/.test(e.code) && cible) { e.preventDefault(); const f = suite; suite = null; cible.click(); setTimeout(f, 250); } } };
+  const clav = e => { if (suite && mode === 'next' && /Enter|Space/.test(e.code)) { e.stopPropagation(); e.preventDefault(); const f = suite; suite = null; f(); } else if (suite) { e.stopPropagation(); if (/Enter|Space/.test(e.code) && cible) { e.preventDefault(); const f = suite; suite = null; clic(cible); setTimeout(f, 250); } } };
   document.addEventListener('keydown', clav, true);
   // à la manette : le bouton « agir » vaut un toucher ; pour ouvrir la sacoche ou fermer une page, leur bouton marche aussi
-  o.manette = a => { if (!suite || performance.now() < calme) return; if (mode === 'tap') { const ok = a === 'agir' || a === 'sacoche' && cible?.id === 'bS' || a === 'retour' && cible?.matches('.ret'); if (!ok) return; const f = suite, c = cible; suite = null; calme = performance.now() + 300; sfx('ok'); c.click(); setTimeout(f, 250); } else { const f = suite; suite = null; calme = performance.now() + 250; sfx('move'); f(); } };
+  o.manette = a => { if (!suite || performance.now() < calme) return; if (mode === 'tap') { const ok = a === 'agir' || a === 'sacoche' && cible?.id === 'bS' || a === 'retour' && cible?.matches('.ret'); if (!ok) return; const f = suite, c = cible; suite = null; calme = performance.now() + 300; sfx('ok'); clic(c); setTimeout(f, 250); } else { const f = suite; suite = null; calme = performance.now() + 250; sfx('move'); f(); } };
   const consigne = m => { if (!active()) return m === 'next' ? '▼ Touche l’écran pour continuer' : 'Touche la case qui brille'; const s = cible?.id === 'bS' ? touche('sacoche') : cible?.matches?.('.ret') ? touche('retour') : touche('agir'); return m === 'next' ? `▼ Appuie sur ${touche('agir')} pour continuer` : `Appuie sur ${s}`; };
   const place = () => { if (!cible) { an.className = 'anneau sans'; an.style.cssText = 'left:50%;top:50%;width:0;height:0'; dg.hidden = true; return; }
     const r = cible.getBoundingClientRect(), m = 6; an.className = 'anneau'; Object.assign(an.style, { left: r.left - m + 'px', top: r.top - m + 'px', width: r.width + 2 * m + 'px', height: r.height + 2 * m + 'px' });

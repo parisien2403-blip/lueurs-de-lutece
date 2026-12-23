@@ -20,6 +20,9 @@ def un(n):
     MERGE=n.startswith(('gare_','quai_')) or n=='seine'; A,gs,z,idm,m=kit.grade(n); W=A.shape[1]; H=A.shape[0]; e_=expo(n,A,gs)
     e_=e_**.85*(1.06 if e_>1 else 1)*(1.12 if n=='quais' else 1.); A=A*e_; gs=[g*e_*1.18 for g in gs]
     if MERGE and gs: A=A+sum(gs); gs=[]
+    if n in kit.FLAQ and not n.startswith(('gare_','quai_')):   # dans les flaques, le reflet d'un réverbère reste une lueur dorée, jamais un point blanc
+        mf=cv2.dilate((cv2.resize(np.asarray(idm).astype('u1'),(W,H),interpolation=cv2.INTER_NEAREST)==2).astype('u1'),np.ones((5,5))).astype('f4')[...,None]
+        for X_ in [A]+gs: lx=X_.max(2,keepdims=True); k_=np.minimum(1,(.42+.12*np.tanh((lx-.42)/2.))/np.maximum(lx,1e-4)); tn=np.stack([np.full(lx.shape[:2],v,'f4') for v in (.42,.74,1.06)],2); Y_=X_*k_; w_=np.clip((lx-.42)/.6,0,1)*mf; X_[...]=X_*(1-(lx>.42)*mf)+(Y_*(1-w_)+Y_.max(2,keepdims=True)*tn*w_)*((lx>.42)*mf)
     if gs:
         S_=sum(gs); la=A.mean(2); ls=S_.mean(2); cf=np.clip((la/(ls*.34+2e-3)-.15)/.7,0,1).astype('f4')[...,None]; sg=H/1152*7
         sm=cv2.GaussianBlur(A*cf,(0,0),sg)/np.maximum(cv2.GaussianBlur(cf[...,0],(0,0),sg)[...,None],.05); sm=.25*sm+.75*sm.mean(2,keepdims=True); A=A*cf+np.minimum(sm,A.mean(2,keepdims=True)*1.3+.02)*(1-cf)
@@ -31,6 +34,8 @@ def un(n):
     if gs: t.append(out('l',np.concatenate([enc(np.maximum(rs(g,1280,720),0))[...,::-1] for g in gs]),quality=86,method=5))
     dw=2048 if W>=2048 else W; dh=dw*9//16; idm=np.asarray(idm).astype('u1'); NN=cv2.INTER_NEAREST; z=cv2.resize(z,(dw,dh),interpolation=NN); idm=cv2.resize(idm,(dw,dh),interpolation=NN)
     zm=cv2.medianBlur(cv2.medianBlur(z.astype('f4'),5),5); fe=cv2.dilate((idm==3).astype('u1'),np.ones((3,3))); z=np.where((idm==3)&(fe>0),zm,z)  # feuillage : profondeur lissée, bien plus légère
+    if n.startswith(('gare_','quai_')) or n=='bal':   # la vapeur : profondeur piquetée (nuage semi-transparent) → on garde le fond, plus un seul point blanc
+        z=z.astype('f4').copy(); mx=cv2.dilate(z,np.ones((7,7))); br=(np.abs(z-cv2.medianBlur(z,5))>.04*z).astype('f4'); dn=cv2.GaussianBlur(br,(0,0),5); zo=cv2.morphologyEx((dn>.13).astype('u1'),cv2.MORPH_OPEN,np.ones((9,9))); zo=cv2.dilate(zo,np.ones((13,13))); print('vapeur %.2f%%'%(zo.mean()*100)); cv2.imwrite('/tmp/vap_%s.png'%n,cv2.resize(zo*255,(1024,576))); z=np.where(zo>0,cv2.medianBlur(mx,5),z)
     d=np.clip(z,2,400); iz=((1/d-.0025)/(.5-.0025)*65535).round().astype('u4'); iz=np.minimum(iz+1,65534)&~1; D=np.zeros(z.shape+(3,),'u1'); D[...,0]=iz>>8; D[...,1]=iz&255; D[...,2]=np.select([idm==2,idm==3,idm>0],[128,64,255],0)
     t.append(out('d',D,lossless=True,method=6,quality=100,exact=True))
     M=json.load(open(p)); q=json.load(open(f'/home/claude/sr/out/{n}.json')); g0,g1=M[n].get('grid'),q.get('grid')

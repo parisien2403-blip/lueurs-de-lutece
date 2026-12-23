@@ -61,11 +61,24 @@ def commode(w, h, d, tir=3, m='marq', top='mbG'):
         ball(0, f(0, t) - .01, zc, .035, 'or_', (1.2, .4, 1.4))
 def plante(x, y, z, s=1.):
     lathe(x, y, z, [(.14 * s, 0), (.2 * s, .3 * s), (.21 * s, .32 * s)], 'zinc', 20); [tube([(x, y, z + .3 * s), (x + .08 * s * math.cos(a), y + .08 * s * math.sin(a), z + .8 * s), (x + .28 * s * math.cos(a), y + .2 * s * math.sin(a), z + 1.35 * s)], .012 * s, 'bark', 5) for a in np.arange(6) * 1.05]; leaves([(x + R.gauss(0, .24) * s, y + R.gauss(0, .2) * s, z + R.uniform(.55, 1.65) * s) for _ in range(330)], .12 * s, 'leaf')
-def fenetre(x, w=1.3, h=2.95, z=.26, m='orange'):
+def voile_vent(x, z0, z1, w, q):
+    """le voilage gonflé par la brise : il entre dans la pièce et s'écarte vers le bas"""
+    U = np.linspace(-w / 2, w / 2, 41); V_ = []
+    for t in np.linspace(0, 1, 25): g = max(0, t - .12) ** 1.35; b = math.sin(min(1, t * 1.02) * pi * .82); V_ += [(x + u * (1 + .22 * g) - q * (.10 * g + .05 * math.sin(t * 5)), -.13 - (.34 + .12 * (q > 0)) * g * b - .05 * math.sin((u / w + .5) * 10 * pi + t * 1.4 * q) * (.6 + .4 * t), z1 - (z1 - z0) * (t - .05 * g * t * (u / w * q + .5))) for u in U]
+    G.add(V_, [np.array([[j * 41 + i, j * 41 + i + 1, (j + 1) * 41 + i + 1, (j + 1) * 41 + i] for j in range(24) for i in range(40)])], 'voile', True)
+def fenetre(x, w=1.3, h=2.95, z=.26, m='orange', ouverte=False):
     """grande croisée sur Paris illuminé : petits bois, voilages, rideaux et festons drapés, garde-corps de fonte"""
-    [bx(x + q * w / 2 - .06, x + q * w / 2 + .06, -.1, .2, z, z + h, 'bois_f', .02) for q in (-1, 1)]; bx(x - w / 2, x + w / 2, -.1, .2, z + h - .08, z + h + .06, 'bois_f', .02); bx(x - .06, x + .06, -.06, .1, z, z + h, 'bois_f', .02); bx(x - w / 2, x + w / 2, -.06, .1, z, z + .34, 'bois_f', .02); [bx(x - w / 2, x + w / 2, -.03, .07, zz - .02, zz + .02, 'bois_f', .005) for zz in (z + h * .42, z + h * .72)]; ball(x + .03, -.09, z + h * .42, .035, 'or_')
-    railing([(x - w / 2, .32, z), (x + w / 2, .32, z)], .95, 'ironG', .12, .014); bx(x - w / 2 - .18, x + w / 2 + .18, -.12, .02, z + h + .04, z + h + .2, 'bois_f', .03)
-    for q in (-1, 1): rideau_plis(x + q * (w / 2 - .16), z - .28, z + h, .42, 'voile', 5, -.13, q, False); rideau_plis(x + q * (w / 2 + .2), .03, z + h + .22, .56, m, 5, -.26, q, True)
+    [bx(x + q * w / 2 - .06, x + q * w / 2 + .06, -.1, .2, z, z + h, 'bois_f', .02) for q in (-1, 1)]; bx(x - w / 2, x + w / 2, -.1, .2, z + h - .08, z + h + .06, 'bois_f', .02); bx(x - w / 2, x + w / 2, -.1, .9 if ouverte else .1, z - .04, z + .03, 'pierreB' if 'pierreB' in MATS else 'bois_f', .01)
+    if ouverte:   # les deux battants grands ouverts dans la pièce
+        L = w / 2 - .07
+        for q in (-1, 1):
+            with G.at(x + q * (w / 2 - .06), -.09, 0, rz=pi - q * .1):
+                e = .03
+                bx(-e, e, 0, .07, z + .03, z + h - .08, 'bois_f', .01); bx(-e, e, L - .07, L, z + .03, z + h - .08, 'bois_f', .01); [bx(-e, e, 0, L, zz, zz + d, 'bois_f', .01) for zz, d in ((z + .03, .3), (z + h - .16, .08), (z + h * .42, .04), (z + h * .72, .04))]; ball(-q * .05, L - .04, z + h * .42, .035, 'or_')
+    else:
+        bx(x - .06, x + .06, -.06, .1, z, z + h, 'bois_f', .02); bx(x - w / 2, x + w / 2, -.06, .1, z, z + .34, 'bois_f', .02); [bx(x - w / 2, x + w / 2, -.03, .07, zz - .02, zz + .02, 'bois_f', .005) for zz in (z + h * .42, z + h * .72)]; ball(x + .03, -.09, z + h * .42, .035, 'or_')
+    railing([(x - w / 2 - .1, .86 if ouverte else .32, z), (x + w / 2 + .1, .86 if ouverte else .32, z)], .95, 'ironG', .12, .014); bx(x - w / 2 - .18, x + w / 2 + .18, -.12, .02, z + h + .04, z + h + .2, 'bois_f', .03)
+    for q in (-1, 1): voile_vent(x + q * (w / 2 - .27), z - .24, z + h, .3, q) if ouverte else rideau_plis(x + q * (w / 2 - .16), z - .28, z + h, .42, 'voile', 5, -.13, q, False); rideau_plis(x + q * (w / 2 + .2), .03, z + h + .22, .56, m, 5, -.26, q, True)
     zt = z + h + .3; line((x - w / 2 - .52, -.3, zt), (x + w / 2 + .52, -.3, zt), .035, 'or_', 8); [ball(x + q * (w / 2 + .56), -.3, zt, .07, 'or_') for q in (-1, 1)]
     for q in (-1, 0, 1):   # festons en plis lourds
         cx = x + q * (w + .8) / 3; ww = (w + .8) / 3 * 1.12; U = np.linspace(-1, 1, 25); T = np.linspace(0, 1, 9); V_ = [(cx + u * ww / 2, -.32 - .06 * math.sin(pi * t) - .035 * math.cos(t * 5 * pi) * (1 - u * u), zt + .03 - (.12 * t + (.26 + .1 * (q == 0)) * t * (1 - u * u))) for t in T for u in U]; G.add(V_, [np.array([[j * 25 + i, j * 25 + i + 1, (j + 1) * 25 + i + 1, (j + 1) * 25 + i] for j in range(8) for i in range(24)])], m, True)
@@ -101,7 +114,7 @@ def lustr(P): S['block'] += P
 if not C:
     # ================= LE SÉJOUR
     WX = 2.28; ciel(-WX, 'vueG'); ciel(WX, 'vueD')
-    with G.at(0, Y1, 0): boiserie(2 * X, [(-WX - .65, -WX + .65, 3.21), (WX - .65, WX + .65, 3.21)]); fenetre(-WX); fenetre(WX); portrait(0, 2.42, .92, 1.2, 'eiffelP')
+    with G.at(0, Y1, 0): boiserie(2 * X, [(-WX - .65, -WX + .65, 3.21), (WX - .65, WX + .65, 3.21)]); fenetre(-WX); fenetre(WX, ouverte=True); portrait(0, 2.42, .92, 1.2, 'eiffelP')
     with G.at(0, 2.42, 0, sc=.9):
         [pied_g(a, b, .32, np.sign(a), np.sign(b), 'noyer', .036) for a in (-1.35, -.45, .45, 1.35) for b in (-.36, .3)]; bx(-1.42, 1.42, -.4, .36, .3, .39, 'noyer', .04); blobs([(-.68, -.04, .5), (.68, -.04, .5)], [(1.38, .8, .26)] * 2, 'fleuri')
         T = np.linspace(-.25, pi + .25, 41); f = lambda t: (1.42 * np.sign(math.cos(t)) * abs(math.cos(t)) ** .55, -.02 + .42 * np.sign(math.sin(t)) * abs(math.sin(t)) ** .6); g = lambda t: .78 + .46 * max(0, math.sin(t)) ** .8; V_ = []
@@ -145,7 +158,7 @@ if not C:
     for k, (a, r_) in enumerate(((3.0, 1.42), (1.45, -.1))): x, y = 2.15 + 1.22 * math.cos(a), -3.2 + 1.18 * math.sin(a); fauteuil(x, y, r_, 'livA', 'livA', 'acajou', False, .88); S['block'].append((x, y, .36))
     lathe(4.2, 2.86, 0, [(.2, 0), (.05, .06), (.04, .4), (.2, .5), (.22, .54)], 'mbN', 20); plante(4.2, 2.86, .54, .72); S['block'].append((4.2, 2.86, .35))
     O_.lustre(0, -2.3, 4.6, .52, 60); lamp_light(0, -.3, 3.5, 'L0', 210, (1, .68, .36), .5); lamp_light(-3.0, -1.6, 3.4, 'L1', 60, (1, .76, .48), .5); lamp_light(2.6, -2.4, 3.4, 'L2', 90, (1, .76, .48), .5)
-    S['walk'] += [[(-4.4, -4.8, 0), (4.4, -4.8, 0), (4.4, 3.0, 0), (-4.4, 3.0, 0)]]; S['pts'].update(start=[-3.6, -2.5, 0], fenetre=[2.35, 2.35, 0], gav=[.4, 1.6, 0])
+    S['walk'] += [[(-4.4, -4.8, 0), (4.4, -4.8, 0), (4.4, 3.0, 0), (-4.4, 3.0, 0)]]; S['pts'].update(start=[-3.6, -2.5, 0], fenetre=[2.35, 2.35, 0], brise=[2.28, 3.17, .02, 3.15, .95], gav=[.4, 1.6, 0])
 else:
     # ================= LA CHAMBRE
     ciel(2.75, 'vueD')
@@ -211,8 +224,8 @@ else:
         lathe(.55, .1, .845, [(.1, 0), (.1, .03), (.02, .05), (.018, .3)], 'or_', 16); line((.35, .1, 1.14), (.75, .1, 1.12), .01, 'or_', 6); [(lathe(.55 + q * .2, .1, .96, [(.02, 0), (.075, .02), (.08, .035)], 'or_', 16, cap=False), [line((.55 + q * .2 + a, .1, .99), (.55 + q * .2, .1, 1.13), .003, 'or_', 3) for a in (-.07, .07)]) for q in (-1, 1)]; bx(-.35, .15, -.32, -.02, .846, .852, 'dentelle', .001); line((-.05, -.25, .87), (.18, -.1, .9), .008, 'livB', 5); candelabre(.82, -.2, .845, .9, 30)
     S['block'] += [(4.05, y, .5) for y in (-2.35, -2.95, -3.55)]; fauteuil(3.1, -2.95, pi / 2, 'fleuri', 'fleuri', 'noyer', S_=.9); S['block'].append((3.1, -2.95, .38)); S['pts']['chaise0'] = [3.1, -2.95, 0, pi / 2]
     tapis('tapA', -1.9, -3.6, 2.4, 1.5, .0, .05)
-    with G.at(2.1, 1.75, 0, rz=.35): fauteuil(0, 0, 0, 'soieO', 'soieO', 'hetre', S_=.9); coussin(-.02, .1, .54, .32, .17, .28, 'orange')
-    S['block'].append((2.1, 1.75, .42)); S['pts']['chaise1'] = [2.1, 1.75, 0, .35]
+    with G.at(2.1, 1.75, 0, rz=0): fauteuil(0, 0, 0, 'soieO', 'soieO', 'hetre', S_=.9); coussin(-.02, .1, .54, .32, .17, .28, 'orange')
+    S['block'].append((2.1, 1.75, .42)); S['pts']['chaise1'] = [2.1, 1.75, 0, 0]
     O_.lustre(0, -2.3, 4.6, .52, 60); lamp_light(0, -.6, 3.4, 'L0', 230, (1, .68, .36), .5)
     S['walk'] += [[(-4.4, -4.8, 0), (4.4, -4.8, 0), (4.4, 3.0, 0), (-4.4, 3.0, 0)]]; S['pts'].update(start=[-3.6, 0, 0])
 go('appart_c' if C else 'appart_s', dict(pos=(0, -9.7, 5.5), look=(0, .02, 1.22), fov=40), ['L0', 'L1', 'L2'], fog=('#c8843e', 18, 40, .08))

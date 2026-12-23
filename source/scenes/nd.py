@@ -4,9 +4,11 @@
 from riche import *
 from mon import *
 
+ECL = 120
 def _mats():
     M('pierreND', '#e2cfa6', '#b49a70', scale=1.3, bump=.3, var=.12, dirt=('#7a6648', .8, .35))
     M('pierreNDs', '#c9b088', '#9a8060', scale=1.6, bump=.35, var=.1, dirt=('#5e4c34', .8, .35))
+    M('pierreNDc', '#ead9b4', '#b8a078', scale=1.6, bump=.2, var=.08, rough=.7); M('gargo', '#a8987c', '#6e6048', scale=1.8, bump=.4, var=.12, rough=.75)
     M('ombreND', '#1c1612', '#0e0a08', scale=3, bump=.1, var=.05)
     M('plomb', '#5e6a74', '#3e4850', scale=2, bump=.2, var=.1, rough=.5)
     M('porteND', '#4a2a1a', '#2e180e', scale=4, bump=.4, var=.1, grain=(1, 12))
@@ -14,7 +16,9 @@ def _mats():
     Glow('rose1', '#5a7cff', 1.8, .7, '#b04cff'); Glow('rose2', '#ff5a6a', 2.0, .7, '#ffb04c'); Glow('vitrail', '#4a5ac8', 1.1, .6, '#8a4ad8')
 
 def _fig(x, y, z, h, mat='pierreNDs', couronne=False):
-    """petite statue debout : robe, épaules, tête"""
+    """statue debout ; les grandes sont de vraies sculptures"""
+    if h >= .8 and not couronne:
+        _fig.n = getattr(_fig, 'n', 0)+1; return sculpture(('vierge', 'eveque', 'apotre', 'saintlouis', 'ange')[_fig.n % 5]+'_p' if h != .95 else 'vierge_p', x, y, z, 'pierreNDc', h/1.9)
     lathe(x, y, z, [(h*.17, 0), (h*.15, h*.25), (h*.11, h*.62), (h*.14, h*.7), (h*.06, h*.78)], mat, 8)
     ball(x, y, z+h*.87, h*.09, mat)
     if couronne: lathe(x, y, z+h*.93, [(h*.07, 0), (h*.08, h*.06)], 'dore', 8)
@@ -73,7 +77,6 @@ def notre_dame(cx=0, y=0, sc=1.0):
             _fig(xx, -.1, Z1+.1, .78, couronne=True)
         # 3. étage de la rose : balustrade, rose centrale, Vierge et anges, baies jumelles sous arcs, petites roses
         balustre([(-W/2+.1, -.35, Z2), (W/2-.1, -.35, Z2)], .55, 'pierreND', .22)
-        for s, xx in ((0, 0), (-1, -1.0), (1, 1.0)): _fig(xx, -.5, Z2+.1, .95 if s == 0 else .8, 'pierreNDs')
         R0 = 1.65; zr = Z2+2.25
         plate([(R0*1.14*math.cos(a), zr+R0*1.14*math.sin(a)) for a in np.linspace(0, 2*pi, 41)[:-1]], -.12, .1, 'pierreNDs')
         plate([(R0*math.cos(a), zr+R0*math.sin(a)) for a in np.linspace(0, 2*pi, 41)[:-1]], -.15, -.12, 'ombreND')
@@ -109,10 +112,14 @@ def notre_dame(cx=0, y=0, sc=1.0):
             lathe(xc+s*1.2, 2.6, ZT, [(.3, 0), (.3, .7), (.18, 1.1), (0, 1.9)], 'pierreND', 8)  # tourelle d'escalier
         # le haut du pignon central derrière la galerie, et les gargouilles
         plate([(-1.6, Z5), (1.6, Z5), (0, Z5+2.4)], 2.8, 3.1, 'pierreND')
-        for s in (-1, 1):
-            for xx in (s*2.25, s*4.95): box(xx, -.55, Z5+.1, .1, .6, .12, 'pierreNDs', .03, rx=-.3)
+        for z_, sg, L_ in ((Z3+.05, 1.0, ((-5.6, -.5, -.75), (-2.0, -.45, -.12), (2.0, -.45, .12), (5.6, -.5, .75))), (Z5-.1, 1.15, ((-5.65, -.3, -.85), (-3.6, -.35, 0), (3.6, -.35, 0), (5.65, -.3, .85))), (ZT-.2, 1.15, ((-5.4, -.3, -.8), (-1.85, -.3, .5), (1.85, -.3, -.5), (5.4, -.3, .8)))):
+            for x_, y_, r_ in L_: sculpture('gargouille', x_, y_, z_, 'gargo', sg, r_)
+        for x_, r_ in ((-5.25, -.3), (-3.1, .12), (-1.35, -.15), (1.35, .15), (3.1, -.12), (5.25, .3)): sculpture('chimere', x_, -.18, Z5+.42, 'gargo', 1.0, r_)
+        for x_, r_ in ((-3.6, 0), (3.6, 0)): sculpture('chimere', x_, -.25, ZT+.6, 'gargo', 1.05, r_)
+        # la grande Vierge entre deux anges, devant la rose, et les statues des contreforts
+        for x_, n_ in ((0, 'vierge'), (-.95, 'ange'), (.95, 'ange')): sculpture(n_, x_, -.62, Z2+.5, 'pierreNDc', .62 if x_ == 0 else .56)
         # éclairage : lumière chaude rasante sur la façade, lueur des portails
-        for xx in (-3.6, 0, 3.6): lamp_light(xx, -1.4, 1.2, None, 120, (1, .7, .42), .3)
+        for xx in (-3.6, 0, 3.6): lamp_light(xx, -1.4, 1.2, None, ECL, (1, .7, .42), .3)
         # la nef, le toit de plomb et la flèche
         bx(-4.4, 4.4, 3.2, 30, 0, 9.2, 'pierreND', .08)
         tiled((-4.6, 3.2, 9.2), (-4.6, 30, 9.2), (0, 30, 13.4), (0, 3.2, 13.4), 'plomb', .8, .9); tiled((4.6, 30, 9.2), (4.6, 3.2, 9.2), (0, 3.2, 13.4), (0, 30, 13.4), 'plomb', .8, .9)

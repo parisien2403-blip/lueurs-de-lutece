@@ -4,7 +4,7 @@ reset(197); std(); lampmat(); D.mats(); S = G.sem
 sky('#0a0e22', '#10142c', '#161a36', strength=.05, clouds=('#000000', 0))
 arealight(0, -15, 11, 9, 170, (.55, .62, 1), (0, 2, 1)); arealight(0, 9, 13, 9, 120, (.5, .58, 1), (0, 8, 1))
 pierre('pn', '#c8b896', '#a08c6c', '#d8caa8', '#f0e4c6', '#4a3e30', var=.15, sc=1.1, mq=.12); pierre('pnS', '#b6a482', '#8e7a5c', '#c8b694', '#e6d8b8', '#40362a', var=.15, sc=1.4, mq=.12)
-pierre('dalB', '#cfc4ae', '#a89c86', '#ddd2bc', '#f0e6d0', '#4a4238', var=.12, sc=1.4, mq=.05, humide=.35); pierre('dalN', '#5c5866', '#3c3a48', '#6c6876', '#8a8694', '#1c1a22', var=.12, sc=1.4, mq=.0, humide=.35); bois('banc', '#6b4024', '#40240f', '#24130a', var=.16, us=.12, ru=.45); M('nuitV', '#070914', rough=.5, bump=0, var=0)
+pierre('dalB', '#cfc4ae', '#a89c86', '#ddd2bc', '#f0e6d0', '#4a4238', var=.12, sc=1.4, mq=.05, humide=.35); pierre('dalN', '#5c5866', '#3c3a48', '#6c6876', '#8a8694', '#1c1a22', var=.12, sc=1.4, mq=.0, humide=.35); M('marbreS', '#e6ddca', '#b8ab94', scale=1.6, bump=.08, var=.07, rough=.42); bois('banc', '#6b4024', '#40240f', '#24130a', var=.16, us=.12, ru=.45); M('nuitV', '#070914', rough=.5, bump=0, var=0)
 for nm, a, b, e in (('vA', '#2a54ff', '#6a3cff', 2.6), ('vB', '#ff3a4a', '#ff8a40', 2.4), ('vC', '#28c8b0', '#2a6aff', 2.2), ('vD', '#ffc84a', '#ff8a30', 2.4), ('vE', '#4a86ff', '#9ac8ff', 3.0)): Glow(nm, a, e, .6, b)
 C_, D_ = [], []
 for i in range(-14, 14):
@@ -48,6 +48,10 @@ def torchere(x, y, z, dx, dy, E=80):
     tube([(x, y, z), (x + dx * .3, y + dy * .3, z - .12), (x + dx * .5, y + dy * .5, z + .02)], .025, 'fer_' if 'fer_' in MATS else 'iron', 7); X, Y = x + dx * .5, y + dy * .5; lathe(X, Y, z, [(.05, 0), (.2, .03), (.21, .07), (.05, .08)], 'dore', 18)
     for k in range(3): a = k * 2.1 + .4; cyl(X + .12 * math.cos(a), Y + .12 * math.sin(a), z + .08, .026, .22 + .05 * k, 'cire', 8); lathe(X + .12 * math.cos(a), Y + .12 * math.sin(a), z + .31 + .05 * k, [(0, 0), (.024, .03), (.016, .07), (0, .12)], 'flammeG', 8)
     lamp_light(X + dx * .2, Y + dy * .2, z + .5, None, E, (1, .64, .3), .12)
+def dais(x, y, z, r=.36):
+    """petit dais gothique ciselé, au-dessus d'une statue"""
+    lathe(x, y, z, [(r * .9, 0), (r, .05), (r, .16), (r * .8, .2), (r * .5, .34), (r * .22, .8), (r * .3, .84), (r * .12, .92), (0, 1.12)], 'pnS', 8, False)
+    for a in np.arange(8) * pi / 4 + pi / 8: X, Y = x + r * .98 * math.cos(a), y + r * .98 * math.sin(a); lathe(X, Y, z - .1, [(0, 0), (.035, .06), (.035, .26), (.05, .28), (0, .5)], 'pn', 6)
 YS = (-6.5, -1.5, 3.5, 8.5, 13.5)
 for s in (-1, 1):
     for y in YS: pilier(s * 4.7, y); torchere(s * (4.7 - .74), y, 3.1, -s, 0, 95); 
@@ -57,8 +61,8 @@ for s in (-1, 1):
         FN = (-7.5, -2.5, 2.5, 7.5, -12.5); dn = lambda px, pz: any(abs(px - c) < 1.36 and 1.9 < pz < 7.2 or (pz >= 7.2 and abs(px - c) < 1.36 - (pz - 7.2) * .75) for c in FN)
         masonry(-15, 11, .5, 12, 0, 'pn', .9, .45, .16, skip=dn, core=False, jit=.01); bx(-15, 11, .02, .5, 0, 12, 'pnS', 0); bx(-15, 11, -.3, .1, 0, .5, 'pnS', .05); bx(-15, 11, -.34, .1, 1.5, 1.72, 'pnS', .05)
         for k, c in enumerate(FN): ring(2.0, 6.6, .4, -.26, .05, 'pnS', c, 2.0, True, 10); ring(2.0, 6.6, .12, -.34, -.2, 'pn', c, 2.0, True, 10); vitrail(c, 2.04, 1.94, 6.5, -.02, k * 7 + int(s * 3 + 5)); lamp_light(c, -1.3, 4.6, None, 70, (.32, .44, 1), .9)
-        for c in (-10, -5, 0, 5, 10): bx(c - .42, c + .42, -.55, 0, 0, 12, 'pn', .05); lathe(c, -.6, 0, [(.24, 0), (.24, .3), (.15, .45), (.14, 8.6), (.26, 9.0)], 'pn', 14, False); lathe(c, -.95, 1.9, [(.1, -.3), (.26, 0), (.26, .08), (0, .09)], 'pnS', 14); nd_ = [(.2, 0), (.17, .4), (.13, .95), (.17, 1.12), (.07, 1.26)]; lathe(c, -.95, 2.0, nd_, 'pnS', 14); ball(c, -.95, 3.42, .13, 'pnS', (1, 1, 1.2)); plate([(c - .34, 3.9), (c + .34, 3.9), (c, 4.7)], -1.25, -.5, 'pnS')
-    for y in np.arange(-5.4, 9.2, 1.45):
+        for c in (-10, -5, 0, 5, 10): bx(c - .42, c + .42, -.55, 0, 0, 12, 'pn', .05); lathe(c, -.6, 0, [(.24, 0), (.24, .3), (.15, .45), (.14, 8.6), (.26, 9.0)], 'pn', 14, False); lathe(c, -.95, 1.9, [(.1, -.3), (.26, 0), (.26, .08), (0, .09)], 'pnS', 14); sculpture('eveque apotre vierge saintlouis ange'.split()[int(c / 5 + 2 + (s > 0) * 3) % 5], c, -.93, 1.96, 'marbreS', .98); dais(c, -.95, 4.15)
+    for y in np.arange(-3.95, 9.2, 1.45):
         with G.at(s * 2.6, y, 0): bx(-1.5, 1.5, -.22, .24, .42, .48, 'banc', .02); bx(-1.5, 1.5, .22, .29, .16, .98, 'banc', .02); bx(-1.54, 1.54, .16, .34, .98, 1.04, 'banc', .02); bx(-1.5, 1.5, -.5, -.3, .14, .19, 'banc', .015); [plate([(-.52, 0), (.34, 0), (.34, 1.1), (.16, 1.16), (-.02, .74), (-.3, .62), (-.52, .3)], q - .04, q + .04, 'banc') if False else bx(q - .045, q + .045, -.34, .32, 0, .72, 'banc', .03) for q in (-1.52, 1.52)]; [bx(q - .3, q + .3, .285, .3, .3, .86, 'banc', .015) for q in (-1.05, -.35, .35, 1.05)]; ball(-s * 1.52, .27, 1.14, .07, 'dore')
 # ---- le chœur : marches, clôture de fer forgé, autel d'or, chandeliers, tentures ; la rosace au-dessus des lancettes
 for q in range(4): bx(-4.6 + q * .3, 4.6 - q * .3, 12.2 + q * .45, 21, q * .15, (q + 1) * .15, 'dalB', .03)
@@ -97,5 +101,10 @@ with G.at(8.7, 6.2, 0, rz=-pi / 2):
     bx(-1.5, 1.5, -.5, .4, 0, 2.7, 'banc', .04); bx(-1.65, 1.65, -.62, .4, 2.7, 2.9, 'banc', .04); plate([(-1.5, 2.9), (1.5, 2.9), (0, 3.7)], -.55, .3, 'banc'); [bx(q - .4, q + .4, -.56, -.5, .3, 2.3, 'velours' if q == 0 else 'banc', .02) for q in (-.95, 0, .95)]; box(0, -.6, 3.25, .08, .06, .5, 'dore', .01); box(0, -.6, 3.32, .3, .06, .08, 'dore', .01)
 S['block'] += [(8.4, 5.2, .7), (8.4, 6.2, .7), (8.4, 7.2, .7)]
 lathe(3.4, -9.2, 0, [(.42, 0), (.38, .12), (.16, .24), (.13, .8), (.42, .95), (.5, 1.08), (.4, 1.08), (.32, .98)], 'pn', 24); lathe(3.4, -9.2, .98, [(.33, 0), (0, .002)], 'glass', 20); S['block'].append((3.4, -9.2, .5))
+for s_, nm in ((-1, 'vierge'), (1, 'eveque')):   # sur les deux premiers piliers, tournées vers nous
+    lathe(s_ * 4.7, -7.5, 2.2, [(.06, 0), (.16, .12), (.2, .3), (.42, .55), (.52, .62), (.52, .72)], 'pn', 10, False); bx(s_ * 4.7 - .3, s_ * 4.7 + .3, -7.4, -6.9, 2.45, 2.9, 'pn', .05); sculpture(nm, s_ * 4.7, -7.52, 2.92, 'marbreS', 1.28); dais(s_ * 4.7, -7.45, 5.65, .5); lamp_light(s_ * 4.1, -9.2, 4.4, None, 95, (1, .74, .44), .4)
+# ---- les grandes statues : la Vierge à l'Enfant et Saint Louis de part et d'autre du chœur, deux anges au flambeau devant les piliers
+def socle(x, y, h=.95, r=.5): lathe(x, y, 0, [(r, 0), (r, .12), (r * .86, .18), (r * .76, .26), (r * .76, h - .2), (r * .9, h - .12), (r * .94, h)], 'pn', 8, False)
+for nm, x, y, q, h in (('apotre', -2.7, 12.9, .12, 1.0), ('saintlouis', 2.7, 12.9, -.12, 1.0), ('ange', -7.4, 9.6, .3, .9), ('eveque', 7.4, 9.6, -.3, .9)): socle(x, y, h); sculpture(nm, x, y, h, 'marbreS', 1.25, q); lamp_light(x + (.5 if x < 0 else -.5), y - 1.3, h + .5, None, 70, (1, .72, .42), .3); S['block'].append((x, y, .6))
 S['walk'] += [[(-8, -10, 0), (8, -10, 0), (8, 11.6, 0), (-8, 11.6, 0)]]; S['pts'].update(start=[0, -8.6, 0])
 go('nef', dict(pos=(0, -22.5, 11.0), look=(0, 3.6, 4.1), fov=40), ['L0', 'L1', 'L2'], fog=('#1c2250', 26, 70, .4))

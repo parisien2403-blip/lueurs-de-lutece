@@ -4,7 +4,10 @@ reset(41); std(); lampmat(); mats(); S = G.sem
 nuit_gare()
 arealight(0, -14, 14, 18, 360, (.55, .64, 1), (0, 4, 0)); arealight(0, 2, 6, 14, 300, (1, .74, .48), (0, 8, 3))
 M('ombre', '#2a1e18', '#1a120e', scale=3, bump=.2, var=.1); pierre('pierreN', '#c4b698', '#a08e70', '#d6c8a8', '#ecdfc2', '#4c4234', var=.15, sc=1.1, mq=.3)
-RR = random.Random(12)
+RR = random.Random(12); pierre('statP', '#e6dac0', '#bfae8e', '#f0e6d0', '#fbf4e2', '#7a6c56', var=.06, sc=2.0, mq=.03)
+_nv = [0]
+def cite(x, y, z, s, rz=0, nm=None): _nv[0] += 1; sculpture(nm or ('ville', 'ville2')[_nv[0] % 2], x, y, z, 'statP', s, rz)   # les vingt-trois statues des villes
+
 bx(-90, 90, -26, 130, -.3, -.12, 'joint'); paving(-28, 28, 2.6, 8.0, 0, 1.0, .7, 'stone'); cobbles(-28, 28, -3.6, 2.6, 0, .36)
 for yb in (-3.9, -11.1): bx(-32, 32, yb-.25, yb+.25, -.02, .12, 'stoneD', .03)
 cobbles(-32, 32, -10.85, -4.15, -.06, .42, 'cobble'); paving(-32, 32, -22, -11.35, 0, 1.0, .7, 'stone')
@@ -31,7 +34,7 @@ with G.at(0, 8.0, Z0):
     for x in (-3.6, 0, 3.6): door(x, 2.2, 3.4, 'woodR', 'stone', True, 0, 0)
     # l'horloge, au cœur du vitrage, entre deux rangs de statues
     horloge_belle(0, .12, 9.2, 1.05, 'ironG')
-    for x in (-3.4, -1.7, 1.7, 3.4): statue(x, -.1, 6.4, .62, 'pierreN', False)
+    for x in (-3.4, -1.7, 1.7, 3.4): cite(x, -.12, 6.4, .95)
     for x in (-4.4, -2.2, 2.2, 4.4): bx(x-.35, x+.35, -.3, .4, 6.0, 6.4, 'stone', .02)
     bx(-AW/2, AW/2, -.2, .4, 6.0, 6.12, 'stone', .02)
     colonnes((-W/2+.9, -AW/2-.9, AW/2+.9, W/2-.9), H)
@@ -42,8 +45,8 @@ with G.at(0, 8.0, Z0):
     bx(-W/2+.6, W/2-.6, -.6, 1.0, H+1.1, H+3.0, 'pierreN', .04); bx(-W/2+.4, W/2-.4, -.8, 1.0, H+3.0, H+3.35, 'stone', .04)
     bx(-6.2, 6.2, -.66, -.6, H+1.5, H+2.6, 'ironG', .01); text('CHEMIN DE FER DU NORD', 0, -.7, H+1.82, .62, 'cadranE')
     plate([(-4.5, H+3.35)]+[(4.5*math.cos(t), H+3.35+1.9*math.sin(t)) for t in np.linspace(0, pi, 14)][::-1][1:-1]+[(4.5, H+3.35)], -.6, .9, 'pierreN')
-    statue(0, .1, H+5.2, 1.5, 'pierreN', True)
-    for k, x in enumerate((-W/2+.9, -AW/2-.9, AW/2+.9, W/2-.9)): statue(x, -.6, H+3.35, 1.15, 'pierreN', k % 2 == 0)
+    bx(-.8, .8, -.7, .8, H+5.0, H+5.5, 'pierreN', .04); cite(0, .0, H+5.5, 1.75, 0, 'paris'); [cite(q*5.6, -.35, H+3.35, 1.3, q*.1) for q in (-1, 1)]; [lamp_light(x_, -4.6, H+3.2, None, 330, (1, .72, .44), .8) for x_ in (-6.5, 0, 6.5)]
+    for k, x in enumerate((-W/2+.9, -AW/2-.9, AW/2+.9, W/2-.9)): cite(x, -.5, H+3.35, 1.4)
 # les baies latérales, plus basses, et les pavillons d'angle aux statues
 for s_ in (-1, 1):
     with G.at(s_*13.6, 8.6, Z0):
@@ -52,6 +55,7 @@ for s_ in (-1, 1):
         masonry(-W2/2, W2/2, 0, H2, 0, 'pierreN', .8, .42, skip=skip2, core=False); bx(-AW2/2-1, AW2/2+1, .6, 1.4, 0, H2, 'ombre', 0)
         baie(AW2, AH2, nv=5, nh=(3.0, 5.4), rayons=5); door(0, 1.8, 3.0, 'woodR', 'stone', True, 0, 0)
         bx(-W2/2-.3, W2/2+.3, -.8, .2, H2, H2+.7, 'stone', .05); bx(-W2/2, W2/2, -.4, 1.0, H2+.7, H2+2.0, 'pierreN', .04)
+        [cite(x_, -.1, H2+2.0, 1.2) for x_ in (-2.7, 2.7)]; lamp_light(0, -3.6, H2+1.4, None, 200, (1, .72, .44), .7)
         text('LILLE' if s_ < 0 else 'AMIENS', 0, -.45, H2+1.05, .45, 'cadranE')
     with G.at(s_*21.4, 8.6, Z0):
         W3, H3 = 6.4, 13.2
@@ -59,8 +63,8 @@ for s_ in (-1, 1):
         colonnes((-W3/2+.6, W3/2-.6), H3, -.5)
         door(0, 1.8, 3.4, 'woodR', 'stone', True, 0, 0); window(0, 5.0, 2.2, 4.6, True, frame='stone', bar='ironG', arched=True, nx=3, nz=4)
         bx(-W3/2-.4, W3/2+.4, -1.3, .2, H3, H3+.7, 'stone', .05); bx(-W3/2, W3/2, -.4, 1.0, H3+.7, H3+2.2, 'pierreN', .04)
-        statue(0, .2, H3+2.2, 1.1, 'pierreN', s_ < 0)
-        for x in (-W3/2+.6, W3/2-.6): statue(x, -.5, H3+.7, .9, 'pierreN', False)
+        cite(0, .2, H3+2.2, 1.35); lamp_light(0, -4.0, H3+1.6, None, 220, (1, .72, .44), .7)
+        for x in (-W3/2+.6, W3/2-.6): cite(x, -.75, H3+.7, 1.05)
     with G.at(s_*32.0, 8.0, 0): palais(15, 5, 5.0, 4.2, 6, 'pierreN', 2.8, .8)
 ville_fond(28, 70, 30)
 # la place : réverbères doubles, arbres, kiosque, fleuriste ambulante, voiture de poste, bancs

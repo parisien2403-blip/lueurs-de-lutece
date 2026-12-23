@@ -32,8 +32,8 @@ for s in (-1, 1):
     for k, y in enumerate((-12, 2, 16, 30)):
         with G.at(s*(15.4+3), y+7, 0, rz=-s*pi/2): palais(14, 5, 4.6, 3.9, 5, 'pierreG', 2.6, .75)
 # le hall : grande horloge, tableau des départs, panneaux de voies
-horloge_belle(0, 2.3, 10.25, 1.0, 'ironG')
-line((0, 2.4, 11.65), (0, 2.4, 15.2), .05, 'ironG'); bx(-14, 14, 2.2, 2.7, 7.4, 8.5, 'ironG', .04)
+horloge_reine(0, 2.3, 10.5, 1.05, 8.52, 2.3)
+line((0, 2.4, 12.6), (0, 2.4, 15.2), .05, 'ironG'); bx(-14, 14, 2.2, 2.7, 7.4, 8.5, 'ironG', .04)
 for z in (7.47, 8.43): bx(-14, 14, 2.14, 2.2, z-.04, z+.04, 'brass', .01)
 text('GARE MONTPARNASSE', 0, 2.12, 7.95, .54, 'brass')
 tableau(-10.4, -1.0, 2.4, 'DÉPARTS', ('Le Havre  ·  Voie 2  ·  7 h 15', 'Rouen  ·  Voie 1  ·  7 h 40', 'Versailles  ·  Voie 3  ·  8 h 05'))

@@ -20,7 +20,7 @@ if NAME == 'rivoli':
         ring(4.2, 6.3, .5, -.35, 5.2, 'stone', 0, 0, n=14); bx(-2.6, 2.6, -.1, 5, 6.55, 9.2, 'lime', .05); bx(-2.9, 2.9, -.45, .1, 9.2, 9.6, 'stone', .06); plate([(-2.9, 9.6), (2.9, 9.6), (0, 11.3)], -.4, .2, 'lime')
         Glow('cad', '#fff0c0', 3, 0); plate([(.62*math.cos(a), 7.9+.62*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.2, -.1, 'stone'); plate([(.5*math.cos(a), 7.9+.5*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.24, -.2, 'cad'); __import__('inter').matieres_h(); __import__('deco').mats(); __import__('inter').cadran(0, -.25, 7.9, .5, 'dore')
         for s in (-1, 1): statue(s*2.35, -.5, 0, .8, 'lime', False); wall_lantern(s*1.95, 3.2, 1.0, 'iron', None, 50)
-    paving(-16, 16, 12.2, 38.6, 0, 1.3, .9, 'stone'); paving(-2.1, 2.1, 6.9, 12.2, 0, 1.2, .9, 'stone'); bx(-40, 40, 7, 60, -.4, -.11, 'joint'); cour_louvre(30.5)
+    paving(-16, 16, 12.2, 38.6, 0, 1.3, .9, 'stone'); paving(-2.1, 2.1, 6.9, 12.2, 0, 1.2, .9, 'stone'); bx(-40, 40, 7, 60, -.4, -.11, 'joint'); y0 = 30.5; exec(open('/home/claude/sr/monu.py').read(), globals()); cour_louvre(30.5)
     lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(4.9, 3.4, 0, 3.3, 'L1', 600); lamppost(-2.6, -6.9, 0, 3.3, 'L2', 600)
     for x in (-14, 14): lamppost(x, 3.4, 0, 3.3, None, 500)
     morris(4.2, -6.9); bench(-3.9, 4.9, pi); bench(9.4, 4.9, pi)
@@ -100,7 +100,7 @@ elif NAME == 'lepic':
     # muret et jardins côté caméra
     for x in np.arange(-25, 25, 1.3): box(x, -9.4, .45, .36, .36, .9, 'stone', .05)
     bx(-25, 25, -9.6, -9.2, .85, 1.02, 'stone', .04); 
-    for x in (-15, -5, 6, 16): tree(x, -11.6, 0, 5.2, 2, 'leafA' if x % 2 else 'leaf', 6000, 100+x, ring_=False)
+    for x in (-15, -6, 24): tree(x, -11.6, 0, 5.2, 2, 'leafA' if x % 2 else 'leaf', 6000, 100+x, ring_=False)
     S['walk'] += RUE+[[(-4.9, 5.6, 0), (-2.1, 5.6, 0), (-2.1, 6.9, 0), (-4.9, 6.9, 0)]]; S['pts'].update(fond=[-3.5, 6.2, 0])
 elif NAME == 'tertre':
     soir(); cobbles(-30, 30, -21, 11, 0, .36); bx(-31, 31, -22, 12, -.4, -.12, 'joint'); FOG = ('#d88f8c', 30, 120, .6, 0)
@@ -247,5 +247,6 @@ if NAME == 'lepic':
         bx(-1.3, 1.3, -.75, -.1, 0, .16, 'pierreE', .03); bx(1.12, 1.44, -.34, -.27, 1.45, 1.72, 'cuivreP', .015); text('G. EIFFEL', 1.28, -.35, 1.585, .065, 'black')
     S['pts']['appart'] = [14.4, 5.4, 0]
 if NAME == 'marais': bouche(12.7, 4.4, -pi/2)
+if NAME == 'lepic': CAM = dict(pos=(2.6, -22.0, 10.9), look=(2.6, 3.4, 3.3), fov=40.5)   # la rue se prolonge à droite, après la porte de Monsieur Eiffel
 if os.environ.get('PORTE'): CAM = dict(pos=(12.6, -4.6, 3.0), look=(14.3, 6.8, 2.1), fov=34)
 go('porte' if os.environ.get('PORTE') else NAME, CAM, ['L0', 'L1', 'L2'], fog=FOG)

@@ -101,7 +101,7 @@ with G.at(0, 0, ZQ):
     if SEG == 2: fleuriste(CX-12.5, -5.5)
     if SEG == 3: charrette_b(CX+8.0, -5.0)
     for x in (CX+12.5,):
-        cyl(x, -3.0, 0, .12, 3.4, 'ironG', 12); horloge(x, -3.2, 3.9, .45, 'ironG'); S['block'].append((x, -3.0, .4))
+        cyl(x, -3.0, 0, .12, 3.4, 'ironG', 12); horloge_belle(x, -3.2, 3.9, .46, 'ironG'); M('doreH', '#e6b24c', '#8e5a1a', metal=1, rough=.26, scale=2.2, bump=.12, var=.18); sculpture('horloge', x, -3.27, 3.9, 'doreH', .44); S['block'].append((x, -3.0, .4))
     panneau(CX+8.0, 1.2, 3.2, 'VOIE 1 · GARE DU NORD' if SL else 'VOIE 1 · MONTPARNASSE', 3.8); [line((CX+8.0+s*1.5, 1.23, 3.7), (CX+8.0+s*1.5, 1.23, 12.0), .02, 'iron') for s in (-1, 1)]
     for x in (CX-8.5, CX+15): bx(x-.35, x+.35, -.3, .3, 0, .55, 'woodR', .03); bx(x-.3, x+.3, -.25, .25, .55, .85, 'woodL', .03); S['block'].append((x, 0, .5))
 S['walk'] += [[(CX-20, -10, ZQ), (CX+20, -10, ZQ), (CX+20, 1.9, ZQ), (CX-20, 1.9, ZQ)]]

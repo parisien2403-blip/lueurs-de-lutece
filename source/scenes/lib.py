@@ -412,3 +412,8 @@ def stairs(x0, x1, y0, z0, n, rise=.18, run=.36, mat='stone', dirn=1, blocks=Tru
             w = min(R.uniform(.9, 1.7), x1-x); w = x1-x if x1-x-w < .4 else w
             bx(x+.006, x+w-.006, min(ya, yb), max(ya, yb), z-rise-.06, z+R.gauss(0, .004), mat, .03); x += w
         bx(x0, x1, min(ya, yb), max(ya, yb), z0-.1 if i < 2 else z-rise*2, z-.05, 'joint')
+
+def sculpture(nom, x, y, z, mat, s=1., rz=0):
+    """une sculpture de sculpteur.py, posée à sa place"""
+    d = np.load('/home/claude/sr/sculpt/%s.npz' % nom)
+    with G.at(x, y, z, rz=rz): G.add(d['V']*s, [d['F']], mat, True)

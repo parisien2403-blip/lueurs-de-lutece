@@ -25,7 +25,7 @@ def aile(x0, x1, y0, y1, h, mat='lime'):
         if x1-x0 > y1-y0: [bx(x-.3, x+.3, y0-.06, y0, h*.35, h*.8, 'win') for x in np.arange(x0+1, x1-.5, 1.5)]
         else: [bx(x1, x1+.06, y-.3, y+.3, h*.35, h*.8, 'win') for y in np.arange(y0+1, y1-.5, 1.5)]
 bx(-39, -21, 53, 67, 0, .1, 'stone', 0); aile(-39, -21, 64, 67, 4.2); aile(-39, -36.4, 54, 64, 4.2); aile(-23.6, -21, 54, 64, 4.2)
-with G.grp('L0'): pyramide(-30, 59, 2.6, 3.4)
+bx(-31.4, -28.6, 57.6, 60.4, 0, .5, 'lime', .05); lathe(-30, 59, .5, [(1.15, 0), (1.05, .5), (.8, .6), (.75, 1.3)], 'lime', 4, False); lathe(-30, 59, 1.8, [(.5, 0), (.33, 3.0), (.5, 3.1), (.5, 3.3)], 'lime', 4, False); sculpture('lionaile', -30, 59, 5.1, 'zincB' if 'zincB' in MATS else 'slate', .55)
 with G.at(-30, 63.4, 0, sc=.55): pavillon_louvre()
 osrc = open(os.path.join(HERE, 'opera.py')).read(); a_ = osrc.index("M('marb'"); b_ = osrc.index("with G.at(0, 8.8, Z0, sc=.74):"); c_ = osrc.index("# place : candélabres"); Z0 = 0
 exec(osrc[a_:b_]+"def opera_bat():\n"+osrc[b_:c_].split('\n', 1)[1], globals())

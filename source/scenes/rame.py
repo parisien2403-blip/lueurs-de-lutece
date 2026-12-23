@@ -1,4 +1,4 @@
-from inter import *; from mon import *; import ens as E_
+from inter import *; from mon import *; import ens as E_; from hopital import globe_op
 # l'intérieur de la rame, 1889 : teck ciré, laiton, banquettes capitonnées de cuir vert, lampes à huile à réflecteur, filets, miroirs, parquet à lattes
 reset(173); std(); lampmat(); D.mats(); matieres_h(); S = G.sem
 sky('#020204', '#030306', '#040408', strength=.01, clouds=('#000000', 0)); arealight(0, -7, 5, 8, 80, (1, .82, .62), (0, 0, 1))
@@ -41,9 +41,10 @@ S['pts']['fen'] = F
 # le plafond à caissons, sa corniche, les lampes à huile à réflecteur
 for k in range(9): t = k / 8 * (pi / 2); box(0, 1.4 * math.cos(t) - .02, 2.56 + .42 * math.sin(t), 2 * X, .3, .05, 'plaf', .01, rx=-(pi / 2 - t))
 for x in np.arange(-6.6, 6.7, 1.1): tube([(x, 1.36 * math.cos(t) - .02, 2.54 + .4 * math.sin(t)) for t in np.linspace(0, pi / 2, 9)], .025, 'verni', 7)
+[MATS.setdefault(k_, MATS['brass']) for k_ in ('laiton', 'or_')]
 for n, x in (('L0', -4.3), ('L1', 0), ('L2', 4.3)):
     lathe(x, .5, 2.86, [(.2, 0), (.24, -.02), (.12, .02), (.06, .06)], 'brass', 24); line((x, .5, 2.9), (x, .5, 2.7), .02, 'brass'); lathe(x, .5, 2.34, [(0, 0), (.05, .02), (.09, .08), (.06, .14), (.1, .17), (.03, .2)], 'brass', 18); [tube([(x + .16 * math.cos(a), .5 + .16 * math.sin(a), 2.52), (x + .18 * math.cos(a), .5 + .18 * math.sin(a), 2.66), (x, .5, 2.84)], .008, 'brass', 5) for a in (.5, 2.6, 4.7)]
-    with G.grp(n): lathe(x, .5, 2.52, [(.08, 0), (.15, .08), (.16, .16), (.09, .26), (.07, .28)], 'globeG', 20)
+    globe_op(x, .5, 2.62, .15, n)
     lamp_light(x, .3, 2.45, n, 80, (1, .74, .4), .12)
 for i, x in enumerate((-2.06, 2.06)):   # appliques à bougie, de part et d'autre du salon central
     tube([(x, 1.25, 1.55), (x, 1.12, 1.52), (x, 1.08, 1.62)], .014, 'brass', 7); lathe(x, 1.08, 1.62, [(.02, 0), (.05, .02), (.05, .04)], 'brass', 12); cyl(x, 1.08, 1.65, .018, .14, 'cire', 8); lathe(x, 1.08, 1.79, [(0, 0), (.02, .03), (.014, .06), (0, .1)], 'flammeG', 8); lamp_light(x, .95, 1.9, None, 16, (1, .68, .34), .05)

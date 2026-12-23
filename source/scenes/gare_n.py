@@ -32,12 +32,12 @@ for s in (-1, 1):
 bx(-16, 16, 2.1, 2.6, 8.3, 9.4, 'ironG', .04)
 for z in (8.37, 9.33): bx(-16, 16, 2.04, 2.1, z-.04, z+.04, 'brass', .01)
 text('CHEMIN DE FER DU NORD', 0, 2.02, 8.85, .56, 'brass')
-horloge_belle(0, 2.3, 11.1, .95, 'ironG'); line((0, 2.4, 12.45), (0, 2.4, 16.5), .05, 'ironG')
+horloge_reine(0, 2.3, 11.3, 1.0, 9.42, 2.3); line((0, 2.4, 13.4), (0, 2.4, 16.5), .05, 'ironG')
 CX, CY = -12.2, -5.6
 cyl(CX, CY, 0, .22, 4.2, 'ironG', 14); lathe(CX, CY, 0, [(.55, 0), (.55, .3), (.28, .7)], 'ironG', 14, cap=False)
 lathe(CX, CY, 4.1, [(.5, 0), (.62, .12), (.62, 1.5), (.5, 1.62), (.0, 2.1)], 'ironG', 4, smooth=False)
 for a in range(4):
-    with G.at(CX, CY, 4.95, rz=a*pi/2): horloge_belle(0, -.52, 0, .42, 'ironG')
+    with G.at(CX, CY, 4.95, rz=a*pi/2): horloge_belle(0, -.52, 0, .42, 'ironG'); sculpture('horloge', 0, -.58, 0, 'doreH', .38)
 S['block'].append((CX, CY, .7))
 tableau(10.6, -1.2, 2.4, 'DÉPARTS', ('Calais  ·  Voie 2  ·  21 h 10', 'Lille  ·  Voie 1  ·  21 h 35', 'Bruxelles  ·  Voie 4  ·  22 h 05'))
 panneau(-6.0, 2.0, 6.6, 'VOIE 1', 1.6); panneau(6.0, 2.0, 6.6, 'VOIE 2', 1.6)
