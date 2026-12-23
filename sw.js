@@ -1,6 +1,6 @@
 // Jeu installé : les fichiers rangés dans 'lueurs-data' (bouton « Installer le jeu ») sont servis directement, même sans réseau.
 // Le reste : réseau d'abord, cache en secours.
-const C = 'lueurs-v315', D = 'lueurs-data';
+const C = 'lueurs-v316', D = 'lueurs-data';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'jeu.js', 'a/jeu.mp3', 'a/accueil.mp3', 'a/accueil.webp'])).catch(() => 0)); self.skipWaiting(); });
 // à chaque nouvelle version : on retire du jeu installé la page et le programme, pour que le programme neuf arrive et vérifie le reste
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(K => Promise.all(K.filter(k => k !== C && k !== D).map(k => caches.delete(k)))).then(() => caches.open(D)).then(c => Promise.all(['jeu.js', 'index.html', './'].map(k => c.delete(new URL(k, self.registration.scope).href)))).then(() => self.clients.claim())));

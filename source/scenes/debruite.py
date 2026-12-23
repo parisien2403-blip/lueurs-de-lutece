@@ -9,7 +9,7 @@ def bande(col, y0, y1):
     fo = T.nodes.new('CompositorNodeOutputFile'); fo.base_path = tmp; fo.format.file_format = 'OPEN_EXR'; fo.format.color_depth = '32'; fo.file_slots.clear(); fo.file_slots.new('o'); T.links.new(dn.outputs[0], fo.inputs['o']); sc.camera = None
     bpy.ops.render.render(); return cv2.imread(f'{tmp}/o0001.exr', EX)[..., :3]
 for n in noms:
-    col = rd(n); out = np.zeros_like(col); w = np.zeros((H, 1, 1), 'f4'); pas, m = 512, 64
+    col = rd(n); out = np.zeros_like(col); w = np.zeros((H, 1, 1), 'f4'); pas, m = 288, 48
     for y in range(0, H, pas):
         a, b = max(0, y-m), min(H, y+pas+m); r = bande(col, a, b); q = np.ones((b-a, 1, 1), 'f4'); k = np.linspace(0, 1, 2*m, dtype='f4')[:, None, None]
         if a: q[:2*m] = k

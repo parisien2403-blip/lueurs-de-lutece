@@ -556,6 +556,7 @@ def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem
     if not FINIR:
         for f in os.listdir(tmp) if os.path.isdir(tmp) else []: os.path.isfile(f'{tmp}/{f}') and os.remove(f'{tmp}/{f}')
         bpy.ops.render.render(write_still=False)
+        if os.environ.get('SEUL'): print('GROUPES', 'all', *['g_'+g for g in groups], flush=True); print('IMAGES FAITES', flush=True); os._exit(0)  # lieux lourds : on rend la mémoire avant de débruiter
     if os.environ.get('RAW') and not FINIR:
         import shutil, subprocess; shutil.rmtree(tmp+'/b', ignore_errors=True); subprocess.run([sys.executable, f'{HERE}/debruite.py', tmp, *(['all'] + ['g_'+g for g in groups])], check=True)
     rd = lambda n: cv2.imread(f'{tmp}/{n}0001.exr', cv2.IMREAD_UNCHANGED)
