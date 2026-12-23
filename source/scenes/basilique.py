@@ -1,7 +1,7 @@
 # la basilique du Sacré-Cœur, pierre à pierre (partagée par l'esplanade et la place du Tertre)
 from inter import *; from mon import *
 def matieres_b():
-    pierre('trav', '#f2e9dc', '#d8cbb8', '#fbf5ea', '#fffaf0', '#8a7a68', var=.12, hue=.012, sc=1.1, mq=.12); pierre('travS', '#e2d5c0', '#c4b49c', '#efe4d2', '#fff6e4', '#7a6a58', var=.14, hue=.012, sc=1.4, mq=.15)
+    pierre('marche', '#e0d4c2', '#c2b4a0', '#ece2d2', '#fff8ea', '#6a5c4e', var=.13, sc=1.5, mq=.35); pierre('trav', '#f2e9dc', '#d8cbb8', '#fbf5ea', '#fffaf0', '#8a7a68', var=.12, hue=.012, sc=1.1, mq=.12); pierre('travS', '#e2d5c0', '#c4b49c', '#efe4d2', '#fff6e4', '#7a6a58', var=.14, hue=.012, sc=1.4, mq=.15)
     M('ombreB', '#2a2028', '#17121a', scale=3, bump=.1, var=.1); M('bronzeV', '#4f8a6e', '#2c5442', metal=.55, rough=.42, scale=2.4, bump=.3, var=.2); M('bronzeP', '#7a5428', '#3a2814', metal=.7, rough=.38, scale=3, bump=.35, var=.25); Glow('vitB', '#ffb054', 2.6, .5, '#ffe09a')
 def baieR(x, z, w, h, y, m='vitB', t=.2, col_=True, d=.2, mm='trav'):
     ring(w, h, t, y - d, y + .1, mm, x, z, n=11); plate(arch(w + .02, h, n=12, x=x, z=z), y + .02, y + .06, m); bx(x - w / 2 - t - .1, x + w / 2 + t + .1, y - d - .06, y + .1, z - .16, z, mm, .03)

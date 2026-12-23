@@ -1,4 +1,4 @@
-from kit import *
+from riche import *
 def col(x, y, z, r, h, mat='lime', seg=14):
     lathe(x, y, z, [(r*1.5, 0), (r*1.5, .12), (r*1.25, .16), (r*1.3, .26), (r*1.05, .32), (r, .5), (r*.9, h-.45), (r*1.0, h-.4), (r*.95, h-.34), (r*1.35, h-.18), (r*1.45, h-.1), (r*1.45, h)], mat, seg)
 def balustre(P, h=.9, mat='lime', gap=.32):
@@ -13,12 +13,12 @@ def palais(w, n, h1=4.4, h2=3.8, d=5, mat='lime', roofh=2.8, lit=.6, dorm=True, 
     bw = w/n; xs = [-w/2+bw*(i+.5) for i in range(n)]; aw = bw*.56; ah = h1*.8
     def skip(x, z):
         for c in xs:
-            if abs(x-c) < aw/2 and z < ah-aw/2: return True
-            if (x-c)**2+(z-(ah-aw/2))**2 < (aw/2)**2: return True
+            if abs(x-c) < aw/2+.34 and z < ah-aw/2: return True
+            if (x-c)**2+(z-(ah-aw/2))**2 < (aw/2+.3)**2: return True
         return False
     masonry(-w/2, w/2, 0, h1, 0, mat, .8, .42, skip=skip)
     for c in xs:
-        ring(aw, ah, .22, -.2, .02, 'stone', c, 0, n=9); plate(arch(aw, ah, x=c), -.07, -.055, glow if R.random() < lit else 'glass')
+        ring(aw, ah, min(.44, bw*.2), -.2, .02, 'stone', c, 0, n=11); plate(arch(aw, ah, x=c), -.07, -.055, glow if R.random() < lit else 'glass')
         for q in (-1, 0, 1): bx(c+q*aw*.25-.025, c+q*aw*.25+.025, -.1, -.07, 0, ah-aw/2+(aw*.42 if q == 0 else aw*.3), 'iron', .005)
         bx(c-aw/2, c+aw/2, -.1, -.07, ah-aw/2-.03, ah-aw/2+.03, 'iron', .005)
     bx(-w/2-.15, w/2+.15, -.3, .1, h1, h1+.3, 'stone', .05); z = h1+.3
@@ -50,7 +50,7 @@ def statue(x, y, z, s=1, mat='brass', wings=True):
 
 def morris(x, y):
     cyl(x, y, 0, .62, 2.6, 'ironG', 18); lathe(x, y, 2.6, [(.75, 0), (.78, .1), (.5, .5), (.2, .75), (.1, 1.0), (0, 1.3)], 'ironG', 18)
-    for k in range(6): a = k*pi/3; box(x+.63*math.cos(a), y+.63*math.sin(a), 1.45, .5, .02, 1.5, ['clothR', 'paper', 'clothB', 'paper', 'clothW', 'brass'][k], .003, rz=a+pi/2)
+    G.sem.setdefault('morris', []).append((x, y))
     G.sem['block'].append((x, y, .8))
 def parasol(x, y, a='clothR', b='clothW', r=1.25):
     table(x, y); chair(x-.62, y+.1, rz=1.4); chair(x+.58, y-.15, rz=-1.8); line((x, y, .7), (x, y, 2.5), .025, 'wood', 6)
@@ -74,7 +74,12 @@ def sol_rue(pave=True):
         boxes([(x, 2.4, -.04) for x in np.arange(-25, 25, 1.1)], (1.06, .26, .22), 'stoneD', .04); boxes([(x, -6.4, -.04) for x in np.arange(-25, 25, 1.1)], (1.06, .26, .22), 'stoneD', .04)
 def guirlande(a, b, n=22, sag=1.2):
     P = [tuple(np.array(a)*(1-t)+np.array(b)*t-np.array([0, 0, sag*4*t*(1-t)])) for t in np.linspace(0, 1, n)]; tube(P, .011, 'iron', 4)
-    for p in P[1:-1]: ball(p[0], p[1], p[2]-.08, .055, 'winS')
+    # 1881 : des lampions de papier (une bougie dedans), pas d'ampoules
+    if 'lampR' not in MATS: Glow('lampR', '#e8502a', 2.6, .15, '#ff9a4a'); Glow('lampO', '#f08a2a', 2.6, .15, '#ffc060'); Glow('lampJ', '#f0c050', 2.4, .15, '#ffe090')
+    k = max(2, int(math.dist(a, b) / 1.3)); Q = [P[int(round(i))] for i in np.linspace(1, len(P)-2, k)]
+    for i, p in enumerate(Q):
+        line((p[0], p[1], p[2]), (p[0], p[1], p[2]-.06), .005, 'black', 3); ball(p[0], p[1], p[2]-.2, .13, ('lampR', 'lampO', 'lampJ')[i % 3], (1, 1, 1.25))
+        cyl(p[0], p[1], p[2]-.075, .07, .016, 'black', 10); cyl(p[0], p[1], p[2]-.36, .06, .014, 'black', 10)
 def ville_fond(y0=30, y1=70, n=40, skip=None, z=0):
     for k in range(n):
         x = R.uniform(-70, 70)
@@ -156,7 +161,7 @@ def arcades_rivoli(w, n, h1=4.0, prof=4.0, d=8, lit=.75, seed=0, sauf=()):
     for c in xs:
         ring(aw, ah, .2, -.06, .02, 'stone', c, 0, n=11); ring(aw, ah, .12, .02, ep, 'lime', c, 0, n=11)
         line((c, .3, ah+.02), (c, .3, ah-.35), .012, 'iron', 4)
-        lathe(c, .3, ah-.95, [(.0, 0), (.08, .02), (.1, .1)], 'iron', 8); lathe(c, .3, ah-.85, [(.1, 0), (.13, .3), (.1, .32)], 'lantG', 8, cap=False); lathe(c, .3, ah-.53, [(.15, 0), (.04, .14)], 'iron', 8)
+        lathe(c, .3, ah-.95, [(.0, 0), (.08, .02), (.1, .1)], 'iron', 8); lathe(c, .3, ah-.85, [(.1, 0), (.13, .3), (.1, .32)], 'lampG', 8, cap=False); flamme_gaz(c, .3, ah-.84, .8); lathe(c, .3, ah-.53, [(.15, 0), (.04, .14)], 'iron', 8)
         if xs.index(c) % 2 == 0: lamp_light(c, .3, ah-.75, None, 60, (1, .7, .4), .1)
     bx(-w/2, w/2, 0, ep, ah+.1, h1, 'lime', .02)
     paving(-w/2, w/2, 0, prof, 0, 1.0, .7, 'stone'); bx(-w/2, w/2, ep, prof+.1, h1-.2, h1+.3, 'lime', .02)
@@ -217,9 +222,28 @@ def bouche(x, y, rz=0, nom='metro'):
     """entrée de métro à la Guimard : escalier qui descend, garde-corps, deux tiges à globe orangé, enseigne ; rz l'oriente dans le sens de la marche"""
     Glow('metroL', '#ff5a1c', 2.6, .4, '#ff9a3a'); M('metroP', '#f2e6c0', '#d8c690', scale=3, bump=.1, var=.1, rough=.5)
     with G.at(x, y, 0, rz=rz):
-        bx(-1.22, 1.22, .12, 3.42, .0, .03, 'black', 0)
-        for k in range(6): bx(-1.12, 1.12, .16+k*.5, .6+k*.5, .01, .05-k*.004, ['stone', 'stone', 'stoneD', 'stoneD', 'joint', 'joint'][k], .01)
-        bx(-1.36, -1.22, 0, 3.56, 0, .16, 'stoneD', .02); bx(1.22, 1.36, 0, 3.56, 0, .16, 'stoneD', .02); bx(-1.36, 1.36, 3.42, 3.56, 0, .16, 'stoneD', .02)
+        # le vrai escalier qui s'enfonce sous la rue : marches de pierre, murs de faïence, palier éclairé tout en bas (le sol de la rue est percé au rendu)
+        M('metroM', '#9a8e7c', '#6e6456', scale=5, bump=.25, var=.25, rough=.75); M('metroN', '#c8bca4', '#a89c84', scale=6, bump=.1, var=.1, rough=.6)
+        NS, DZ = 11, .15
+        def mix(a, b, t): A, B_ = [int(a[i:i+2], 16) for i in (1, 3, 5)], [int(b[i:i+2], 16) for i in (1, 3, 5)]; return '#%02x%02x%02x' % tuple(int(A[i]+(B_[i]-A[i])*t) for i in range(3))
+        for q in range(4):   # plus on descend, plus c'est sombre
+            t = q/3; M('metroT%d' % q, mix('#d6cbb4', '#5a5048', t), mix('#b8ac94', '#3e362f', t), scale=5, bump=.2, var=.15, rough=.7); M('metroR%d' % q, mix('#6e6254', '#241e1a', t), mix('#54493e', '#18130f', t), scale=5, bump=.25, var=.2, rough=.8)
+        for k in range(NS):
+            y0, z1, q = .12+k*.3, -DZ*(k+1), min(3, k*4//NS)
+            bx(-1.2, 1.2, y0, y0+.3, -DZ*NS-.6, z1-.04, 'metroM', .0)
+            bx(-1.2, 1.2, y0, y0+.3, z1-.04, z1, 'metroT%d' % q, .012)
+            bx(-1.2, 1.2, y0-.012, y0+.01, z1-DZ, z1-.035, 'metroR%d' % q, .004)
+        bx(-1.2, 1.2, .12+NS*.3, 3.44, -DZ*NS-.6, -DZ*NS, 'metroM', .02)
+        for s_ in (-1, 1): bx(min(s_*1.2, s_*1.36), max(s_*1.2, s_*1.36), 0, 3.56, -3.0, 0, 'metroP', .01)
+        bx(-1.36, 1.36, 3.44, 3.56, -3.0, 0, 'metroP', .01)
+        for s_ in (-1, 1):
+            for k in range(12): bx(min(s_*1.199, s_*1.205), max(s_*1.199, s_*1.205), .1+k*.28, .1+k*.28+.008, -2.9, 0, 'joint', 0)
+            for zz in np.arange(-.3, -3.0, -.3): bx(min(s_*1.199, s_*1.205), max(s_*1.199, s_*1.205), 0, 3.44, zz-.004, zz+.004, 'joint', 0)
+        bx(-.75, .75, 3.41, 3.445, -DZ*NS, -DZ*NS+1.25, 'black', 0); ring(1.5, 1.25, .1, -.02, .03, 'metroN', 0, -DZ*NS, n=9) if False else None
+        lamp_light(0, 2.9, -1.0, None, 35, (1, .72, .42)); ball(0, 3.38, -DZ*NS+1.45, .08, 'metroL')
+        bx(-1.36, -1.2, 0, 3.56, 0, .16, 'stoneD', .02); bx(1.2, 1.36, 0, 3.56, 0, .16, 'stoneD', .02); bx(-1.36, 1.36, 3.42, 3.56, 0, .16, 'stoneD', .02)
+        Q = G.xf(np.array([[-1.2, .04, 0], [1.2, .04, 0], [1.2, 3.44, 0], [-1.2, 3.44, 0]])); G.sem.setdefault('trous', []).append([tuple(map(float, q[:2])) for q in Q])
+        for yy in (.9, 1.9, 2.9): q = G.xf(np.array([[0, yy, 0]]))[0]; G.sem['block'].append((float(q[0]), float(q[1]), 1.0))
         railing([(-1.29, .1, .16), (-1.29, 3.49, .16), (1.29, 3.49, .16), (1.29, .1, .16)], 1.0, 'ironG', .16, .016)
         # l'édicule d'Hector Guimard : poteaux de fonte verte, verrière inclinée, auvent en éventail, enseigne et deux lanternes
         import ens as E_
