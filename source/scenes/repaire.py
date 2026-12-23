@@ -30,6 +30,8 @@ def tuyau(P, r, mat='tole', br=True):
 with G.at(0, 6, 0):
     def trou(x, z): return any(abs(x - c) < 1.45 and 3.75 < z < 6.2 or (math.hypot(x - c, z - 6.2) < 1.45 and z >= 6.2) for c in (-6, 0, 6))
     masonry(-W_, W_, 0, H + 1.6, 0, 'brique', .5, .22, .14, skip=trou, core=False); masonry(-W_, W_, 0, .7, -.1, 'dalleU', .9, .35, .2)
+    for a, b in ((-W_, -7.6), (-4.4, -1.6), (1.6, 4.4), (7.6, W_)): bx(a, b, .1, .3, 0, H + 1.6, 'joint', 0)
+    bx(-W_, W_, .1, .3, 0, 3.72, 'joint', 0); bx(-W_, W_, .1, .3, 7.75, H + 1.6, 'joint', 0)
     for c in (-6, 0, 6):
         ring(2.9, 3.9, .3, -.24, .1, 'briqueP', c, 3.75, n=15); bx(c - 1.75, c + 1.75, -.34, .1, 3.55, 3.75, 'dalleU', .04)
         for i in range(6):
@@ -44,19 +46,19 @@ with G.at(0, 6, 0):
         for q in range(20): bx(x - .42, x + .42, -.32, .05, q * .44 + .006, (q + 1) * .44 - .006, 'briqueP', .025)
         bx(x - .55, x + .55, -.45, .05, 0, .5, 'dalleU', .05); bx(x - .52, x + .52, -.42, .05, H - .5, H - .2, 'dalleU', .05)
     # ---- le mur des vannes : trois conduites, trois volants rouges, manomètres, plaque
-    bx(-2.35, 2.35, -.16, 0, .72, 3.1, 'fonteV', .04); [rivets(-2.22, 2.22, -.17, z, 19, 'brass') for z in (.82, 3.0)]; [ball(s * 2.24, -.17, z, .03, 'brass') for s in (-1, 1) for z in np.arange(1.05, 2.9, .24)]
+    bx(-2.35, 2.35, -.25, 0, .72, 3.1, 'fonteV', .04); [rivets(-2.22, 2.22, -.26, z, 19, 'brass') for z in (.82, 3.0)]; [ball(s * 2.24, -.26, z, .03, 'brass') for s in (-1, 1) for z in np.arange(1.05, 2.9, .24)]
     tuyau([(-3.0, -.5, .5), (3.0, -.5, .5)], .13, 'tole')
     for i, x in enumerate((-1.5, 0, 1.5)):
         tuyau([(x, -.36, .5), (x, -.36, 3.35)], .1, 'cuivreV', False); [lathe(x, -.36, z, [(.15, 0), (.15, .08)], 'brass', 18) for z in (1.15, 2.05, 2.95)]
-        blobs([(x, -.4, 1.62)], [(.42, .42, .42)], 'brass'); line((x, -.4, 1.62), (x, -.78, 1.62), .035, 'iron', 8); volant(x, -.78, 1.62, .4); mano(x, -.52, 2.55, .17); text(str(i + 1) if False else ['I', 'II', 'III'][i], x + .42, -.18, 2.62, .24, 'paper', ext=.004)
+        blobs([(x, -.4, 1.62)], [(.42, .42, .42)], 'brass'); line((x, -.4, 1.62), (x, -.78, 1.62), .035, 'iron', 8); volant(x, -.78, 1.62, .4); mano(x, -.52, 2.55, .17); text(str(i + 1) if False else ['I', 'II', 'III'][i], x + .42, -.265, 2.62, .24, 'paper', ext=.004)
     # l'énigme à la craie, écrite par Tesla sur la brique
     for x0, sd in ((3.62, 3),):
         r = random.Random(sd); z = 2.75
         for q in range(6):
             x = x0 + r.uniform(0, .08)
-            while x < x0 + 1.25 + r.uniform(-.2, .15): w = r.uniform(.12, .3); n = max(4, int(w / .03)); tube([(x + k * w / n, -.13, z + (.036 if k % 2 else -.024) * r.uniform(.4, 1.3)) for k in range(n + 1)], .009, 'craie', 3); x += w + .07
+            while x < x0 + 1.25 + r.uniform(-.2, .15): w = r.uniform(.12, .3); n = max(4, int(w / .03)); tube([(x + k * w / n, -.21, z + (.036 if k % 2 else -.024) * r.uniform(.4, 1.3)) for k in range(n + 1)], .009, 'craie', 3); x += w + .07
             z -= .2
-    tube([(5.3 + .2 * math.cos(t), -.13, 2.45 + .2 * math.sin(t)) for t in np.linspace(0, 2 * pi, 24)], .009, 'craie', 3)
+    tube([(5.3 + .2 * math.cos(t), -.21, 2.45 + .2 * math.sin(t)) for t in np.linspace(0, 2 * pi, 24)], .009, 'craie', 3)
     # les tuyaux qui montent et courent le long du mur
     for x, z in ((-3.75, 3.2), (3.75, 3.35)): tuyau([(x * .8, -.5, .5), (x, -.5, .5), (x, -.5, z), (x, -.5, H)], .13, 'tole')
     tuyau([(-W_, -.75, 3.3), (-3.9, -.75, 3.3), (-3.9, -.75, 2.0)], .17, 'toleV'); tuyau([(W_, -.75, 3.3), (7.2, -.75, 3.3)], .17, 'toleV'); tuyau([(-W_, -.4, 7.9), (W_, -.4, 7.9)], .2, 'toleV')
@@ -130,7 +132,7 @@ S['block'].append((TX, TY + .15, .95))
 for i, x in enumerate((-1.5, 0, 1.5)):
     PA = np.array([(TX - .5 + i * .4, TY + 1.1, .05), (TX - .8 + i * .3, TY + 1.9, .05), (x + .4, 4.4, .05), (x, 5.2, .05), (x, 5.5, .5)]); T = np.linspace(0, 1, 30)[:, None]; n = 4; C = sum(math.comb(n, k) * T ** k * (1 - T) ** (n - k) * PA[k] for k in range(n + 1)); tube([tuple(p) for p in C], .045, 'cuivreV' if i == 1 else 'caout', 8)
 # ---- les lanternes volées, à gaz vert (groupe L0), aux mêmes places
-for (x, y) in ((-3.6, -.8), (4.6, -.6), (-2.2, -6.0)):
+for (x, y) in ((-3.6, -.8), (4.6, -.6), (-7.2, -7.0)):
     lathe(x, y, 0, [(.24, 0), (.25, .06), (.16, .12), (.1, .3), (.07, .4), (.055, 2.4), (.09, 2.46), (.05, 2.52), (.05, 2.62)], 'fonteV', 18); [lathe(x, y, z, [(.075, 0), (.085, .03), (.075, .06)], 'brass', 16, cap=False) for z in (.9, 2.3)]; Z = 2.62
     lathe(x, y, Z, [(.13, 0), (.15, .03), (.12, .06)], 'fonteV', 6); lathe(x, y, Z + .52, [(.27, 0), (.25, .04), (.1, .2), (.04, .26), (.05, .32), (0, .38)], 'fonteV', 6); [line((x + .13 * math.cos(a), y + .13 * math.sin(a), Z + .05), (x + .23 * math.cos(a), y + .23 * math.sin(a), Z + .54), .012, 'fonteV', 5) for a in np.linspace(0, 2 * pi, 7)[:-1]]
     with G.grp('L0'): lathe(x, y, Z + .08, [(0, 0), (.05, .03), (.085, .12), (.06, .24), (.02, .36), (0, .42)], 'gaz', 14)
@@ -147,5 +149,5 @@ with G.at(6.6, -5.2, 0, rz=.5): tuyau([(-1.0, 0, .16), (1.0, 0, .16)], .15, 'tol
 S['block'] += [(6.0, -5.5, .55), (7.1, -4.9, .55)]
 def flaque(x, y, a, b): slab([(x + a * math.cos(t) * (1 + .16 * math.sin(3 * t + x)), y + b * math.sin(t) * (1 + .14 * math.cos(2 * t + y))) for t in np.linspace(0, 2 * pi, 40)[:-1]], .004, .008, 'eauU')
 S['walk'] += [[(-7.6, -8.4, 0), (7.4, -8.4, 0), (7.4, -1, 0), (-7.6, -1, 0)], [(-7.4, -1, 0), (7.4, -1, 0), (4.6, 5.0, 0), (-4.6, 5.0, 0)]]
-S['pts'].update(start=[0, -7.0, 0], vannes=[0, 5.0, 0], tesla=[TX, TY, .08], chaise0=[TX, TY, .08, pi])
+S['pts'].update(start=[0, -7.0, 0], vannes=[0, 5.0, 0], tesla=[TX, TY - .27, .08])
 go('repaire', dict(pos=(0, -16.4, 6.3), look=(0, 2.2, 2.55), fov=41), ['L0'], fog=('#1a3a2a', 18, 40, .22))
