@@ -7,6 +7,9 @@ lu=lambda X:X[...,0]*.15+X[...,1]*.55+X[...,2]*.3
 rs=lambda X,w,h:X if X.shape[1]==w else cv2.resize(X,(w,h),interpolation=cv2.INTER_AREA if w<X.shape[1] else cv2.INTER_CUBIC)
 enc=lambda X:(np.clip(X/4,0,1)**(1/2.2)*255+rng.random(X.shape,'f4')*.8+.1).astype('u1')
 def expo(n,A,gs):
+    N={'sacre':.86,'parvis':.86,'tertre':.92,'gare_sl_f':.92,'gare_n_f':.92}
+    if n in N: return N[n]
+    if n.startswith(('gare_','quai_')): return 1.
     if not os.path.exists(f'/home/claude/sc/out/{n}.npz'): return float(os.environ.get('EXPO',1.))
     # même luminosité d'ensemble que le décor d'origine
     o=np.load(f'/home/claude/sc/out/{n}.npz'); m=json.load(open(f'/home/claude/sc/out/{n}.json')); a=o['A'].astype('f4')+sum(o['g_'+g].astype('f4') for g in m['groups']) if m['groups'] else o['A'].astype('f4')

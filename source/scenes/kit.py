@@ -473,6 +473,52 @@ def trous():
             bm.free()
     print('trous', len(T), flush=True)
 
+# les affiches de Germain sur les colonnes Morris : quatre feuilles courbes autour du fût ; celle de devant change d'une colonne à l'autre
+FACE_ = dict(pigalle=[0], opera=[2, 3], rivoli=[3], avenue=[1, 2], marais=[1], parvis=[3], gare_n_f=[0], gare_sl_f=[1], salpe_f=[2])
+def affiches(name, sc):
+    cp = sc.camera.matrix_world.translation
+    for i, (x, y) in enumerate(G.sem['morris']):
+        f0 = FACE_.get(name, [0])[i % len(FACE_.get(name, [0]))]; a0 = math.atan2(cp.y-y, cp.x-x)
+        for k in range(4):
+            n = (f0+k) % 4+1; nm = f'morris{n}'; R_, W_, H_ = .634, .955, 1.336; zc = 1.5; ac = a0+k*pi/2; N_ = 14; vs = []; fs = []; uv = []
+            for j in range(N_+1):
+                t = j/N_; a = ac+(t-.5)*W_/R_
+                for q in (0, 1): vs.append((x+R_*math.cos(a), y+R_*math.sin(a), zc+(q-.5)*H_)); uv.append((t, q))
+            for j in range(N_): fs.append((2*j, 2*j+2, 2*j+3, 2*j+1))
+            me = bpy.data.meshes.new(nm); me.from_pydata(vs, [], fs); L = me.uv_layers.new()
+            for l in me.loops: L.data[l.index].uv = uv[l.vertex_index]
+            for p in me.polygons: p.use_smooth = True
+            m = bpy.data.materials.get(nm)
+            if not m:
+                m = bpy.data.materials.new(nm); m.use_nodes = True; N = m.node_tree.nodes; P = N['Principled BSDF']; T = N.new('ShaderNodeTexImage'); T.image = bpy.data.images.load(f'{HERE}/{nm}.png'); T.extension = 'EXTEND'; m.node_tree.links.new(T.outputs[0], P.inputs['Base Color']); P.inputs['Roughness'].default_value = .85
+                m.node_tree.links.new(T.outputs[0], P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value = .035  # le papier clair garde un peu de jour
+            me.materials.append(m); o = bpy.data.objects.new(nm, me); sc.collection.objects.link(o); o.pass_index = 0
+def partiel(name, sc, tmp, groups):
+    """ne recalcule que les colonnes Morris et les recolle dans l'image déjà calculée"""
+    import cv2
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    bpy.context.view_layer.update(); D = dict(np.load(f'{HERE}/out/{name}.npz')); H, W = D['z'].shape; assert (W, H) == (sc.render.resolution_x, sc.render.resolution_y), (W, H)
+    if not os.path.exists(f'{HERE}/avant/{name}.npz'): os.makedirs(f'{HERE}/avant', exist_ok=True); np.savez(f'{HERE}/avant/{name}.npz', **D)
+    for x, y in G.sem['morris']:
+        pts = [w2c(sc, sc.camera, Vector((x+.74*math.cos(a), y+.74*math.sin(a), z))) for a in np.linspace(0, 2*pi, 24) for z in (.62, 2.3)]
+        px = np.array([[p.x*W, (1-p.y)*H] for p in pts], 'f4'); x0, y0 = px.min(0)-14; x1, y1 = px.max(0)+14
+        if x1 < 4 or y1 < 4 or x0 > W-4 or y0 > H-4: print(name, 'colonne hors image', x, y); continue
+        r = sc.render; r.use_border = True; r.use_crop_to_border = False; r.border_min_x = max(0, x0/W); r.border_max_x = min(1, x1/W); r.border_min_y = max(0, 1-y1/H); r.border_max_y = min(1, 1-y0/H)
+        for f in os.listdir(tmp) if os.path.isdir(tmp) else []: os.path.isfile(f'{tmp}/{f}') and os.remove(f'{tmp}/{f}')
+        bpy.ops.render.render(write_still=False)
+        import subprocess, shutil; t2 = tmp+'_m'; shutil.rmtree(t2, ignore_errors=True); os.makedirs(t2); X0, Y0, X1, Y1 = max(0, int(x0)+2), max(0, int(y0)+2), min(W, int(x1)-1), min(H, int(y1)-1); f2 = [cv2.IMWRITE_EXR_TYPE, cv2.IMWRITE_EXR_TYPE_FLOAT]; NG = ['all'] + ['g_'+g for g in groups]
+        for n in NG+['nor', 'alb']: cv2.imwrite(f'{t2}/{n}0001.exr', cv2.imread(f'{tmp}/{n}0001.exr', cv2.IMREAD_UNCHANGED)[Y0:Y1, X0:X1, :3].astype('f4'), f2)
+        subprocess.run([sys.executable, f'{HERE}/debruite.py', t2, *NG], check=True)
+        def rd(n):
+            if n == 'z': return cv2.imread(f'{tmp}/z0001.exr', cv2.IMREAD_UNCHANGED)
+            o = np.zeros((H, W, 3), 'f4'); o[Y0:Y1, X0:X1] = cv2.imread(f'{t2}/{n}0001.exr', cv2.IMREAD_UNCHANGED)[..., :3]; return o
+        mk = np.zeros((H, W), 'u1'); hull = cv2.convexHull(px.round().astype('i4')); cv2.fillConvexPoly(mk, hull, 1); z = rd('z'); z = z[..., 0] if z.ndim == 3 else z
+        dc = [p.z for p in pts]; dd = lambda q: (q > min(dc)-.05) & (q < max(dc)+.05); col = (mk > 0) & (dd(z) | dd(D['z']))
+        col = cv2.dilate(col.astype('u1'), np.ones((9, 9), 'u1')) > 0; col[:Y0] = 0; col[Y1:] = 0; col[:, :X0] = 0; col[:, X1:] = 0; s = cv2.GaussianBlur(col.astype('f4'), (0, 0), 1.)[..., None]*col[..., None]
+        A = np.maximum(rd('all')[..., :3], 0)
+        for g in groups: q = np.maximum(rd('g_'+g)[..., :3], 0); A = np.maximum(A-q, 0); D['g_'+g] = (D['g_'+g]*(1-s)+q*s).astype('f2')
+        D['A'] = (D['A']*(1-s)+A*s).astype('f2'); D['z'] = np.where(col, z, D['z']).astype('f4'); print(name, 'colonne', x, y, 'pixels', int(col.sum()), [int(v) for v in (x0, y0, x1, y1)], flush=True)
+    np.savez(f'{HERE}/out/{name}.npz', **D); preview(name)
 def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem=True):
     """fog=(color, start, end, max)"""
     import cv2
@@ -482,6 +528,7 @@ def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem
         G.flush(); L = sorted(((len(o.data.polygons), len(o.data.vertices), o.name) for o in bpy.data.objects if o.type == 'MESH'), reverse=True)[:14]; print('\n'.join(map(str, L)), flush=True); os._exit(0)
     c = camera(**cam); trous()
     if name in FLAQ and not os.environ.get('SANSFLAQUES'): flaques(name)
+    if G.sem.get('morris'): affiches(name, sc)
     sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .05
     cy.max_bounces = 5; cy.diffuse_bounces = 3; cy.glossy_bounces = 2; cy.transmission_bounces = 2; cy.caustics_reflective = False; cy.caustics_refractive = False; cy.sample_clamp_indirect = 6; cy.use_denoising = False
     sc.render.resolution_x = int(W*prev); sc.render.resolution_y = int(H*prev); sc.render.resolution_percentage = 100; sc.render.film_transparent = False; sc.render.use_persistent_data = False
@@ -503,9 +550,12 @@ def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem
             m = [q.material.name for q in getattr(o, 'material_slots', []) if q.material]
             if m and all(n.startswith(('leaf', 'ivy', 'feuille')) for n in m): o.pass_index = 3; print('feuillage', o.name, m, flush=True)
     fs = fo.file_slots['z']; fs.use_node_format = False; fs.format.file_format = 'OPEN_EXR'; fs.format.color_depth = '32'
-    for f in os.listdir(tmp) if os.path.isdir(tmp) else []: os.remove(f'{tmp}/{f}')
-    bpy.ops.render.render(write_still=False)
-    if os.environ.get('RAW'):
+    if os.environ.get('MORRIS'): return partiel(name, sc, tmp, groups)
+    FINIR = os.environ.get('FINIR')  # reprendre après une coupure : les images déjà calculées et débruitées sont gardées
+    if not FINIR:
+        for f in os.listdir(tmp) if os.path.isdir(tmp) else []: os.path.isfile(f'{tmp}/{f}') and os.remove(f'{tmp}/{f}')
+        bpy.ops.render.render(write_still=False)
+    if os.environ.get('RAW') and not FINIR:
         import shutil, subprocess; shutil.rmtree(tmp+'/b', ignore_errors=True); subprocess.run([sys.executable, f'{HERE}/debruite.py', tmp, *(['all'] + ['g_'+g for g in groups])], check=True)
     rd = lambda n: cv2.imread(f'{tmp}/{n}0001.exr', cv2.IMREAD_UNCHANGED)
     A = np.maximum(rd('all')[..., :3], 0); gs = {g: np.maximum(rd('g_'+g)[..., :3], 0) for g in groups}
@@ -556,7 +606,7 @@ def go(name, cam, groups=(), **k):
 
 # ------------------------------------------------------------------ grille de marche calculée sur le décor
 HCHK = dict(lachaise=(.3, .42, 1.05))  # au Père-Lachaise, les dalles basses des tombes bloquent aussi le passage
-ZMAX = dict(lachaise=.15, quai_sl_1=1, quai_sl_2=1, quai_sl_3=1, quai_n_1=1, quai_n_2=1, quai_n_3=1, butte=3.9, sacre=2.7, opera=1.6, opint=2.5, nef=.95, metro=1.3, berges=1.3)
+ZMAX = dict(lachaise=.15, quai_sl_1=1, quai_sl_2=1, quai_sl_3=1, quai_n_1=1, quai_n_2=1, quai_n_3=1, butte=3.9, sacre=3.9, opera=1.6, opint=2.5, nef=.95, metro=1.3, berges=1.3)
 _NOFLOOR = ('leaf', 'ivy', 'flower', 'cloth', 'win', 'lamp', 'rose', 'vit', 'pyr', 'water', 'spark', 'or', 'cad', 'flam', 'braise', 'feu', 'crys', 'mush', 'toile', 'silk', 'glass')
 _NOSEE = ('leaf', 'ivy', 'flower', 'cloth', 'toile', 'win', 'lamp', 'spark', 'silk')
 _NOHIT = ('win', 'lamp', 'water', 'spark', 'rose', 'vit', 'cad', 'or')
@@ -656,5 +706,6 @@ def go(name, cam, groups=(), **kw):
         if not name.startswith('b_') and kw.get('sem', True): m['grid'] = walkgrid(name, c); m['pts'] = G.sem['pts']
         json.dump(m, open(p, 'w'), default=float); return
     _go0(name, cam, groups, **kw)
+    if os.environ.get('MORRIS'): return
     if not name.startswith('b_') and kw.get('sem', True) and not PREV:
         p = f'{HERE}/out/{name}.json'; m = json.load(open(p)); m['grid'] = walkgrid(name, m['cam']); json.dump(m, open(p, 'w'), default=float)
