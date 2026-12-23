@@ -1,3 +1,4 @@
+import { bourse } from './data.js';
 import { tn } from './tenues.js';
 // La garde-robe de Hugo et Gavroche : les tenues, la penderie de la sacoche et les boutiques du Marais.
 import { $, el, toast } from './ui.js';
@@ -21,7 +22,7 @@ const carte = (k, o = {}) => `<button class="tn${o.cur ? ' porte' : ''}${o.off ?
 export function penderie(vue, G, porter) {
   garde(G); const L = Object.keys(TENUES);
   const dessine = () => {
-    vue.innerHTML = `<p class="bourse"><span class="piece"></span>${G.francs} francs dans la bourse</p><h5>Hugo</h5><div class="tns">${L.filter(k => G.tenues.includes(k)).map(k => carte(k, { qui: 'h', cur: G.tenue.h === k })).join('')}</div><h5>Gavroche</h5><div class="tns">${L.filter(k => G.tenues.includes(k)).map(k => carte(k, { qui: 'g', cur: G.tenue.g === k })).join('')}</div>${L.some(k => !G.tenues.includes(k)) ? `<h5>À trouver dans les boutiques du Marais</h5><div class="tns">${L.filter(k => !G.tenues.includes(k)).map(k => carte(k, { off: 1, prix: `${TENUES[k][1]} francs` })).join('')}</div>` : ''}`;
+    vue.innerHTML = `<p class="bourse"><span class="piece"></span>${bourse()} francs dans la bourse</p><h5>Hugo</h5><div class="tns">${L.filter(k => G.tenues.includes(k)).map(k => carte(k, { qui: 'h', cur: G.tenue.h === k })).join('')}</div><h5>Gavroche</h5><div class="tns">${L.filter(k => G.tenues.includes(k)).map(k => carte(k, { qui: 'g', cur: G.tenue.g === k })).join('')}</div>${L.some(k => !G.tenues.includes(k)) ? `<h5>À trouver dans les boutiques du Marais</h5><div class="tns">${L.filter(k => !G.tenues.includes(k)).map(k => carte(k, { off: 1, prix: `${TENUES[k][1]} francs` })).join('')}</div>` : ''}`;
     vue.querySelectorAll('.tns').forEach((d, i) => { if (i > 1) return; d.querySelectorAll('.tn').forEach(b => b.onclick = () => { const k = b.dataset.k, q = i ? 'g' : 'h'; if (G.tenue[q] === k) return; sfx('ok'); G.tenue[q] = k; porter(); dessine(); }); });
   };
   dessine();
@@ -34,7 +35,7 @@ export function magasin(id, G, fin) {
     const w = el(`<div class="modal"><div class="sac grand"><header><span></span><h3></h3><button class="ret rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></header><div class="vue"></div></div></div>`, $('#ui')), vue = w.querySelector('.vue');
     w.querySelector('h3').textContent = S.nom; const close = v => { w.remove(); r(v); };
     const dessine = msg => {
-      vue.innerHTML = `<p class="bourse"><span class="piece"></span>${G.francs} francs dans la bourse</p><div class="tns grand">${L.map(k => carte(k, { cur: G.tenues.includes(k), prix: G.tenues.includes(k) ? 'Déjà dans la penderie' : `${TENUES[k][1]} francs` })).join('')}</div><p class="note"></p>`;
+      vue.innerHTML = `<p class="bourse"><span class="piece"></span>${bourse()} francs dans la bourse</p><div class="tns grand">${L.map(k => carte(k, { cur: G.tenues.includes(k), prix: G.tenues.includes(k) ? 'Déjà dans la penderie' : `${TENUES[k][1]} francs` })).join('')}</div><p class="note"></p>`;
       vue.querySelector('.note').textContent = msg || 'Touche une tenue pour l’acheter : celle de Hugo et celle de Gavroche vont ensemble.';
       vue.querySelectorAll('.tn').forEach(b => b.onclick = async () => { const k = b.dataset.k, p = TENUES[k][1];
         if (G.tenues.includes(k)) { sfx('no'); return dessine('Vous l’avez déjà ! Elle vous attend dans la penderie de la sacoche.'); }

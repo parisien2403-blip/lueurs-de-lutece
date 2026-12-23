@@ -31,7 +31,13 @@ try { const v = localStorage.getItem('lueurs1'); if (v && !localStorage.getItem(
 export const fiche = i => lit('lueurs_f' + i);
 export const fiches = () => Array.from({ length: NB_PAGES }, (_, i) => fiche(i));
 export const loadPage = i => lit('lueurs_p' + i);
-export const save = (manuel, page, img = '') => { if (!manuel || page == null) return false; try { localStorage.setItem('lueurs_p' + page, JSON.stringify(G)); localStorage.setItem('lueurs_f' + page, JSON.stringify({ chap: G.chap || 1, ou: G.ou || '', temps: G.temps || 0, quand: G.quand || Date.now(), img })); return true; } catch { try { localStorage.removeItem('lueurs_f' + page); } catch { } return false; } };
+// après le générique, la partie finie se garde toute seule à part (« Retourner à Paris », à l'écran titre) : les énigmes résolues ne se perdent plus
+export const finie = () => lit('lueurs_fin') || [0, 1, 2, 3].map(loadPage).filter(g => g && g.f && g.f.fin).sort((a, b) => (b.quand || 0) - (a.quand || 0))[0] || null;
+export const infini = v => { try { if (v) localStorage.setItem('lueurs_inf', '1'); return localStorage.getItem('lueurs_inf') === '1'; } catch { return false; } };
+// la bourse sans fond, une fois toutes les énigmes de Paris résolues
+export const bourse = () => G.inf ? '∞' : G.francs || 0;
+setInterval(() => { if (G.inf) G.francs = 999; }, 250);
+export const save = (manuel, page, img = '') => { if (G.f && G.f.fin) try { localStorage.setItem('lueurs_fin', JSON.stringify(G)); } catch { } if (!manuel || page == null) return false; try { localStorage.setItem('lueurs_p' + page, JSON.stringify(G)); localStorage.setItem('lueurs_f' + page, JSON.stringify({ chap: G.chap || 1, ou: G.ou || '', temps: G.temps || 0, quand: G.quand || Date.now(), img })); return true; } catch { try { localStorage.removeItem('lueurs_f' + page); } catch { } return false; } };
 export const effacePage = i => { try { localStorage.removeItem('lueurs_p' + i); localStorage.removeItem('lueurs_f' + i); } catch { } };
 // la page la plus récente (pour savoir s'il y a une partie à continuer)
 export const load = () => { let b = -1, q = -1; fiches().forEach((f, i) => { if (f && f.quand > q) { q = f.quand; b = i; } }); return b < 0 ? null : loadPage(b); };
