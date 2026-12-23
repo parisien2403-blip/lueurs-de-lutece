@@ -1,4 +1,5 @@
 # matières enrichies : mêmes noms que la palette d'origine, donc utilisables par toutes les scènes sans toucher à leurs plans
+import os
 from kit import *
 import kit, lib
 def _mk(name):
@@ -111,7 +112,8 @@ _PV, _PF = _patron()
 RN = np.random.default_rng(5)
 def boxes(C, S, mat, b=.02, rx=0, ry=0, rz=0):
     C = np.atleast_2d(np.asarray(C, float)); n = len(C)
-    if mat not in ('stone', 'stoneD') or n < 8 or G.xf(C[:1])[0][1] > 16: return _boxes(C, S, mat, b, rx, ry, rz)
+    if n >= 8 and os.environ.get('LOIN') and G.xf(C.mean(0)[None])[0][1] > float(os.environ['LOIN']): return _boxes(C, S, mat, 0, rx, ry, rz)  # au loin : pas d'arêtes arrondies, invisibles à cette distance
+    if mat not in ('stone', 'stoneD') or n < 8 or G.xf(C[:1])[0][1] > float(os.environ.get('YP', 16)): return _boxes(C, S, mat, b, rx, ry, rz)
     S = np.broadcast_to(np.atleast_2d(np.asarray(S, float)), (n, 3))/2; P = _PV[None]*S[:, None, :]; r = np.minimum(np.maximum(b, .03)*RN.uniform(.8, 2.0, n), S.min(1)*.75)[:, None, None]
     core = np.clip(P, -(S[:, None]-r), S[:, None]-r); d = P-core; ln = np.linalg.norm(d, axis=2, keepdims=True); Nn = d/np.maximum(ln, 1e-9); Q = core+Nn*r*(ln > 1e-9)
     ph = RN.uniform(0, 6.3, (n, 1, 4)); fr = RN.uniform(2.5, 6.5, (n, 1, 4)); am = np.minimum(.011, S.min(1)*.16)[:, None]; dz = am*(np.sin(Q[..., 0]*fr[..., 0]+Q[..., 1]*fr[..., 1]+ph[..., 0])+.7*np.sin(Q[..., 1]*fr[..., 2]*1.7-Q[..., 2]*fr[..., 1]*2+ph[..., 1])+.6*np.sin(Q[..., 2]*fr[..., 3]*1.6+Q[..., 0]*fr[..., 2]*2.1+ph[..., 2])); Q = Q+Nn*dz[..., None]
@@ -126,6 +128,7 @@ def leaves(C, size, mat, flat=.0):
     if not n: return
     T = np.array([(-.5, 0, 0), (-.18, -.3, .1), (.2, -.24, .08), (.55, 0, -.06), (.2, .24, .08), (-.18, .3, .1)]); S = size*RN.uniform(.6, 1.3, n); Rm = rotm(RN.uniform(-1, 1, n)*(1-flat)+.2*(1-flat), RN.uniform(-1, 1, n)*(1-flat), RN.uniform(0, 6.3, n)); V = np.einsum('nij,kj->nki', Rm, T)*S[:, None, None]+C[:, None, :]; i = np.arange(n)[:, None]*6; G.add(V.reshape(-1, 3), [np.concatenate([i+[0, 1, 2, 3], i+[0, 3, 4, 5]])], mat)
 kit.leaves = leaves
+_NF = 0
 def tree(x, y, z=0, h=5, r=1.9, mat='leaf', n=9000, seed=1, ring_=True):
     """même tronc, même place ; houppier en masses étagées et irrégulières, branches visibles entre les feuilles"""
     rr = random.Random(seed); P = [(x, y, z)]
@@ -136,7 +139,7 @@ def tree(x, y, z=0, h=5, r=1.9, mat='leaf', n=9000, seed=1, ring_=True):
     for k in range(38):
         a = k*2.4+rr.uniform(-.5, .5); u = (k+.5)/38; t = math.sqrt(max(0, 1-(2*u-1)**2))*rr.uniform(.45, 1.12)*(1+.22*math.sin(a*2+1)); e = top+(math.cos(a)*r*t*.92, math.sin(a)*r*t*.92, (u-.2)*h*.5+rr.uniform(-.25, .25)); C.append((e, rr.uniform(.2, .5)*r*(.75+.4*t)))
         if k % 2 == 0: s_ = np.array(P[rr.choice([4, 5, 6])]); q = (s_+e)/2+(rr.uniform(-.15, .15), rr.uniform(-.15, .15), .25); tube([s_, q, e], [.075, .045, .015], 'bark', 7); [tube([q, q+(np.array(e)-q)*.5+(rr.uniform(-.3, .3), rr.uniform(-.3, .3), rr.uniform(0, .3)), np.array(e)+(rr.uniform(-.5, .5), rr.uniform(-.5, .5), rr.uniform(0, .4))], [.03, .02, .008], 'bark', 5) for _ in range(2)]
-    N_ = n*3; tot = sum(c[1]**2 for c in C)
+    global _NF; mf = 3. if y < 4.5 else 1.35; mf *= .55 if _NF > 200000 else 1.; N_ = int(n*mf*float(os.environ.get('FEU', 1))); _NF += N_;  tot = sum(c[1]**2 for c in C)
     for e, q in C: k = int(N_*q*q/tot); d = RN.normal(0, 1, (k, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; leaves(e+d*(q*RN.uniform(.15, 1.3, k)**.55)[:, None]*(1, 1, .72), .125, mat)
     if ring_:
         an = np.arange(0, 2*pi, .34); boxes(np.stack([x+.85*np.cos(an), y+.85*np.sin(an), np.full(len(an), z+.06)], 1), (.2, .28, .2), 'stone', .03, rz=an); lathe(x, y, z-.06, [(.8, 0), (.8, .1)], 'dirtG', 20)

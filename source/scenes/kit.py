@@ -478,6 +478,8 @@ def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem
     import cv2
     t0 = time.time(); sc = bpy.context.scene; G.flush()
     if os.environ.get('LG') and not name.startswith('b_'): W = int(os.environ['LG']); H = W*9//16; prev = 1.
+    if os.environ.get('STATP'):
+        G.flush(); L = sorted(((len(o.data.polygons), len(o.data.vertices), o.name) for o in bpy.data.objects if o.type == 'MESH'), reverse=True)[:14]; print('\n'.join(map(str, L)), flush=True); os._exit(0)
     c = camera(**cam); trous()
     if name in FLAQ and not os.environ.get('SANSFLAQUES'): flaques(name)
     sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .05

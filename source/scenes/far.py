@@ -1,4 +1,4 @@
-from kit import *
+from riche import *
 def eiffel(x, y, z=0, H=30, mat='iron', r=1.0, lights=None):
     s = H/300
     prof = [(0, 62, 26), (28, 47, 21), (57, 35, 16.5), (86, 26.5, 13), (115, 20, 10.5), (150, 14, 8.6), (190, 9.8, 7.5), (230, 7.2, 6.6), (276, 5.2, 5.2)]
@@ -78,3 +78,12 @@ def city(x0, x1, y0, y1, z=0, step=3.0, skip=None, seed=3, lit=.5, hmul=1.0, grp
                     if r.random() < .5: dormer(r.uniform(-w*.2, w*.2), .02, h+.06, .42, .42, .7, rf, r.random() < lit)
             x += w+.12
         y += step*1.25
+
+# très loin : pavés et tuiles sans arêtes arrondies (cinq fois moins de facettes, différence invisible à cette distance)
+import lib as _lb, os as _os
+if _os.environ.get('LOIN'):
+    _city0 = city
+    def city(*a, **k):
+        q, t = _lb._CQ, _lb._CT; V = _lb._SG; gr = [f for f in q if (np.ptp(V[list(f)], axis=0) > 1.2).sum() == 2]; _lb._CQ = np.array(gr); _lb._CT = np.zeros((0, 3), int)
+        try: return _city0(*a, **k)
+        finally: _lb._CQ, _lb._CT = q, t

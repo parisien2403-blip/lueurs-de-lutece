@@ -2,11 +2,12 @@ import sys, os, json, numpy as np, cv2
 sys.path.insert(0,'/home/claude/sr'); noms=sys.argv[1:]; sys.argv=sys.argv[:1]
 import kit
 from PIL import Image
-dst=os.environ.get('DST','/home/claude/game/dist/a'); Q=int(os.environ.get('Q',86)); p='/home/claude/game/src/meta.json'; rng=np.random.default_rng(1)
+dst=os.environ.get('DST','/home/claude/game/dist/a'); Q=int(os.environ.get('Q',90)); p='/home/claude/game/src/meta.json'; rng=np.random.default_rng(1)
 lu=lambda X:X[...,0]*.15+X[...,1]*.55+X[...,2]*.3
 rs=lambda X,w,h:X if X.shape[1]==w else cv2.resize(X,(w,h),interpolation=cv2.INTER_AREA if w<X.shape[1] else cv2.INTER_CUBIC)
 enc=lambda X:(np.clip(X/4,0,1)**(1/2.2)*255+rng.random(X.shape,'f4')*.8+.1).astype('u1')
 def expo(n,A,gs):
+    if not os.path.exists(f'/home/claude/sc/out/{n}.npz'): return float(os.environ.get('EXPO',1.))
     # même luminosité d'ensemble que le décor d'origine
     o=np.load(f'/home/claude/sc/out/{n}.npz'); m=json.load(open(f'/home/claude/sc/out/{n}.json')); a=o['A'].astype('f4')+sum(o['g_'+g].astype('f4') for g in m['groups']) if m['groups'] else o['A'].astype('f4')
     b=A+sum(gs) if gs else A; f=lambda X:cv2.resize(np.minimum(X,2).astype('f4'),(48,27),interpolation=cv2.INTER_AREA); r=np.log((lu(f(a))+.003)/(lu(f(b))+.003)); return float(np.clip(np.exp(np.median(r)),.88,1.7))
