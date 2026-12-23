@@ -1,4 +1,5 @@
 from riche import *
+from nuit89 import *
 reset(21); std(); lampes()
 S = G.sem
 sky('#1d2c5c', '#6f6a9c', '#e79a7c', sun=(.55, .5, .5), sunE=1.5, suncol=(.62, .7, 1), strength=.6, clouds=('#c58a9a', .8), cscale=1.5, hor=.16, stars=2)
@@ -119,15 +120,10 @@ def tower(x, y, z=0):
         railing([(-w/2-.5, -.6, 27), (w/2+.5, -.6, 27)], 1.0, 'lime', .5, .06, False)
         for dd in (1.0, .7, .4): ring(2.2*dd+1, 4.6*dd+1.6, .3, -.2-dd*.5, .1, 'stone', 0, 0, True, 7)
         plate(arch(1.9, 4.2, pointed=True), -.2, 0, 'wood')
+import nd
+with G.at(0, 0, -.4): nd.notre_dame(8.5, 44, 1.06)
+pied([(8.5+x, 41.5, .3) for x in (-5, -2, 2, 5)], 900, r=.6); pied([(8.5+x, 41, 11) for x in (-3.4, 3.4)], 700, r=.8)
 with G.at(8.5, 44, -.4, sc=.7):
-    tower(-5.6, 0); tower(5.6, 0); bx(-3, 3, .5, 5, 0, 19, 'lime', .1); bx(-3, 3, -.1, .5, 8.2, 8.5, 'stone', .05)
-    for r, m, y in ((2.35, 'stone', .0), (2.05, 'black', -.05)): plate([(r*math.cos(a), 12.6+r*math.sin(a)) for a in np.linspace(0, 2*pi, 33)[:-1]], y, .6, m)
-    Glow('rose1', '#5a7cff', 2.2, .7, '#b04cff'); Glow('rose2', '#ff5a6a', 2.4, .7, '#ffb04c')
-    for rr, n, sz, m in ((1.72, 24, .3, 'rose1'), (1.18, 16, .32, 'rose2'), (.62, 8, .34, 'rose1'), (0, 1, .4, 'rose2')):
-        for k in range(n): a = k*2*pi/n; plate([(rr*math.cos(a)+sz*.72*math.cos(t), 12.6+rr*math.sin(a)+sz*.72*math.sin(t)) for t in np.linspace(0, 2*pi, 9)[:-1]], -.12, -.02, m)
-    for dd in (1.0, .7, .4): ring(2.6*dd+1, 5*dd+1.8, .34, -.3-dd*.5, .6, 'stone', 0, 0, True, 7)
-    plate(arch(2.2, 4.6, pointed=True), -.2, .3, 'win'); bx(-3, 3, 0, .6, 18.8, 19.2, 'stone', .05); [ring(.7, 2.6, .12, .0, .3, 'stone', -2.4+k*.96, 15.8, True, 4) for k in range(6)]
-    tiled((-3.5, 5, 18), (3.5, 5, 18), (0, 14, 25), (0, 14, 25.01), 'zinc', .8, .9); lathe(0, 20, 20, [(1, 0), (.7, 6), (.5, 8), (0, 22)], 'zinc', 8)
     bx(-30, 30, -4, 30, -2.6, 0, 'stone', .1)
 for k in range(26):
     x = -44+k*3.6+R.uniform(-.4, .4)
@@ -138,6 +134,7 @@ bx(-60, -5, 41, 48, -3, -.4, 'stone', .1); bx(16, 60, 41, 48, -3, -.4, 'stone', 
 lamppost(-3.6, 4.7, 0, 3.2, 'L0', 585); lamppost(5.9, 4.6, 0, 3.2, 'L1', 585); lamppost(*((-6.3, -2.6) if any(a.startswith('b_') for a in sys.argv) else (-7.4, -1.2)), 0, 3.2, 'L2', 585)
 crate(2.2, 4.5, 0, .7, .2, 'flower'); crate(3.0, 4.6, 0, .6, -.2); barrel(-5.4, 4.6); barrel(-6.1, 4.4, 0, .28, .72); sack(3.6, 4.2, 0, .27); S['block'] += [(2.6, 4.5, .8), (-5.7, 4.5, .7), (3.6, 4.2, .4)]
 for q in range(2): tube([(7.9+.35*(1-k*.0)*math.cos(t), 4.4+.35*math.sin(t), .04+t*.006) for k in (0,) for t in np.linspace(0, 25, 90)], .03, 'cloth', 5)
+lamppost(2.2, -7.2, 0, 3.2, 'L2', 585)
 S['walk'] += [[(-5.2, -8.4, 0), (6.2, -8.4, 0), (7.6, -2, 0), (-7.6, -2, 0)], [(-7.6, -2, 0), (7.6, -2, 0), (8.6, 5.2, 0), (-10.2, 5.2, 0)]]
 S['exits'].update(butte=[-.5, -8.6, 1.5]); S['pts'].update(start=[0, -6.4, 0], seraphine=[-1.4, 4.4, 0], pecheur=[4.6, 5.1, 0], bateau=[-2.2, 5.0, 0], coffre=[-8.6, 4.4, 0], enfant=[-4.6, -4.2, 0], passage=[8.0, 4.7, 0])
 

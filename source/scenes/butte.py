@@ -1,5 +1,6 @@
-from kit import *
+from riche import *
 import ens as E
+from nuit89 import *
 reset(11); std(); lampmat()
 S = G.sem
 sky('#4565b4', '#e08a86', '#ffb27a', sun=(-.75, .35, .42), sunE=3.6, suncol=(1, .6, .34), strength=.5, clouds=('#ffc7a0', .85), cscale=1.7, hor=.2)
@@ -43,7 +44,8 @@ with G.at(-8.1, 1.2, 0, rz=.95):
         p = G.xf(np.array([[2.1, -.9, 0]]))[0]; S['pts']['forge'] = p.tolist()
         with G.at(-3.02, 2.5, 0, rz=-pi/2): window(-.9, 1.0, .8, 1.25, True, shut='woodG', flowers='flower'); ivy(-2.2, 2.4, 0, 6.8, 5200, -.04, lambda X, Z: np.clip(.9-Z/8-np.abs(X-1.2)*.28+np.sin(Z*2)*.15, 0, 1))
         with G.at(-3.3, 2.5, 0, rz=-pi/2): window(-.9, 3.6, .8, 1.2, True, shut='woodG', frame='woodL', flowers='flowerV'); window(.9, 3.6, .8, 1.2, False, shut='woodG', frame='woodL'); window(-.2, 6.1, .8, 1.2, True, frame='woodL', shut='woodG'); beams(-2.5, 2.5, 3.0, 5.45, y=.0); beams(-2.5, 2.5, 5.45, 7.9, y=.0)
-    for x, y, s in ((-1.0, -1.9, .7), (-.2, -2.3, .6)): crate(x, y, 0, s, R.uniform(0, 1)); p = G.xf(np.array([[x, y, 0]]))[0]; S['block'].append((p[0], p[1], .6))
+    # (plus de caisses devant la porte de la serrurerie : on y entre, et elles brillaient dans la lumière de la vitrine)
+    for x, y, s in ((-1.0, -1.9, .7), (-.2, -2.3, .6)): R.uniform(0, 1)  # le tirage reste le même pour le reste du décor
     p = G.xf(np.array([[-1.45, -.55, 0]]))[0]; S['block'].append((p[0], p[1], .7))
     barrel(.9, -1.6, 0); p = G.xf(np.array([[.9, -1.6, 0]]))[0]; S['block'].append((p[0], p[1], .45))
     potplant(-2.7, -.6, fl='flower'); potplant(2.75, -.6, fl='flowerV')
@@ -92,10 +94,9 @@ S['pts']['moulin'] = [MX, MY-2.55, 9.6]
 # basilica-like white domes far behind
 M('white', '#e9e2da', '#cdbfb6', scale=.5, bump=.1, var=.05)
 bx(-90, 90, 26, 140, 2.2, 3.3, 'dirtG')
-with G.at(-1.2, 52, 3.4, sc=.46):
-    cyl(0, 0, 0, 5, 9, 'white', 28); lathe(0, 0, 9, [(4.4, 0), (4.3, 2.4), (4.5, 2.6), (4.3, 4.5), (3.5, 7), (2.2, 9), (1, 10.2), (.8, 10.4), (.75, 12), (.5, 12.6), (0, 13.8)], 'white', 28)
-    for s in (-1, 1): cyl(s*6.3, -2, 0, 2, 8.5, 'white', 18); lathe(s*6.3, -2, 8.5, [(1.8, 0), (1.8, 1), (1.9, 1.1), (1.6, 2.7), (.9, 3.9), (.3, 4.4), (.25, 5), (0, 5.6)], 'white', 18)
-    for k in range(9): plate(arch(.7, 1.9, x=-3.2+k*.8, z=9.6), -4.6+abs(k-4)*.12, -4, 'glass')
+import basilique as BA, deco as D_; D_.mats(); BA.matieres_b()
+with G.at(-1.2, 50, 3.4, sc=.36): BA.basilique()
+pied([(-1.2+x, 48.6, 3.9) for x in (-3, 0, 3)], 700, r=.6); pied([(-5, 46, 12)], 500, (.6, .7, 1), .8)
 for k in range(110):
     x = R.uniform(-42, 42); y = R.uniform(30, 75); h = R.uniform(2, 4.5)
     if abs(x+1.2) < 6 and y > 44: continue
@@ -134,6 +135,7 @@ for (a, b) in (((-6.2, 1.2, 5.2), (5.6, 1.0, 5.4)), ((-6.3, 2.9, 5.6), (5.8, 3.4
         if i % 2: ball(p[0], p[1], p[2]-.09, .05, 'winS')
         else: G.add([(p[0]-.14, p[1], p[2]), (p[0]+.14, p[1], p[2]), (p[0], p[1]+.02, p[2]-.36)], [np.array([[0, 2, 1]])], ['clothR', 'clothW', 'clothB', 'brass'][(i//2) % 4])
 # semantics
+if not BT: lamppost(-6.6, 1.0, 0, 3.1, 'L0', 460); lamppost(6.4, -5.6, 0, 3.1, 'L1', 460)
 S['walk'] += [[(-5.6, -8, 0), (5.6, -8, 0), (6.4, 0, 0), (-6.2, 0, 0)], [(-6.2, 0, 0), (6.4, 0, 0), (7.6, 6, 0), (-7.4, 6, 0)], [(-1.9, 6, 0), (1.9, 6, 0), (1.9, 13.2, 3.6), (-1.9, 13.2, 3.6)], [(-7, 13.2, 3.6), (7, 13.2, 3.6), (7, 17.3, 3.6), (-7, 17.3, 3.6)], [(-7.4, 6, 0), (-2.8, 6, 0), (-2.8, 7.8, 0), (-7.4, 7.8, 0)], [(2.8, 6, 0), (7.6, 6, 0), (7.6, 7.8, 0), (2.8, 7.8, 0)], [(-2.4, -9.6, 0), (3, -9.6, 0), (3, -8, 0), (-2.4, -8, 0)]]
 S['exits'] = dict(quais=[.3, -9.2, 1.6]); S['pts'].update(start=[0, 0, 0], coffre=[5.6, 16.4, 3.6], mere=[4.9, -.4, 0], pnj1=[-4.2, -1.6, 0], pnj2=[.9, 4.0, 0], pnj3=[-5.0, 15.6, 3.6])
 which = [a for a in sys.argv if a.startswith('b_')]

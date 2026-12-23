@@ -1,9 +1,10 @@
-from kit import *
+from riche import *
 import ens as E; from mon import *; from far import *
+from nuit89 import *
 reset(88); std(); lampmat(); S = G.sem
 sky('#3d5cae', '#dc8a8c', '#ffb680', sun=(-.72, .36, .44), sunE=3.3, suncol=(1, .62, .36), strength=.52, clouds=('#ffc7a4', .85), cscale=1.6, hor=.2); arealight(0, -16, 12, 12, 420, (.6, .66, 1), (0, 2, 0))
 M('gravier', '#cdb892', '#a08a66', scale=9, bump=.9, var=.1, bscale=40); M('gazon', '#6f9440', '#3f6a2c', scale=1.6, bump=.9, var=.1, bscale=30)
-M('brique', '#a8573f', '#7a3a2a', scale=2.2, bump=.5, var=.22, dirt=('#4a2a22', .9, .3)); M('marbre', '#c9c2b2', '#a39a88', scale=1.2, bump=.15, var=.08, rough=.4)
+briques('brique', '#b0543a', '#8a3a28', '#cbb89a'); M('marbre', '#c9c2b2', '#a39a88', scale=1.2, bump=.15, var=.08, rough=.4)
 def mur_arcade(x0, x1, z1, xs, aw, ah, mat='lime', sx=.8, sz=.42, d=.12):
     """parement de pierre découpé net autour des arches (aucune pierre ne dépasse dans les ouvertures)"""
     C = []; S_ = []; z = 0; rr = 0
@@ -64,7 +65,7 @@ def galerie(w, n, h1=4.0, h2=4.9, d=6, mat='brique', roofh=4.4, lit=.7, roofm='s
     for k, c in enumerate(xs):
         yl = (ep+prof)/2; line((c, yl, h1-.2), (c, yl, 3.15), .012, 'iron')
         lathe(c, yl, 2.72, [(.0, 0), (.09, .02), (.12, .1), (.13, .36), (.16, .4), (.04, .5)], 'iron', 8)
-        with G.grp(None): ball(c, yl, 2.92, .1, 'lantG', (1, 1, 1.5))
+        flamme_gaz(c, yl, 2.8, .8); ball(c, yl, 2.92, .11, 'lampG', (1, 1, 1.5))
         if k % 2 == 0: lamp_light(c, yl, 2.7, None, 70, (1, .7, .4), .1)
     # étages : comme les autres pavillons de la place
     bx(-w/2-.15, w/2+.15, -.3, .1, h1, h1+.3, 'stone', .05); z = h1+.3
@@ -120,7 +121,7 @@ def fontaine(x, y):
 fontaine(-7.2, -4.4); fontaine(7.2, -4.4); fontaine(-7.2, 5.6); fontaine(7.2, 5.6)
 # tilleuls taillés, bancs, réverbères
 for k, (x, y) in enumerate(((-11.6, -1.0), (13.1, -2.2), (-11.4, 9.6), (11.4, 9.6), (-13.2, 4.6), (13.2, 4.6), (-12.6, -7.4))): tree(x, y, 0, 5.0, 1.9, 'leafA' if k % 3 == 0 else 'leaf', 7000, 200+k, ring_=False); S['block'].append((x, y, .5))
-for x, y in ((-3.4, -8.3), (3.4, -8.3), (-6.5, 10.6), (6.5, 10.6), (-10.5, -8.3)): bench(x, y)
+for x, y in ((-6.5, 10.6), (6.5, 10.6)): bench(x, y)
 lamppost(-1.6, -1.7, 0, 3.2, 'L0', 560); lamppost(1.7, 2.6, 0, 3.2, 'L1', 560); lamppost(0, 10.6, 0, 3.2, 'L2', 560); [lamppost(x, y, 0, 3.2, None, 420) for x, y in ((-13.4, -4), (-8.5, 10.8), (8.5, 10.8))]
 # la grille du square, ouverte au milieu
 # deux autres portillons ouverts, de part et d'autre de la statue, pour rejoindre les arcades
@@ -152,5 +153,13 @@ with G.at(BX, 15.4, 0):
 S['pts']['boutique'] = [BX, 18.0, 0]
 ville_fond(26, 60, 26)
 bouche(7.4, .4, -pi/2)
+PEL = ((-7.6, -1.2), (2.0, 9.4))
+# les pelouses : brins d'herbe, feuilles mortes, plates-bandes fleuries le long des allées
+for sx in (-1, 1):
+    n = 5200; X = NR.uniform(2.1, 12.4, n)*sx; Y = NR.uniform(-7.5, 8.5, n); ok = np.array([any(a+.1 < y < b-.1 and math.hypot(abs(x)-7.25, y-(a+b)/2) > 2.1 for a, b in PEL) for x, y in zip(X, Y)]); leaves(np.stack([X[ok], Y[ok], np.full(ok.sum(), .11)], 1), .13, 'leaf', flat=.6)
+    for a, b in PEL:
+        for y in np.arange(a+.55, b-.4, .8): bush(sx*2.35, y, .2, .34, 'leaf', s=(.8, 1.2, .6), fl=('flower', 'flowerV')[int(y*3) % 2])
+        n = 260; X = NR.uniform(2.2, 12.3, n)*sx; Y = NR.uniform(a, b, n); q = np.hypot(np.abs(X)-7.25, Y-(a+b)/2) > 2.1; X, Y = X[q], Y[q]; n = len(X); leaves(np.stack([X, Y, np.full(n, .13)], 1), .15, 'leafA', flat=.9)
 S['walk'] += [[(-13, -9, 0), (13, -9, 0), (13, 11, 0), (-13, 11, 0)], [(-20, 11.6, 0), (20, 11.6, 0), (20, 19.4, 0), (-20, 19.4, 0)]]; S['pts'].update(start=[0, -6, 0])
-go('vosges', dict(pos=(0, -22, 10.8), look=(0, 3.4, 3.6), fov=38), ['L0', 'L1', 'L2'], fog=('#d88f8c', 36, 130, .6, 0))
+paving(-30, 30, -21, -9.6, 0, 1.2, .8, 'stone'); bx(-31, 31, -22, -9.6, -.4, -.11, 'joint')
+go('vosges', dict(pos=(0, -27, 12.6), look=(0, 2.2, 3.2), fov=38), ['L0', 'L1', 'L2'], fog=('#d88f8c', 36, 130, .6, 0))

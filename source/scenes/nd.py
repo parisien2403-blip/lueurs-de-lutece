@@ -1,7 +1,7 @@
 # Façade occidentale de Notre-Dame, sur le modèle de la vraie : trois portails gothiques à voussures sculptées,
 # galerie des rois, rose centrale et baies jumelles, grande galerie ajourée, deux tours à hautes baies,
 # contreforts, pinacles ; derrière : la nef, son toit de plomb et la flèche. Façade face à -Y, base à y=0.
-from kit import *
+from riche import *
 from mon import *
 
 def _mats():

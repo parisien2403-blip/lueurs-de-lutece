@@ -522,6 +522,7 @@ def partiel(name, sc, tmp, groups):
 def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem=True):
     """fog=(color, start, end, max)"""
     import cv2
+    if name.startswith(('gare_', 'quai_')) or name == 'seine': groups = ()  # lumières fondues dans l'image
     t0 = time.time(); sc = bpy.context.scene; G.flush()
     if os.environ.get('LG') and not name.startswith('b_'): W = int(os.environ['LG']); H = W*9//16; prev = 1.
     if os.environ.get('STATP'):

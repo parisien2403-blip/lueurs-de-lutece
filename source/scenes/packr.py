@@ -2,12 +2,12 @@ import sys, os, json, numpy as np, cv2
 sys.path.insert(0,'/home/claude/sr'); noms=sys.argv[1:]; sys.argv=sys.argv[:1]
 import kit
 from PIL import Image
-dst=os.environ.get('DST','/home/claude/game/dist/a'); Q=int(os.environ.get('Q',90)); p='/home/claude/game/src/meta.json'; rng=np.random.default_rng(1)
+dst=os.environ.get('DST','/home/claude/game/dist/a'); Q=int(os.environ.get('Q',85)); p='/home/claude/game/src/meta.json'; rng=np.random.default_rng(1)
 lu=lambda X:X[...,0]*.15+X[...,1]*.55+X[...,2]*.3
 rs=lambda X,w,h:X if X.shape[1]==w else cv2.resize(X,(w,h),interpolation=cv2.INTER_AREA if w<X.shape[1] else cv2.INTER_CUBIC)
 enc=lambda X:(np.clip(X/4,0,1)**(1/2.2)*255+rng.random(X.shape,'f4')*.8+.1).astype('u1')
 def expo(n,A,gs):
-    N={'sacre':.86,'parvis':.86,'tertre':.92,'gare_sl_f':.92,'gare_n_f':.92}
+    N={'sacre':.86,'parvis':.86,'tertre':.92,'gare_sl_f':.92,'gare_n_f':.92,**{k:.92 for k in ('pigalle','opera','louvre','arc','vosges','champ','avenue','marais','lepic','rivoli','quais','berges','lachaise','salpe_f','seine','galerie','pont','butte')},**{k:1. for k in ('bal','nef','metro','rame','salpe_a','salpe_s','cafe','opint','tailleur','aventure','cire','appart_s','appart_c')}}
     if n in N: return N[n]
     if n.startswith(('gare_','quai_')): return 1.
     if not os.path.exists(f'/home/claude/sc/out/{n}.npz'): return float(os.environ.get('EXPO',1.))
@@ -17,7 +17,7 @@ def expo(n,A,gs):
 FX={'quais':['#75669c',33,102,.56]}
 def un(n):
     if n in FX: j=json.load(open(f'out/{n}.json')); j['fog']=FX[n]; json.dump(j,open(f'out/{n}.json','w'))
-    MERGE=n.startswith(('gare_','quai_')); A,gs,z,idm,m=kit.grade(n); W=A.shape[1]; H=A.shape[0]; e_=expo(n,A,gs)
+    MERGE=n.startswith(('gare_','quai_')) or n=='seine'; A,gs,z,idm,m=kit.grade(n); W=A.shape[1]; H=A.shape[0]; e_=expo(n,A,gs)
     e_=e_**.85*(1.06 if e_>1 else 1)*(1.12 if n=='quais' else 1.); A=A*e_; gs=[g*e_*1.18 for g in gs]
     if MERGE and gs: A=A+sum(gs); gs=[]
     if gs:

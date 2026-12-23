@@ -1,7 +1,7 @@
 # La basilique du Sacré-Cœur, sur le modèle de la vraie : porche à trois arcades, deux statues équestres de bronze,
 # deux petits dômes d'angle sur tours carrées, grand dôme ovoïde sur haut tambour à colonnade, dômes arrière,
 # campanile ; pierre de Château-Landon très blanche. Façade face à -Y, base à y=0, au niveau z=0 local.
-from kit import *
+from riche import *
 from mon import *
 
 def _mats():

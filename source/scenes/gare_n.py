@@ -54,6 +54,7 @@ for x, n in ((-7, 'L0'), (0, 'L1'), (7, 'L2')): globe(x, -4.5, 6.4, n, 900, 9.0)
 for x in (-12.5, 12.5): globe(x, -10.0, 5.2, None, 560, 9.0)
 for k in range(16): vapeur(RR.uniform(-12, 12), RR.uniform(14, 62), RR.uniform(6.5, 13), RR.uniform(2.4, 4.2), .9, 2.2, 1.6, .7)
 # la rose des vents incrustée dans le dallage du hall
+__import__('int89').marbre('marbreN', '#3a3430', '#1e1814', '#8a7e70', .2)
 for r0, r1, m in ((2.5, 2.62, 'brass'), (3.3, 3.42, 'brass'), (2.62, 3.3, 'marbreN')): lathe(0, -9.6, .012, [(r0, 0), (r1, 0), (r1, .005), (r0, .005)], m, 64, cap=False)
 for q in range(16):
     a = q*pi/8; L_ = 2.45 if q % 4 == 0 else (1.75 if q % 2 == 0 else 1.15); w = .17

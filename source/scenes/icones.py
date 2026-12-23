@@ -1,4 +1,4 @@
-from kit import *
+from riche import *
 # icônes de l'interface (sacoche, options, objets de l'enquête), rendues en 3D comme le reste du jeu, fond transparent
 import sys
 OUT = '/home/claude/game/dist/i'; os.makedirs(OUT, exist_ok=True)

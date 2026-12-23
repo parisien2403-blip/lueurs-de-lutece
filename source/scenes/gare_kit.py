@@ -34,9 +34,31 @@ def _vol_mat(dens=.5):
     v.inputs['Absorption Color'].default_value = (.85, .85, .9, 1); v.inputs['Emission Color'].default_value = (1, .93, .85, 1)
     em = N.new('ShaderNodeMath'); em.operation = 'MULTIPLY'; em.inputs[1].default_value = .55; L.new(mu.outputs[0], em.inputs[0]); L.new(em.outputs[0], v.inputs['Emission Strength']); return m
 
+def _vapM():
+    """la vapeur en nuages légers : bords fondus, volutes, dessus clair et dessous gris-bleu (même recette que la fumée de l'usine)"""
+    if 'vapP' in MATS: return
+    m = bpy.data.materials.new('vapP'); m.use_nodes = True; T = m.node_tree; N, L = T.nodes, T.links; N.clear()
+    out = N.new('ShaderNodeOutputMaterial'); mx = N.new('ShaderNodeMixShader'); tr = N.new('ShaderNodeBsdfTransparent'); em = N.new('ShaderNodeEmission'); df = N.new('ShaderNodeBsdfDiffuse'); ad = N.new('ShaderNodeAddShader'); lw = N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5
+    gm = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(gm.outputs['Normal'], sp.inputs[0]); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .85; nz.inputs['Detail'].default_value = 6; nz.inputs['Roughness'].default_value = .6; L.new(gm.outputs['Position'], nz.inputs['Vector'])
+    def mt(op, a, b, c=None):
+        o = N.new('ShaderNodeMath'); o.operation = op; o.use_clamp = op == 'MULTIPLY_ADD'
+        for k, v in enumerate((a, b, c)):
+            if v is None: continue
+            if isinstance(v, (int, float)): o.inputs[k].default_value = v
+            else: L.new(v, o.inputs[k])
+        return o.outputs[0]
+    oi = N.new('ShaderNodeObjectInfo'); al = mt('POWER', mt('SUBTRACT', 1, lw.outputs['Facing']), 2.0); al = mt('MULTIPLY', al, mt('MULTIPLY_ADD', nz.outputs['Fac'], 2.8, -.95)); al = mt('MULTIPLY', al, oi.outputs['Alpha'])
+    cr = N.new('ShaderNodeValToRGB'); E = cr.color_ramp.elements; E[0].position = .1; E[0].color = (.10, .11, .20, 1); E[1].position = 1; E[1].color = (.62, .55, .48, 1); e = E.new(.55); e.color = (.30, .28, .34, 1)
+    L.new(mt('MULTIPLY_ADD', sp.outputs[2], .42, mt('MULTIPLY', nz.outputs['Fac'], .95)), cr.inputs[0]); L.new(cr.outputs[0], em.inputs[0]); em.inputs[1].default_value = .55; df.inputs[0].default_value = (.5, .5, .54, 1)
+    L.new(em.outputs[0], ad.inputs[0]); L.new(df.outputs[0], ad.inputs[1]); L.new(al, mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(ad.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); MATS['vapP'] = m
+    bpy.context.scene.cycles.transparent_max_bounces = 40
 def vapeur(x, y, z, r, dens=.5, sx=1, sy=1, sz=1):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=1, location=(x, y, z)); o = bpy.context.active_object
-    o.scale = (sx*r, sy*r, sz*r); o.rotation_euler = (random.uniform(0, 6), random.uniform(0, 6), random.uniform(0, 6)) if False else (0, 0, random.uniform(0, 6)); o.data.materials.append(_vol_mat(dens)); o.name = 'vapeur'; return o
+    _vapM(); rr = random.Random(int(x*31+y*17+z*7)); o = None
+    if 'boule_v' not in bpy.data.meshes: bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=1); q = bpy.context.active_object; bpy.ops.object.shade_smooth(); q.data.name = 'boule_v'; q.data.materials.append(MATS['vapP']); bpy.data.objects.remove(q)
+    for k in range(7):
+        a, e = rr.uniform(0, 6.28), rr.uniform(-.9, 1.1); d = r*rr.uniform(.35, .85)*(k > 0); q = r*(rr.uniform(.4, .75) if k else .95)
+        o = bpy.data.objects.new('vapeur', bpy.data.meshes['boule_v']); o.location = (x+d*math.cos(a)*math.cos(e)*sx, y+d*math.sin(a)*math.cos(e)*sy, z+d*math.sin(e)*sz); o.scale = (q*sx, q*sy, q*sz); o.color = (1, 1, 1, min(.62, .16+.11*dens)); bpy.context.scene.collection.objects.link(o)
+    return o
 
 def panache(x, y, z, n=6, r=.6, dy=.9, montee=.8, dens=.45, rr=None):
     rr = rr or random.Random(int(x*7+y*3))

@@ -1,4 +1,5 @@
-from kit import *; from mon import *
+from riche import *; from mon import *
+from nuit89 import *
 reset(82); std(); lampmat(); S = G.sem
 sky('#18245c', '#6a5c9c', '#e8907c', sun=(-.55, .4, .55), sunE=1.6, suncol=(.66, .72, 1), strength=.6, clouds=('#c888a0', .8), cscale=1.5, hor=.16, stars=2.5)
 arealight(2, -16, 14, 14, 520, (.55, .62, 1), (0, 2, 0))
@@ -78,12 +79,12 @@ with G.at(0, 8.8, Z0, sc=.74):
     plate([(-7.5, z-1), (7.5, z-1), (0, z+5.6)], 16, 17, 'lime'); plate([(-6.8, z-.6), (6.8, z-.6), (0, z+5.0)], 15.9, 16, 'copper'); statue(0, 16.5, z+5.5, 2.2, 'dore', True)
     for s in (-1, 1): statue(s*6.6, 16.5, z-1, 1.4, 'dore', False)
 # place : candélabres, colonnes d'affiches
-lamppost(-5.2, 1.4, 0, 3.3, 'L0', 620); lamppost(5.2, 1.4, 0, 3.3, 'L1', 620); lamppost(-3.4, -5.0, 0, 3.3, 'L2', 620)
+lamppost(-5.2, 1.4, 0, 3.3, 'L0', 620); lamppost(5.2, 1.4, 0, 3.3, 'L1', 620); lamppost(-7.0, -3.6, 0, 3.3, 'L2', 620)
 def morris(x, y):
     cyl(x, y, 0, .62, 2.6, 'ironG', 18); lathe(x, y, 2.6, [(.75, 0), (.78, .1), (.5, .5), (.2, .75), (.1, 1.0), (0, 1.3)], 'ironG', 18)
-    for k in range(6): a = k*pi/3; box(x+.63*math.cos(a), y+.63*math.sin(a), 1.45, .5, .02, 1.5, ['clothR', 'paper', 'clothB', 'paper', 'clothW', 'brass'][k], .003, rz=a+pi/2)
+    G.sem.setdefault('morris', []).append((x, y))
     S['block'].append((x, y, .8))
-morris(6.6, -4.6); morris(-7.6, -1.2)
+morris(8.6, 1.0); morris(-8.6, 1.0)
 for s in (-1, 1):
     for q, (yy, w) in enumerate(((-3, 7), (6.5, 7))):
         with G.at(s*15.5, yy, 0, rz=s*-1.25): house(w, 5, 4, ['plasterD', 'lime', 'plasterA'][q+(s > 0)], False, 'mansard', 'slate', 2.6, shut=None, dorm=3, jetty=0, balc=.5, lit=None)
@@ -93,11 +94,13 @@ for s_ in (-1, 1):
     bx(s_*7, s_*16, 12, 26, 0, Z0+6.6, 'lime', .06) if False else None
     for q, yy in enumerate((16.5, 26)):
         with G.at(s_*(17+q*2), yy, 0, rz=s_*-1.2): house(8, 5, 4+q % 2, ['lime', 'plasterD'][q], False, 'mansard', 'slate', 2.6, shut=None, dorm=3, jetty=0, balc=.5)
-    tree(s_*11.6, -6.5, 0, 5.4, 2, 'leafA', 7000, 130+s_); tree(s_*11.2, 0.4, 0, 5.2, 1.9, 'leafA', 7000, 140+s_); bench(s_*6.9, -6.8, 0)
+    tree(s_*11.6, -6.5, 0, 5.4, 2, 'leafA', 7000, 130+s_); tree(s_*11.2, 0.4, 0, 5.2, 1.9, 'leafA', 7000, 140+s_)
     guirlande((s_*5.2, 1.4, 3.6), (s_*11.2, .4, 3.4), 16, .5)
 bassin(0, -3.3, 1.35)  # une seule fontaine, au centre de la place
-city(-70, 70, 30, 110, 0, 5.2, lambda x, y: abs(x) < 10 and y < 40, 6, .55, 1.7, None, 2.0)
+city(-70, 70, 30, 110, 0, 5.2, lambda x, y: abs(x) < 10 and y < 40, 6, .3, 1.5, None, 2.0)
+pied([(x, 7.6, 1.7) for x in np.linspace(-7, 7, 8)], 200)
 S['walk'] += [[(-6.6, -8.4, 0), (6.6, -8.4, 0), (7.6, -2, 0), (-7.6, -2, 0)], [(-7.6, -2, 0), (7.6, -2, 0), (7.6, 3, 0), (-7.6, 3, 0)], [(-7.6, 3, 0), (7.6, 3, 0), (7.6, 6.2, Z0), (-7.6, 6.2, Z0)], [(-7.6, 6.2, Z0), (7.6, 6.2, Z0), (7.6, 8.3, Z0), (-7.6, 8.3, Z0)]]
 S['pts'].update(start=[0, -6.6, 0], porte=[0, 7.9, Z0]); S['exits'].update(sortie=[0, -9, 1])
 bouche(-8.0, -4.0, pi/2)
-go('opera', dict(pos=(0, -24, 11.6), look=(0, 4, 5.9), fov=40), ['L0', 'L1', 'L2'], fog=('#8a7aa8', 34, 100, .45, 0))
+cobbles(-30, 30, -21, -11, 0, .36)
+go('opera', dict(pos=(0, -28.5, 12.8), look=(0, 2.8, 5.4), fov=40), ['L0', 'L1', 'L2'], fog=('#8a7aa8', 34, 100, .45, 0))

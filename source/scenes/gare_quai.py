@@ -91,7 +91,7 @@ if SEG == 1:
 for k in range(10): vapeur(CX+RR.uniform(-18, 18), Y+RR.uniform(1, 3), RR.uniform(.3, 1.0), RR.uniform(.8, 1.6), .7, 2.4, 1.4, .5)
 for k in range(6): vapeur(CX+RR.uniform(-18, 18), RR.uniform(6, 12), RR.uniform(5, 9), RR.uniform(2.2, 3.6), .7, 2.2, 1.6, .7)
 # le quai : bancs, réverbères suspendus, bagages, horloge, plaque de voie, porteur
-for x in (CX-9, CX, CX+9): globe(x, .6, 5.2, None, 640, 12.0)
+for x in (CX-9, CX, CX+9): globe(x, .6, 5.2, None, 950, 12.0)
 for x in np.arange(CX-27, CX+28, 9): globe(x, 11.4, 5.4, None, 300, 11.0)
 for x in (CX-14, CX+5): bench(x, -1.6, vers=(x, -8)) if False else None
 with G.at(0, 0, ZQ):

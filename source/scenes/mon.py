@@ -166,7 +166,7 @@ def arcades_rivoli(w, n, h1=4.0, prof=4.0, d=8, lit=.75, seed=0, sauf=()):
     bx(-w/2, w/2, 0, ep, ah+.1, h1, 'lime', .02)
     paving(-w/2, w/2, 0, prof, 0, 1.0, .7, 'stone'); bx(-w/2, w/2, ep, prof+.1, h1-.2, h1+.3, 'lime', .02)
     for i in range(n+1): xp = min(max(-w/2+bw*i, -w/2+.25), w/2-.25); bx(xp-.2, xp+.2, ep, prof, h1-.5, h1-.2, 'stone', .02)
-    masonry(-w/2, w/2, 0, h1, prof, 'lime', .8, .42); bx(-w/2, w/2, prof+.08, d, 0, h1, 'lime')
+    masonry(-w/2, w/2, 0, h1, prof+.09, 'lime', .8, .42); bx(-w/2, w/2, prof+.1, d, 0, h1, 'lime')
     for k, c in enumerate(xs):
         if k in sauf: continue
         bwd = bw*.78; wm = r.choice(['woodR', 'woodG', 'woodB', 'woodP'])

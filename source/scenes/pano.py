@@ -1,4 +1,4 @@
-from kit import *; from far import *; from mon import *; import nd, sacrecoeur as SC
+from riche import *; from far import *; from mon import *; import nd, basilique as BA; from nuit89 import *
 reset(71); std(); lampmat()
 S = G.sem
 sky('#101a4c', '#5d4c98', '#f0957c', sun=(-.7, -.1, .45), sunE=1.6, suncol=(.75, .7, 1), strength=.62, clouds=('#d58aa0', .8), cscale=1.5, hor=.17, stars=2.5)
@@ -13,7 +13,7 @@ def dist(x, y):
     return m
 E_ = (22, 70); ND = (-16, 44)
 LIEUX = [(-30, 60, 10), (-6, 88, 8.5), (30, 104, 7.5), (-24, 108, 6.5), (-52, 68, 13)]
-city(-70, 80, -4, 130, 0, 4.2, lambda x, y: dist(x, y) < 8.2 or math.hypot(x-E_[0], y-E_[1]) < 13 or (abs(x-ND[0]) < 7 and -5 < y-ND[1] < 14) or any(math.hypot(x-a, y-b) < c for a, b, c in LIEUX), 12, .62, 1.0, 'L0', 1.5)
+city(-70, 80, -4, 130, 0, 4.2, lambda x, y: dist(x, y) < 8.2 or math.hypot(x-E_[0], y-E_[1]) < 13 or (abs(x-ND[0]) < 7 and -5 < y-ND[1] < 14) or any(math.hypot(x-a, y-b) < c for a, b, c in LIEUX), 12, .9, 1.0, 'L0', 1.5)
 # les autres quartiers vus du ciel : Louvre, Opéra, Arc de Triomphe, Moulin Rouge, place des Vosges
 from mon import pyramide
 M('brique', '#a8573f', '#7a3a2a', scale=2.2, bump=.5, var=.22); M('gazon', '#6f9440', '#3f6a2c', scale=1.6, bump=.9, var=.1, bscale=30); M('mrouge', '#b4262c', '#74131a', scale=1.4, bump=.3, var=.12); Glow('neonR', '#ff2420', 3.4, .15, '#ff5a30')
@@ -42,12 +42,12 @@ eiffel(E_[0], E_[1], 0, 32, 'iron', 1.25);
 with G.grp('L0'):
     with G.at(0, 0, 0): eiffel_l = None
     s = 32/300
-    Glow('spark', '#ffa83e', 3.2, .5)
+    Glow('spark', '#ff8a28', 2.5, .7, '#ffc878')
     f = lambda q: float(np.interp(q, [0, 28, 57, 86, 115, 150, 190, 230, 276], [62, 47, 35, 26.5, 20, 14, 9.8, 7.2, 5.2]))
     for a in (-1, 1):
-        for b in (-1, 1): boxes([(E_[0]+s*a*(f(q)+1), E_[1]+s*b*(f(q)+1), s*q) for q in np.linspace(3, 276, 90)], .2, 'spark', .02)
-    for q in (57, 115, 276): o = f(q)+7; boxes([(E_[0]+s*(sx*o if ax else k), E_[1]+s*(k if ax else sx*o), s*(q+1)) for ax in (0, 1) for sx in (-1, 1) for k in np.linspace(-o, o, 18)], .18, 'spark', .02)
-    blobs([(E_[0], E_[1], s*290)], 1.3, 'spark')
+        for b in (-1, 1): boxes([(E_[0]+s*a*(f(q)+1), E_[1]+s*b*(f(q)+1), s*q) for q in np.linspace(3, 276, 44)], .3, 'spark', .14)
+    for q in (57, 115, 276): o = f(q)+7; boxes([(E_[0]+s*(sx*o if ax else k), E_[1]+s*(k if ax else sx*o), s*(q+1)) for ax in (0, 1) for sx in (-1, 1) for k in np.linspace(-o, o, 9)], .3, 'spark', .14)
+    blobs([(E_[0], E_[1], s*290)], .9, 'spark')
     L = []
     for x in np.arange(-80, 70, 1.7):
         for sg in (-1, 1):
@@ -57,11 +57,21 @@ with G.grp('L0'):
 for x, y in [ND, (0, 14), (-12, 18), (12, 14), (30, 22), (-30, 34), (-24, 24), (40, 40), (-6, 34), (8, 36), (20, 10), (-20, 8), (-38, 20), (36, 12), (0, 50), (-30, 60), (10, 70)]: lamp_light(x, y-2, 3.2, 'L0', 1300, (1, .66, .3), .4)
 lamp_light(E_[0], E_[1], 13, 'L0', 2500, (1, .66, .3), 1)
 # Notre-Dame, la vraie façade
+_m0 = nd._mats
+def _m1():
+    _m0(); pierre('pierreND', '#d8c6a2', '#b09a76', '#e6d6b6', '#f8ecd0', '#5e4e3a', var=.16, sc=1.1, mq=.22); pierre('pierreNDs', '#c4ae88', '#987f5e', '#d4c09a', '#f0dfba', '#4e3e2c', var=.16, sc=1.3, mq=.25); Glow('rose1', '#5a7cff', 3.2, .7, '#b04cff'); Glow('rose2', '#ff5a6a', 3.4, .7, '#ffb04c'); Glow('vitrail', '#5a6ae8', 2.3, .6, '#a45aea')
+nd._mats = _m1; import deco as D_; D_.mats(); BA.matieres_b()
+# les rues au gaz : un semis de réverbères dorés, et la lueur chaude qu'ils posent sur les façades
+Glow('gazV', '#ffc060', 9, .3, '#fff0c0'); RL = random.Random(5); PL = [(RL.uniform(-66, 76), RL.uniform(-3, 122)) for _ in range(1500)]
+with G.grp('L0'): blobs([(x, y, RL.uniform(1.1, 1.5)) for x, y in PL if dist(x, y) > 5.6], .2, 'gazV')
+for i in range(-5, 7):
+    for j in range(0, 9): x, y = i * 11 + RL.uniform(-3, 3), j * 13 + RL.uniform(-3, 3); lamp_light(x, y, 2.6, 'L0', 520 + 60 * j, (1, .68, .34), .5)
+for (x, y), e in (((-30, 56), 1500), ((-6, 80), 1500), ((30, 97), 1500), ((-46, 100), 2600), ((-52, 60), 1200), (E_, 2600)): lamp_light(x, y - 2, 4, 'L0', e, (1, .74, .42), 1)
 with G.at(ND[0], ND[1], 0, rz=.35): nd.notre_dame(0, 0, .62)
 # white basilica on its hill
 M('white', '#e9e2da', '#cdbfb6', scale=.5, bump=.1, var=.05)
 lathe(-46, 112, 0, [(26, 0), (18, 5), (8, 9), (0, 10)], 'grass', 30)
-with G.at(-46, 110, 9, sc=.34): SC.basilique()
+with G.at(-46, 110, 9, sc=.34): BA.basilique()
 # bridges
 for x0 in (-18, 4, 26):
     i = PX.index(x0); b = PY[i]; d = np.array(pts[i+1])-np.array(pts[i-1]); a = math.atan2(d[1], d[0])
@@ -72,6 +82,29 @@ VUES = dict(vue_nd=dict(pos=(-16+.34*30, 44-.94*30, 20), look=(-16, 44, 6), fov=
             vue_sacre=dict(pos=(-46, 74, 30), look=(-46, 110, 12), fov=40),
             vue_arc=dict(pos=(30, 78, 18), look=(30, 103, 5), fov=40),
             vue_tour=dict(pos=(4, 28, 16), look=(22, 70, 13), fov=44))
-if os.environ.get('VUE'): go(os.environ['VUE'], VUES[os.environ['VUE']], ['L0'], fog=('#9a6a9c', 60, 230, .6, 0), sem=False)
-elif os.environ.get('CARTE'): go('carte', dict(pos=(-8, -44, 74), look=(-7, 64, 0), fov=38), ['L0'], fog=('#9a6a9c', 110, 320, .7, 0), sem=False)
-else: go('pano', dict(pos=(0, -24, 22), look=(3, 44, 9.5), fov=36), ['L0'], fog=('#9a6a9c', 60, 230, .85, 0), sem=False)
+if 'fenetre' in sys.argv:   # Paris contemplé depuis la fenêtre du séjour : rideaux orange, garde-corps de fonte, géraniums, bougie sur la rambarde
+    M('orange', '#c8682a', '#9a4618', hue=.0, scale=30, bump=.12, var=.05, rough=.62); M('voileF', '#efe6d2', '#d8ccb2', hue=.0, scale=40, bump=.08, var=.04, rough=.9); M('fonteF', '#20282a', '#0e1416', hue=.0, scale=30, bump=.15, var=.08, metal=.6, rough=.34); M('boisF_', '#d8cfba', '#bcb29a', hue=.0, scale=20, bump=.05, var=.03, rough=.5); M('dorF', '#e2b04a', '#8a5a1a', hue=.0, metal=1, rough=.28, scale=20, bump=.05, var=.08); M('terreF', '#b4603a', '#8a4426', hue=.0, scale=20, bump=.2, var=.1); M('cireF', '#f6ecd6', '#d8c8a2', rough=.5, bump=.02, var=.05); Glow('flF', '#ff9a34', 9, .4, '#fff0b8')
+    def pan(x, z0, z1, w, y, m, q, plis=6, noue=None):
+        U = np.linspace(-w / 2, w / 2, plis * 10 + 1); T = np.linspace(0, 1, 25); V_ = []
+        for t in T: k = 1 - (.55 * math.exp(-((t - noue) / .16) ** 2) if noue else 0); V_ += [(x + q * w * (.5 - .5 * k) + u * k, y - .035 * math.sin((u / w + .5) * plis * 2 * pi) * (.6 + .5 * t) - .012 * math.sin(u * 60 + t * 9), z1 - (z1 - z0) * t) for u in U]
+        n = len(U); G.add(V_, [np.array([[a * n + b, a * n + b + 1, (a + 1) * n + b + 1, (a + 1) * n + b] for a in range(24) for b in range(n - 1)])], m, True)
+    with G.at(0, -24, 22, rz=-math.atan2(3, 68)):
+        for q in (-1, 1):
+            pan(q * 1.42, -2.2, .9, .62, 2.56, 'orange', q * .0, 7, .61); pan(q * 1.3, -2.2, .9, .34, 2.85, 'voileF', q, 6); bx(q * 1.24 - .05, q * 1.24 + .05, 2.96, 3.1, -2.2, .9, 'boisF_', .01); bx(q * 1.17 - .012, q * 1.17 + .012, 2.98, 3.04, -2.2, .9, 'dorF', .003)
+            a_, b_ = sorted((q * 1.27, q * 3.2)); bx(a_, b_, 3.0, 3.12, -2.6, 1.2, 'boisF_', .01); lathe(q * 1.46, 2.56, -.92, [(.15, 0), (.17, .03), (.15, .06)], 'dorF', 28, cap=False)
+        bx(-3, 3, 2.2, 3.3, -2.0, -1.72, 'boisF_', .01); bx(-3, 3, 2.96, 3.14, .8, 1.3, 'boisF_', .01)
+        # le garde-corps : volutes de fonte et main courante
+        for z, r in ((-.86, .032), (-.93, .012), (-1.55, .016)): line((-1.8, 3.62, z), (1.8, 3.62, z), r, 'fonteF', 12)
+        for k in range(13):
+            x = -1.5 + k * .25; line((x, 3.62, -.93), (x, 3.62, -1.55), .009, 'fonteF', 8); ball(x, 3.62, -.93, .016, 'dorF'); c = x + .125
+            for s_ in (-1, 1): tube([(c + s_ * (.052 - .042 * t / 5.2) * math.cos(t) - s_ * .0, 3.62, -1.1 + s_ * .055 + (.052 - .042 * t / 5.2) * math.sin(t) * s_) for t in np.linspace(0, 5.2, 22)], .0065, 'fonteF', 6)
+            tube([(c, 3.62, -.94), (c, 3.62, -1.0)], .007, 'fonteF', 6); tube([(c, 3.62, -1.2), (c - .04, 3.62, -1.34), (c, 3.62, -1.5), (c + .04, 3.62, -1.34), (c, 3.62, -1.2)], .0065, 'fonteF', 6)
+        bx(-1.8, 1.8, 3.2, 3.8, -1.72, -1.6, 'boisF_', .02)
+        # géraniums à droite, bougeoir à gauche
+        for x in (.78, 1.02): lathe(x, 3.42, -1.6, [(.075, 0), (.1, .16), (.11, .17), (.11, .2), (.09, .2)], 'terreF', 24); leaves([(x + R.gauss(0, .07), 3.42 + R.gauss(0, .06), -1.4 + R.uniform(0, .26)) for _ in range(260)], .045, 'leaf'); [blobs([(x + a + R.gauss(0, .014), 3.4 + R.gauss(0, .02), z + R.gauss(0, .012)) for _ in range(9)], .024, 'clothR') for a, z in ((-.07, -1.12), (.03, -1.06), (.09, -1.15), (-.01, -1.2))]
+        lathe(-.86, 3.5, -.828, [(.075, 0), (.08, .008), (.03, .014), (.018, .05), (.026, .07)], 'dorF', 24); cyl(-.86, 3.5, -.76, .017, .13, 'cireF', 14); lathe(-.86, 3.5, -.625, [(0, 0), (.013, .018), (.01, .042), (0, .075)], 'flF', 12); lamp_light(-.86, 3.44, -.56, None, 1.1, (1, .62, .3), .015)
+        lamp_light(0, 1.0, .1, None, 26, (1, .7, .4), .3)
+    go('fenetre', dict(pos=(0, -24, 22), look=(3, 44, 9.5), fov=36), ['L0'], fog=('#443b76', 60, 230, .9, 0), sem=False)
+elif os.environ.get('VUE'): go(os.environ['VUE'], VUES[os.environ['VUE']], ['L0'], fog=('#9a6a9c', 60, 230, .6, 0), sem=False)
+elif (os.environ.get('CARTE') or 'carte' in sys.argv): go('carte', dict(pos=(-8, -44, 74), look=(-7, 64, 0), fov=38), ['L0'], fog=('#34346e', 110, 320, .5, 0), sem=False)
+else: go('pano', dict(pos=(0, -24, 22), look=(3, 44, 9.5), fov=36), ['L0'], fog=('#3a3468', 60, 230, .8, 0), sem=False)

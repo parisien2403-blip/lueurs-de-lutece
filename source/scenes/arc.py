@@ -1,4 +1,5 @@
-from kit import *; from mon import *
+from riche import *; from mon import *
+from nuit89 import *
 reset(84); std(); lampmat(); S = G.sem
 sky('#1a2a66', '#7468a8', '#f2a878', sun=(.5, .55, .5), sunE=1.6, suncol=(.66, .72, 1), strength=.62, clouds=('#d898a0', .8), cscale=1.4, hor=.18, stars=2)
 arealight(-3, -16, 14, 14, 520, (.55, .62, 1), (0, 2, 0))
@@ -63,8 +64,12 @@ for k in range(40):
     if abs(x) < 9: continue
     with G.at(x, R.uniform(34, 60), 0): h = R.uniform(8, 13); bx(-4, 4, 0, 5, 0, h, R.choice(['lime', 'plasterD'])); tiled((-4.2, -.2, h), (4.2, -.2, h), (4.2, 2.5, h+2.5), (-4.2, 2.5, h+2.5), 'slate', .6, .6); [bx(-3+q*1.2, -2.5+q*1.2, -.05, 0, h-1.4-f*1.7, h-.6-f*1.7, 'win') for q in range(6) for f in range(4) if R.random() < .5]
 lamppost(-5.6, -3.4, 0, 3.3, 'L0', 620); lamppost(5.6, 1.6, 0, 3.3, 'L1', 620); lamppost(-5.6, 6.4, 0, 3.3, 'L2', 620)
-bench(8.4, -5, -pi/2, .24); bench(-8.4, 0, pi/2, .24); S['block'] = [b for b in S['block'] if abs(b[0]) != 8.4]
+bench(-8.4, 0, pi/2, .24); S['block'] = [b for b in S['block'] if abs(b[0]) != 8.4]
+pied([(x, AY-1.3, .4) for x in (-4.6, -3.0, 3.0, 4.6)], 420); pied([(s*1.4, AY+D/2, .5) for s in (-1, 1)], 260); pied([(s*4, AY-1.0, 10.9) for s in (-1, 0, 1)], 120)
+for s_ in (-1, 1):
+    for yy, n_ in ((-6.6, 'L0' if s_ < 0 else 'L1'), (11.5, 'L2')): lamppost(s_*7.5, yy, .12, 3.3, n_, 560)
 S['walk'] += [[(-6.3, -8.4, 0), (6.3, -8.4, 0), (6.5, -2, 0), (-6.5, -2, 0)], [(-6.5, -2, 0), (6.5, -2, 0), (6.5, 9.5, 0), (-6.5, 9.5, 0)]]
 S['pts'].update(start=[0, -6.6, 0]); S['exits'].update(sortie=[0, -9, 1])
 bouche(-4.5, 1.5)
-go('arc', dict(pos=(0, -22, 10.8), look=(0, 4.2, 4.4), fov=38), ['L0', 'L1', 'L2'], fog=('#9a80a8', 36, 110, .6, 0))
+paving(-30, 30, -21, -9.6, 0, 1.2, .8, 'stone'); bx(-31, 31, -22, -9.6, -.4, -.11, 'joint')
+go('arc', dict(pos=(0, -27, 12.6), look=(0, 3.0, 4.0), fov=38), ['L0', 'L1', 'L2'], fog=('#9a80a8', 36, 110, .6, 0))

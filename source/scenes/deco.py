@@ -1,7 +1,7 @@
 # Décor d'intérieur « Paris 1889, lumière orangée » : appliques, bougies, lustres, cadres, rideaux de velours,
-# étagères garnies, guirlandes d'ampoules, tapis, plantes suspendues. Coordonnées locales au G.at courant :
+# étagères garnies, guirlandes de lampions, tapis, plantes suspendues. Coordonnées locales au G.at courant :
 # x le long du mur, y vers la pièce (négatif = devant le mur), z la hauteur.
-from kit import *
+from riche import *
 
 def mats():
     M('velours', '#8e1c26', '#4a0a12', scale=3, bump=.35, var=.1, rough=.92); M('veloursV', '#2a5a3a', '#123020', scale=3, bump=.35, var=.1, rough=.92)
@@ -10,14 +10,17 @@ def mats():
     M('verreV', '#3a8a5a', '#1e5a3a', rough=.08, scale=2, bump=.02, var=.2); M('verreA', '#c8862a', '#8a4a10', rough=.08, scale=2, bump=.02, var=.2); M('verreB', '#3a5a9a', '#1e2e6a', rough=.08, scale=2, bump=.02, var=.2)
     M('plan', '#e6d4a8', '#b89a68', scale=1.6, bump=.1, var=.5, rough=.85, dirt=('#6a4a2a', .6, .3))
     M('cire', '#f6ecd6', '#d8c8a2', rough=.5, scale=2, bump=.05, var=.1)
-    Glow('flamme', '#ffb24a', 16, .25, '#fff2c8'); Glow('tulipe', '#ffcf86', 7, .2, '#fff0d0'); Glow('ampoule2', '#ffc870', 12, .25, '#fff4d8')
+    Glow('flamme', '#ffb24a', 16, .25, '#fff2c8'); Glow('tulipe', '#ffcf86', 7, .2, '#fff0d0'); Glow('ampoule2', '#ffc870', 12, .25, '#fff4d8'); Glow('lampR', '#e8502a', 2.6, .15, '#ff9a4a'); Glow('lampO', '#f08a2a', 2.6, .15, '#ffc060'); Glow('lampJ', '#f0c050', 2.4, .15, '#ffe090')
 
 def applique(x, z, y=-.12, E=55, name=None):
     """lampe murale de laiton à tulipe de verre"""
     lathe(x, y + .06, z - .05, [(.06, 0), (.08, .03), (.06, .16), (.0, .2)], 'brass', 12)
     tube([(x, y + .03, z + .06), (x, y - .14, z + .1), (x, y - .26, z + .22)], .018, 'brass', 6)
-    with G.grp(name) if name else _nul(): lathe(x, y - .26, z + .2, [(.03, 0), (.09, .05), (.12, .2), (.1, .26)], 'tulipe', 14, cap=False)
-    lamp_light(x, y - .28, z + .32, name, E, (1, .68, .36), .1)
+    # 1881 : applique à pétrole — réservoir de laiton, verre de lampe et sa flamme, petit réflecteur d'opaline
+    lathe(x, y - .26, z + .1, [(0, 0), (.06, .02), (.075, .07), (.05, .11), (.04, .12)], 'brass', 14)
+    flamme_huile(x, y - .26, z + .21, .85, name)
+    with G.grp(name) if name else _nul(): lathe(x, y - .26, z + .42, [(.06, 0), (.13, .05), (.15, .1), (.13, .12)], 'opale', 14, cap=False)
+    lamp_light(x, y - .28, z + .34, name, E, (1, .62, .3), .08)
 
 class _nul:
     def __enter__(self): return self
@@ -74,13 +77,17 @@ def etagere(x0, x1, z0, n=4, dz=.55, y=0, d=.32, fill='mix', seed=0):
                 w = r.uniform(.12, .22); hh = r.uniform(.08, .18); box(x + w / 2, y - d * .5, z + .04 + hh / 2, w, d * .65, hh, r.choice(['woodR', 'woodG', 'clothR', 'copper', 'brass']), .01); x += w + .02
 
 def guirlande_int(a, b, n=14, sag=.35, E=4, name=None):
-    """guirlande d'ampoules tendue sous le plafond"""
+    """guirlande de lampions tendue sous le plafond"""
     P = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - sag * math.sin(pi * t)) for t in np.linspace(0, 1, 18)]
     tube(P, .008, 'black', 4)
+    n = max(4, min(n, int(math.dist(a, b) / 1.1)))
     for t in np.linspace(.04, .96, n):
         p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - sag * math.sin(pi * t))
-        with G.grp(name) if name else _nul(): ball(p[0], p[1], p[2] - .05, .035, 'ampoule2')
-        if E: lamp_light(p[0], p[1], p[2] - .08, name, E, (1, .7, .38), .03)
+        # lampions de papier (une bougie dedans), comme aux bals de quartier
+        c = ('lampR', 'lampO', 'lampJ')[int(t * 97) % 3]; line((p[0], p[1], p[2]), (p[0], p[1], p[2] - .05), .004, 'black', 3)
+        with G.grp(name) if name else _nul(): ball(p[0], p[1], p[2] - .17, .12, c, (1, 1, 1.25))
+        cyl(p[0], p[1], p[2] - .055, .07, .016, 'black', 10); cyl(p[0], p[1], p[2] - .32, .06, .014, 'black', 10)
+        if E: lamp_light(p[0], p[1], p[2] - .17, name, E * 1.6, (1, .58, .28), .06)
 
 def tapis(x, y, w, d, a='velours', b='dore', c='clothW', rz=0):
     """tapis persan : fond, bordure, médaillon"""
@@ -105,3 +112,9 @@ def vitrine(x, y, w, d, h, rz=0, seed=1):
         for xx in (-w / 2, w / 2):
             for yy in (-d / 2, d / 2): bx(xx - .02, xx + .02, yy - .02, yy + .02, .84, h, 'dore', .005)
         bx(-w / 2 - .02, w / 2 + .02, -d / 2 - .02, d / 2 + .02, h, h + .04, 'woodR', .01); lamp_light(0, 0, h - .1, None, 18, (1, .74, .4), .05)
+
+def bec(x, y, z, r, name=None):
+    """bec de gaz : une vraie flamme dans sa tulipe de verre, ouverte en haut (rien d'électrique en 1889)"""
+    'verreT' in MATS or (Glow('verreT', '#e89a4a', .75, .5, '#ffcf90'), Glow('fGaz', '#ff9a34', 9, .5, '#fff0b8'))
+    lathe(x, y, z - r * .95, [(r * .3, 0), (r * .8, r * .25), (r * 1.0, r * .8), (r * .86, r * 1.35), (r * 1.08, r * 1.75)], 'verreT', 20, cap=False); lathe(x, y, z - r * 1.02, [(r * .34, 0), (r * .36, r * .12), (r * .2, r * .16)], 'brass', 14)
+    with (G.grp(name) if name else _nul()): lathe(x, y, z - r * .35, [(0, 0), (r * .34, r * .3), (r * .42, r * .75), (r * .26, r * 1.35), (r * .1, r * 1.85), (0, r * 2.15)], 'fGaz', 12)

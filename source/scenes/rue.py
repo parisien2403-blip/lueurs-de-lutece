@@ -1,6 +1,7 @@
-from kit import *; from mon import *; from far import *; import ens as E
-NAME = [a for a in sys.argv if a in ('rivoli', 'avenue', 'lepic', 'tertre', 'pont', 'pigalle')][0]
-reset(dict(rivoli=91, avenue=92, lepic=93, tertre=94, pont=95, pigalle=96)[NAME]); std(); lampmat(); S = G.sem
+from riche import *; from mon import *; from far import *; import ens as E
+from nuit89 import *
+NAME = [a for a in sys.argv if a in ('rivoli', 'avenue', 'lepic', 'tertre', 'pont', 'pigalle', 'marais')][0]
+reset(dict(rivoli=91, avenue=92, lepic=93, tertre=94, pont=95, pigalle=96, marais=97)[NAME]); std(); lampmat(); S = G.sem
 CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.4, 3.3), fov=37); FOG = ('#8a7aa8', 34, 110, .5, 0)
 def nuit(): sky('#1a2864', '#7266a4', '#f0a078', sun=(.55, .5, .5), sunE=1.6, suncol=(.66, .72, 1), strength=.6, clouds=('#d090a0', .8), cscale=1.5, hor=.17, stars=2); arealight(-3, -16, 14, 14, 520, (.55, .62, 1), (0, 2, 0))
 def soir(): sky('#3d5cae', '#dc8a8c', '#ffb680', sun=(-.72, .36, .44), sunE=3.3, suncol=(1, .62, .36), strength=.52, clouds=('#ffc7a4', .85), cscale=1.6, hor=.2); arealight(0, -16, 12, 12, 420, (.6, .66, 1), (0, 2, 0))
@@ -17,7 +18,7 @@ if NAME == 'rivoli':
         with G.at((x0+x1)/2, 6.9, 0): arcades_rivoli(x1-x0, 8, seed=int(x0), sauf=(1,) if x0 > 0 else ())
     with G.at(0, 6.9, 0):  # le guichet vers la cour du Louvre
         ring(4.2, 6.3, .5, -.35, 5.2, 'stone', 0, 0, n=14); bx(-2.6, 2.6, -.1, 5, 6.55, 9.2, 'lime', .05); bx(-2.9, 2.9, -.45, .1, 9.2, 9.6, 'stone', .06); plate([(-2.9, 9.6), (2.9, 9.6), (0, 11.3)], -.4, .2, 'lime')
-        Glow('cad', '#fff0c0', 3, 0); plate([(.62*math.cos(a), 7.9+.62*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.2, -.1, 'stone'); plate([(.5*math.cos(a), 7.9+.5*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.24, -.2, 'cad')
+        Glow('cad', '#fff0c0', 3, 0); plate([(.62*math.cos(a), 7.9+.62*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.2, -.1, 'stone'); plate([(.5*math.cos(a), 7.9+.5*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.24, -.2, 'cad'); __import__('inter').matieres_h(); __import__('deco').mats(); __import__('inter').cadran(0, -.25, 7.9, .5, 'dore')
         for s in (-1, 1): statue(s*2.35, -.5, 0, .8, 'lime', False); wall_lantern(s*1.95, 3.2, 1.0, 'iron', None, 50)
     paving(-16, 16, 12.2, 38.6, 0, 1.3, .9, 'stone'); paving(-2.1, 2.1, 6.9, 12.2, 0, 1.2, .9, 'stone'); bx(-40, 40, 7, 60, -.4, -.11, 'joint'); cour_louvre(30.5)
     lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(4.9, 3.4, 0, 3.3, 'L1', 600); lamppost(-2.6, -6.9, 0, 3.3, 'L2', 600)
@@ -91,6 +92,8 @@ elif NAME == 'lepic':
         with G.at(0, 6.8, 0): hangsign(x, 3.5, None, m)
     for k, (a, b) in enumerate((((-12, 6.6, 5.6), (-6, -9, 5.2)), ((4, 6.6, 5.8), (10, -9, 5.4)))):
         P = [tuple(np.array(a)*(1-t)+np.array(b)*t-np.array([0, 0, 1.2*4*t*(1-t)])) for t in np.linspace(0, 1, 30)]; tube(P, .012, 'iron', 4)
+        # le mât de fonte qui tient la guirlande côté rue, posé sur le muret
+        bx_, by_, bz_ = b; line((bx_, by_-.4, 1.0), (bx_, by_-.4, bz_+.35), .06, 'ironG', 8); lathe(bx_, by_-.4, 1.0, [(.14, 0), (.1, .25), (.07, .4)], 'ironG', 10); ball(bx_, by_-.4, bz_+.42, .09, 'brass'); line((bx_, by_-.4, bz_), (bx_, by_, bz_), .025, 'ironG', 6)
         for i, p in enumerate(P[1:-1]):
             if i % 2: ball(p[0], p[1], p[2]-.09, .05, 'winS')
             else: G.add([(p[0]-.14, p[1], p[2]), (p[0]+.14, p[1], p[2]), (p[0], p[1]+.02, p[2]-.36)], [np.array([[0, 2, 1], [0, 1, 2]])], ['clothR', 'clothW', 'clothB', 'brass'][(i//2) % 4])
@@ -100,14 +103,16 @@ elif NAME == 'lepic':
     for x in (-15, -5, 6, 16): tree(x, -11.6, 0, 5.2, 2, 'leafA' if x % 2 else 'leaf', 6000, 100+x, ring_=False)
     S['walk'] += RUE+[[(-4.9, 5.6, 0), (-2.1, 5.6, 0), (-2.1, 6.9, 0), (-4.9, 6.9, 0)]]; S['pts'].update(fond=[-3.5, 6.2, 0])
 elif NAME == 'tertre':
-    soir(); cobbles(-17, 17, -12, 11, 0, .36); bx(-19, 19, -14, 12, -.4, -.12, 'joint'); FOG = ('#d88f8c', 30, 120, .6, 0)
+    soir(); cobbles(-30, 30, -21, 11, 0, .36); bx(-31, 31, -22, 12, -.4, -.12, 'joint'); FOG = ('#d88f8c', 30, 120, .6, 0)
     def maison(cx, w, wall, sign, mat, aw=None, tim=True, rk='gable', rm='tile', fl=2, sh='woodG', lx=.015, doorx=None):
         with G.warp(lean(lx, 0, .045, 0, 9)): house(w, 5, fl, wall, tim, rk, rm, 3.0, 2.45, 3.0, ground=lambda: shop(0, w-.6, 2.4, mat, sign, aw, doorx=doorx, goods='bottle'), dorm=1, chim=2, shut=sh, flowers=.9)
     for cx, w, a in ((-11.5, 6.4, ('plasterB', 'LA BONNE PALETTE', 'woodR', (1.4, .5, 'clothR', 'clothR'))), (-5.15, 6.1, ('plasterA', 'AU CHAT QUI PEINT', 'woodR', (1.4, .5, 'clothR', 'clothR'))), (5.3, 6.4, ('plasterD', 'CAFÉ DES ARTISTES', 'woodG', (1.3, .5))), (11.8, 6.4, ('plasterE', 'CHEZ MARCELINE', 'woodP', (1.3, .5)))):
         with G.at(cx, 8.6, 0): maison(0, w, *a, lx=R.choice([-.015, .015]), tim=cx*cx > 40, rk='gable' if abs(cx) < 8 else 'mansard', rm='tile' if abs(cx) < 8 else 'slate')
     for s in (-1, 1):
         with G.at(s*11.2, 1.6, 0, rz=s*-1.05): maison(0, 6.6, ['plasterC', 'plasterA'][s > 0], ['LE PETIT ZINC', 'À LA BUTTE'][s > 0], ['woodR', 'woodB'][s > 0], (1.4, .5, 'clothR', 'clothR') if s < 0 else (1.3, .5), lx=s*.02)
-        with G.at(s*14.4, -6.2, 0, rz=s*-1.3): maison(0, 6.4, ['plasterD', 'plasterB'][s > 0], ['GALERIE', 'TABAC'][s > 0], ['woodG', 'woodR'][s > 0], tim=False, rm='slate')
+        # plus bas, de chaque côté, une ruelle s'ouvre (sortie) entre la maison d'angle et une autre maison plus loin, vers le spectateur
+        with G.at(s*17.6, -10.4, 0, rz=s*-1.35): maison(0, 6.4, ['plasterD', 'plasterB'][s > 0], ['GALERIE', 'TABAC'][s > 0], ['woodG', 'woodR'][s > 0], tim=False, rm='slate')
+        with G.at(s*19.5, 6.5, 0, rz=s*-1.45): maison(0, 7.0, ['plasterA', 'plasterE'][s > 0], ['BOULANGERIE', 'MERCERIE'][s > 0], ['woodB', 'woodG'][s > 0], tim=True, rm='tile')
     # le Sacré-Cœur, au-dessus des toits, au bout de la rue
     import sacrecoeur as SC
     with G.at(0, 44, 5.6, sc=.72): SC.basilique()
@@ -127,15 +132,16 @@ elif NAME == 'tertre':
         for q in range(16): a_ = q*pi/8; line((x+.22*math.cos(a_), y+.22*math.sin(a_), .04), (x+1.0*math.cos(a_), y+1.0*math.sin(a_), .04), .015, 'ironG', 4)
         for rr in (.45, .75): lathe(x, y, .03, [(rr+.02, 0), (rr+.02, .02), (rr-.02, .02)], 'ironG', 24)
     for a, b in ((0, 1), (0, 2), (1, 3), (2, 3)): guirlande((*T[a], 3.3), (*T[b], 3.3), 18, .5)
-    for k, (x, y, rz) in enumerate(((-1.3, 1.0, .5), (1.4, 1.6, -.6), (-.2, -2.0, .1), (-5.9, -4.9, 1.0), (5.6, -5.2, -1.0), (1.9, -3.6, -.4), (-2.6, -.6, .8), (2.8, .2, -.9), (-4.6, 3.9, .3), (4.8, 3.6, -.3))): chevalet(x, y, rz, k)
+    for k, (x, y, rz) in enumerate(((-1.3, 1.0, .5), (1.4, 1.6, -.6), (-2.6, -.6, .8), (2.8, .2, -.9), (-4.6, 3.9, .3), (4.8, 3.6, -.3))): chevalet(x, y, rz, k)
     for x, y, a in ((-6.4, 5.5, 'clothR'), (-4.2, 6.3, 'clothR'), (4.3, 6.3, 'clothR'), (6.5, 5.4, 'clothB'), (-7.0, 1.6, 'clothR'), (7.0, 1.6, 'clothR'), (-7.4, -1.2, 'clothR')): parasol(x, y, a, a)
-    lamppost(-2.4, 6.1, 0, 3.1, 'L0', 520); lamppost(2.4, 6.1, 0, 3.1, 'L1', 520); lamppost(0, -4.4, 0, 3.1, 'L2', 520)
+    lamppost(-2.4, 6.1, 0, 3.1, 'L0', 520); lamppost(2.4, 6.1, 0, 3.1, 'L1', 520); lamppost(-7.6, -1.6, 0, 3.1, 'L2', 520)
     for x in (-8.4, 8.4): potplant(x*.92, 7.9, 0, .3, 'leaf', 'flower', .8); barrel(x, 4.9, 0, .28, .72); S['block'].append((x, 4.9, .45))
     S['walk'] += [[(-6.6, -8.2, 0), (6.6, -8.2, 0), (8.4, -1, 0), (-8.4, -1, 0)], [(-8.4, -1, 0), (8.4, -1, 0), (8.0, 7.2, 0), (-8.0, 7.2, 0)], [(-1.5, 7.2, 0), (1.5, 7.2, 0), (1.5, 11.5, 0), (-1.5, 11.5, 0)]]; S['pts'].update(fond=[0, 10.2, 0])
-    CAM = dict(pos=(0, -22.5, 9.2), look=(0, 4.5, 6.4), fov=40)
+    CAM = dict(pos=(0, -25.5, 10.4), look=(0, 3.8, 6.2), fov=40)
 elif NAME == 'pigalle':
     nuit(); sol_rue(); CAM = dict(pos=(0, -24, 11.6), look=(0, 4, 5.6), fov=40)
-    M('mrouge', '#b4262c', '#74131a', scale=1.4, bump=.3, var=.12, dirt=('#3a0a0e', .8, .3)); Glow('neonR', '#ff2420', 3.4, .15, '#ff5a30'); Glow('ampoule', '#ffd27a', 3.2, .3, '#ffb04a')
+    M('mrouge', '#b4262c', '#74131a', scale=1.4, bump=.3, var=.12, dirt=('#3a0a0e', .8, .3)); Glow('neonR', '#ffb648', 5.5, .25, '#ffe49a')  # 1889 : des rampes de gaz, pas de néon
+    Glow('ampoule', '#ffd27a', 3.2, .3, '#ffb04a')
     immeuble(-20.6, 9, 5, 'lime', 'CABARET DU CHAT BLEU', 'woodB', (1.3, .5)); immeuble(-11.6, 8.6, 4, 'plasterD', 'TABAC DE LA PLACE', 'woodG', goods='bottle')
     immeuble(11.6, 8.6, 4, 'plasterA', 'CAFÉ BLANCHE', 'woodR', (1.3, .5), doorx=-2.6); immeuble(20.6, 9, 5, 'lime', 'BAL DE LA CIGALE', 'woodP', (1.2, .5))
     with G.at(0, 6.9, 0):  # le Moulin Rouge
@@ -150,7 +156,7 @@ elif NAME == 'pigalle':
         for x in np.arange(-6.8, 6.81, .7):
             for y in (-1.3, -.8, -.3): ball(x, y, 3.13, .055, 'ampoule')
         # l'enseigne au néon
-        bx(-6.0, 6.0, -.16, 0, 3.75, 5.75, 'black', .03); bx(-6.12, 6.12, -.2, -.1, 3.63, 3.75, 'brass', .02); bx(-6.12, 6.12, -.2, -.1, 5.75, 5.87, 'brass', .02); text('MOULIN ROUGE', 0, -.2, 4.72, 1.02, 'neonR')
+        bx(-6.0, 6.0, -.16, 0, 3.75, 5.75, 'black', .03); bx(-6.12, 6.12, -.2, -.1, 3.63, 3.75, 'brass', .02); bx(-6.12, 6.12, -.2, -.1, 5.75, 5.87, 'brass', .02); text('MOULIN ROSE', 0, -.2, 4.72, 1.02, 'neonR')
         for x in np.arange(-5.85, 5.86, .39):
             for z in (3.9, 5.6): ball(x, -.19, z, .06, 'ampoule')
         # le moulin sur le toit : tour rouge, galerie, calotte, fenêtres
@@ -164,7 +170,7 @@ elif NAME == 'pigalle':
     lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(6.4, 3.4, 0, 3.3, 'L1', 600); lamppost(0, -6.9, 0, 3.3, 'L2', 600); lamppost(-16, 3.4, 0, 3.3, None, 460); lamppost(16, 3.4, 0, 3.3, None, 460)
     morris(8.6, -7.0); bench(-3.4, 4.6, 0); bench(3.4, 4.6, 0); bench(-6.5, -7.2, 0)
     for k, x in enumerate((-12.5, 12.5)): tree(x, -7.6, 0, 5.4, 2.0, 'leafA', 7000, 170+k); S['block'].append((x, -7.6, .6))
-    for x in (9.0, 11.0, 13.2): table(x, 4.3); chair(x, 4.95); chair(x-.68, 4.25, rz=-pi/2); S['block'].append((x, 4.3, .5))
+    for x in (9.0, 11.0, 13.2): table(x, 4.3); chair(x, 4.95); chair(x-.68, 4.25, rz=pi/2); S['block'].append((x, 4.3, .5))
     S['walk'] += RUE
 elif NAME == 'pont':
     nuit(); Water('waterS', '#0d2a3c', .05, 1.1, .5); quad((-90, -40, -4.6), (90, -40, -4.6), (90, 120, -4.6), (-90, 120, -4.6), 'waterS'); FOG = ('#75669c', 32, 110, .6, 0)
@@ -187,7 +193,9 @@ elif NAME == 'pont':
     for x in (-18, 18): box(x, 3.57, .9, .7, .6, 1.8, 'stone', .05); lamppost(x, 3.57, 1.75, 2.5, None, 500); S['block'].pop()
     for x in (-3.6, 4.2): bench(x, 2.6, 0)
     # Notre-Dame et l'île
-    src = open(os.path.join(HERE, 'quais.py')).read(); a = src.index('def tower'); b = src.index('for k in range(26):'); exec(src[a:b].replace('with G.at(8.5, 44, -.4, sc=.7):', 'with G.at(6, 30, -2.2, sc=.52):'), globals())
+    import nd
+    with G.at(0, 0, -2.2): nd.notre_dame(6, 30, .82)
+    pied([(6+x, 28.2, -1.6) for x in (-4, -1.5, 1.5, 4)], 520, r=.5); pied([(6+x, 28, 7) for x in (-2.8, 2.8)], 420, r=.6)
     bx(-80, 80, 26.5, 60, -4.8, -2.2, 'stone', .1)
     for k in range(26):
         x = -46+k*3.6+R.uniform(-.4, .4)
@@ -198,8 +206,46 @@ elif NAME == 'pont':
     with G.at(-13, 14, -4.6, rz=.25): bx(-5, 5, -1.3, 1.3, 0, 1.0, 'woodG', .2); bx(-2, 3.4, -1, 1, 1.0, 2.1, 'woodR', .06); [bx(-1.4+q*1.2, -.8+q*1.2, -1.03, -1.0, 1.3, 1.8, 'win') for q in range(4)]; lathe(-3.6, 0, 1, [(.14, 0), (.14, 1.2), (.2, 1.25)], 'iron', 10)
     S['walk'] += [[(-10, -3.0, 0), (10, -3.0, 0), (10, 2.9, 0), (-10, 2.9, 0)]]
     CAM = dict(pos=(0, -21.5, 10.6), look=(0, 3.6, 2.6), fov=37)
+elif NAME == 'marais':
+    # la rue des Francs-Bourgeois, au Marais : les boutiques de vêtements, guirlandes et vitrines éclairées
+    soir(); sol_rue(); FOG = ('#c88a8c', 32, 120, .55, 0)
+    M('clothY', '#e8b830', '#b88a1a', scale=2, bump=.3, var=.1); M('velours', '#8e1c26', '#4a0a12', scale=3, bump=.35, var=.1, rough=.92)
+    immeuble(-20.3, 8.6, 4, 'plasterA', 'MERCERIE', 'woodB', (1.2, .5, 'clothB', 'clothW'), goods='habit')
+    immeuble(-11.6, 8.8, 5, 'lime', 'TAILLEUR FIL-D’OR', 'woodP', (1.3, .5, 'velours', 'clothW'), goods='habit', doorx=0)
+    immeuble(-2.6, 9.2, 4, 'plasterD', 'AUX MILLE AVENTURES', 'woodG', (1.3, .5, 'leafA', 'clothW'), goods='chapeau', doorx=0)
+    immeuble(6.8, 9.6, 5, 'plasterA', 'LE CIRÉ PARISIEN', 'woodR', (1.3, .5, 'clothY', 'clothW'), goods='habit', doorx=0)
+    immeuble(16.4, 9.6, 4, 'lime', 'CHAPELLERIE', 'woodB', (1.2, .5), goods='chapeau')
+    S['pts'].update(mag1=[-11.6, 5.9, 0], mag2=[-2.6, 5.9, 0], mag3=[6.8, 5.9, 0])
+    for x, s_ in ((-11.6, 'p_tail'), (-2.6, 'p_av'), (6.8, 'p_cire')): pass
+    ville_fond(40, 80, 30)
+    lamppost(-7.0, 3.6, 0, 3.3, 'L0', 600); lamppost(2.2, 3.6, 0, 3.3, 'L1', 600); lamppost(11.6, 3.6, 0, 3.3, 'L2', 600)
+    for x in (-16.2, 20.5): lamppost(x, 3.6, 0, 3.3, None, 500)
+    for x in (-20, -8, 4, 16): guirlande((x, 6.6, 6.2), (x+3, -9.5, 6.0), 26, 1.0)
+    for x in (-14.6, 0.6, 12.0): potplant(x, 6.0, 0, .3, 'leaf', 'flower', .7)
+    bench(-4.6, -7.0, 0); bench(8.6, -7.0, 0); morris(-14.0, -7.0)
+    for x in (-21, 21): tree(x, -9.6, 0, 5.4, 1.9, 'leafA', 6000, 70+x, ring_=True)
+    railing([(-18, -9.8, 0), (18, -9.8, 0)], 1.1, 'ironG', .22, .02)
+    S['walk'] += RUE
 S['pts'].update(start=[-8.4, -1, 0])
 if NAME == 'rivoli': bouche(-9.5, 4.1, pi/2)
 if NAME == 'pigalle': bouche(-9.5, 4.1, pi/2)
-if NAME == 'lepic': bouche(7.5, 3.7, -pi/2)
-go(NAME, CAM, ['L0', 'L1', 'L2'], fog=FOG)
+if NAME == 'lepic':
+    bouche(7.5, 3.7, -pi/2)
+    # l'immeuble des appartements de Monsieur Eiffel : porte cochère laquée, encadrement de pierre, fronton, plaque de cuivre, deux lanternes, buis taillés
+    import deco as D_; D_.mats(); pierre('pierreE', '#d8c8a8', '#b09c7c', '#e6d8ba', '#f6ead0', '#5a4e3c', var=.1, sc=1.2, mq=.1); M('laqueV', '#1f5a44', '#123a2c', scale=2, bump=.05, var=.05, rough=.22); M('cuivreP', '#d8a448', '#96682a', metal=1, rough=.24, bump=.03, var=.08)
+    with G.at(14.4, 6.72, 0):
+        bx(-1.75, 1.75, -.12, .3, 0, 3.95, 'pierreE', .03); plate(arch(2.0, 3.05, n=16, z=.18), -.15, -.1, 'black'); ring(2.0, 3.05, .3, -.28, .05, 'pierreE', 0, .18, n=16); ring(2.0, 3.05, .07, -.33, -.2, 'cuivreP', 0, .18, n=16)
+        for q in (-1, 1):
+            a, b = sorted((q*.02, q*.98)); bx(a, b, -.24, -.14, .18, 2.25, 'laqueV', .02)
+            for z0, z1 in ((.32, .95), (1.1, 2.1)): bx(a+.13, b-.13, -.27, -.22, z0, z1, 'laqueV', .03); bx(a+.2, b-.2, -.29, -.24, z0+.07, z1-.07, 'laqueV', .03); [bx(c, d, -.285, -.25, e, f, 'cuivreP', .003) for c, d, e, f in ((a+.13, b-.13, z0, z0+.015), (a+.13, b-.13, z1-.015, z1), (a+.13, a+.145, z0, z1), (b-.145, b-.13, z0, z1))]
+            tube([(q*.5+.09*math.cos(t), -.33, 1.0+.09*math.sin(t)) for t in np.linspace(0, 2*pi, 17)], .017, 'cuivreP', 7); ball(q*.5, -.3, 1.1, .04, 'cuivreP')
+            bx(q*1.52-.2, q*1.52+.2, -.3, 0, 0, .55, 'pierreE', .04); bx(q*1.52-.15, q*1.52+.15, -.24, 0, .55, 3.3, 'pierreE', .03); bx(q*1.52-.22, q*1.52+.22, -.32, 0, 3.3, 3.5, 'pierreE', .04)
+            with G.at(q*2.15, -.05, 0): wall_lantern(0, 2.35, -.1, 'cuivreP', None, 120, 1.15)
+            lathe(q*1.95, -.85, 0, [(.26, 0), (.3, .06), (.24, .14), (.34, .5), (.36, .56)], 'pierreE', 20); bush(q*1.95, -.85, .98, .42, 'leaf', n=900); S['block'].append((14.4+q*1.95, 5.87, .42))
+        plate([(x, z) for x, z in arch(1.92, 3.0, n=16, z=.2) if z > 2.2] + [(-.96, 2.27), (.96, 2.27)][:0], -.2, -.16, 'win'); bx(-1.0, 1.0, -.27, -.14, 2.22, 2.34, 'laqueV', .02); [line((0, -.22, 2.3), (.94*math.cos(t), -.22, 2.27+.9*math.sin(t)), .02, 'cuivreP', 6) for t in np.linspace(.35, pi-.35, 5)]
+        bx(-1.9, 1.9, -.42, .1, 3.5, 3.72, 'pierreE', .04); bx(-2.0, 2.0, -.5, .1, 3.72, 3.84, 'pierreE', .03); lathe(0, -.3, 3.1, [(0, 0), (.2, .1), (.24, .26), (.1, .42), (0, .46)], 'pierreE', 16)
+        bx(-1.3, 1.3, -.75, -.1, 0, .16, 'pierreE', .03); bx(1.12, 1.44, -.34, -.27, 1.45, 1.72, 'cuivreP', .015); text('G. EIFFEL', 1.28, -.35, 1.585, .065, 'black')
+    S['pts']['appart'] = [14.4, 5.4, 0]
+if NAME == 'marais': bouche(12.7, 4.4, -pi/2)
+if os.environ.get('PORTE'): CAM = dict(pos=(12.6, -4.6, 3.0), look=(14.3, 6.8, 2.1), fov=34)
+go('porte' if os.environ.get('PORTE') else NAME, CAM, ['L0', 'L1', 'L2'], fog=FOG)
