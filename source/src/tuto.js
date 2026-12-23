@@ -13,14 +13,14 @@ const css = `
 @keyframes tutoDoigt{50%{transform:translate(6px,8px)}}
 .tuto .gav{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,760px);display:flex;align-items:center;gap:16px;pointer-events:none}
 .tuto .gav.haut{bottom:auto;top:max(12px,env(safe-area-inset-top))}
-.tuto .gav .cad{width:min(24vw,128px);aspect-ratio:4/5;flex:none;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff3d6,#e7cf9c 70%,#cfae6e);box-shadow:0 0 0 3px #7a5a2e,0 0 0 6px #e8d2a0,0 10px 24px rgba(0,0,0,.45)}
-.tuto .gav .cad img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;transform:scaleX(-1)}
+.tuto .gav .vgn{width:min(24vw,128px);aspect-ratio:4/5;flex:none;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff3d6,#e7cf9c 70%,#cfae6e);box-shadow:0 0 0 3px #7a5a2e,0 0 0 6px #e8d2a0,0 10px 24px rgba(0,0,0,.45)}
+.tuto .gav .vgn img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;transform:scaleX(-1)}
 .tuto .gav .bul{flex:1;background:linear-gradient(180deg,#fbf3dd,#efe0bb);color:#2a1c10;border-radius:16px;padding:12px 16px 14px;box-shadow:0 0 0 3px #7a5a2e,0 10px 24px rgba(0,0,0,.45);font:500 calc(17px*var(--tx,1)) 'Alegreya Sans',sans-serif;line-height:1.35}
 .tuto .gav b{display:block;font:700 calc(15px*var(--tx,1)) Almendra,Georgia,serif;color:#7a3e14;margin-bottom:3px}
 .tuto .gav small{display:block;margin-top:6px;color:#8a6a3a;font-size:.85em}`;
 export function tutoMenu({ ouvrir }) {
   if (!document.getElementById('tuto-css')) { const s = document.createElement('style'); s.id = 'tuto-css'; s.textContent = css; document.head.appendChild(s); }
-  const o = document.createElement('div'); o.className = 'tuto'; o.innerHTML = '<div class="anneau sans"></div><div class="doigt" hidden>👆</div><div class="gav"><div class="cad"><img src="p/adjoint.webp" alt=""></div><div class="bul"><b>Agent Gavroche</b><p></p><small></small></div></div>'; document.body.appendChild(o);
+  const o = document.createElement('div'); o.className = 'tuto'; o.innerHTML = '<div class="anneau sans"></div><div class="doigt" hidden>👆</div><div class="gav"><div class="vgn"><img src="p/adjoint.webp" alt=""></div><div class="bul"><b>Agent Gavroche</b><p></p><small></small></div></div>'; document.body.appendChild(o);
   const an = o.querySelector('.anneau'), dg = o.querySelector('.doigt'), gav = o.querySelector('.gav');
   let cible = null, suite = null, mode = null, fin = 0; const au = new Audio('a/tuto_voix.mp3'); au.preload = 'auto';
   au.addEventListener('timeupdate', () => { if (fin && au.currentTime >= fin) { au.pause(); fin = 0; } });
@@ -58,6 +58,7 @@ export function tutoMenu({ ouvrir }) {
     await tab('Objets', 'Tout ce qu’on ramasse arrive ici : les indices, les tickets de métro, les goûters… Touchez un goûter quand vous êtes fatigué : ça redonne des forces !', 5);
     await tab('Enquête', 'La page la plus importante ! Elle dit ce qu’on doit faire maintenant et où aller. Si un jour vous êtes perdu, venez lire ici.', 6);
     await tab('Quêtes', 'Les petites missions des Parisiens. Un « ! » au-dessus d’une tête : quelqu’un a besoin d’aide. Un « ? » : une devinette, et des francs à gagner si on trouve !', 7);
+    await tab('Parisiens', 'Et voici l’album des Parisiens ! Au début, on ne voit que des ombres. Parlez aux gens dans la rue : leur portrait apparaît, avec leur nom et leur petite histoire.', null);
     await tab('Plan', 'Le plan de Paris. Choisissez un départ et une arrivée, et le chemin se dessine : à pied ou en métro. Pratique pour ne jamais se perdre.', 8);
     await tab('Carnet', 'Le carnet de voyage, c’est pour sauvegarder. Écrivez sur une page, et la prochaine fois vous reprendrez la partie exactement ici.', 9);
     await tab('Options', 'Et là, on règle la musique, les bruits et la taille du texte. Comme ça, tout le monde y voit et y entend bien.', 10);
