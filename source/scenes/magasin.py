@@ -62,7 +62,7 @@ def glace3():
     for k, (x, a) in enumerate(((-.98, .5), (0, 0), (.98, -.5))):
         with G.at(x, -.1 if k == 1 else -.32, 0, rz=a): plate(arch(.95, 2.75 if k == 1 else 2.45, n=14, z=.25), -.05, -.02, 'miroir'); ring(.95, 2.75 if k == 1 else 2.45, .09, -.12, .02, 'or_', 0, .25, n=14); bx(-.56, .56, -.16, .04, .08, .26, 'or_', .02); lathe(0, -.06, 2.98 if k == 1 else 2.68, [(0, 0), (.12, .06), (.15, .15), (.05, .26), (0, .3)], 'or_', 14)
 def lanterne(x, y, z, top): line((x, y, z + .42), (x, y, top), .012, 'or_', 5); lathe(x, y, z, [(.09, 0), (.1, .03)], 'or_', 14); lathe(x, y, z + .03, [(.075, 0), (.085, .14), (.07, .28)], 'opG', 16); lathe(x, y, z + .31, [(.1, 0), (.05, .08), (.02, .12)], 'or_', 14); lamp_light(x, y - .1, z + .15, None, 26, (1, .74, .44), .08)
-ENS = ("TAILLEUR FIL-D'OR", 'MAISON DES AVENTURIERS', 'LES CIRÉS DU PORT')[K]
+ENS = ("TAILLEUR FIL-D'OR", 'AUX MILLE AVENTURES', 'LE CIRÉ PARISIEN')[K]
 # ---- le mur du fond
 with G.at(0, 5.2, 0):
     mur(17); bx(-2.7, 2.7, -.3, -.02, 4.02, 4.62, 'or_', .03); bx(-2.63, 2.63, -.34, -.02, 4.08, 4.56, 'noyer', .02); text(ENS, 0, -.36, 4.32, .36 if K == 0 else .3, 'ens_or')

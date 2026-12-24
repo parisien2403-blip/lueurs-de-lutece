@@ -86,7 +86,7 @@ with G.at(0, 8.0, 0):
 # la cour : réverbères, arbres, colonne Morris, bancs, fleurs, un fiacre qui attend
 for x, y, n in ((-6.8, -1.8, 'L0'), (6.8, -1.8, 'L1'), (0, -12.4, 'L2')): lamppost(x, y, 0, 3.3, n, 1000)
 for x in (-14, 14): lamppost(x, -12.4, 0, 3.3, None, 800)
-for x, y in ((-12.5, -1.4), (11.0, -1.6), (-9.5, -15.5), (9.5, -15.5)): tree(x, y, 0, 5.4, 2.1, 'leafA', 6000, int(50+x+y)); S['block'].append((x, y, .6))
+for x, y in ((-12.5, -1.4), (11.0, -1.6), (-9.5, -15.5)): tree(x, y, 0, 5.4, 2.1, 'leafA', 6000, int(50+x+y)); S['block'].append((x, y, .6))
 morris(-5.2, -16.0); bench(-4.4, -13.2, vers=(-4.4, -20)); bench(4.4, -13.2, vers=(4.4, -20))
 for x in (-9.6, 9.6): cyl(x, 1.2, 0, .55, .5, 'stone', 18); bush(x, 1.2, .6, .6, 'leaf', fl='flower'); S['block'].append((x, 1.2, .7))
 kiosque(6.4, -16.4); bouche(15.2, -3.4); bagages(-3.0, 2.0); charrette_b(-8.6, -.6)
