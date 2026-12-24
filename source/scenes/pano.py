@@ -6,6 +6,18 @@ bx(-300, 300, -40, 600, -.5, -.02, 'dirtG'); Water('waterS', '#1d3c62', .07, .35
 pts = [(-90, 62), (-45, 50), (-18, 30), (4, 22), (26, 30), (44, 52), (60, 90), (64, 160)]; V = []
 for i, (a, b) in enumerate(pts): d = np.array(pts[min(i+1, len(pts)-1)])-np.array(pts[max(i-1, 0)]); n_ = np.array([-d[1], d[0]])/np.hypot(*d)*5; V += [(a-n_[0], b-n_[1], .02), (a+n_[0], b+n_[1], .02)]
 G.add(V, [np.array([[2*i, 2*i+2, 2*i+3, 2*i+1] for i in range(len(pts)-1)])], 'waterS')
+# l'horizon : les collines autour de Paris (Belleville, Meudon, Mont-Valérien), piquées de maisons et de lumières, à la place d'une bande vide
+M('colline', '#2c3a5c', '#1e2846', scale=.12, bump=.6, var=.25); M('lointain', '#4a4a72', '#34365a', scale=.4, bump=.3, var=.3); Glow('loinG', '#ffbe66', 5, .3, '#ffe0a0')
+def crete(x, y): return (max(0, (y-150)/130))**1.35*(15.5+5.5*math.sin(x*.021+1.2)+3.5*math.sin(x*.052+.4)+1.6*math.sin(x*.11+2))
+X_ = np.linspace(-260, 270, 107); Y_ = np.linspace(132, 300, 29); Vc = [(x, y, crete(x, y)-.3) for y in Y_ for x in X_]; n_ = len(X_)
+G.add(Vc, [np.array([[j*n_+i, j*n_+i+1, (j+1)*n_+i+1, (j+1)*n_+i] for j in range(len(Y_)-1) for i in range(n_-1)])], 'colline', True)
+RC = random.Random(11); BC, BS, LC = [], [], []
+for _ in range(5200):
+    y = 128+150*RC.random()**1.25; x = RC.uniform(-.62*y-20, .62*y+30); h = RC.uniform(1.6, 4.6)*(1.25 if y < 170 else .8); w = RC.uniform(3, 7); z = crete(x, y)
+    BC.append((x, y, z+h/2-.4)); BS.append((w, RC.uniform(3, 6), h))
+    for _k in range(RC.choice((0, 1, 1, 2, 3))): LC.append((x+RC.uniform(-w/2, w/2), y-3.2, z+RC.uniform(.4, max(.6, h-.7))))
+boxes(BC, BS, 'lointain', .05)
+with G.grp('L0'): blobs(LC, .5, 'loinG')
 PX, PY = [p[0] for p in pts], [p[1] for p in pts]
 def dist(x, y):
     m = 1e9

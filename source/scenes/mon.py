@@ -178,9 +178,24 @@ def arcades_rivoli(w, n, h1=4.0, prof=4.0, d=8, lit=.75, seed=0, sauf=()):
     # étages
     bx(-w/2-.15, w/2+.15, -.25, .1, h1, h1+.25, 'stone', .04); z = h1+.25
     H2 = 3.0; bx(-w/2, w/2, 0, d, z, z+3*H2+1.0, 'lime', .03)
+    M('pers', '#c9cfc8', '#a4aca6', scale=3, bump=.06, var=.06, rough=.6); M('persF', '#8e968f', '#6c746e', scale=3, bump=.06, var=.06, rough=.75)
+    # le balcon filant du premier, sur ses consoles, et la grosse lanterne pendue à chaque arche
+    bx(-w/2-.1, w/2+.1, -.78, .05, z-.02, z+.1, 'stone', .03); railing([(-w/2, -.72, z+.1), (w/2, -.72, z+.1)], .82, 'iron', .12, .012)
+    for x in np.arange(-w/2+bw/4, w/2, bw/2): bx(x-.09, x+.09, -.68, 0, z-.2, z-.02, 'stone', .03); bx(x-.09, x+.09, -.4, 0, z-.42, z-.18, 'stone', .04)
+    for c in xs:
+        zl = ah-1.02; line((c, -.12, ah+.1), (c, -.12, zl+.72), .018, 'iron', 6); lathe(c, -.12, zl-.06, [(0, 0), (.03, .02), (.1, .06)], 'iron', 6, False); lathe(c, -.12, zl, [(.1, 0), (.19, .42), (.17, .45)], 'lampG', 6, False, cap=False); lathe(c, -.12, zl+.44, [(.23, 0), (.2, .05), (.07, .2), (.09, .25), (0, .32)], 'iron', 6, False)
+        for k_ in range(6): t_ = k_*pi/3; line((c+.1*math.cos(t_), -.12+.1*math.sin(t_), zl), (c+.19*math.cos(t_), -.12+.19*math.sin(t_), zl+.43), .012, 'iron', 4)
+        flamme_gaz(c, -.12, zl+.04, 1.0)
     for f in range(3):
         zf = z+f*H2
         for c in xs: window(c, zf+.45, bw*.42, H2*.66 if f < 2 else H2*.5, r.random() < lit, frame='stone', bar='woodL', ped=f == 0)
+        wh = H2*.66 if f < 2 else H2*.5   # les persiennes claires, lames et montants, rabattues contre le mur
+        for c in xs:
+            for q in (-1, 1):
+                lw = bw*.19; x0 = c+q*(bw*.21+.13+lw/2); bx(x0-lw/2, x0+lw/2, -.075, -.03, zf+.45, zf+.45+wh, 'persF', .006)
+                for e in (-1, 1): bx(x0+e*(lw/2-.03)-.03, x0+e*(lw/2-.03)+.03, -.11, -.04, zf+.43, zf+.47+wh, 'pers', .008)
+                for zz in (zf+.45, zf+.45+wh*.5, zf+.41+wh): bx(x0-lw/2, x0+lw/2, -.108, -.04, zz, zz+.06, 'pers', .008)
+                boxes([(x0, -.09, zz) for zz in np.arange(zf+.55, zf+.4+wh, .085)], (lw-.1, .05, .02), 'pers', .004, rx=.6)
         if f == 1: bx(-w/2, w/2, -.55, .0, zf+.25, zf+.35, 'stone', .02); railing([(-w/2, -.5, zf+.35), (w/2, -.5, zf+.35)], .85, 'iron', .12, .012)
     zc = z+2*H2+.1; bx(-w/2-.3, w/2+.3, -.6, .1, zc-.1, zc+.25, 'stone', .05)
     boxes([(x, -.45, zc-.2) for x in np.arange(-w/2+.2, w/2, .4)], (.12, .2, .18), 'stone', .02)
