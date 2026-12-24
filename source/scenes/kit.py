@@ -525,6 +525,7 @@ def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem
     if name.startswith(('gare_', 'quai_')) or name == 'seine': groups = ()  # lumières fondues dans l'image
     t0 = time.time(); sc = bpy.context.scene; G.flush()
     if os.environ.get('LG') and not name.startswith('b_'): W = int(os.environ['LG']); H = W*9//16; prev = 1.
+    if name in ASP: H = int(W*9/16*(.834 if W > 2000 else .7))//4*4; W = int(H*16/9*ASP[name])//4*4   # décor panoramique
     if os.environ.get('STATP'):
         G.flush(); L = sorted(((len(o.data.polygons), len(o.data.vertices), o.name) for o in bpy.data.objects if o.type == 'MESH'), reverse=True)[:14]; print('\n'.join(map(str, L)), flush=True); os._exit(0)
     c = camera(**cam); trous()
@@ -574,7 +575,7 @@ def render(name, cam, W=2048, H=1152, spp=64, groups=(), prev=1.0, fog=None, sem
             dz = [v.z for v in vs]; ok = (z > min(dz)-.6) & (z < max(dz)+.6); mk |= one & ok.astype('u1')
         idm = np.where((mk > 0) & (idm == 0), 2, idm).astype('u1')
     np.savez(f'{HERE}/out/{name}.npz', A=A.astype('f2'), z=z.astype('f4'), id=idm, **{'g_'+g: v.astype('f2') for g, v in gs.items()})
-    meta = dict(cam=c, lamps=G.sem['lamps'], groups=list(groups), fog=fog); 
+    c.update(asp=ASP[name]) if name in ASP else None; meta = dict(cam=c, lamps=G.sem['lamps'], groups=list(groups), fog=fog); 
     if sem: meta.update({k: G.sem[k] for k in ('walk', 'block', 'pts', 'exits')}); meta['sun'] = G.sem.get('sun'); meta['flaques'] = G.sem.get('flaques', [])
     json.dump(meta, open(f'{HERE}/out/{name}.json', 'w'), default=float); preview(name); print(name, 'OK %.0fs' % (time.time()-t0), flush=True)
 
@@ -599,6 +600,7 @@ def preview(name):
     import cv2
     A, gs, z, idm, m = grade(name); L = A+sum(gs) if gs else A
     cv2.imwrite(f'{HERE}/out/{name}_off.jpg', tone(A)*255); cv2.imwrite(f'{HERE}/out/{name}_on.jpg', tone(L)*255)
+ASP = dict(elysees=1.8)   # décors plus larges que l'écran : la vue suit le héros de gauche à droite
 PREV = '--final' not in sys.argv
 def go(name, cam, groups=(), **k):
     if os.environ.get('ZOOM'):  # vérif : gros plan sur un point (x,y,z,fov)
@@ -615,8 +617,8 @@ _NOHIT = ('win', 'lamp', 'water', 'spark', 'rose', 'vit', 'cad', 'or')
 def walkgrid(name, c):
     import base64
     from bpy_extras.object_utils import world_to_camera_view
-    t0 = time.time(); sc = bpy.context.scene; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); camo = sc.camera; cp = Vector(c['pos']); zmax = ZMAX.get(name, .5)
-    q = .25; X0, Y0, X1, Y1 = (-24., -19., 24., 24.) if os.environ.get('LARGE') else (-20., -13., 20., 24.); cx_ = round(c['look'][0]); X0, X1 = X0+cx_, X1+cx_; nx = int((X1-X0)/q); ny = int((Y1-Y0)/q); Fz = np.full((ny, nx), np.nan, 'f4'); Hd = np.zeros((ny, nx), bool); Hb = np.zeros((ny, nx), bool); Hv = np.zeros((ny, nx), bool)
+    t0 = time.time(); sc = bpy.context.scene; sc.render.resolution_x = int(1920*ASP.get(name, 1)); sc.render.resolution_y = 1080; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); camo = sc.camera; cp = Vector(c['pos']); zmax = ZMAX.get(name, .5)
+    q = .25; X0, Y0, X1, Y1 = (-24., -19., 24., 24.) if os.environ.get('LARGE') else (-20., -13., 20., 24.); X0, Y0, X1, Y1 = (-52., -13., 52., 19.) if name == 'elysees' else (X0, Y0, X1, Y1); cx_ = round(c['look'][0]); X0, X1 = X0+cx_, X1+cx_; nx = int((X1-X0)/q); ny = int((Y1-Y0)/q); Fz = np.full((ny, nx), np.nan, 'f4'); Hd = np.zeros((ny, nx), bool); Hb = np.zeros((ny, nx), bool); Hv = np.zeros((ny, nx), bool)
     # l'herbe : le sol touché a une matière gazon/herbe (les passants n'y marchent pas)
     def herbe(ob, fi):
         try:

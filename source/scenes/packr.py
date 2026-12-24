@@ -20,7 +20,7 @@ def expo(n,A,gs):
 FX={'quais':['#75669c',33,102,.56]}
 def un(n):
     if n in FX: j=json.load(open(f'out/{n}.json')); j['fog']=FX[n]; json.dump(j,open(f'out/{n}.json','w'))
-    MERGE=n.startswith(('gare_','quai_')) or n=='seine'; A,gs,z,idm,m=kit.grade(n); W=A.shape[1]; H=A.shape[0]; e_=expo(n,A,gs)
+    MERGE=n.startswith(('gare_','quai_')) or n=='seine'; A,gs,z,idm,m=kit.grade(n); W=A.shape[1]; H=A.shape[0]; asp_=kit.ASP.get(n,1); e_=expo(n,A,gs)
     e_=e_**.85*(1.06 if e_>1 else 1)*(1.12 if n=='quais' else 1.); A=A*e_; gs=[g*e_*1.18 for g in gs]
     if MERGE and gs: A=A+sum(gs); gs=[]
     if n in kit.FLAQ and not n.startswith(('gare_','quai_')):   # dans les flaques, le reflet d'un réverbère reste une lueur dorée, jamais un point blanc
@@ -34,8 +34,8 @@ def un(n):
     e=(np.clip(A/4,0,1)**(1/2.2)).astype('f4'); e=np.clip(e+.4*(e-cv2.GaussianBlur(e,(0,0),1.0)),0,1); A=4*e**2.2
     def out(f,im,**k): q=f'{dst}/{n}_{f}.webp'; os.path.lexists(q) and os.remove(q); Image.fromarray(im).save(q,**k); return os.path.getsize(q)//1024
     t=[out('b',enc(np.maximum(A,0))[...,::-1],quality=Q,method=5)]
-    if gs: t.append(out('l',np.concatenate([enc(np.maximum(rs(g,1280,720),0))[...,::-1] for g in gs]),quality=86,method=5))
-    dw=2048 if W>=2048 else W; dh=dw*9//16; idm=np.asarray(idm).astype('u1'); NN=cv2.INTER_NEAREST; z=cv2.resize(z,(dw,dh),interpolation=NN); idm=cv2.resize(idm,(dw,dh),interpolation=NN)
+    if gs: t.append(out('l',np.concatenate([enc(np.maximum(rs(g,int(1280*asp_)//4*4,720),0))[...,::-1] for g in gs]),quality=86,method=5))
+    dw=(2048 if W>=2048 else W) if asp_==1 else (int(1152*W/H)//4*4 if H>=1152 else W); dh=dw*9//16 if asp_==1 else round(dw*H/W); idm=np.asarray(idm).astype('u1'); NN=cv2.INTER_NEAREST; z=cv2.resize(z,(dw,dh),interpolation=NN); idm=cv2.resize(idm,(dw,dh),interpolation=NN)
     zm=cv2.medianBlur(cv2.medianBlur(z.astype('f4'),5),5); fe=cv2.dilate((idm==3).astype('u1'),np.ones((3,3))); z=np.where((idm==3)&(fe>0),zm,z)  # feuillage : profondeur lissée, bien plus légère
     if n.startswith(('gare_','quai_')) or n=='bal':   # la vapeur : profondeur piquetée (nuage semi-transparent) → on garde le fond, plus un seul point blanc
         z=z.astype('f4').copy(); mx=cv2.dilate(z,np.ones((7,7))); br=(np.abs(z-cv2.medianBlur(z,5))>.04*z).astype('f4'); dn=cv2.GaussianBlur(br,(0,0),5); zo=cv2.morphologyEx((dn>.13).astype('u1'),cv2.MORPH_OPEN,np.ones((9,9))); zo=cv2.dilate(zo,np.ones((13,13))); print('vapeur %.2f%%'%(zo.mean()*100)); cv2.imwrite('/tmp/vap_%s.png'%n,cv2.resize(zo*255,(1024,576))); z=np.where(zo>0,cv2.medianBlur(mx,5),z)

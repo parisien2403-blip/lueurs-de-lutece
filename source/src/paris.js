@@ -39,8 +39,8 @@ export const CHEMINS = [
 export const rueEntre = (a, b) => (CHEMINS.find(c => c[0] === a && c[1] === b || c[0] === b && c[1] === a) || [])[2] || '';
 // les sorties de chaque décor : vers, côté (O ouest = gauche, E est = droite, S sud = bas, N nord = fond), puis la place exacte de la lueur [x, y] quand le bord ne convient pas
 export const SORTIES = {
-  arc: [['elysees', 'E', [10.8, -7.3]], ['champ', 'S']],
-  elysees: [['arc', 'O'], ['concorde', 'E']],
+  arc: [["elysees", "E"], ['champ', 'S']],
+  elysees: [['arc', 'O', [-47.5, 12.2]], ['concorde', 'E', [47.6, 11.9]]],
   concorde: [['elysees', 'O'], ['rivoli', 'E']],
   champ: [['arc', 'N'], ['gare_sl_f', 'S']],
   rivoli: [['concorde', 'O'], ['marais', 'E'], ['avenue', 'N'], ['louvre', 'S']],
