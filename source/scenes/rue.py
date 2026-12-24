@@ -20,7 +20,7 @@ if NAME == 'rivoli':
         ring(4.2, 6.3, .5, -.35, 5.2, 'stone', 0, 0, n=14); bx(-2.6, 2.6, -.1, 5, 6.55, 9.2, 'lime', .05); bx(-2.9, 2.9, -.45, .1, 9.2, 9.6, 'stone', .06); plate([(-2.9, 9.6), (2.9, 9.6), (0, 11.3)], -.4, .2, 'lime')
         Glow('cad', '#fff0c0', 3, 0); plate([(.62*math.cos(a), 7.9+.62*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.2, -.1, 'stone'); plate([(.5*math.cos(a), 7.9+.5*math.sin(a)) for a in np.linspace(0, 2*pi, 25)[:-1]], -.24, -.2, 'cad'); __import__('inter').matieres_h(); __import__('deco').mats(); __import__('inter').cadran(0, -.25, 7.9, .5, 'dore')
         for s in (-1, 1): statue(s*2.35, -.5, 0, .8, 'lime', False); wall_lantern(s*1.95, 3.2, 1.0, 'iron', None, 50)
-    paving(-16, 16, 12.2, 38.6, 0, 1.3, .9, 'stone'); paving(-2.1, 2.1, 6.9, 12.2, 0, 1.2, .9, 'stone'); bx(-40, 40, 7, 60, -.4, -.11, 'joint'); y0 = 30.5; exec(open('/home/claude/sr/monu.py').read(), globals()); cour_louvre(30.5)
+    paving(-16, 16, 12.2, 38.6, 0, 1.3, .9, 'stone'); paving(-2.1, 2.1, 6.9, 12.2, 0, 1.2, .9, 'stone'); bx(-40, 40, 7, 60, -.4, -.11, 'joint'); _mn = __import__('mon'); _mn.pyramide = _mn.pyramidion = _mn.bassin_tri = lambda *a, **k: None; cour_louvre(30.5); lamppost(-1.5, 16, 0, 3.3, None, 420); lamppost(1.7, 23, 0, 3.3, None, 420)   # la place du Palais-Royal, derrière le passage
     lamppost(-6.4, 3.4, 0, 3.3, 'L0', 600); lamppost(4.9, 3.4, 0, 3.3, 'L1', 600); lamppost(-2.6, -6.9, 0, 3.3, 'L2', 600)
     for x in (-14, 14): lamppost(x, 3.4, 0, 3.3, None, 500)
     morris(4.2, -6.9); bench(-3.9, 4.9, pi); bench(9.4, 4.9, pi)

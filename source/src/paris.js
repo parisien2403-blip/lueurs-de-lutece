@@ -43,7 +43,7 @@ export const SORTIES = {
   louvre: [['rivoli', 'N', [-8.2, 7.2]], ['quais', 'S', [0, -8.8]]],
   avenue: [['opera', 'N'], ['rivoli', 'S']],
   opera: [['pigalle', 'N', [-11, 6.4]], ['gare_n_f', 'E', [12.4, -6]], ['avenue', 'S']],
-  pigalle: [['opera', 'S'], ['lepic', 'E', [13, -1.4]]],
+  pigalle: [['opera', 'S', [-3, -4.2]], ['lepic', 'E', [13, -1.4]]],
   lepic: [['pigalle', 'O', [-12.4, 1.2]], ['tertre', 'E', [18.4, -.6]], ['butte', 'N']],
   butte: [['lepic', 'S', [0, -4.4]], ['tertre', 'N']],
   tertre: [['butte', 'O', [-12.4, -3.9]], ['lepic', 'S', [0, -5]], ['sacre', 'N']],
