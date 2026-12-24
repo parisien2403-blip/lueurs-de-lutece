@@ -2,7 +2,7 @@
 import sys, os; QUI = sys.argv[1]; os.environ['PERSO'] = QUI; NOM_ = QUI; QUI = 'hugo'; SP = sys.argv[2] if len(sys.argv) > 2 else '24'; FI = sys.argv[3] if len(sys.argv) > 3 else ''; os.environ['FICHE'] = '1'; os.environ['TETE'] = '0'
 CEL_L, CEL_H = (380, 466) if NOM_.startswith('h_') else (440, 540) if QUI == 'hugo' else (440, 440); sys.argv = ['x', 'trois' if QUI == 'hugo' else 'gav', str(CEL_L), str(CEL_H), SP, '/tmp/x.png', 'rien:rien' if 0 else '0:0']
 exec(open('hugo_act.py' if QUI == 'hugo' else 'duo_rendu.py').read())
-DOS = f'at/{NOM_}'; os.makedirs(DOS, exist_ok=True); PXM = (264*380/440 if NOM_.startswith('h_') else 264) if QUI == 'hugo' else 328; SOL_ = 26*CEL_L/440   # pixels par mètre ; hauteur du sol dans l'image
+DOS = f'at/{NOM_}'; os.makedirs(DOS, exist_ok=True); PXM = (264*380/440 if NOM_.startswith('h_') else RG.get('pxm', 264)) if QUI == 'hugo' else 328; SOL_ = 26*CEL_L/440   # pixels par mètre ; hauteur du sol dans l'image
 sc.use_nodes = False; sc.render.film_transparent = True; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; sc.render.image_settings.color_mode = 'RGBA'; cam.dof.use_dof = False
 for o in ('pave', 'fond'):
     if o in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[o])
@@ -32,6 +32,10 @@ else:
     def faire(J):
         global GP_; GP_ = globals()[J[0]]
         for k, O in gpose(J[1], J[2]).items(): me = GO[k].data; me.vertices.foreach_set('co', O.astype('f4').ravel()); me.update()
+if QUI == 'hugo' and (RG.get('allure') or RG.get('jointes')):   # petits pas ; mains jointes au repos
+    kA = RG.get('allure', 1); AJ = ('hD', 'hG', 'gD', 'gG', 'cD', 'cG', 'oD', 'oG', 'bD', 'bG', 'lb', 'lt'); jt = RG.get('jointes'); DB = DEBOUT
+    if jt: DB = main_vers(main_vers(dict(DEBOUT, fD=50, fG=50, bD=20, bG=20), 'D', (jt[0]-.030, jt[1], jt[2]), 'bfar'), 'G', (jt[0]+.030, jt[1]-.012, jt[2]+.006), 'bfar'); DB.pop('ecart', 0)
+    F = [(n, az, {k: v*kA if k in AJ else v for k, v in J.items()} if n[0] in 'mc' else DB if n[0] == 'v' else J) for n, az, J in F]
 der = None
 for n, az, J in F:
     f = f'{DOS}/{n}.png'

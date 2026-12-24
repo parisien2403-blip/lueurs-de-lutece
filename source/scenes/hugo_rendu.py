@@ -106,6 +106,7 @@ OB = {}
 for k, (V, F) in PC.items():
     me = bpy.data.meshes.new(k); me.from_pydata(V.tolist(), [], F.tolist()); me.polygons.foreach_set('use_smooth', [True]*len(me.polygons)); a = me.attributes.new('repos', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', V.astype('f4').ravel())
     if k in EY or MT.get(k) is MT['peau']: c = teint(V) if k == 'peau' else EY[k] if k in EY else np.tile(teint(np.array([[0, .09, RG['haut']+.05]])), (len(V), 1)); a = me.color_attributes.new('teint', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[c, np.ones(len(c))].astype('f4').ravel())
+    if k in RG.get('broderie', {}): a = me.attributes.new('broderie', 'FLOAT', 'POINT'); a.data.foreach_set('value', RG['broderie'][k](V).astype('f4'))
     me.materials.append((rf if k.startswith('reflet') else MT[k]).m); o = bpy.data.objects.new(k, me); sc.collection.objects.link(o); OB[k] = o
 TETE = {'dessus', 'dessus2', 'barbe', 'barbe2', *RG['tete'], 'cheveux2', 'peau', 'sourcils', 'sourcils2', 'cils', 'cheveux', 'chapeau', 'ruban', 'boucle', 'oeilD', 'oeilG'}|{k for k in PC if k.startswith('reflet')}
 if 'dessus' in OB: OB['dessus'].hide_render = OB['dessus2'].hide_render = True
