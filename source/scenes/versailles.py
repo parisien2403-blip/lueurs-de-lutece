@@ -63,19 +63,44 @@ for s in (-1, 1):   # les ailes des ministres, de part et d'autre
         if k < 3: balustre([(s * 18.6, y + 1, 0), (s * 18.6, y + 5, 0)], .95, 'pal', .32)
         S['block'].append((s * 18.6, y, 1.2))
 # ---- les deux pavillons à colonnes : « À toutes les gloires de la France »
-def pavillon():
-    w = 11.0; h1, h2 = 4.6, 7.2; bx(-w / 2, w / 2, 0, 22, 0, h1, 'pal', .03); masonry(-w / 2, w / 2, 0, h1, -.02, 'pal', 1.0, .46, skip=lambda x, z: z < 3.9 and any(abs(x - q) < 1.02 for q in (-3, 0, 3)), core=False)
-    for q in (-3, 0, 3): ring(1.7, 3.6, .22, -.2, .06, 'stone', q, 0, n=13); plate(arch(1.7, 3.6, x=q), -.06, .0, 'win'); [bx(q + a - .03, q + a + .03, -.1, -.05, 0, 3.3, 'woodL', .005) for a in (-.42, 0, .42)]
+'orF' in MATS or M('orF', '#d8a848', '#94682a', metal=1, rough=.3, scale=2, bump=.05, var=.1); M('porteV', '#2f5a48', '#1c3a2e', scale=3, bump=.05, var=.1, rough=.35)
+def voute(w):   # le passage voûté vers le parc : on voit le jardin éclairé de l'autre côté
+    aw, ah, D_ = 4.9, 4.25, 8.0; zc = ah - aw / 2
+    masonry(-w / 2, w / 2, 0, 4.6, -.02, 'pal', 1.0, .46, skip=lambda x, z: abs(x) < aw / 2 + .5 and (z < zc or (x / (aw / 2 + .5)) ** 2 + ((z - zc) / (aw / 2 + .5)) ** 2 < 1), core=False)
+    for q in (-1, 1): bx(*sorted((q * aw / 2, q * w / 2)), 0, D_, 0, 4.6, 'pal', .03); Q = [(q * aw / 2 * math.cos(a), zc + aw / 2 * math.sin(a)) for a in np.linspace(0, pi / 2, 14)] + [(0, 4.6), (q * aw / 2, 4.6)]; plate(Q if q > 0 else Q[::-1], 0, D_, 'pal')
+    T = np.linspace(0, pi, 19)
+    for a, b in zip(T[:-1], T[1:]): quad((aw / 2 * math.cos(a), 0, zc + aw / 2 * math.sin(a)), (aw / 2 * math.cos(b), 0, zc + aw / 2 * math.sin(b)), (aw / 2 * math.cos(b), D_, zc + aw / 2 * math.sin(b)), (aw / 2 * math.cos(a), D_, zc + aw / 2 * math.sin(a)), 'stone')
+    for y in (.1, 2.7, 5.3, 7.9): tube([((aw / 2 - .02) * math.cos(t), y, zc + (aw / 2 - .02) * math.sin(t)) for t in T], .14, 'pal', 8); [bx(*sorted((q * (aw / 2 - .16), q * aw / 2)), y - .2, y + .2, 0, zc, 'pal', .02) for q in (-1, 1)]
+    ring(aw, ah, .5, -.42, .06, 'stone', 0, 0, n=21); ring(aw + 1.0, ah + .5, .12, -.5, .06, 'orF', 0, 0, n=21); lathe(0, -.45, ah - .15, [(.2, 0), (.34, .3), (.36, .75), (.2, .95)], 'stone', 14); ball(0, -.72, ah + .3, .24, 'orF', (1, .7, 1.2))
+    # la grille ouverte, dorée, repliée de chaque côté ; les lanternes de la voûte
+    for q in (-1, 1):
+        with G.at(q * (aw / 2 - .1), -.1, 0, rz=q * 1.25 + (pi if q > 0 else 0)): [(line((x, 0, .05), (x, 0, 2.7), .028, 'grilF', 6), lathe(x, 0, 2.7, [(.045, 0), (.06, .07), (0, .24)], 'orF', 7)) for x in np.arange(.1, 1.9, .2)]; [bx(0, 1.95, -.035, .035, z, z + .07, 'orF', .01) for z in (.2, 1.3, 2.5)]
+    for y in (1.4, 6.6): line((0, y, ah), (0, y, 3.45), .02, 'grilF', 5); lathe(0, y, 2.95, [(.12, 0), (.2, .42), (.06, .52), (0, .6)], 'orF', 6); lathe(0, y, 3.0, [(.1, 0), (.17, .36)], 'winS', 6); lamp_light(0, y, 2.7, None, 330, (1, .74, .44), .3)
+    bx(-aw / 2, aw / 2, -.6, D_ + 26, -.02, .03, 'gravP', 0)
+    # au-delà : l'allée du parc, ses buis taillés, ses fleurs et son jet d'eau
+    for q in (-1, 1):
+        for k in range(5): y = D_ + 1.4 + k * 2.6; bx(*sorted((q * 1.9, q * 5.2)), y - .35, y + .35, 0, .62, 'buisP', .1); [ball(q * (2.1 + j * .42), y - 1.1 + r_.uniform(-.2, .2), .30, .17, ('flower', 'flowerV', 'fleurB')[(j + k) % 3]) for j in range(7)]; bush(q * 2.4, y + 1.0, .75, .55, 'leaf', 1600, .1, (1, 1, 1.35))
+    lathe(0, D_ + 9.5, 0, [(1.5, 0), (1.55, .3), (1.35, .42), (1.3, .3)], 'stone', 34); lathe(0, D_ + 9.5, 0, [(.3, 0), (.18, .5), (.5, .8), (.55, .86)], 'stone', 20); lamp_light(0, D_ + 5.0, 2.6, None, 1500, (1, .80, .52), .8); lamp_light(0, D_ + 12.5, 2.4, None, 1300, (.72, .84, 1), 1.0); lamp_light(-3.4, D_ + 3.0, 2.2, None, 600, (1, .76, .46), .5); lamp_light(3.4, D_ + 3.0, 2.2, None, 600, (1, .76, .46), .5)
+M('gravP', '#d8c49a', '#b09a70', scale=14, bump=.3, var=.14, rough=.95); M('buisP', '#4a7a3a', '#2c5224', scale=22, bump=.9, var=.3, rough=.95); M('fleurB', '#f2ecdc', '#d8ccb0', scale=6, bump=.3, var=.1); r_ = random.Random(5)
+def pavillon(parc=False):
+    w = 11.0; h1, h2 = 4.6, 7.2
+    if parc: voute(w)
+    else: bx(-w / 2, w / 2, 0, 22, 0, h1, 'pal', .03); masonry(-w / 2, w / 2, 0, h1, -.02, 'pal', 1.0, .46, skip=lambda x, z: z < 3.9 and any(abs(x - q) < 1.02 for q in (-3, 0, 3)), core=False)
+    if not parc:   # l'entrée du château : la porte du milieu, vernie et dorée, ses trois marches et ses deux lanternes
+        [bx(-1.7 - k * .3, 1.7 + k * .3, -1.5 - k * .35, 0, 0, .36 - k * .12, 'stone', .03) for k in range(3)]
+        bx(-.84, .84, -.16, -.04, .36, 2.75, 'porteV', .02); line((0, -.17, .4), (0, -.17, 2.7), .02, 'orF', 5); [(bx(q * .42 - .3, q * .42 + .3, -.19, -.15, z0, z1, 'orF', .01), bx(q * .42 - .26, q * .42 + .26, -.21, -.15, z0 + .04, z1 - .04, 'porteV', .01)) for q in (-1, 1) for z0, z1 in ((.5, 1.3), (1.45, 2.62))]; [ball(q * .1, -.24, 1.38, .05, 'orF') for q in (-1, 1)]
+        [(lathe(q * 1.5, -.55, 0.36, [(.2, 0), (.2, .1), (.06, .16), (.05, 1.7), (.12, 1.76), (.05, 1.82)], 'orF', 12), lathe(q * 1.5, -.55, 2.18, [(.1, 0), (.17, .36)], 'winS', 6), lathe(q * 1.5, -.55, 2.54, [(.2, 0), (.06, .14), (0, .22)], 'orF', 6), lamp_light(q * 1.5, -.9, 2.4, None, 260, (1, .74, .44), .25)) for q in (-1, 1)]
+    for q in (() if parc else (-3, 0, 3)): ring(1.7, 3.6, .22, -.2, .06, 'stone', q, 0, n=13); plate(arch(1.7, 3.6, x=q), -.06, .0, 'win'); [bx(q + a - .03, q + a + .03, -.1, -.05, 0, 3.3, 'woodL', .005) for a in (-.42, 0, .42)]
     bx(-w / 2 - .2, w / 2 + .2, -.7, .1, h1, h1 + .4, 'stone', .05); z = h1 + .4; bx(-w / 2, w / 2, 1.2, 22, z, z + h2, 'pal', .02)
     with G.at(0, 1.2, 0): [(window(q, z + .5, 1.15, 2.7, True, frame='stone', bar='woodL', ped=True), window(q, z + 4.7, 1.0, 1.4, R.random() < .5, frame='stone', bar='woodL')) for q in (-3, 0, 3)]
     for x in (-5.0, -4.3, -1.5, 1.5, 4.3, 5.0): lathe(x, -.15, z, [(.46, 0), (.46, .14), (.37, .24), (.36, 3), (.30, 5.9), (.34, 6.0), (.46, 6.6), (.5, 6.8), (.5, 6.95)], 'pal', 22)
     [bx(a, b, -.4, -.25, z + .75, z + .87, 'stone', .02) for a, b in ((-3.9, -1.9), (-1.1, 1.1), (1.9, 3.9))]; [lathe(q, -.32, z + .05, [(.07, 0), (.045, .1), (.1, .35), (.05, .7)], 'pal', 8) for q in np.concatenate([np.arange(-3.8, -1.9, .26), np.arange(-1.0, 1.1, .26), np.arange(2.0, 3.9, .26)])]
     ze = z + 6.95; bx(-w / 2 - .1, w / 2 + .1, -.6, 22, ze, ze + 1.0, 'pal', .04); text('À TOUTES LES GLOIRES DE LA FRANCE', 0, -.63, ze + .5, .46, 'marbN' if 'marbN' in MATS else 'grilF'); bx(-w / 2 - .4, w / 2 + .4, -1.0, 22.2, ze + 1.0, ze + 1.35, 'stone', .05); boxes([(x, -.8, ze + .92) for x in np.arange(-w / 2, w / 2 + .1, .4)], (.18, .3, .18), 'stone', .02)
     plate([(-w / 2 - .4, ze + 1.35), (w / 2 + .4, ze + 1.35), (0, ze + 3.9)], -.9, 20, 'pal'); plate([(-w / 2 + .5, ze + 1.55), (w / 2 - .5, ze + 1.55), (0, ze + 3.5)], -.98, -.86, 'stone'); [ball(q, -1.02, ze + 1.62 + r, r, 'pal', (1.2, .5, 1.1)) for q, r in ((-3, .22), (-2.1, .32), (-1.1, .48), (0, .66), (1.1, .48), (2.1, .32), (3, .22))]; [chimney(x, 9, ze + 3.0) for x in (-2.5, 2.5)]
-    [lamp_light(q, -3.2, 1.6, None, 520, (1, .72, .42), .8) for q in (-3, 3)]; [lamp_light(q, .45, z + 5.6, None, 360, (1, .74, .44), .8) for q in (-3, 3)]; lamp_light(0, .5, z + 5.8, None, 420, (1, .74, .44), .8)
+    [lamp_light(q, -3.2, 1.6, None, 520, (1, .72, .42), .8) for q in ((-4.4, 4.4) if parc else (-3, 3))]; [lamp_light(q, .45, z + 5.6, None, 360, (1, .74, .44), .8) for q in (-3, 3)]; lamp_light(0, .5, z + 5.8, None, 420, (1, .74, .44), .8)
     # la façade latérale sur la cour
 for s in (-1, 1):
-    with G.at(s * 14.6, 41, 0): pavillon()
+    with G.at(s * 14.6, 41, 0): pavillon(s > 0)
     with G.at(s * 9.1, 52, 0, rz=-s * pi / 2): aile(20, 4.4, 4.2, 7, .7, True, True, 3)
 # ---- la cour de Marbre tout au fond : brique, balcon doré, horloge
 with G.at(0, 66, 0):
@@ -110,5 +135,5 @@ pied([(x, 39.5, .4) for x in (-19, -10.2, 10.2, 19)], 260)
 [lathe(s * x, GY - 1.6, 0, [(.28, 0), (.28, .1), (.2, .6), (.22, .75), (0, .95)], 'stone', 14) for s in (-1, 1) for x in (3.6, 9.5, 14.8)]; [S['block'].append((s * x, GY - 1.6, .35)) for s in (-1, 1) for x in (3.6, 9.5, 14.8)]
 S['block'] += [(0, 25, 3.0)] + [(s * 2.5, GY, .55) for s in (-1, 1)]
 S['walk'] += [[(-15, -9, 0), (15, -9, 0), (15, 1.2, 0), (-15, 1.2, 0)], [(-1.9, 1.0, 0), (1.9, 1.0, 0), (1.9, 6.5, 0), (-1.9, 6.5, 0)], [(-16.5, 5.2, 0), (16.5, 5.2, 0), (16.5, 38, 0), (-16.5, 38, 0)]]
-S['pts'].update(start=[0, -7.2, 0])
+S['walk'] += [[(12.6, 38, 0), (16.6, 38, 0), (16.6, 47, 0), (12.6, 47, 0)]]; S['pts'].update(start=[0, -7.2, 0], chateau=[-14.6, 38.7, 0], voute=[14.6, 43.6, 0])
 go('versailles', dict(pos=(0, -27, 13.6), look=(0, 12, 5.6), fov=42), ['L0', 'L1', 'L2'], fog=('#8a7aa8', 46, 150, .45, 0))

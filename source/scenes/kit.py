@@ -600,7 +600,7 @@ def preview(name):
     import cv2
     A, gs, z, idm, m = grade(name); L = A+sum(gs) if gs else A
     cv2.imwrite(f'{HERE}/out/{name}_off.jpg', tone(A)*255); cv2.imwrite(f'{HERE}/out/{name}_on.jpg', tone(L)*255)
-ASP = dict(elysees=1.8)   # décors plus larges que l'écran : la vue suit le héros de gauche à droite
+ASP = dict(elysees=1.8, parc=1.8)   # décors plus larges que l'écran : la vue suit le héros de gauche à droite
 PREV = '--final' not in sys.argv
 def go(name, cam, groups=(), **k):
     if os.environ.get('ZOOM'):  # vérif : gros plan sur un point (x,y,z,fov)
@@ -618,7 +618,7 @@ def walkgrid(name, c):
     import base64
     from bpy_extras.object_utils import world_to_camera_view
     t0 = time.time(); sc = bpy.context.scene; sc.render.resolution_x = int(1920*ASP.get(name, 1)); sc.render.resolution_y = 1080; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); camo = sc.camera; cp = Vector(c['pos']); zmax = ZMAX.get(name, .5)
-    q = .25; X0, Y0, X1, Y1 = (-24., -19., 24., 24.) if os.environ.get('LARGE') else (-20., -13., 20., 24.); X0, Y0, X1, Y1 = (-52., -13., 52., 19.) if name == 'elysees' else (X0, Y0, X1, Y1); cx_ = round(c['look'][0]); X0, X1 = X0+cx_, X1+cx_; nx = int((X1-X0)/q); ny = int((Y1-Y0)/q); Fz = np.full((ny, nx), np.nan, 'f4'); Hd = np.zeros((ny, nx), bool); Hb = np.zeros((ny, nx), bool); Hv = np.zeros((ny, nx), bool)
+    q = .25; X0, Y0, X1, Y1 = (-24., -19., 24., 24.) if os.environ.get('LARGE') else (-20., -13., 20., 24.); X0, Y0, X1, Y1 = {'elysees': (-52., -13., 52., 19.), 'parc': (-52., -13., 52., 25.), 'versailles': (-22., -13., 22., 48.)}.get(name, (X0, Y0, X1, Y1)); cx_ = round(c['look'][0]); X0, X1 = X0+cx_, X1+cx_; nx = int((X1-X0)/q); ny = int((Y1-Y0)/q); Fz = np.full((ny, nx), np.nan, 'f4'); Hd = np.zeros((ny, nx), bool); Hb = np.zeros((ny, nx), bool); Hv = np.zeros((ny, nx), bool)
     # l'herbe : le sol touché a une matière gazon/herbe (les passants n'y marchent pas)
     def herbe(ob, fi):
         try:

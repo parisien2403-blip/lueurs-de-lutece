@@ -10,7 +10,7 @@ def expo(n,A,gs):
     N={'sacre':.86,'parvis':.86,'tertre':.92,'gare_sl_f':.92,'gare_n_f':.92,**{k:.92 for k in ('pigalle','opera','louvre','arc','vosges','champ','avenue','marais','lepic','rivoli','quais','berges','lachaise','salpe_f','seine','galerie','pont','butte')},**{k:1. for k in ('bal','nef','metro','rame','salpe_a','salpe_s','cafe','opint','tailleur','aventure','cire','appart_s','appart_c','antiques','carre','grande','apollon')}}
     if n == 'opint': return .84
     if n in ('apollon', 'glaces'): return .86
-    if n in ('concorde', 'elysees', 'versailles', 'neptune'): return .94
+    if n in ('concorde', 'elysees', 'versailles', 'neptune', 'parc'): return .94
     if n in N: return N[n]
     if n.startswith(('gare_','quai_')): return 1.
     if not os.path.exists(f'/home/claude/sc/out/{n}.npz'): return float(os.environ.get('EXPO',1.))
