@@ -3,7 +3,7 @@ import numpy as np, math, sys, os, hugo_sculpt as h
 from hugo_sculpt import B, coque, plaque, f_, S, C, pi, bande_, tube, pli, imax
 P = h.P; P.clear(); QUI = sys.argv[1] if len(sys.argv) > 1 else 'eiffel'
 BASE = dict(kx=1.15, HZ=1.458, OE=(.056, -.093), RO=.036, hau=.39, bas=.38, larg=.8, tombe=0., crane=(.118, .137, .137), joue=(.1, .1, .1), nez=1., nezl=0., ride=1., machoire=.072, menton=.043, HM=0., torse=1., ventre=0., veste=.63, ouv=.46, gilet_bas=.70)
-CFG = dict(eiffel=dict(), tesla=dict(kx=1.06, OE=(.052, -.094), crane=(.108, .134, .132), joue=(.09, .098, .1), hau=.37, bas=.36, machoire=.062, menton=.036, nez=.92, nezl=.012, ride=0., torse=.9, ouv=.40, HM=-.0), baron=dict(kx=1.0, OE=(.05, -.096), crane=(.106, .132, .13), joue=(.088, .1, .1), hau=.31, bas=.33, machoire=.058, menton=.032, nez=1.05, nezl=.01, ride=.7, torse=.92, veste=.36, ouv=.42, tombe=.0, mechant=1.))
+CFG = dict(eiffel=dict(crane=(.118, .128, .137)), tesla=dict(kx=1.06, OE=(.052, -.094), crane=(.108, .125, .132), joue=(.09, .098, .1), hau=.37, bas=.36, machoire=.062, menton=.036, nez=.92, nezl=.012, ride=0., torse=.9, ouv=.40, HM=-.0), baron=dict(kx=1.0, OE=(.05, -.096), crane=(.106, .132, .13), joue=(.088, .1, .1), hau=.31, bas=.33, machoire=.058, menton=.032, nez=1.05, nezl=.01, ride=.7, torse=.92, veste=.36, ouv=.42, tombe=.0, mechant=1.))
 K = dict(BASE, **CFG[QUI]); HZ, KX, RO = K['HZ'], K['kx'], K['RO']; ME = []; MB = []; SO = []
 def amande(a): t = np.clip(np.abs(a)/K['larg'], 0, 1); return K['hau']*(1-t**2.3)+K['tombe']*(.35-a)*.9+K.get('mechant', 0)*(.13*a-.02), -K['bas']*(1-t**2.5)
 def dirv(az, el): return np.array([S(az)*C(el), -C(az)*C(el), S(el)])
@@ -19,7 +19,7 @@ def sculpter_tete():
     b.boule((0, -.112, HZ-.114), (.034, .015, .022), .03); Sx, (x, y, z) = b.sub((-.1, -.2, HZ-.17), (.1, -.05, HZ+.15)); lig = HZ-.108+K['HM']*x*x*0+2.2*x*x*(1 if QUI != 'baron' else 2.6); dl = z-lig; w = np.clip((.034-np.abs(x))/.01, 0, 1); w = w*w*(3-2*w); g = lambda c, e: np.exp(-((dl-c)/e)**2)
     b.D[Sx] += (w*(.0036*g(0, .0019)-.0022*g(.0055, .0036)-.0036*g(-.0078, .0048)*np.exp(-(x/.02)**2)+.0016*g(-.018, .006))).astype('f4')
     if K['ride']: ax = np.abs(x); rr = K['ride']; b.D[Sx] += (rr*(.0016*np.exp(-((ax-.035-.42*np.clip(HZ-.055-z, 0, .06))/.0045)**2)*(z < HZ-.045)*(z > HZ-.115)+.0011*np.exp(-((z-HZ-.088-.004*np.cos(x*40))/.0024)**2)*(ax < .062)+.0010*np.exp(-((z-HZ-.107-.003*np.cos(x*36+1))/.0022)**2)*(ax < .05)+.0013*np.exp(-((ax-.0085)/.002)**2)*np.exp(-((z-HZ-.042)/.012)**2))).astype('f4')
-    b.cone((0, .02, 1.14), (0, .014, 1.33), .062, .058, .03); b.fin('peau')
+    b.cone((0, .02, 1.14), (0, .024, 1.36), .063, .064, .035); b.fin('peau')
     pv = P['peau'][0]; surf = lambda x, z: float(np.sort(pv[(np.abs(pv[:, 0]-x) < .0045) & (np.abs(pv[:, 2]-z) < .0045), 1])[:3].mean())
     b = B((-.14, -.2, HZ), (.14, -.02, HZ+.1), .0022); fro = .013 if QUI == 'baron' else 0
     for q in (-1, 1):
@@ -42,7 +42,9 @@ def cheveux():
     d = np.maximum((ro-1)*.13-.001-.0012*np.sin(az*30+el*18), (li-el)*.11); b.mix(Sx, d.astype('f4'), .003)
     if QUI == 'eiffel':   # grisonnants, ondulés, rejetés en arrière depuis une raie sur le côté
         for i, a0 in enumerate(np.linspace(-.98, .62, 12)): meche(b, [(a0, .50+.05*S(i*2.1), .003), (a0*.75-.30, .84, .013+.004*(i % 2)), (a0*.4-1.0, 1.10, .011), (-1.9-.25*S(i*1.3)+.35*a0, .66, .009), (-2.3-.2*S(i)+.5*a0, .05, .006)], .0215*rr.uniform(.85, 1.15), .006, fin_=.004)
-        for i, a0 in enumerate(np.linspace(.55, 1.0, 5)): meche(b, [(a0, .52, .003), (a0+.4, .74, .009), (1.7+.16*i, .56, .008), (2.1+.16*i, .02, .006)], .020, .006, fin_=.006)
+        for i, a0 in enumerate(np.linspace(.50, 1.02, 7)): meche(b, [(a0, .50, .004), (a0+.10, .84, .013+.003*(i % 2)), (a0+.55, 1.02-.07*i, .011), (2.0+.12*i, .60, .009), (2.2+.12*i, .02, .006)], .0205*rr.uniform(.9, 1.1), .006, fin_=.004)
+        for i in range(6): meche(b, [(-.92-.10*i, .56+.03*i, .004), (-1.15-.10*i, .80, .012), (-1.6-.1*i, .72, .012), (-2.1-.08*i, .25, .007)], .0205, .006)
+        for i in range(5): meche(b, [(-.1+.12*i, .80, .007), (.2+.16*i, 1.18, .012), (2.2-.1*i, 1.1, .010), (2.5-.12*i, .5, .008)], .020, .005)
         for i in range(9): a = 1.6+.17*i; meche(b, [(a-.9*(a < 2.4), .95, .004), (a, .62, .008), (a+.1*S(i*2.), .2, .004)], .021, .006)
         for q in (-1, 1):
             for i in range(6): meche(b, [(q*(1.02+.13*i), .40-.02*i, .003), (q*(1.5+.13*i), .16, .008), (q*(1.98+.13*i), -.2, .006), (q*(2.12+.14*i), -.52-.05*(i % 2), .006)], .0165*rr.uniform(.9, 1.15), .004, fin_=.010)
@@ -137,7 +139,10 @@ def costume():
         for q in (-1, 1): L = [(q*(RJ(.735)*S(t)), -(ASP+.02)*RJ(.735)*C(t)-.0055, .738+.012*(t-.95)) for t in np.linspace(.72, 1.2, 9)]; bande_(b, L, .0065, .003, (1, 1, 1.6))
         PO = np.array([(.066, .86), (.092, .93), (.118, 1.0), (.134, 1.055), (.112, 1.075), (.14, 1.096), (.128, 1.13), (.105, 1.17), (.07, 1.195), (.06, 1.17), (.074, 1.1), (.078, 1.02), (.07, .93)])
     else: PO = np.array([(.064, .82), (.098, .90), (.128, .98), (.15, 1.06), (.156, 1.09), (.13, 1.1), (.15, 1.135), (.128, 1.17), (.092, 1.2), (.066, 1.19), (.072, 1.1), (.076, 1.0), (.07, .9)])
-    revers(b, PO); coque(b, 1.168, 1.262, lambda z, a: np.interp(z, [1.168, 1.2, 1.236, 1.262], [.122, .099, .086, .081]), .98, .0062, k=.006, ouv=lambda z: .62+1.5*np.clip((z-1.205)/.057, 0, 1), cy=lambda z: .016); b.fin('basques')
+    revers(b, PO); coque(b, 1.168, 1.262, lambda z, a: np.interp(z, [1.168, 1.2, 1.236, 1.262], [.122, .099, .086, .081]), .98, .0062, k=.006, ouv=lambda z: .62+1.5*np.clip((z-1.205)/.057, 0, 1), cy=lambda z: .016)
+    yv = lambda x, z: -(ASP+.02)*math.sqrt(max(1e-4, float(RJ(z))**2-x*x))+.002
+    for q in (-1, 1): b.chaine([(q*x_, yv(x_, z_), z_, .0085) for x_, z_ in ((.122, 1.115), (.120, 1.135), (.116, 1.152), (.110, 1.166), (.100, 1.178))], .006)   # sous le revers, plus de trou à l'épaule
+    b.fin('basques')
     if QUI == 'baron': globals()['redingote'](PO)
 def bras():
     for q, nm in ((-1, 'D'), (1, 'G')):

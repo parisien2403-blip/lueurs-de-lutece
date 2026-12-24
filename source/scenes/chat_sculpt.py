@@ -1,0 +1,111 @@
+# python3 chat_sculpt.py <nom> : un chat de Paris, bâti sur Gavroche (même tête, même squelette), avec ses propres habits
+import sys, os, numpy as np, math; import gav_sculpt as g; from gav_sculpt import *; from chats import CH
+NOM = sys.argv[1]; K = CH[NOM]; P.clear(); tete(); cap = P.pop('casquette')
+tor = f_([.05, .12, .19, .24, .32, .4, .465, .51, .54], [.15, .15, .15, .158, .152, .138, .12, .1, .076]); AS = .84
+fr = lambda x, z, e=0.: -(AS*math.sqrt(max(1e-5, float(tor(z))**2-x*x))+e)
+def grille(lo, hi, pas): b = B(lo, hi, pas); Sx, (x, y, z) = b.sub(lo, hi); return b, Sx, x, y, z
+def habit(z0, e, th, ouv=None, z1=.535, evase=0., plis=None, k=.004): rf = lambda z, a: tor(z)+e+evase*np.clip((.30-z)/.13, 0, 1.2)**1.3; b = B((-.27, -.25, z0-.02), (.27, .25, z1+.03), .0036); coque(b, z0, z1, rf, AS, th, k, ouv=ouv, plis=plis); return b, rf
+c = K['chapeau']
+if c and c[0] == 'casquette': P['casquette'] = cap
+elif c:
+    b = B((-.33, -.33, .84), (.29, .29, 1.14), .0042); T = np.array([-.03, .004, .956]); Sx, (x, y, z) = b.sub((-.33, -.33, .84), (.29, .29, 1.14)); X, Y, Z = x-T[0], y-T[1], z-T[2]; Z = Z+.10*Y-.10*X; rh = np.hypot(X/1.03, Y); an = np.arctan2(X, -Y)
+    if c[0] == 'beret':   # le béret : une galette de feutre qui retombe d'un côté, un petit bord, la queue au milieu
+        Zp = Z+.42*np.maximum(-X-.04, 0)**1.15+.10*np.maximum(Y, 0); re = np.hypot((X+.022)/1.05, Y-.012); d = (np.sqrt((re/(.205*(1+.012*np.sin(an*5+.6)+.008*np.sin(an*9))))**2+((Zp-.030)/(.058-.012*np.exp(-(re/.05)**2)))**2)-1)*.05+.0012*np.sin(re*110+an*2)*np.clip(re/.1, 0, 1)
+        d1 = imax(np.abs(rh-.160)-.012, np.abs(Z+.030)-.022, .006); hh = np.maximum(.014-np.abs(d-d1), 0)/.014; d = np.minimum(d, d1)-hh*hh*.0035; b.D[Sx] = d.astype('f4'); b.cone((-.05, .016, 1.018), (-.046, .012, 1.062), .0085, .0062, .008); b.fin('beret')
+    else:   # le canotier de paille
+        rs = np.sin(rh*620)*.0011; d = imax(rh-.148-.002*np.sin(Z*560), np.abs(Z-.018)-.062, .012); d2 = imax(np.abs(Z+.036-.20*np.maximum(rh-.15, 0)+.02*np.cos(an*2)*np.clip((rh-.15)/.1, 0, 1))-.0055+rs, rh-.262, .004); d2 = np.maximum(d2, -(rh-.12)); b.D[Sx] = np.minimum(d, d2).astype('f4'); b.fin('paille')
+        b, Sx, x, y, z = grille((-.22, -.2, .88), (.17, .2, 1.03), .0036); X, Y, Z = x-T[0], y-T[1], z-T[2]; Z = Z+.10*Y-.10*X; rh = np.hypot(X/1.03, Y); b.D[Sx] = imax(np.abs(rh-.150)-.0045, np.abs(Z+.006)-.021, .003).astype('f4'); b.fin('rubanC')
+# --- jambes : pantalon et souliers (ou bottes)
+bo = K.get('bottes'); b = B((-.22, -.19, .03), (.22, .2, .34), .0042); b.boule((0, .01, .235), (.153, .125, .085), .03)
+fin_ = K.get('collant') or K.get('jupe')
+for q in (-1, 1):
+    if fin_: b.chaine([(q*.07, .008, .225, .07), (q*.08, .006, .15, .048), (q*.083, .012, .09, .037), (q*.083, .014, .05, .034)], .03)
+    else: b.chaine([(q*.07, .008, .225, .088), (q*.08, .006, .15, .068), (q*.083, .012, .09, .059), (q*.083, .014, .062, .060)], .035, dep=lambda x, y, z, t: .0045*pli(z*52+y*16+x*9)*np.exp(-((z-.105)/.045)**2)); bo or tube(b, [(q*.083, .014, .088, .0605), (q*.083, .014, .062, .062)], .0065, .004)
+b.fin('pantalon')
+def soulier(b, e=0.):
+    for q in (-1, 1): x = q*.086; b.cone((x, .010 if not bo else .016, .125 if bo else .070), (x, .008 if not bo else .012, .045), (.056 if bo else .038)+e, (.05 if bo else .046)+e, .02); b.cone((x, .012, .034), (x+q*.007, -.076, .03), .047+e, .050+e, .03, (1.08, 1, .92)); b.boule((x+q*.007, -.094, .034), (.046+e, .042+e, .034+e), .02)
+b = B((-.19, -.2, -.004), (.19, .1, .16), .0032); soulier(b); b.D = np.maximum(b.D, .008-b.X[2][None, None, :]).astype('f4')
+if bo: [tube(b, [(q*.086, .016, .135, .056), (q*.086, .016, .118, .057)], .006, .004) for q in (-1, 1)]
+b.fin('pattes'); b = B((-.19, -.21, -.004), (.19, .1, .05), .0028); soulier(b, .0045); b.D = np.maximum(b.D, np.maximum(-b.X[2][None, None, :], b.X[2][None, None, :]-.0135)).astype('f4'); b.fin('pattes_semelle')
+if not bo:
+    b = B((-.14, -.15, .04), (.14, -.02, .1), .0022)
+    for q in (-1, 1):
+        for i in range(3): y = -.038-.017*i; z = .0815-.0085*i-.0035*i*i*.5; bande_(b, [(q*.09-.019, y-.004, z-.007), (q*.09, y, z+.002), (q*.09+.019, y-.004, z-.007)], .0028)
+    b.fin('pattes_lacets')
+# --- chemise ou tricot, et ce qui se porte par-dessus
+b, Sx, x, y, z = grille((-.19, -.17, .15), (.19, .17, .585), .0038); d = np.maximum((np.hypot(x, y/AS)-tor(z)+.0045-.0012*np.sin(x*240+z*20)*(z > .3)-.002*pli(z*34+x*8)*np.exp(-((z-.27)/.04)**2))*.85, np.maximum(.2-z, z-.55)); b.D[Sx] = d.astype('f4'); b.fin('chemise')
+b = B((-.02, -.18, .3), (.02, -.08, .52), .0024)
+if not (K.get('veste') and K['veste'][2] < .2) and not K.get('marin') and not K.get('jupe') and not K.get('marin_') and not K.get('lacet'): [b.boule((0, fr(0, z_, .0005), z_), (.0062, .0034, .0062), .001) for z_ in (.44, .395, .35, .305)]; b.fin('boutonsC')
+if K.get('marin_'):
+    b = B((-.17, -.19, .22), (.17, .17, .5), .0028)
+    for z_ in (.255, .295, .335, .375, .415): bande_(b, [(tor(z_)*S(a), -AS*(tor(z_)-.001)*C(a), z_+.003*S(a*3)) for a in np.linspace(-.75, .75, 20)], .0042, .001, (1, .9, 1.15))
+    b.fin('raies')
+if K.get('gilet') or K.get('corselet') or K.get('robe_'):
+    z0 = .235 if K.get('gilet') else .29; b, Sx, x, y, z = grille((-.2, -.19, .19), (.2, .19, .56), .0034); ax = np.abs(x); d = np.abs(np.hypot(x, y/AS)-tor(z)-.0045)*.85-.0055; bas = z0+(.034*np.clip(1-np.abs(ax-.045)/.05, 0, 1)*-1*(y < 0) if K.get('gilet') else 0); d = imax(d, np.maximum(bas-z, z-.535), .004)
+    vo = ax-(.06*np.clip((z-.385)/.12, 0, 1.3) if K.get('gilet') else .055*np.clip((z-.43)/.02, 0, 1) if K.get('corselet') else .030+0*z); d = np.maximum(d, np.where(y < 0, -vo*.8, -1)); em = np.hypot(ax-.155, (z-.455)*.85)-.050; d = np.maximum(d, -em); d = d+(.0012*np.exp(-((vo-.009)/.0016)**2)*(y < 0)+.0012*np.exp(-((em-.008)/.0016)**2)); b.D[Sx] = d.astype('f4'); b.fin('gilet')
+    if K.get('gilet'): b = B((-.03, -.19, .22), (.04, -.09, .4), .0022); [b.boule((.006, fr(.006, z_, .0105), z_), (.0088, .0045, .0088), .001) for z_ in (.262, .3, .338, .372)]; b.fin('boutons')
+    if K.get('corselet'):
+        b = B((-.05, -.2, .28), (.05, -.08, .46), .0022)
+        for i in range(4): z_ = .315+.031*i; [bande_(b, [(q*.024, fr(.024, z_, .010), z_), (-q*.024, fr(.024, z_+.027, .010), z_+.027)], .0032) for q in (-1, 1)]
+        b.fin('lacets'); b, Sx, x, y, z = grille((-.21, -.19, .26), (.21, .19, .32), .003); b.D[Sx] = imax(np.abs(np.hypot(x, y/AS)-tor(z)-.008)*.85-.0055, np.abs(z-.29)-.0125, .004).astype('f4'); b.fin('bord')
+if K.get('jupe') :
+    _, z0, r1 = K['jupe']; zt = .305; npl = 11 if NOM not in ('chatte', 'herboriste') else 8; rj = lambda z, a: tor(zt)+.006+(r1-tor(zt)-.006)*np.clip((zt-z)/(zt-z0), 0, 1)**.85+.013*np.clip((zt-z)/(zt-z0), 0, 1)*np.sin(a*npl+.5*np.sin(a*3)); rj0 = rj
+    if K.get('veste') and K['veste'][1] < .2: rj = lambda z, a: np.minimum(rj0(z, a), tor(z)-.013+.05*np.clip((.30-z)/.13, 0, 1.2)**1.3+.9*np.maximum(K['veste'][1]-.004-z, 0))
+    b = B((-.31, -.3, z0-.02), (.31, .3, .35), .004); coque(b, z0, zt, rj, .9, .0055, .003, bord=.005); Sx, (x, y, z) = b.sub((-.31, -.3, z0-.02), (.31, .3, .35)); b.D[Sx] += (.0013*np.exp(-((z-z0-.014)/.0016)**2)).astype('f4'); b.fin('jupe')
+    if NOM == 'chatte':   # le panneau crème devant
+        b = B((-.1, -.33, z0-.01), (.1, -.05, .45), .0036); Sx, (x, y, z) = b.sub((-.1, -.33, z0-.01), (.1, -.05, .45)); a = np.arctan2(x, -y/.9); rho = np.hypot(x, y/.9); d = np.abs(rho-rj(z, a)-.0062)*.86-.0042; d = imax(d, np.maximum(z0+.002-z, z-.302), .003); d = np.maximum(d, np.maximum(np.abs(x)-(.030+.10*np.clip((.30-z)/.3, 0, 1)*.5), y)); b.D[Sx] = d.astype('f4'); b.fin('jupe_pan')
+if K.get('veste'):
+    _, z0, o = K['veste']; large = o > .2; ferme = o <= .1; oz = lambda z: o*(1 if large else .35)+.25*np.clip((.26-z)/.1, 0, 1)**1.4*(1 if not K.get('jupe') else .5)+(.30*np.clip((z-.42)/.1, 0, 1) if large else .22*np.clip((z-.485)/.05, 0, 1))
+    pl_ = lambda z, a: .0022*pli(z*38+a*3)*np.exp(-((z-.30)/.045)**2)+(.006*np.sin(a*6)*np.clip((.27-z)/.1, 0, 1)); b, rf = habit(z0, .0125, .0062, oz, .53, .05 if K.get('jupe') and z0 < .2 else .028 if z0 < .2 else .012, pl_)
+    Sx, (x, y, z) = b.sub((-.27, -.25, z0-.02), (.27, .25, .56)); a = np.abs(np.arctan2(x, -y/AS)); b.D[Sx] += (.0012*np.exp(-((z-z0-.013)/.0015)**2)+.0012*np.exp(-((a-oz(z)-.075)/.009)**2)*(y < 0)).astype('f4')
+    if K.get('sansmanches'): b.D[Sx] = np.maximum(b.D[Sx], -(np.hypot(np.abs(x)-.16, (z-.455)*.85)-.052)).astype('f4')
+    b.fin('veste'); rv = lambda z: float(rf(z, 0))+.0065
+    if K.get('revers'):   # revers couchés
+        b = B((-.17, -.22, .33), (.17, -.04, .56), .0028)
+        for q in (-1, 1):
+            pt = lambda a_, z_, e=.004: (q*(rv(z_)+e)*S(a_), -AS*(rv(z_)+e)*C(a_), z_); L = [pt(float(oz(z_))+.02+.17*u, z_) for z_, u in ((.37, 0.), (.40, .7), (.43, 1.35), (.455, 1.8), (.462, 1.25), (.48, 1.7), (.505, 1.3))]; IN = [pt(float(oz(z_))+.0, z_) for z_ in (.37, .40, .43, .455, .462, .48, .505)]
+            for i in range(6): plaque(b, [L[i], L[i+1], IN[i+1], IN[i]] if i else [L[0], L[1], IN[1]], .0042, .005)
+        b.fin('revers')
+    if K.get('lisere'):
+        b = B((-.25, -.27, z0-.02), (.25, .02, .55), .003)
+        for q in (-1, 1): bande_(b, [(q*(rv(z_))*S(float(oz(z_))+.03), -AS*rv(z_)*C(float(oz(z_))+.03), z_) for z_ in np.linspace(z0+.004, .515, 26)], .0085, .003, (1, .75, 1))
+        b.fin('lisere')
+    if K.get('boutons') and not K.get('gilet'):
+        b = B((-.12, -.25, .2), (.12, -.06, .5), .0024)
+        for z_ in (.44, .375, .31): a_ = (float(oz(z_))+.13) if large else .0; b.boule((rv(z_)*S(a_), -AS*rv(z_)*C(a_)-.002, z_), (.0125, .0058, .0125), .001); b.boule((rv(z_)*S(a_), -AS*rv(z_)*C(a_)-.0085, z_), (.0075, .003, .0075), .001, True)
+        b.fin('boutons')
+if K.get('corsage'): b, rf = habit(.285, .006, .006, None, .53, 0, lambda z, a: .0022*pli(a*9)*np.clip((z-.3)/.1, 0, 1)); b.fin('gilet')
+if K.get('ceinture'):
+    e_ = .024 if K.get('veste') and K['veste'][2] < .1 else .010 if K.get('jupe') else .004; zc = .262 if not K.get('jupe') else .305; b, Sx, x, y, z = grille((-.23, -.21, zc-.04), (.23, .21, zc+.04), .003); b.D[Sx] = imax(np.abs(np.hypot(x, y/AS)-tor(z)-e_)*.85-.005, np.abs(z-zc)-(.0135 if not K.get('chale') else .019), .003).astype('f4'); b.fin('ceinture')
+    if K['ceinture'] in ('#5a3216', '#7c4420'): b = B((-.04, -.2, zc-.03), (.04, -.08, zc+.03), .0022); y_ = fr(0, zc, e_+.007); bande_(b, [(-.02, y_, zc-.018), (.02, y_, zc-.018), (.02, y_, zc+.018), (-.02, y_, zc+.018), (-.02, y_, zc-.018)], .0036, .002); bande_(b, [(0, y_-.002, zc), (.02, y_-.002, zc)], .0026); b.fin('boucle')
+if K.get('col'):   # grand col rond rabattu
+    b, Sx, x, y, z = grille((-.21, -.2, .45), (.21, .18, .6), .0032); a = np.arctan2(x, -y/.9); aa = np.abs(a); rho = np.hypot(x, y/.9); zc = .556-.62*np.maximum(rho-.088, 0)-1.6*np.maximum(rho-.088, 0)**2*3; d = np.abs(z-zc)*.80-.0052; R1 = .158-.05*np.exp(-(aa/.16)**2)-.012*np.exp(-((aa-pi)/.2)**2); d = imax(d, np.maximum(rho-R1, .078-rho), .004); b.D[Sx] = d.astype('f4'); tube(b, [(0, .002, .578, .09), (0, 0, .552, .096)], .005, .004, .9); b.D[Sx] = np.maximum(b.D[Sx], np.where(y < 0, .0035-np.abs(x)-.0*z, -1)*.8); b.fin('col')
+if K.get('colmao'): b = B((-.14, -.14, .5), (.14, .14, .6), .003); tube(b, [(0, .002, .572, .098), (0, 0, .532, .108)], .0068, .003, .9); b.fin('colmao')
+if K.get('marin'):   # vareuse : grand col marin, noeud
+    b, Sx, x, y, z = grille((-.24, -.22, .33), (.24, .24, .6), .0034); ax = np.abs(x); rho = np.hypot(x, y/AS); zs = .556-.70*np.maximum(rho-.088, 0)-5.*np.maximum(rho-.088, 0)**2; der_ = y > .0; dd = np.abs(z-zs)*.78-.0055; av_ = np.maximum(rho-.185+.55*np.maximum(-y-.02, 0)*np.clip(1-ax/.09, 0, 1), .078-rho); arr = np.maximum(np.maximum(ax-.155, y-.175), .078-rho); d = imax(dd, np.where(der_, np.minimum(av_, arr), av_), .004); d = np.maximum(d, np.where(y < 0, .004+.30*np.maximum(.0, .0)-ax, -1)); b.D[Sx] = d.astype('f4'); b.fin('colmarin')
+    b = B((-.06, -.24, .26), (.06, -.07, .5), .0026); b.boule((0, fr(0, .455, .016), .455), (.0175, .0135, .0175), .004); b.chaine([(0, fr(0, .45, .012), .445, .012), (.002, fr(0, .40, .011), .40, .0215), (.002, fr(0, .345, .011), .345, .028), (0, fr(0, .312, .011), .312, .006)], .005, (1, .36, 1)); b.fin('noeud')
+if K.get('noeud') and not K.get('marin'): pass
+if K.get('echarpe'):
+    b = B((-.2, -.25, .28), (.2, .19, .64), .0034); coque(b, .515, .6, lambda z, a: np.interp(z, [.51, .55, .6], [.128, .134, .112])+.004*np.sin(a*2), .92, .0125, .006, plis=lambda z, a: .008*pli(z*70+a*1.6)); b.boule((.035, -.128, .535), (.034, .024, .03), .01, dep=lambda x, y, z: .003*np.sin(x*150+z*90))
+    b.chaine([(.04, -.138, .52, .026), (.052, -.158, .46, .034), (.056, -.166, .40, .036), (.058, -.168, .352, .036)], .008, (1, .36, 1), dep=lambda x, y, z, t: .0024*np.sin(x*230)); [b.cone((.058+.0095*i, -.166, .345), (.058+.0105*i, -.168, .318), .0042, .003, .003) for i in range(-3, 4)]; b.fin('echarpe')
+if K.get('chale'):   # le châle : sur les épaules, deux pans devant
+    b, Sx, x, y, z = grille((-.30, -.25, .2), (.30, .24, .57), .0038); a = np.arctan2(x, -y/AS); aa = np.abs(a); rho = np.hypot(x, y/AS); rc = np.interp(z, [.2, .3, .40, .47, .515, .55], [.205, .205, .20, .178, .135, .105])+.005*pli(aa*6+z*26)+.045*np.sin(aa)**2*np.clip((.525-z)/.07, 0, 1); bas = np.interp(aa, [0, .35, .6, 1., 1.6, 2.4, 3.2], [.215, .215, .24, .315, .345, .35, .33]); ouv = .25+.20*np.clip((z-.3)/.2, 0, 1); d = imax(np.abs(rho-rc)*.84-.0062, np.maximum(np.maximum(bas-z, z-.548), (ouv-aa)*.12), .005); b.D[Sx] = d.astype('f4'); b.fin('chale')
+if K.get('lacet'):
+    b = B((-.03, -.18, .42), (.03, -.07, .52), .002); [bande_(b, [(q*.013, fr(.013, .455, .003), .455), (-q*.013, fr(.013, .485, .003), .485)], .003) for q in (-1, 1)]; b.fin('lacets')
+if K.get('lunettes'):
+    b = B((-.24, -.24, .68), (.24, .06, .87), .0022)
+    for q in (-1, 1):
+        E = np.array([q*.099, -.104, .772]); n_ = np.array([q*.28, -.96, 0]); u_ = np.array([.96, q*.28, 0]); bande_(b, [tuple(E+n_*.078+u_*.056*C(t)+np.array([0, 0, .056*S(t)])) for t in np.linspace(0, 2*pi, 41)], .0032); bande_(b, [tuple(E+n_*.078+u_*q*.056), (q*.19, -.10, .785), (q*.205, -.02, .80)], .0027)
+    bande_(b, [(-.024, -.188, .776), (0, -.198, .784), (.024, -.188, .776)], .003); b.fin('lunettes')
+# --- la queue, relevée en point d'interrogation, et les bras
+b = B((-.12, .02, .1), (.40, .46, .66), .005); Q = [(0, .085, .225, .032), (.05, .15, .195, .0325), (.125, .195, .18, .0325), (.205, .205, .205, .032), (.255, .20, .275, .031), (.268, .19, .355, .030), (.272, .18, .425, .029), (.292, .17, .485, .027)]; TT = np.linspace(0, 7, 40); QQ = np.array([[float(np.interp(t, range(8), [k_[i] for k_ in Q])) for i in range(4)] for t in TT])
+for _ in range(4): QQ[1:-1] = (QQ[:-2]+2*QQ[1:-1]+QQ[2:])/4
+b.chaine([tuple(q) for q in QQ], .012); b.fin('queue'); bras()
+man = K.get('veste') and not K.get('sansmanches')
+for q, nm in ((-1, 'D'), (1, 'G')):
+    lo, hi = sorted((q*.04, q*.30)); P.pop('griffes'+nm)
+    if man or K.get('bouffant') or K.get('jupe') or 1:
+        e = .009 if man else .012 if K.get('bouffant') else .0; b = B((lo, -.13, .24), (hi, .13, .58), .0038); zb = .292 if man else .305
+        b.chaine([(q*.1, .006, .478, .048+e*.6), (q*.132, .006, .44, .054+e), (q*.156, .004, .395, .054+e), (q*.167, .001, .35, .050+e*(1 if man else 1.3)), (q*.175, -.002, zb+.006, .046+e*.6)], .03, dep=lambda x, y, z, t: .0055*pli(z*46+y*20+x*q*14)*np.exp(-((z-.42)/.05)**2)+.0010*np.sin(x*90)); b.D = np.maximum(b.D, zb-b.X[2][None, None, :]).astype('f4'); b.fin('manche'+nm)
+        b = B((lo, -.12, .25), (hi, .12, .38), .003); tube(b, [(q*.172, -.001, zb+.030, .0545 if man else .050), (q*.176, -.003, zb-.006, .054 if man else .0475)], .0068, .004, 1.); b.fin('mancheP'+nm)
+os.makedirs(NOM, exist_ok=True); np.savez_compressed(f'{NOM}/pieces.npz', **{k_+'_'+c_: v[i] for k_, v in P.items() for i, c_ in enumerate('VF')}); print('SCULPTE', NOM)
