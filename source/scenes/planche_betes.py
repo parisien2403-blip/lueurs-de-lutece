@@ -1,7 +1,7 @@
 # range les chats (at/<nom>) à trois par planche, et resserre les anciennes planches dont ils sortent
 import cv2, sys, glob, json, os, numpy as np; from PIL import Image
 JS = '/home/claude/game/src/sprites2d.json'; DI = '/home/claude/game/dist/'; SOL = 26; EC0 = float(os.environ.get('EC', .78)); D = json.load(open(JS)); SE = ('descend', 'monte', 'profil', 'diagA', 'diagR')
-TOUS = ['voleur', 'detective']; GR = [TOUS]
+TOUS = ['voleur', 'detective', 'agent']; GR = [TOUS]
 anc = {}
 for k, v in D.items():
     if k in TOUS and 'r' not in v: anc.setdefault(v['src'], None)

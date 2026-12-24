@@ -19,6 +19,8 @@ def base(k, P_):
             ax = np.abs(x); b_ = .005*br(P_, 80); w = np.interp(z, [Z0-.24, Z0-.13, Z0-.085, Z0-.055, Z0-.035, Z0-.01], [.24, .235, .20, .11, .035, 0]); c = mx(c, sm(.012, -.012, ax-w+b_)*sm(.0, -.07, y+.25*np.maximum(ax-.13, 0))*sm(Z0-.005, Z0-.03, z), BL); c = mx(c, sm(Z0+.17, Z0+.27, z+b_)*sm(-.02, .03, y+.0*x)*0+sm(Z0+.21, Z0+.29, z+b_), np.array(lin('#2a1a14')[:3]))
         elif MOTIF == 'truffe':
             ax = np.abs(x); b_ = .005*br(P_, 80); c = mx(c, np.maximum(museau(P_), sm(.012, -.012, ax-np.interp(z, [Z0-.2, Z0-.12, Z0-.06, Z0-.02, Z0+.10, Z0+.2], [.13, .125, .085, .035, .018, .004])+b_)*sm(-.05, -.10, y)), BL)
+        elif MOTIF == 'tachechien': c = mx(c, 1-sm(.10, .085, np.hypot(x-.105, z-Z0-.03)+.008*br(P_, 60))*sm(.03, -.03, y), BL)
+        elif MOTIF == 'cochon': c = mx(c, museau(P_)*.6, BL); c = mx(c, .55*np.exp(-((np.abs(x)-.135)/.04)**2-((z-Z0+.055)/.035)**2)*sm(.0, -.05, y), np.array(lin('#dc7a74')[:3]))
         elif MOTIF == 'oeil': e = np.hypot((x+.105)/1.05, (z-Z0-.012)/1.0)+.006*br(P_, 70); c = mx(c, sm(.098, .088, e)*sm(.02, -.02, y), BL)
         elif MOTIF == 'tache': c = mx(c, np.maximum(sm(.02, .035, x+.30*(z-Z0-.10)+.006*br(P_, 60))*sm(Z0-.035, Z0-.015, z+.12*np.maximum(-y-.1, 0)+.005*br(P_, 80))*1., 0), BL)
     elif k == 'queue':
@@ -31,7 +33,11 @@ def base(k, P_):
         b_ = .006*br(P_, 50); an = np.abs(np.arctan2(x, z-.33)); ray = np.maximum(0, np.sin((y+.10*an+b_)*46))**2.2*sm(2.1, 1.3, an)*sm(-.02, .06, y); c = mx(c, ray*.75, RAY); c = mx(c, sm(.085, .06, np.abs(x)+.5*np.maximum(y+.04, 0)+b_)*sm(.02, -.04, y)*sm(.60, .56, z), BL)
     elif k.startswith('jambe'): b_ = .004*br(P_, 70); c = mx(c, np.maximum(0, np.sin((z+b_)*70))**2.5*sm(.10, .15, z)*.6, RAY); c = mx(c, sm(.085, .065, z+b_), BL)
     elif k.startswith('main') and MOTIF == 'renard': c = mx(c, sm(.33, .29, z+.004*br(P_, 90)), np.array(lin('#3a1f14')[:3]))
-    elif k.startswith('oreille'): c = c*.80
+    elif k.startswith('main') and MOTIF == 'cochon': c = mx(c, sm(.232, .212, z), np.array(lin('#6a4640')[:3]))
+    elif k.startswith('main') and MOTIF == 'tachechien': c = c*0+BL
+    elif k.startswith('oreille') and MOTIF == 'cochon': c = c*.94
+    elif k.startswith('oreille') and MOTIF == 'tachechien': c = np.where(x[:, None] > 0, c, BL[None])
+    elif k.startswith('oreille'): c = c*(.80 if NOM == 'detective' else .9)
     elif k.startswith('main') and MOTIF in ('bicolore',): c = mx(c, sm(.292, .278, z+.003*br(P_, 120)), BL)
     return c
 _Q = np.array([(0, .085, .225), (.05, .15, .195), (.125, .195, .18), (.205, .205, .205), (.255, .20, .275), (.268, .19, .355), (.272, .18, .425), (.292, .17, .485)]); AXQ = np.stack([np.interp(np.linspace(0, 7, 90), range(8), _Q[:, i]) for i in range(3)], 1)
@@ -40,8 +46,10 @@ rem("w = blanc(P_)[:, None]; r = rose", "r = rose"); rem("return ((NO*(1-w)+BL*w
 rem("if k.startswith('main'): w = sm(.292, .278, P_[:, 2]+.003*br(P_, 120))[:, None]; return NO*(1-w)+BL*w\n", "return base(k, P_)\n")
 if KC['chapeau']: rem('(np.hypot(X, Y) < .19) & (Zc > -.066)', '(np.hypot(X, Y) < .168) & (Zc > -.050)')
 else: rem("fl = np.where((z > Z0+.12)[:, None], np.stack([np.sign(x)*.25, .1+0*x, 1.+0*x], 1), fl)", "w_ = (sm(Z0+.10, Z0+.24, z)*sm(.10, .16, np.abs(x)))[:, None]; fl = fl*(1-w_)+np.stack([np.sign(x)*.25, .1+0*x, 1.+0*x], 1)*w_"); rem("L_ = np.where(z > Z0+.13, L0*.75, L_)", "L_ = L_*np.interp(z, [Z0+.08, Z0+.2], [1., .75])"); rem("ok &= ~((np.hypot(X, Y) < .19) & (Zc > -.066) & ((np.abs(x) < .15) | (Zc < .02)) & (z < 1.0) & ~((np.abs(np.abs(x)-.16) < .045) & (y > -.02)));", "")
-rem("('pattes', 9000, .0068), ('pantalon', 26000, .0085)", "")
+if not KC.get('piedsnus'): rem("('pattes', 9000, .0068), ('pantalon', 26000, .0085)", "")
+rem("if k == 'pattes': return np.tile(BL, (len(P_), 1))", "if k == 'pattes': return base(k, P_)")
 if KC.get('esp') == 'renard': rem("('queue', 13000, .0125)", "('queue', 30000, .024)")
+if KC.get('esp') == 'cochon': rem("('tete', 70000, .0155), ('queue', 13000, .0125), ('mainD', 4600, .0075), ('mainG', 4600, .0075), ", "('tete', 16000, .0042), ('oreilleD', 2500, .004), ('oreilleG', 2500, .004), ('mainD', 900, .003), ('mainG', 900, .003), ('queue', 500, .003), "); rem("r = rose(P_, N)[:, None];", "r = np.zeros((len(P_), 1));"); rem("ro = rose(P0, n0) > .5;", "ro = np.zeros(n, bool);")
 if KC.get('esp') == 'chien': rem("('queue', 13000, .0125)", "('queue', 8000, .010), ('oreilleD', 14000, .0085), ('oreilleG', 14000, .0085)"); rem("ro = rose(P0, n0) > .5;", "ro = np.zeros(n, bool);"); rem("r = rose(P_, N)[:, None];", "r = np.zeros((len(P_), 1));")
 if KC.get('quatre'): rem("('mainD', 4600, .0075), ('mainG', 4600, .0075), ", "('corps', 42000, .0135), *[(f'jambe{i}', 9000, .0095) for i in range(4)]")
 rem("L_ = np.where((y < -.13), L0*.5, L_)", "L_ = L_*np.interp(y, [-.175, -.07], [.5, 1.])")
@@ -65,9 +73,18 @@ if KC.get('corsage'): GM['mancheD'] = GM['mancheG'] = GM['gilet']
 if KC.get('corselet'): GM['gilet'] = cu('corselet', KC['corselet']); GM['bord'] = cu('bord', tein(KC['corselet'], .75)); GM['lacets'] = cu('lct', '#4a2a16')
 if KC.get('lacet'): GM['lacets'] = cu('lct', KC['lacet'])
 if KC.get('jupe'): GM['jupe'] = drap('jupe', KC['jupe'][0], 800, .6 if NOM == 'chatte' else .3)
+if KC.get('piedsnus'): [GM.pop(k_, None) for k_ in ('pantalon', 'pattes')]
+if KC.get('epaulettes'): GM['epaulettes'] = GM['mancheLD'] = GM['mancheLG'] = drap('or', KC['epaulettes'], 420, .6)
+if ch and ch[0] == 'kepi': GM['kepi'] = drap('kepi', ch[1], 700, .4); GM['bandeau'] = drap('bandeau', tein(ch[1], .55), 700, .3); GM['visiere'] = cuir('vernisV', '#0c0c10', '#1c1c24', .16, .8); GM['ecusson'] = MT['boucle']
 GM['manchePD'] = GM['manchePG'] = drap('manchettes', KC['manchettes']) if KC.get('manchettes') else GM['mancheD']
 GM['ceinture'] = cu('ceint', KC['ceinture']) if KC.get('ceinture') in ('#5a3216', '#7c4420') else drap('ceint', KC.get('ceinture') or '#333333'); GM['boutons'] = cuir('btn', tein(KC.get('boutons') or '#5a3a22', .7), KC.get('boutons') or '#5a3a22', .35); GM['boutonsC'] = Mt('nacre', Base_Color=lin('#e9dfcb'), Roughness=.3); GM['lunettes'] = MT['boucle']
-if KC.get('esp') == 'chien': GP.pop('moustaches')
+if KC.get('esp') in ('chien', 'cochon'): GP.pop('moustaches'); GP.pop('crocs', None)
+if KC.get('manchesC'): GM['mancheD'] = GM['mancheG'] = drap('manC', KC['manchesC'])
+if ch and ch[0] == 'tricorne': GM['tricorne'] = drap('tricorne', ch[1], 600, .5); GM['galon'] = drap('galon', ch[2], 500, .5)
+if KC.get('plume'): GM['plume'] = drap('plume', KC['plume'], 300, .5)
+if KC.get('fraise'): GM['col'] = drap('fraise', KC['fraise'], 1300, .2)
+if KC.get('fourrure'): GM['colfourrure'] = tweed('fourr', tein(KC['fourrure'], .8), KC['fourrure'], '#fbf6ea')
+if KC.get('esp') == 'cochon': GM['truffe'] = Mt('groin', Base_Color=lin('#e58c84'), Roughness=.4, Subsurface_Weight=.3, Subsurface_Scale=.01)
 if KC.get('las'): TE['paupieres'] = np.tile(NO*.86, (len(GP['paupieres'][0]), 1))
 if KC.get('truffe'): GM['truffe'] = Mt('truffeN', Base_Color=lin(KC['truffe']), Roughness=.28, Coat_Weight=.4)
 if KC.get('masque'): GM['masque'] = drap('masque', KC['masque'], 900, .3)
@@ -79,19 +96,21 @@ if KC.get('carreaux'):
         m = Mt(n, Roughness=.85, Sheen_Weight=.25, Specular_IOR_Level=.2); f = m.math('ADD', m.math('MULTIPLY', m.bruit(330, 2, .75), .6), m.math('MULTIPLY', m.bruit(20, 4), .4)); r1 = m.rampe(f, [(.34, lin(ca)), (.66, lin(cb_))]); sp = m.n('ShaderNodeSeparateXYZ'); m.l(m.r.outputs['Vector'], sp.inputs[0]); lg = lambda o, fr, s_: m.math('MULTIPLY', m.math('GREATER_THAN', m.math('SINE', m.math('MULTIPLY', o, fr)), s_), .5); y_ = m.math('ADD', sp.outputs[0], m.math('MULTIPLY', sp.outputs[1], .9)); k_ = m.math('ADD', m.math('MAXIMUM', lg(y_, 150., .93), m.math('MULTIPLY', lg(y_, 300., .95), .5)), m.math('MAXIMUM', lg(sp.outputs[2], 150., .93), m.math('MULTIPLY', lg(sp.outputs[2], 300., .95), .5))); x = m.n('ShaderNodeMix', data_type='RGBA'); m.l(k_, x.inputs[0]); m.l(r1, x.inputs[6]); x.inputs[7].default_value = lin(cl); m.coul(x.outputs[2]); return m.relief(f, .4, .001)
     GM['veste'] = GM['revers'] = GM['mancheD'] = GM['mancheG'] = GM['manchePD'] = GM['manchePG'] = GM['pantalon'] = plaid('plaid')
 GO = {}\n""")
-rem("k.replace('poil_', '')[:-1] in ('manche', 'main', 'griffes')", "k.replace('poil_', '')[:-1] in ('manche', 'mancheP', 'main', 'griffes')")
+rem("k.replace('poil_', '')[:-1] in ('manche', 'main', 'griffes')", "k.replace('poil_', '')[:-1] in ('manche', 'mancheP', 'mancheL', 'main', 'griffes')")
 rem("elif k in ('sacoche', 'gilet', 'chemise', 'boutons', 'foulard', 'sangle', 'boucle'):", """elif k.startswith('jupe') or k in ('veste', 'lisere'):   # bas de l'habit : il suit les hanches et balance avec le pas
             O = tr(V); t = np.clip((.30-z)/.22, 0, 1); O[:, 0] += .010*t*math.sin(al)*m; O[:, 1] += .013*t*math.sin(2*al-.6)*m+.010*t*np.sign(x)*np.clip(np.abs(x)/.1, 0, 1)*math.cos(al)*m; O[:, 2] += bob*(1-.6*t*(GP_['ay'] is None))
             if GP_['ay'] is not None: u_ = np.clip((.27-z)/.2, 0, 1); fr_ = sm(.06, -.10, y); O[:, 1] -= .17*u_*fr_; O[:, 2] = np.maximum(O[:, 2]+.075*u_*fr_*(z > 0), .012+.06*z)
-        elif k in ('sacoche', 'gilet', 'chemise', 'boutons', 'foulard', 'sangle', 'boucle', 'col', 'colmao', 'colmarin', 'noeud', 'echarpe', 'chale', 'ceinture', 'raies', 'revers', 'bord', 'lacets', 'boutonsC'):""")
+        elif k in ('sacoche', 'gilet', 'chemise', 'boutons', 'foulard', 'sangle', 'boucle', 'col', 'colmao', 'colmarin', 'noeud', 'echarpe', 'chale', 'ceinture', 'raies', 'epaulettes', 'colfourrure', 'revers', 'bord', 'lacets', 'boutonsC'):""")
 # la tête un peu plus petite que celle de Gavroche : ce sont des grandes personnes
-TET = .84*KC.get('tete', 1); import museau as MUS; MUS.ESP = KC.get('esp'); ETI = .20   # jambes et buste allongés
-TETE_ = ('tete', 'poil_tete', 'langue', 'truffe', 'crocs', 'cils', 'paupieres', 'masque', 'oreilleD', 'oreilleG', 'poil_oreilleD', 'poil_oreilleG', 'casquette', 'beret', 'paille', 'rubanC', 'lunettes', 'moustaches', 'oeilD', 'oeilG')
+TET = .84*KC.get('tete', 1); import museau as MUS; MUS.ESP = KC.get('esp'); MUS.LAS = KC.get('las', 0); ETI = .20   # jambes et buste allongés
+TETE_ = ('tete', 'poil_tete', 'langue', 'truffe', 'crocs', 'cils', 'paupieres', 'masque', 'oreilleD', 'oreilleG', 'poil_oreilleD', 'poil_oreilleG', 'casquette', 'beret', 'kepi', 'bandeau', 'visiere', 'ecusson', 'tricorne', 'galon', 'plume', 'paille', 'rubanC', 'lunettes', 'moustaches', 'oeilD', 'oeilG')
 rem("X[k] = O\n    return X", """if k in TETE_ or k.startswith('reflet'): O[:, 2] += ETI*(.53+bob)
-        else: O[:, 2] *= 1+ETI
+        else:
+            O = O.copy(); O[:, 2] *= 1+ETI
+            if KC.get('esp') == 'cochon': O[:, 0] *= 1.13; O[:, 1] *= 1.12
         X[k] = O\n    return X""")
 rem("GO = {}\nfor k, (V, F) in GP.items():", """for k in list(GP):
-    if k in ('tete', 'poil_tete', 'langue', 'truffe', 'crocs', 'cils', 'paupieres', 'masque', 'oreilleD', 'oreilleG', 'poil_oreilleD', 'poil_oreilleG', 'casquette', 'beret', 'paille', 'rubanC', 'lunettes', 'moustaches', 'oeilD', 'oeilG') or k.startswith('reflet'): V, F = GP[k]; N0_ = np.array([0, .012, .555]); V = V.copy(); V[:, 2] = np.where((V[:, 2] > 1.0) & (k in ('tete', 'poil_tete')), 1.0+(V[:, 2]-1.0)*.60, V[:, 2]); V = MUS.museau(V) if KC.get('esp') else V; GP[k] = (N0_+(V-N0_)*TET, F) if not KC.get('quatre') else (np.c_[V[:, 0]*np.interp(V[:, 2], [.585, .635], [.45, 1.]), .0+(V[:, 1]-.0)*np.interp(V[:, 2], [.585, .635], [.45, 1.]), np.maximum(V[:, 2], .585)]+np.r_[0., np.load(f'{NOM}/tete.npy')], F)
+    if k in ('tete', 'poil_tete', 'langue', 'truffe', 'crocs', 'cils', 'paupieres', 'masque', 'oreilleD', 'oreilleG', 'poil_oreilleD', 'poil_oreilleG', 'casquette', 'beret', 'kepi', 'bandeau', 'visiere', 'ecusson', 'tricorne', 'galon', 'plume', 'paille', 'rubanC', 'lunettes', 'moustaches', 'oeilD', 'oeilG') or k.startswith('reflet'): V, F = GP[k]; N0_ = np.array([0, .012, .555]); V = V.copy(); V[:, 2] = np.where((V[:, 2] > 1.0) & (k in ('tete', 'poil_tete')), 1.0+(V[:, 2]-1.0)*.60, V[:, 2]); V = MUS.museau(V) if KC.get('esp') else V; GP[k] = (N0_+(V-N0_)*TET, F) if not KC.get('quatre') else (np.c_[V[:, 0]*np.interp(V[:, 2], [.585, .635], [.45, 1.]), .0+(V[:, 1]-.0)*np.interp(V[:, 2], [.585, .635], [.45, 1.]), np.maximum(V[:, 2], .585)]+np.r_[0., np.load(f'{NOM}/tete.npy')], F)
 GO = {}\nfor k, (V, F) in GP.items():""")
 exec(s_)
 if KC.get('quatre'):
