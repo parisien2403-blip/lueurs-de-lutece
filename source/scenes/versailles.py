@@ -36,7 +36,7 @@ with G.at(0, GY, 0):
     for s in (-1, 1):
         for k, (r, x, z) in enumerate(((.55, 1.1, 6.85), (.42, 1.75, 6.66), (.3, 2.3, 6.5))): tube([(s * (x + r * (1 - .12 * t) * math.cos(t)), 0, z + r * (1 - .12 * t) * math.sin(t)) for t in np.linspace(-.6, 5.4, 30)], .05 - k * .008, 'orF', 7); [ball(s * (x + r * math.cos(t)), 0, z + r * math.sin(t), .075 - k * .012, 'orF', (1.5, .6, .8)) for t in np.arange(0, 3.4, .55)]
         lathe(s * 2.75, 0, 6.24, [(.16, 0), (.09, .1), (.26, .4), (.3, .5), (.14, .6), (.2, .75), (0, 1.05)], 'orF', 14)
-    lamp_light(0, -2.6, 2.6, 'L0', 520, (1, .72, .4), .5); lamp_light(0, -3.0, 6.0, None, 260, (1, .76, .46), .5)
+    [lamp_light(q, -3.4, 2.4, ('L1', 'L2')[q > 0], 420, (1, .74, .44), .8) for q in (-9.5, 9.5)]; lamp_light(0, -2.6, 2.6, 'L0', 620, (1, .72, .4), .5); lamp_light(0, -3.0, 6.0, None, 260, (1, .76, .46), .5)
 # ---- Louis XIV à cheval, bronze, sur son haut piédestal
 with G.at(0, 25, 0):
     bx(-2.9, 2.9, -2.1, 2.1, 0, .25, 'stone', .05); bx(-2.5, 2.5, -1.7, 1.7, .25, .5, 'stone', .05); bx(-2.0, 2.0, -1.25, 1.25, .5, .95, 'pal', .06); bx(-1.75, 1.75, -1.05, 1.05, .95, 3.7, 'pal', .05); bx(-2.0, 2.0, -1.3, 1.3, 3.7, 4.05, 'stone', .06); bx(-1.15, 1.15, -1.1, -1.04, 1.5, 3.2, 'stone', .03); text('LOUIS XIV', 0, -1.12, 2.35, .42, 'orF')
@@ -64,7 +64,7 @@ for s in (-1, 1):   # les ailes des ministres, de part et d'autre
         S['block'].append((s * 18.6, y, 1.2))
 # ---- les deux pavillons à colonnes : « À toutes les gloires de la France »
 def pavillon():
-    w = 11.0; h1, h2 = 4.6, 7.2; bx(-w / 2, w / 2, 0, 22, 0, h1 + h2, 'pal', .03); masonry(-w / 2, w / 2, 0, h1, -.02, 'pal', 1.0, .46, skip=lambda x, z: z < 3.9 and any(abs(x - q) < 1.02 for q in (-3, 0, 3)), core=False)
+    w = 11.0; h1, h2 = 4.6, 7.2; bx(-w / 2, w / 2, 0, 22, 0, h1, 'pal', .03); masonry(-w / 2, w / 2, 0, h1, -.02, 'pal', 1.0, .46, skip=lambda x, z: z < 3.9 and any(abs(x - q) < 1.02 for q in (-3, 0, 3)), core=False)
     for q in (-3, 0, 3): ring(1.7, 3.6, .22, -.2, .06, 'stone', q, 0, n=13); plate(arch(1.7, 3.6, x=q), -.06, .0, 'win'); [bx(q + a - .03, q + a + .03, -.1, -.05, 0, 3.3, 'woodL', .005) for a in (-.42, 0, .42)]
     bx(-w / 2 - .2, w / 2 + .2, -.7, .1, h1, h1 + .4, 'stone', .05); z = h1 + .4; bx(-w / 2, w / 2, 1.2, 22, z, z + h2, 'pal', .02)
     with G.at(0, 1.2, 0): [(window(q, z + .5, 1.15, 2.7, True, frame='stone', bar='woodL', ped=True), window(q, z + 4.7, 1.0, 1.4, R.random() < .5, frame='stone', bar='woodL')) for q in (-3, 0, 3)]
@@ -72,7 +72,7 @@ def pavillon():
     [bx(a, b, -.4, -.25, z + .75, z + .87, 'stone', .02) for a, b in ((-3.9, -1.9), (-1.1, 1.1), (1.9, 3.9))]; [lathe(q, -.32, z + .05, [(.07, 0), (.045, .1), (.1, .35), (.05, .7)], 'pal', 8) for q in np.concatenate([np.arange(-3.8, -1.9, .26), np.arange(-1.0, 1.1, .26), np.arange(2.0, 3.9, .26)])]
     ze = z + 6.95; bx(-w / 2 - .1, w / 2 + .1, -.6, 22, ze, ze + 1.0, 'pal', .04); text('À TOUTES LES GLOIRES DE LA FRANCE', 0, -.63, ze + .5, .46, 'marbN' if 'marbN' in MATS else 'grilF'); bx(-w / 2 - .4, w / 2 + .4, -1.0, 22.2, ze + 1.0, ze + 1.35, 'stone', .05); boxes([(x, -.8, ze + .92) for x in np.arange(-w / 2, w / 2 + .1, .4)], (.18, .3, .18), 'stone', .02)
     plate([(-w / 2 - .4, ze + 1.35), (w / 2 + .4, ze + 1.35), (0, ze + 3.9)], -.9, 20, 'pal'); plate([(-w / 2 + .5, ze + 1.55), (w / 2 - .5, ze + 1.55), (0, ze + 3.5)], -.98, -.86, 'stone'); [ball(q, -1.02, ze + 1.62 + r, r, 'pal', (1.2, .5, 1.1)) for q, r in ((-3, .22), (-2.1, .32), (-1.1, .48), (0, .66), (1.1, .48), (2.1, .32), (3, .22))]; [chimney(x, 9, ze + 3.0) for x in (-2.5, 2.5)]
-    [lamp_light(q, -3.2, 1.6, None, 420, (1, .72, .42), .8) for q in (-3, 3)]; lamp_light(0, .5, z + 5.8, None, 420, (1, .74, .44), .8)
+    [lamp_light(q, -3.2, 1.6, None, 520, (1, .72, .42), .8) for q in (-3, 3)]; [lamp_light(q, .45, z + 5.6, None, 360, (1, .74, .44), .8) for q in (-3, 3)]; lamp_light(0, .5, z + 5.8, None, 420, (1, .74, .44), .8)
     # la façade latérale sur la cour
 for s in (-1, 1):
     with G.at(s * 14.6, 41, 0): pavillon()

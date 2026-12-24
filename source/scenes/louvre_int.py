@@ -224,9 +224,9 @@ elif V == 'apollon':
     S['walk'] += [[(-4.9, -6.2, 0), (4.9, -6.2, 0), (5.1, 11.0, 0), (-5.1, 11.0, 0)]]; S['pts'].update(start=[0, -4.6, 0], joyaux=[0, .7, 0]); S['exits'].update(sortie=[0, -5.6, 1])
     go(V, dict(pos=(0, -15.0, 5.2), look=(0, 5, 3.9), fov=46), ['L0', 'L1', 'L2'], fog=('#6a5238', 26, 70, .14, 0))
 elif V == 'glaces':   # Versailles, la galerie des Glaces : dix-sept fenêtres sur le parc, dix-sept arcades de miroirs, la voûte peinte, trois rangs de lustres à bougies
-    arealight(0, -14, 9, 8, 200, (1, .84, .62), (0, 2, 1)); W = 5.6; HM = 6.6; Y1 = 62; TV = 3.6; NB = 18; YK = [-5.4 + TV * k for k in range(NB + 1)]
+    arealight(0, -14, 9, 8, 200, (1, .84, .62), (0, 2, 1)); W = 5.6; HM = 6.6; Y1 = 62; TV = 3.6; NB = 21; YK = [-16.2 + TV * k for k in range(NB + 1)]
     [arealight(-W - 2.5, y, 5, 8, 210, (.52, .66, 1), (2, y, 0)) for y in (0, 11, 22)]
-    hongrie(-W, W, -10, 24, 1.3, .2); bx(-W, W, 24, Y1, -.08, 0, 'parq', 0); marbre('mRouV', '#8a4238', '#5e2824', '#dcb0a0', .22); marbre('mVer2', '#5c8672', '#3a5c4c', '#c4dccc', .2); M('miroir', '#cfd6d6', '#c2caca', metal=1, rough=.035, scale=1, bump=.004, var=.02); M('cristal', '#eaf6fa', '#d2e6ee', rough=.02, bump=0, var=.02); Glow('eclat', '#ffe6b4', 5, .5, '#ffffff')
+    hongrie(-W, W, -10, 24, 1.3, .2); bx(-W, W, 24, Y1, -.08, 0, 'parq', 0); marbre('mRouV', '#8a4238', '#5e2824', '#dcb0a0', .22); marbre('mVer2', '#5c8672', '#3a5c4c', '#c4dccc', .2); M('miroir', '#cfd6d6', '#c2caca', metal=1, rough=.035, scale=1, bump=.004, var=.02); M('cristal', '#eaf6fa', '#d2e6ee', rough=.02, bump=0, var=.02); Glow('eclat', '#ffe6b4', 2.2, .5, '#ffffff')
     for s in (-1, 1):
         with G.at(s * W, 0, 0, rz=-s * pi / 2):
             lx = lambda y: -s * y; bx(-70, 70, .02, .5, 0, HM, 'mBl', 0); bx(-70, 70, -.10, .03, 0, .95, 'mBl', .02); bx(-70, 70, -.16, .03, .95, 1.07, 'mRouV', .02); bx(-70, 70, -.16, .03, 0, .18, 'mRouV', .02)
@@ -252,13 +252,13 @@ elif V == 'glaces':   # Versailles, la galerie des Glaces : dix-sept fenêtres s
         for i, a in enumerate(T): x, z = arc(a, .992); V += [(x, y0, z), (x, y1, z)]; U.append(i / n)
         V = G.xf(np.array(V, float)); me = bpy.data.meshes.new('fr'); me.from_pydata(V.tolist(), [], [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(n)]); me.update(); lay = me.uv_layers.new(name='UVMap'); co = []
         for i in range(n): co += [0, U[i], 1, U[i], 1, U[i + 1], 0, U[i + 1]]
-        lay.data.foreach_set('uv', np.array(co, 'f4')); me.materials.append(_mat(nm, gl)); o = bpy.data.objects.new('fr', me); bpy.context.scene.collection.objects.link(o)
+        lay.data.foreach_set('uv', np.array(co, 'f4')); me.materials.append(_mat('lv_' + nm, gl)); o = bpy.data.objects.new('fr', me); bpy.context.scene.collection.objects.link(o)
         for a in (a0, a1): x, z = arc(a, .985); line((x, y0, z), (x, y1, z), .10, 'or_', 8)
         for y in (y0, y1): tube([(*(lambda p: (p[0], y, p[1]))(arc(a, .985)),) for a in np.linspace(a0, a1, 13)], .10, 'or_', 8)
         [ball(*(lambda p: (p[0], y, p[1]))(arc(a, .975)), .2, 'or_') for a in (a0, a1) for y in (y0, y1)]
     r = random.Random(4)
     for k in range(0, 9):
-        y0 = YK[0] - 3.2 + k * 7.2; y1 = y0 + 6.2; gl = .42
+        y0 = -8.6 + k * 7.2; y1 = y0 + 6.2; gl = .16
         if y1 > Y1: break
         fresque(.355 * pi, .645 * pi, y0, y1, NM[k % 7], gl); fresque(.10 * pi, .315 * pi, y0 + .3, y0 + 2.9, NM[(k + 2) % 7], gl); fresque(.10 * pi, .315 * pi, y0 + 3.3, y1 - .3, NM[(k + 4) % 7], gl); fresque(.685 * pi, .90 * pi, y0 + .3, y0 + 2.9, NM[(k + 5) % 7], gl); fresque(.685 * pi, .90 * pi, y0 + 3.3, y1 - .3, NM[(k + 1) % 7], gl)
         for y in (y0 - .5,): [tube([(*(lambda p: (p[0], y + d, p[1]))(arc(a, .985)),) for a in A], w_, 'or_', 8) for d, w_ in ((-.34, .07), (0, .15), (.34, .07))]; [ball(*(lambda p: (p[0], y, p[1]))(arc(a, .965)), .16, 'or_') for a in np.linspace(.06 * pi, .94 * pi, 17)]
@@ -282,21 +282,21 @@ elif V == 'glaces':   # Versailles, la galerie des Glaces : dix-sept fenêtres s
             blobs(P_, [(.038, .038, .062)] * len(P_), 'cristal'); blobs(D_, [(.026, .026, .044)] * len(D_), 'eclat')
         if E: lamp_light(x, y, z + .1, nm, E, (1, .74, .42), .45 * sc)
     for k, y in enumerate(np.arange(1.2, 58, 5.4)):
-        for x in (-3.3, 0, 3.3): lustre(x, y + (1.6 if x == 0 else 0), 5.15 if x else 5.6, 1.12 if x else 1.35, (('L0', 'L2', 'L1')[int(x / 3.3) + 1]) if k == 0 else None, (330 if k < 2 else 520 if k < 5 else 700) if (x == 0 or k < 3) else 0, k < 4)
+        for x in (-3.3, 0, 3.3): lustre(x, y + (1.6 if x == 0 else 0), 5.15 if x else 5.6, 1.12 if x else 1.35, (('L0', 'L2', 'L1')[int(x / 3.3) + 1]) if k == 0 else None, (120 if k < 2 else 150 if k < 5 else 190) if (x == 0 or k < 2) else 0, k < 4)
     # torchères dorées : un ange porte la girandole ; bustes d'empereurs, banquettes le long des murs
     for s in (-1, 1):
-        for k in range(1, NB, 2):
-            y = YK[k]; x = s * (W - .85); lathe(x, y, 0, [(.36, 0), (.36, .1), (.28, .16), (.27, .62), (.33, .7), (.33, .78)], 'or_', 18); sculpture('ange' if k < 7 else 'ange_p', x, y, .78, 'or_', .66, -s * pi / 2)
+        for k in range(4, NB, 2):
+            y = YK[k]; x = s * (W - .85); lathe(x, y, 0, [(.36, 0), (.36, .1), (.28, .16), (.27, .62), (.33, .7), (.33, .78)], 'or_', 18); sculpture('ange' if k < 10 else 'ange_p', x, y, .78, 'or_', .66, -s * pi / 2)
             lathe(x, y, 1.95, [(.05, 0), (.22, .14), (.26, .2), (.06, .24), (.03, .8)], 'or_', 14); hb = 2.3
             for i in range(6): a = i * pi / 3; c, d = .27 * math.cos(a), .27 * math.sin(a); tube([(x, y, hb), (x + c * .6, y + d * .6, hb - .08), (x + c, y + d, hb + .06)], .013, 'or_', 5); cyl(x + c, y + d, hb + .08, .016, .15, 'cire', 6); lathe(x + c, y + d, hb + .23, [(0, 0), (.024, .03), (.016, .07), (0, .13)], 'fl', 7)
-            blobs([(x + .27 * math.cos(a), y + .27 * math.sin(a), hb - .02 - .07 * j) for a in np.arange(12) * pi / 6 for j in range(2)], .034, 'cristal'); lamp_light(x - s * .35, y, hb + .5, None, 150 if k < 7 else 260, (1, .7, .38), .25); S['block'].append((x, y, .48))
-        for k in range(2, 12, 2):
+            blobs([(x + .27 * math.cos(a), y + .27 * math.sin(a), hb - .02 - .07 * j) for a in np.arange(12) * pi / 6 for j in range(2)], .034, 'cristal'); lamp_light(x - s * .35, y, hb + .5, None, 62 if k < 9 else 90, (1, .7, .38), .25); S['block'].append((x, y, .48))
+        for k in range(3, 14, 2):
             y = YK[k]; x = s * (W - .62); socle(x, y, .42, 1.25, 'mRouV'); sculpture('buste', x, y, 1.25, 'bronzeA' if k % 4 else 'mRouV', .95, -s * pi / 2)
-        for k in range(1, 8): [banquette(s * (W - .62), YK[k] + TV * f, .72, .5, pi / 2) for f in (.36, .64)]
+        for k in range(3, 11): [banquette(s * (W - .62), YK[k] + TV * f, .72, .5, pi / 2) for f in (.36, .64)]
     bx(-W, W, Y1, Y1 + .3, 0, 15, 'mBl', 0); 
     with G.at(0, Y1, 0): ring(3.2, 6.0, .3, -.3, .05, 'mRouV', 0, 0, n=17); plate(arch(3.2, 6.0), -.1, 0, 'verrN')
     S['walk'] += [[(-4.3, -6.4, 0), (4.3, -6.4, 0), (4.3, 13.0, 0), (-4.3, 13.0, 0)]]; S['pts'].update(start=[0, -4.8, 0]); S['exits'].update(sortie=[0, -5.8, 1])
-    go(V, dict(pos=(0, -16.2, 5.0), look=(0, 6, 4.5), fov=46), ['L0', 'L1', 'L2'], fog=('#8a7058', 30, 170, .28, 0))
+    go(V, dict(pos=(0, -16.2, 5.0), look=(0, 6, 4.5), fov=46), ['L0', 'L1', 'L2'], fog=('#6a5444', 30, 170, .24, 0))
 else:   # la salle des antiques et l'escalier de la Victoire
     M('granS', '#94604e', '#6a3f36', scale=34, bump=.10, var=.34, rough=.5)
     arealight(0, -14, 9, 9, 230, (1, .84, .62), (0, 2, 1)); arealight(0, 12, 13, 5, 520, (.6, .74, 1), (0, 9, 3)); arealight(-2, 0, 9, 7, 110, (1, .8, .56), (0, 3, 1)); W = 12.0; YB_ = 6.4
