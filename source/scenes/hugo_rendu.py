@@ -9,7 +9,7 @@ sm = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); lin = 
 RG = dict(cheveux=('#5d3b24', '#8d6340', '#b08759'), brins=('#6f4a2f', '#946a45', '#b48b5e', '#cba878'), nb=90, sourcil=('#6e4629', '#7d5333'), oeil=(.058, -.0885, 1.352), ro=.0425, ri=.47, iris=('#1f4a34', '#5b8a58'), pup=(.47, .57), regard=.03, haut=1.352, kx=1., epaule=1.085, cou=1.2, barbe=None, mats=None, teint=None, tete=())
 if PERSO != 'hugo': exec(open(f'perso/{PERSO}.py').read())
 for k in ('chapeau', 'ruban', 'boucle') if PERSO == 'hugo' else (): V, F = PC[k]; a = math.radians(-4.5); y, z = V[:, 1]-.012, V[:, 2]-1.44; PC[k] = (np.c_[V[:, 0], .012+y*math.cos(a)-z*math.sin(a), 1.452+y*math.sin(a)+z*math.cos(a)], F)
-def cheveux(QQ=None, nb=None, chap=PERSO == 'hugo'):   # de vrais cheveux couchés sur chaque mèche
+def cheveux(QQ=None, nb=None, chap=RG.get('chap', PERSO == 'hugo')):   # de vrais cheveux couchés sur chaque mèche
     r = np.random.default_rng(2); V = []; F = []; n0 = 0
     for Q in (np.load(f'{PERSO}/meches.npz')['Q'] if QQ is None else QQ):
         n = 16; t0 = np.linspace(0, 1, len(Q)); t = np.linspace(0, 1, n); ax = np.stack([np.interp(t, t0, Q[:, i]) for i in range(3)], 1); R_ = np.interp(t, t0, Q[:, 3]); T = np.gradient(ax, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); o = ax.copy(); o[:, 1] -= .02; o[:, 2] = 0; o -= (o*T).sum(1, keepdims=True)*T; o /= np.linalg.norm(o, axis=1, keepdims=True); u = np.cross(T, o)
@@ -22,6 +22,7 @@ def cheveux(QQ=None, nb=None, chap=PERSO == 'hugo'):   # de vrais cheveux couch�
     return V, np.concatenate(F)
 PC['cheveux2'] = cheveux()
 if 'dessus' in PC: PC['dessus2'] = cheveux(np.load('hugo/meches.npz')['D'], 70, False)
+if 'dessusT' in PC: PC['dessusT2'] = cheveux(np.load('hugo/meches.npz')['D'], 70, False)
 if RG['barbe']: PC['barbe2'] = cheveux(np.load(f'{PERSO}/meches.npz')['B'], RG['barbe'][2], False)
 def sourcils():   # chaque sourcil : des poils fins, couchés vers la tempe
     r = np.random.default_rng(6); V = []; F = []; n0 = 0

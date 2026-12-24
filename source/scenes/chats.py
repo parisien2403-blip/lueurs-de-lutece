@@ -72,3 +72,16 @@ CH.update(
 )
 CH['agent'] = D_('#d9ae62', '#f3ddb0', chapeau=('kepi', '#24427a', '#d8ac40'), chemise='#24427a', veste=('#24427a', .185, .03), boutons='#d8ac40', croise=1, colmao='#24427a', lisereM='#d8ac40', manchettes='#24427a', epaulettes='#d8ac40', ceinture=BR, pantalon='#24427a', piedsnus=1)
 CH['agent']['yeux'] = ('#3a2010', '#7a4a24')
+# ------------------------------------------------ les tenues de Gavroche (vendues dans les boutiques), d'après la planche de Germain
+_G = dict(gav=1, robe=('bicolore', '#2d2623', '#f6ecdd'), yeux=('#b8620f', '#ffc83c')); G_ = lambda **k: dict(_G, **dict(dict(souliers='#6e3e20'), **k))
+CH.update(
+ g_aviateur=G_(chapeau=('aviateur', '#5a3220'), chemise='#8a7a58', veste=('#6e3a20', .235, .04), vesteC=1, fourrure='#e6d6b4', manchettes='#e6d6b4', pantalon='#6a5636', gants=None, zip=1, basveste='#4a2a1a'),
+ g_safari=G_(chapeau=('colonial', '#c8ac74', '#7a5230'), chemise='#c4a870', veste=('#c4a870', .20, .03), courtes=1, foulard='#5e6236', ceinture=BR, pantalon='#bfa268', boutons='#6a4a26', poches='#b89a62'),
+ g_marin=G_(chapeau=('bachi', '#f3efe4', '#24345e'), chemise='#24345e', marin='#24345e', galons='#f3efe4', pantalon='#222f54', souliers='#1c1a1e', manchettes='#24345e', lisereM='#f3efe4'),
+ g_froid=G_(chapeau=('bonnet', '#e6dac2'), chemise='#7a4c2a', veste=('#7e4e2a', .165, .03), brandebourgs='#c89a5a', echarpe='#e6dac2', manchettes='#e6dac2', gants='#e0d2b8', pantalon='#2a2f3c', souliers='#6e4426', poches='#74462a'),
+ g_mecano=G_(chapeau=('casquette', '#6a4a2c'), lunettesM=1, chemise='#e6dac0', tablier='#6e4020', gants='#5a3018', pantalon='#2c2c32'),
+ g_bal=G_(chapeau=('hautforme', '#1c1a1e', '#33262a'), chemise='#f6f1e6', gilet='#efe8d8', boutons='#c8a050', veste=('#1e1c20', .19, .62), revers=1, noeudpap='#f6f1e6', pantalon='#1e1c22', piedsblancs=1),
+ g_pluie=G_(chapeau=('suroit', '#e2b010'), chemise='#8a8478', veste=('#e2b010', .165, .03), vernie=1, boutons='#9a7a20', colmao='#e2b010', pantalon='#2c2a2e', souliers='#d8a810', bottes=1, poches='#d8a60c'),
+ g_voyageur=G_(chapeau=('fedora', '#7a5a38', '#4a2e1c'), chemise='#efe6d2', veste=('#6a4a2c', .185, .14), revers=1, boutons='#3a2414', col='#6e4e30', sac=1, pantalon='#5e4228'),
+ g_artiste=G_(chapeau=('beret', '#38302f'), chemise='#d8c8a4', veste=('#dccba8', .165, .04), taches=1, boutons='#8a8a80', echarpe='#4a3a4a', echarpe2='#7a5a4a', pantalon='#2a2624', piedsblancs=1),
+)

@@ -1,7 +1,7 @@
 // personnages en sprites (une seule image pour toutes les planches) : planches en rendu 3D fournies par Germain, découpées et posées sur un panneau tourné vers la caméra
 import { IMG_PASSAGERS } from './caleche_img.js';
 import { DANSEUSES } from './danseuses_img.js'; import * as THREE from 'three';
-import P from './sprites2d.json'; import { MODELES } from './gens.js';
+import P from './sprites2d.json'; import { MODELES, TENUE } from './gens.js';
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
 // les petits (Hugo, Gavroche, les petites bêtes) agrandis d'environ 40 % pour ne pas paraître minuscules à côté des grands
@@ -12,27 +12,32 @@ const ESP = { chat: 1.5, chien: 1.56, cochon: 1.52, renard: 1.54 }; MODELES.forE
 // la carrure : les planches trop fines à côté des autres sont un peu élargies
 const LARG = { baronParis: 1.08 };
 const FPS = { firmin: 6, fauteuil: 6, crieur: 9.5, detective: 7.5, acolyte: 9, tesla: 9, vieillard: 7, mamie: 7, vieilledame: 7, tortue: 6.5, ecureuil: 9.5, hamster: 9 };
-P.sergent = P.agent; HAUT.sergent = HAUT.agent; HAUT.voleur = 1.42; for (const k in DANSEUSES) { P[k] = DANSEUSES[k]; HAUT[k] = 1.86 * P[k].th / DANSEUSES.framboise.th; } export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: HAUT[k] || 1.5, fps: FPS[k], perche: k === 'acolyte' || k === 'facteur' };
+P.sergent = P.agent; HAUT.sergent = HAUT.agent; HAUT.voleur = 1.42; for (const k in DANSEUSES) { P[k] = DANSEUSES[k]; HAUT[k] = 1.86 * P[k].th / DANSEUSES.framboise.th; } export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: P[k].haut || HAUT[k] || 1.5, fps: FPS[k], perche: /^acolyte/.test(k) || k === 'facteur' };
+// la tenue choisie dans la penderie : Hugo et Gavroche ont une planche par tenue (hugo_marin, acolyte_marin…) ; si le téléphone ne sait pas la lire, ils gardent leurs habits de tous les jours
+const RATE = new Set(), habit = k => { const t = k === 'hugo' ? TENUE.h : k === 'acolyte' ? TENUE.g : 'detective', n = k + '_' + t; return t !== 'detective' && SPR[n] && !RATE.has(n) ? n : k; };
 let CAM = null, SUN = null; const EMI = +(new URLSearchParams(location.search).get('emi') ?? .1); const TEX = {};
 // chaque personnage prend la lumière du décor autour de lui : plus sombre dans l'ombre, réchauffé sous une lanterne, teinté par le lieu
 let SCENE = null; const L3 = [0, 0, 0], M3 = [0, 0, 0], PV = new THREE.Vector3(); export const REGL = { ref: .13, force: .5, min: .52, max: 1.1, teinte: .22, heros: .95 }; window.__regl = REGL;
 export function eclaire(mat, pos, h, dt, E) {
   if ((E.t -= dt) <= 0) { E.t = .12; if (SCENE?.lueur(PV.copy(pos), L3)) { SCENE.lueur(PV.set(pos.x, pos.y + h * .5, pos.z), M3); const mini = E.h ? REGL.heros : REGL.min; const r = L3.map((v, k) => v * .65 + M3[k] * .35), l = Math.max(1e-4, r[0] * .3 + r[1] * .55 + r[2] * .15), g = Math.max(mini, Math.min(REGL.max, (l / REGL.ref) ** REGL.force)); E.l = l; E.b = r.map(v => g * (1 + REGL.teinte * (Math.max(.45, Math.min(1.7, v / l)) - 1))); if (!E.c) E.c = [...E.b]; } }
   if (!E.c) return; const q = 1 - Math.exp(-dt * 5); for (let k = 0; k < 3; k++) E.c[k] += (E.b[k] - E.c[k]) * q; mat.color.setRGB(...E.c); mat.emissive.setRGB(EMI * E.c[0], EMI * E.c[1], EMI * E.c[2]); }
-export const initSprites = (cam, sun, scene) => { CAM = cam; SUN = sun; SCENE = scene; tex('hugo'); tex('acolyte'); }; // les autres planches se chargent quand le personnage apparaît
+export const initSprites = (cam, sun, scene) => { CAM = cam; SUN = sun; SCENE = scene; tex(habit('hugo')); tex(habit('acolyte')); }; // les autres planches se chargent quand le personnage apparaît
 // une planche par personnage, chargée à sa première apparition ; chaque personnage en utilise une copie (décalage propre), remplie dès que l'image arrive
 window.__planches = () => { let o = 0, n = 0; for (const k in TEX) { const i = TEX[k].image; if (i) { o += i.width * i.height * 5.33; n++; } } return [n, Math.round(o / 1048576)]; }; let ATT = 0; { const M = THREE.DefaultLoadingManager, d = M.itemStart.bind(M), f = M.itemEnd.bind(M); M.itemStart = u => { ATT++; d(u); }; M.itemEnd = u => { ATT--; f(u); }; } export const enCharge = () => ATT; // images encore en route
-const charge = src => TEX[src] ||= (() => { const C = []; const t = new THREE.TextureLoader().load(src, () => { for (const c of C) { c.image = t.image; c.needsUpdate = true; } C.length = 0; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.cop = []; t.copie = () => { const c = t.clone(); t.cop.push(c); if (t.image) c.version = 1; /* la planche est déjà sur la carte graphique : surtout ne pas la renvoyer (38 Mo) à chaque nouveau personnage */ else C.push(c); return c; }; return t; })();
+const charge = src => TEX[src] ||= (() => { const C = []; const t = new THREE.TextureLoader().load(src, () => { for (const c of C) { c.image = t.image; c.needsUpdate = true; } C.length = 0; }, undefined, () => { const n = Object.keys(SPR).find(q => SPR[q].src === src); if (/^(hugo|acolyte)_/.test(n)) { RATE.add(n); delete TEX[src]; VETUS.forEach(a => rhabille(a)); } }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.cop = []; t.copie = () => { const c = t.clone(); t.cop.push(c); if (t.image) c.version = 1; /* la planche est déjà sur la carte graphique : surtout ne pas la renvoyer (38 Mo) à chaque nouveau personnage */ else C.push(c); return c; }; return t; })();
 // préparer à l'avance les planches des passants d'un quartier : chargées et envoyées à la carte graphique sous le noir, jamais en pleine marche
 export const prepare = srcs => { for (const s of srcs) charge(s).lieu = SCENE.name; }; export const envoie = R => { for (const s in TEX) { const t = TEX[s]; if (t.image && !t.la) { t.la = 1; R.initTexture(t); } } };
 const tex = k => charge(SPR[k].src);
 // la mémoire du téléphone : les planches des personnages absents du lieu sont rendues (sauf les dernières vues, Hugo et Gavroche) ; sans cela, visiter tout Paris remplirait la mémoire et le jeu se fermerait
 let VUE = 0; export function menage(garde = 6) { VUE++; const la = new Set(); SCENE?.S.traverse(o => { const m = o.material?.map; if (m?.source) la.add(m.source); }); const L = [];
-  for (const src in TEX) { const t = TEX[src]; if (t.lieu === SCENE.name || la.has(t.source) || t.cop.some(c => la.has(c.source)) || /s_(hugo|acolyte)\./.test(src)) t.vu = VUE; else if (t.image) L.push([t.vu || 0, src]); else continue; }
+  for (const src in TEX) { const t = TEX[src]; if (t.lieu === SCENE.name || la.has(t.source) || t.cop.some(c => la.has(c.source)) || src === SPR[habit('hugo')].src || src === SPR[habit('acolyte')].src) t.vu = VUE; else if (t.image) L.push([t.vu || 0, src]); else continue; }
   L.sort((a, b) => b[0] - a[0]); for (const [, src] of L.slice(garde)) { const t = TEX[src]; t.cop.forEach(c => c.dispose()); t.dispose(); delete TEX[src]; } return Object.keys(TEX).length; }
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), SV = new THREE.Vector3();
-export function sprite2d(actor, key) {
-  if (actor.sprite) return actor.sprite; const { M, haut, fps = 8, perche } = SPR[key], cam = CAM, sun = SUN;
+// changer de tenue : on ôte les deux panneaux du personnage et on les refait avec la nouvelle planche, sans toucher au reste
+const VETUS = new Set(); export function rhabille(actor) { const q = actor.role, n = q && habit(q); if (!q || !actor.sprite || n === actor.habit) return; const v = actor.sprite; actor.g.remove(v, actor.sombre); v.geometry.dispose(); v.material.dispose(); actor.sombre.material.dispose(); actor.sprite = null; sprite2d(actor, q); }
+export function sprite2d(actor, role) {
+  if (actor.sprite) return actor.sprite; const key = habit(role); if (role === 'hugo' || role === 'acolyte') { actor.role = role; actor.habit = key; for (const a of VETUS) if (a !== actor && !a.g.parent) VETUS.delete(a); VETUS.add(actor); }
+  const { M, haut, fps = 8, perche } = SPR[key], cam = CAM, sun = SUN;
   const t = tex(key).copie(); if (!M.r) t.repeat.set(M.cw / M.W, M.ch / M.H);
   const k = haut / M.th, w = M.r ? 1 : M.cw * k * (LARG[key] || 1), h = M.r ? 1 : M.ch * k, geo = new THREE.PlaneGeometry(w, h); if (M.r) geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, haut / 2, 0), haut); else geo.translate(M.pied ? (M.cw / 2 - M.pied) * k : 0, h / 2 - M.bot * k, 0);
   // éclairé par les lumières du décor comme les personnages 3D (normales un peu levées vers le ciel), avec à peine de lumière propre
@@ -43,9 +48,9 @@ export function sprite2d(actor, key) {
   const m = new THREE.Mesh(geo, mat); m.name = 'sprite2d'; m.renderOrder = 3; actor.g.add(m); actor.sprite = m;
   // l'ombre portée : un second panneau, invisible à l'écran, tourné vers le soleil ; il ne compte que pour la carte des ombres (silhouette découpée)
   const om = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, colorWrite: false, depthWrite: false, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
-  om.castShadow = true; om.name = 'sprite2d_ombre'; actor.g.add(om);
+  om.castShadow = true; om.name = 'sprite2d_ombre'; actor.g.add(om); actor.sombre = om;
   const cache = () => { for (const kd of actor.kids || []) kd.visible = false; };
-  cache(); const reskin = actor.reskin.bind(actor); actor.reskin = rig => { reskin(rig); cache(); };
+  cache(); if (!actor.rs0) { actor.rs0 = actor.reskin.bind(actor); actor.reskin = rig => { actor.rs0(rig); cache(); rhabille(actor); }; }
   let last = null, mir = false, ph = 0, cur = -1, curMir = null, arret = 9, sens = 'descend', court = false;
   const pose = (n, mi) => { if (n === cur && mi === curMir) return; cur = n; curMir = mi;
     // nouvelles planches : chaque image est rognée au plus juste ; le panneau prend sa taille exacte, posée sur les pieds
@@ -56,7 +61,7 @@ export function sprite2d(actor, key) {
   const classe = (dx, dz, dg) => { cam.getWorldDirection(V); V.y = 0; V.normalize(); const fx = V.x, fz = V.z, rx = -fz, rz = fx;
     const a = dx * rx + dz * rz, b = dx * fx + dz * fz; if (dg && M.f.diagA) { const t = Math.atan2(Math.abs(b), Math.abs(a)), q = /^diag/.test(sens) ? .07 : 0; if (t > .46 - q && t < 1.13 + q) return [b > 0 ? 'diagR' : 'diagA', a < 0]; } if (Math.abs(a) > Math.abs(b) * .9) return ['profil', a < 0]; return [b > 0 ? 'monte' : 'descend', false]; };
   if (M.r) pose(M.f.vues[0], false);
-  const ecl = { t: 0, h: key === 'hugo' || key === 'acolyte' }; /* Hugo et Gavroche, vêtus de sombre, gardent toujours assez de lumière pour qu'on les suive */ actor.ecl = ecl;
+  const ecl = { t: 0, h: role === 'hugo' || role === 'acolyte' }; /* Hugo et Gavroche, vêtus de sombre, gardent toujours assez de lumière pour qu'on les suive */ actor.ecl = ecl;
   actor.post = dt => {
     m.getWorldPosition(W); eclaire(mat, W, haut, dt, ecl); const p = actor.g.position;
     const cp = cam.getWorldPosition(V); Q.setFromAxisAngle(UP, Math.atan2(cp.x - W.x, cp.z - W.z)); actor.g.getWorldQuaternion(Q2); m.quaternion.copy(Q2.invert().multiply(Q)); if (actor.penche) m.rotateZ(actor.penche); /* debout dans la rame, on se balance */

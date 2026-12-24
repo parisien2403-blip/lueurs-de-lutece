@@ -58,12 +58,12 @@ def applique(J, brut=False):
     if brut: return bras_, buste
     for k, (V, _) in PC.items():
         x, y, z = V.T
-        if k in ('pantalon', 'bottes', 'semelles', 'lacets', 'oeillets'):
+        if k in ('pantalon', 'bottes', 'semelles', 'lacets', 'oeillets', 'fourB'):
             a, b = jambe_(V, 'D', J), jambe_(V, 'G', J); w2 = sm(.70, .79, z); O = mel(a, b, sm(-.012-.06*w2, .012+.06*w2, x)); O = RZ(O, (0, .01, 0), lb*.6)
             if k == 'pantalon': O = O+(buste(O, z)-RZ(O, (0, .01, 0), lb))*sm(.74, .84, z)[:, None]
         elif k in ('basques', 'boutons2', 'galons'):
             t = np.clip((.785-z)/.45, 0, 1); a = np.arctan2(x, -y/.8); A = hD+(hG-hD)*sm(-.1, .1, x); dev = sm(1.95, .75, np.abs(a)); der = 1-dev; L = np.maximum(.785-z, 0); av = np.maximum(A, 0); ar = np.maximum(-A, 0)
-            ou = J['ouv']; av = av*(1-ou*.88); th = np.minimum(av, 1.45)*dev-ar*der*1.05+np.minimum(av, .5)*.28*der-D(9)*J['pan']*der*t; sg = np.sign(x); dl = ou*.62*sm(1.9, .6, np.abs(a))*sm(.0, .16, L); ra = np.hypot(x, y/.8)*(1+.06*ou*sm(0, .2, L)); O = V.copy(); O[:, 0] = np.where(L > 0, sg*np.sin(np.abs(a)+dl)*ra, x); O[:, 1] = np.where(L > 0, -np.cos(np.abs(a)+dl)*ra*.8, y); O[:, 1] += -np.sin(th)*L; O[:, 2] += (1-np.cos(th))*L
+            ou = J['ouv']*RG.get('ouvre', 1); av = av*(1-ou*.88); th = np.minimum(av, 1.45)*dev-ar*der*1.05+np.minimum(av, .5)*.28*der-D(9)*J['pan']*der*t; sg = np.sign(x); dl = ou*.62*sm(1.9, .6, np.abs(a))*sm(.0, .16, L); ra = np.hypot(x, y/.8)*(1+.06*ou*sm(0, .2, L)); O = V.copy(); O[:, 0] = np.where(L > 0, sg*np.sin(np.abs(a)+dl)*ra, x); O[:, 1] = np.where(L > 0, -np.cos(np.abs(a)+dl)*ra*.8, y); O[:, 1] += -np.sin(th)*L; O[:, 2] += (1-np.cos(th))*L
             u = np.clip(np.sin(np.maximum(th, 0)), 0, 1); O[:, 2] += .045*u*dev*(L > 0)*sm(0, .08, L)   # posé sur les cuisses, pas dedans
             e = np.where(x > 0, D(J['eG']), -D(J['eD']))*sm(.0, .09, np.abs(x)); O[:, 0] += np.sin(e)*L*dev
             O[:, 1] += m*(.018*t**1.5*np.sin(2*al-t*2.2)+.03*t*der); O[:, 2] += m*.01*t**2*np.sin(2*al-t*2.6+.6); O[:, 0] += m*.012*t**1.4*np.sin(al+t*1.6-a); O = buste(O, z)

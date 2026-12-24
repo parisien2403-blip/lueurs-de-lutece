@@ -1,8 +1,8 @@
 # atlas_heros.py hugo|gav [spp] [filtre] : toutes les images de jeu d'un héros, fond transparent, dans at/<qui>/ (reprend où il s'était arrêté)
 import sys, os; QUI = sys.argv[1]; os.environ['PERSO'] = QUI; NOM_ = QUI; QUI = 'hugo'; SP = sys.argv[2] if len(sys.argv) > 2 else '24'; FI = sys.argv[3] if len(sys.argv) > 3 else ''; os.environ['FICHE'] = '1'; os.environ['TETE'] = '0'
-CEL_L, CEL_H = (440, 540) if QUI == 'hugo' else (440, 440); sys.argv = ['x', 'trois' if QUI == 'hugo' else 'gav', str(CEL_L), str(CEL_H), SP, '/tmp/x.png', 'rien:rien' if 0 else '0:0']
+CEL_L, CEL_H = (380, 466) if NOM_.startswith('h_') else (440, 540) if QUI == 'hugo' else (440, 440); sys.argv = ['x', 'trois' if QUI == 'hugo' else 'gav', str(CEL_L), str(CEL_H), SP, '/tmp/x.png', 'rien:rien' if 0 else '0:0']
 exec(open('hugo_act.py' if QUI == 'hugo' else 'duo_rendu.py').read())
-DOS = f'at/{NOM_}'; os.makedirs(DOS, exist_ok=True); PXM = 264 if QUI == 'hugo' else 328; SOL_ = 26   # pixels par mètre ; hauteur du sol dans l'image
+DOS = f'at/{NOM_}'; os.makedirs(DOS, exist_ok=True); PXM = (264*380/440 if NOM_.startswith('h_') else 264) if QUI == 'hugo' else 328; SOL_ = 26*CEL_L/440   # pixels par mètre ; hauteur du sol dans l'image
 sc.use_nodes = False; sc.render.film_transparent = True; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; sc.render.image_settings.color_mode = 'RGBA'; cam.dof.use_dof = False
 for o in ('pave', 'fond'):
     if o in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[o])
@@ -13,7 +13,14 @@ def vue(az):
     k = 1 if QUI == 'hugo' else .62
     for l, (aa, r, z) in zip(LL, ((-34, 3.2, 2.6), (48, 3.4, 1.6), (165, 2.6, 2.6))): l.location = (math.sin(a+aa*pi/180)*r*k, -math.cos(a+aa*pi/180)*r*k, z*k); l.rotation_euler = (Vector((0, 0, k))-l.location).to_track_quat('-Z', 'Y').to_euler(); l.scale = (k,)*3; l.data.energy = l.data.get('e0', l.data.energy); l.data['e0'] = l.data.energy; l.data.energy = l.data['e0']*k*k
 SENS = {'descend': 0, 'monte': 180, 'profil': -86, 'diagA': -42, 'diagR': -138}; F = []
-if QUI == 'hugo':
+if NOM_.startswith('h_'):
+    for s, az in SENS.items(): F += [(f'm_{s}_{i:02d}', az, marche(i/8)) for i in range(8)]+[(f'c_{s}_{i:02d}', az, course(i/8)) for i in range(8)]+[(f'v_{s}', az, DEBOUT)]
+    for s in ('descend', 'profil', 'monte'): F.append((f'a_{s}', SENS[s], ASSIS))
+    for s in ('descend', 'profil'):
+        F += [(f'b_{s}_{i}', SENS[s], cles([(0, DEBOUT), (.4, MI_BAS), (.75, BAS), (1, TOUCHE)], t)) for i, t in enumerate((.18, .4, .58, .75, 1))]
+        F += [(f'h_{s}_{i}', SENS[s], J) for i, J in enumerate((mix(DEBOUT, MAIN, .5), MAIN, dict(MAIN, bD=34, fD=60), dict(MAIN, bD=26, fD=48)))]
+    faire = lambda J: poser(J)
+elif QUI == 'hugo':
     for s, az in SENS.items(): F += [(f'm_{s}_{i:02d}', az, marche(i/10)) for i in range(10)]+[(f'v_{s}', az, DEBOUT)]
     if NOM_ != 'baron':
         for s in ('descend', 'profil', 'monte'): F.append((f'a_{s}', SENS[s], ASSIS))
