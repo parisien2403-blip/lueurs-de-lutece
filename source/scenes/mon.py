@@ -177,7 +177,7 @@ def arcades_rivoli(w, n, h1=4.0, prof=4.0, d=8, lit=.75, seed=0, sauf=()):
             bx(wx0, wx1, -.13, -.09, .6, 2.4, 'win' if r.random() < lit else 'glass', .005)
     # étages
     bx(-w/2-.15, w/2+.15, -.25, .1, h1, h1+.25, 'stone', .04); z = h1+.25
-    H2 = 3.0; bx(-w/2, w/2, 0, d, z, z+3*H2+1.0, 'lime', .03)
+    H2 = 3.0; bx(-w/2, w/2, 0, d, z, z+3*H2+.15, 'lime', .03)
     M('pers', '#c9cfc8', '#a4aca6', scale=3, bump=.06, var=.06, rough=.6); M('persF', '#8e968f', '#6c746e', scale=3, bump=.06, var=.06, rough=.75)
     # le balcon filant du premier, sur ses consoles, et la grosse lanterne pendue à chaque arche
     bx(-w/2-.1, w/2+.1, -.78, .05, z-.02, z+.1, 'stone', .03); railing([(-w/2, -.72, z+.1), (w/2, -.72, z+.1)], .82, 'iron', .12, .012)
@@ -200,7 +200,7 @@ def arcades_rivoli(w, n, h1=4.0, prof=4.0, d=8, lit=.75, seed=0, sauf=()):
     zc = z+2*H2+.1; bx(-w/2-.3, w/2+.3, -.6, .1, zc-.1, zc+.25, 'stone', .05)
     boxes([(x, -.45, zc-.2) for x in np.arange(-w/2+.2, w/2, .4)], (.12, .2, .18), 'stone', .02)
     railing([(-w/2, -.55, zc+.25), (w/2, -.55, zc+.25)], .8, 'iron', .12, .012)
-    zt = z+3*H2+1.0; bx(-w/2-.2, w/2+.2, -.35, .1, zt-.2, zt, 'stone', .04)
+    zt = z+3*H2+.15; bx(-w/2-.2, w/2+.2, -.35, .1, zt-.2, zt, 'stone', .04)
     # comble cintré de zinc et ses lucarnes rondes
     prof_c = [(0, 0), (.9, 1.0), (1.5, 2.2), (1.8, 3.0)]
     for (y0, z0), (y1, z1) in zip(prof_c[:-1], prof_c[1:]): G.add([(-w/2, y0, zt+z0), (w/2, y0, zt+z0), (w/2, y1, zt+z1), (-w/2, y1, zt+z1)], [np.array([[0, 1, 2, 3]])], 'slate')
@@ -213,9 +213,26 @@ def arcades_rivoli(w, n, h1=4.0, prof=4.0, d=8, lit=.75, seed=0, sauf=()):
     for p_ in P: G.sem['block'].append((p_[0], p_[1], .5))
     return xs
 
-def cour_louvre(y0=0):
+def cour_louvre(y0=0, guichet=False):
     """la cour telle qu'on la voit dans le décor du Louvre, décalée de y0"""
-    with G.at(0, y0+9.2, 0): palais(34, 13, lit=.7)
+    BW = 34/13
+    if not guichet:
+        with G.at(0, y0+9.2, 0): palais(34, 13, lit=.7)
+    else:   # une vraie travée ouverte : le guichet de Rohan, qui débouche sur la rue de Rivoli
+        for a, n in ((0, 3), (4, 9)):
+            with G.at(-17+BW*(a+n/2), y0+9.2, 0): palais(BW*n, n, lit=.7)
+        xg = -17+BW*3.5; r_ = 1.02; hz = 3.78
+        with G.at(xg, y0+9.2, 0):
+            A_ = np.linspace(0, pi/2, 13)
+            for q in (-1, 1): Q = [(q*r_*math.cos(a), hz-r_+r_*math.sin(a)) for a in A_]+[(0, 4.45), (q*BW/2, 4.45), (q*BW/2, 0), (q*r_, 0)]; plate(Q[::-1] if q > 0 else Q, -.02, .5, 'lime')
+            ring(2*r_, hz, .3, -.26, .06, 'stone', 0, 0, n=13); bx(-BW/2-.1, BW/2+.1, -.3, .1, 4.4, 4.7, 'stone', .05); bx(-BW/2, BW/2, 0, 5, 4.6, 8.55, 'lime', .02); window(0, 5.45, BW*.36, 3.8*.52, True, frame='stone', bar='woodL', ped=True); bx(-BW/2-.1, BW/2+.1, -.4, .1, 8.5, 8.85, 'stone', .06); boxes([(x, -.25, 9.15) for x in np.arange(-BW/2, BW/2, .35)], (.12, .12, .55), 'stone', .03); bx(-BW/2, BW/2, -.33, -.17, 9.4, 9.5, 'stone', .03); roof(BW, 5, 8.85, 2.8, 'mansard', 'slate', ov=.0, dorm=1, chim=0)
+            for q in (-1, 1): bx(min(q*r_, q*1.3), max(q*r_, q*1.3), .3, 5.2, 0, 4.6, 'lime', 0); [bx(min(q*.96, q*1.1), max(q*.96, q*1.1), y-.18, y+.18, 0, 2.9, 'stone', .03) for y in (1.4, 2.8, 4.2)]
+            bx(-1.3, 1.3, .5, 5.2, 3.85, 4.5, 'stone', 0); paving(-1.0, 1.0, -.9, 5.2, 0, .9, .7, 'stone'); lamp_light(0, 1.6, 2.9, None, 150, (1, .72, .4), .2)
+            line((0, 1.6, 3.85), (0, 1.6, 3.4), .015, 'iron', 5); lantern_glass(0, 1.6, 2.95, 1.2, None)
+            cobbles(-7, 7, 5.2, 9.6, 0, .4); paving(-7, 7, 9.6, 11.2, .06, 1.0, .8, 'stone')
+            for x in (-2.7, -.9, .9, 2.7): bx(x-.28, x+.28, 11.0, 11.6, 0, 3.2, 'lime', .03); bx(x-.34, x+.34, 10.95, 11.65, 0, .4, 'stone', .03)
+            for x in (-1.8, 0, 1.8): ring(1.25, 3.4, .22, 10.98, 11.2, 'stone', x, 0, n=11)
+            bx(-5, 5, 13.6, 14, 0, 6, 'lime', 0); [bx(x-.62, x+.62, 13.5, 13.62, .3, 2.7, 'win', .01) for x in (-1.8, 0, 1.8)]; lamp_light(0, 8.6, 3.0, None, 420, (1, .7, .38), .5); lamp_light(0, 12.4, 2.6, None, 240, (1, .72, .4), .4); lamppost(-1.5, 9.9, 0, 3.0, None, 200); G.sem['block'].pop()
     with G.at(0, y0+9.2, 0):  # statues dans l'axe des pilastres de l'étage
         for i in range(1, 13):
             x = -17+34/13*i

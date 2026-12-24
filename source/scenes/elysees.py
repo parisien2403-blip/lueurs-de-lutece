@@ -10,7 +10,7 @@ with G.at(0, Y0, 0):
     # ---- les ailes : arcades du bas, bandeau des grands noms, grandes baies cintrées, corniche, toit de zinc
     for s in (-1, 1):
         x0, x1 = 6.3, 30.0; bw = 2.96; n = 8; X = [x0 + bw * (i + .5) for i in range(n)]
-        masonry(*(sorted((s * x0, s * x1))), 0, H1, .0, 'pal', 1.05, .48); bx(*(sorted((s * x0, s * x1))), .06, 9, 0, H1 + H2 + 1.4, 'pal', .02); bx(*(sorted((s * x0, s * x1))), -.22, .1, 0, .9, 'palS', .04)
+        vide = lambda x, z: any(abs(x - s * c) < .98 and .8 < z < 3.05 or (x - s * c) ** 2 + (z - 3.02) ** 2 < .98 ** 2 or (x - s * (c + bw / 2)) ** 2 + (z - 3.55) ** 2 < .4 for c in X); masonry(*(sorted((s * x0, s * x1))), 0, H1, .0, 'pal', 1.05, .48, skip=vide); bx(*(sorted((s * x0, s * x1))), .06, 9, 0, H1 + H2 + 1.4, 'pal', .02); bx(*(sorted((s * x0, s * x1))), -.22, .1, 0, .9, 'palS', .04)
         for i, x in enumerate(X):
             x *= s; ring(1.35, 2.7, .22, -.2, .06, 'palS', x, 1.0, n=13); plate(arch(1.35, 2.7, x=x, z=1.0), -.08, -.02, 'win' if (i * 7 + s) % 5 < 3 else 'glass'); [bx(x + q - .025, x + q + .025, -.12, -.07, 1.0, 3.5, 'woodG', .004) for q in (-.32, .32)]; bx(x - .66, x + .66, -.12, -.07, 2.45, 2.52, 'woodG', .004); bx(x - .85, x + .85, -.26, .05, .9, 1.02, 'palS', .03)
             xm = x + s * bw / 2; [plate([(xm + r * math.cos(a), 3.55 + r * math.sin(a)) for a in np.linspace(0, 2 * pi, 25)[:-1]], -d, .05, m) for r, d, m in ((.42, .14, 'palS'), (.33, .08, 'pal'))]; ball(xm, -.1, 3.55, .2, 'palS', (.75, .5, 1.1))
@@ -60,9 +60,9 @@ def oranger(x, y, s=1.0, sd=1):
 M('orange_', '#f08a28', '#c86414', scale=6, bump=.1, var=.1, rough=.5)
 for k, x in enumerate((-19.5, -14.6, -9.4, 9.4, 14.6, 19.5)): oranger(x, 6.0, 1.0, k)
 for k, x in enumerate((-4.9, 4.9)): oranger(x, 5.6, .92, 20 + k)
-lamppost(-7.2, 3.3, 0, 3.4, 'L1', 620); lamppost(7.2, 3.3, 0, 3.4, 'L2', 620); lamppost(-17, 3.3, 0, 3.4, None, 520); lamppost(17, 3.3, 0, 3.4, None, 520); lamppost(1.5, -6.9, 0, 3.4, None, 560)
-morris(-8.8, -7.0); S['block'].append((-8.8, -7.0, .9)); bench(-11.9, 4.6, 0); bench(11.9, 4.6, 0); bench(5.5, -7.2, 0)
-[tree(x, -7.8, 0, 5.4, 2.0, 'leafA', 7000, 310 + k) for k, x in enumerate((-14.5, 13.8))]; S['block'] += [(-14.5, -7.8, .6), (13.8, -7.8, .6)]
-pied([(x, Y0 - .6, .4) for x in (-24, -20, -16, -12, -8.5, 8.5, 12, 16, 20, 24)], 190); lamp_light(0, 4.6, 1.2, None, 420, (1, .72, .42), 1)
-S['walk'] += [[(-13, -7.6, 0), (13, -7.6, 0), (15, 7.4, 0), (-15, 7.4, 0)]]; S['pts'].update(start=[0, -1, 0], palais=[0, 7.0, 0])
-go('elysees', dict(pos=(0, -24, 11.0), look=(0, 5, 6.7), fov=43.5), ['L0', 'L1', 'L2'], fog=('#8a7aa8', 40, 120, .5, 0))
+lamppost(-7.2, 3.3, 0, 3.4, 'L1', 620); lamppost(7.2, 3.3, 0, 3.4, 'L2', 620); lamppost(-17, 3.3, 0, 3.4, None, 520); lamppost(17, 3.3, 0, 3.4, None, 520); lamppost(1.5, -5.2, 0, 3.4, None, 560)
+morris(-8.8, -5.0); S['block'].append((-8.8, -5.0, .9)); bench(-11.9, 4.6, 0); bench(11.9, 4.6, 0); bench(5.5, -5.6, 0)
+[tree(x, -7.0, 0, 5.4, 2.0, 'leafA', 7000, 310 + k) for k, x in enumerate((-13.6, 12.9))]; S['block'] += [(-13.6, -7.0, .6), (12.9, -7.0, .6)]
+pied([(x, Y0 - .6, .4) for x in (-24, -20, -16, -12, -8.5, 8.5, 12, 16, 20, 24)], 95); lamp_light(0, 4.6, 1.2, None, 420, (1, .72, .42), 1)
+S['walk'] += [[(-13, -5.9, 0), (13, -5.9, 0), (15, 7.4, 0), (-15, 7.4, 0)]]; S['pts'].update(start=[0, -1, 0], palais=[0, 7.0, 0])
+go('elysees', dict(pos=(0, -24, 11.0), look=(0, 5, 7.6), fov=45.5), ['L0', 'L1', 'L2'], fog=('#8a7aa8', 40, 120, .5, 0))

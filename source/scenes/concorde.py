@@ -70,7 +70,9 @@ for x, y, n_ in ((-4.6, -4.6, 'L0'), (4.4, 2.2, 'L2'), (-16.6, -1.2, None), (15.
 # ---- les deux palais de Gabriel : arcades, grande colonnade, pavillons à fronton, balustrade
 def gabriel(w):
     h1, h2, n = 4.6, 6.6, 11; pv = 5.2; wc = w - 2 * pv; bw = wc / n
-    for a, b in ((-w / 2, w / 2),): masonry(a, b, 0, h1, .02, 'pal', 1.0, .46); bx(a, b, .05, 9, 0, h1, 'pal', .02)
+    AR_ = [(-wc / 2 + bw * (i + .5), bw * .56, h1 * .78) for i in range(n)] + [(s * (w / 2 - pv / 2) + q, .95, h1 * .74) for s in (-1, 1) for q in (-1.5, 0, 1.5)]
+    def vide(x, z): return any(abs(x - c) < a / 2 + .3 and z < h - a / 2 or (x - c) ** 2 + (z - (h - a / 2)) ** 2 < (a / 2 + .28) ** 2 for c, a, h in AR_)
+    masonry(-w / 2, w / 2, 0, h1, .02, 'pal', 1.0, .46, skip=vide); bx(-w / 2, w / 2, .05, 9, 0, h1, 'pal', .02)
     for i in range(n): c = -wc / 2 + bw * (i + .5); ring(bw * .56, h1 * .78, .16, -.12, .06, 'stone', c, 0, n=11); plate(arch(bw * .56, h1 * .78, x=c), -.05, -.01, 'win' if R.random() < .6 else 'glass')
     bx(-w / 2 - .15, w / 2 + .15, -.35, .1, h1, h1 + .35, 'stone', .04); z = h1 + .35
     bx(-wc / 2, wc / 2, 1.9, 9, z, z + h2, 'pal', .02); bx(-wc / 2, wc / 2, -.2, 2, z - .05, z + .05, 'stone', 0)
