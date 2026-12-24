@@ -1180,7 +1180,7 @@ export function makeStory(game) {
   // les dessins des passants, rangés par espèce : chaque passant reçoit toujours le même, tiré de sa graine
   const PSD = {"chien": [1, 2, 3, 4, 5, 6, 9, 10, 11, 13, 14, 15, 17, 18, 20, 22, 23, 26, 27, 31, 33, 38, 40, 41, 50, 51, 52, 53, 54], "chat": [19, 21, 28, 30, 32, 34, 36, 42, 43, 44, 45, 46, 56], "cochon": [12, 25, 29, 35, 39, 47], "renard": [8, 16, 24, 37, 48, 49, 55]};
   // passants retirés en attendant leurs planches : le chat marin (7, images en gros plan), et trois personnages au pelage blanc troué par le détourage (42, 54, 56)
-  const RETIRES = new Set([7, 42, 54, 56]);
+  const RETIRES = new Set([54]);
   let NMOD = R() * 56 | 0; const nouveauPassant = (x, y) => { C.graine(GPASS++); let nm; do nm = (NMOD++ % 56) + 1; while (RETIRES.has(nm)); C.modele(nm); const on = { nom: '' }, a = dit('pass' + (NPASS++), 'passant', x, y, MOTS[R() * MOTS.length | 0], on), noms = C.dernier().dame ? ['Une promeneuse', 'Une Parisienne', 'Une passante', 'Une flâneuse'] : ['Un promeneur', 'Un Parisien', 'Un passant', 'Un flâneur']; on.nom = noms[R() * noms.length | 0]; a.pdraw = 'ps' + nm; a.zz = (F.cell(x, y) - 1) / 50 - .5; return { a, home: [x, y], r: 4.5, st: 0, t: 1 + R() * 4, pass: 1 }; };
   // les curieux : un Parisien par quartier propose une devinette sur l'histoire de Paris (1850-1881), payée de 1 à 4 francs
   const marqueQ = (a, ch = '?', quand = null) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 6, 64, 64, 62); r.addColorStop(0, 'rgba(255,220,130,.55)'); r.addColorStop(.5, 'rgba(255,190,80,.18)'); r.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);

@@ -17,7 +17,7 @@ for gi, G in enumerate(GR):
         PL[n] = (x, y); x += w+4; hl = max(hl, h)
     W, H = LM, (y+hl+3+3)//4*4; S = np.zeros((H, W, 4), 'u1')
     for n, (x, y) in PL.items(): a = I[n][0]; S[y:y+a.shape[0], x:x+a.shape[1]] = a
-    m = (S[..., 3] > 0).astype('u1'); c = S[..., :3].astype('f4')*m[..., None]; k = np.ones((7, 7), 'f4'); cc = cv2.filter2D(c, -1, k); ww = cv2.filter2D(m.astype('f4'), -1, k)[..., None]; S[..., :3] = np.where(m[..., None] > 0, S[..., :3], np.where(ww > 0, cc/np.maximum(ww, 1), 0)).astype('u1'); src = f'i/s_chats{gi}.webp'; Image.fromarray(S).save(DI+src, quality=86, method=6, exact=True, alpha_quality=92)
+    m = (S[..., 3] > 0).astype('u1'); c = S[..., :3].astype('f4')*m[..., None]; k = np.ones((7, 7), 'f4'); cc = cv2.filter2D(c, -1, k); ww = cv2.filter2D(m.astype('f4'), -1, k)[..., None]; S[..., :3] = np.where(m[..., None] > 0, S[..., :3], np.where(ww > 0, cc/np.maximum(ww, 1), 0)).astype('u1'); src = f'i/s_chats{gi}.webp'; Image.fromarray(S).save(DI+src, quality=82, method=6, exact=True, alpha_quality=92)
     for q in G:
         N = sorted(n for n in PL if n.startswith(q+'/')); ix = {n.split('/')[1]: i for i, n in enumerate(N)}; g = lambda p: [ix[n] for n in sorted(ix) if n.startswith(p) and n[len(p):].isdigit()]; f = {s: g(f'm_{s}_') for s in SE}; f['vues'] = [ix['v_descend'], ix['v_profil'], ix['v_monte']]; f['vuesD'] = [ix['v_diagA'], ix['v_diagR']]
         if 'a_descend' in ix: f['assis'] = [ix['a_descend'], ix['a_profil'], ix['a_monte']]

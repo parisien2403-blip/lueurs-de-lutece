@@ -6,7 +6,7 @@ import P from './sprites2d.json'; import { MODELES } from './gens.js';
 // haut = taille du personnage en mètres, du sommet (chapeau compris) aux pieds
 // les petits (Hugo, Gavroche, les petites bêtes) agrandis d'environ 40 % pour ne pas paraître minuscules à côté des grands
 const HAUT = { hugo: 1.7, eiffel: 1.86, crieur: 1.15, detective: 1.55, acolyte: 1.1, tesla: 1.88, baronParis: 2.06, blaireau: 1.45, bouc: 1.62, canard: 1.42, castor: 1.4, cerf: 1.74, corbeau: 1.55, crapaud: 1.38, ecureuil: 1.2, hamster: 1.12, herisson: 1.18, loutre: 1.38, oie: 1.55, taupe: 1.18, tortue: 1.2, raton: 1.4, coq: 1.55, vieillard: 1.64, mamie: 1.5, vieilledame: 1.5, aviateur: 1.48, agent: 1.57, chien1: 1.52, chien2: 1.52, chien3: 1.52, chien4: 1.52, chien5: 1.52, chien6: 1.52, furet: 1.45, roussette: 1.25, balzac: 1.5, firmin: 1.42, soeur: 1.6, infirmiere: 1.62, sagefemme: 1.62, fauteuil: 1.62,
-  horloger: 1.76, notable: 1.72, laitiere: 1.76, mecano: 1.76, gardien: 1.15, boulanger: 1.64, epicier: 1.76, erudit: 1.82, chatte: 1.64, pecheurChat: 1.76, pecheurChien: 1.76, minou: .6, facteur: 1.12, cure: 1.74, ermite: 1.74, herboriste: 1.68, garcon: 1.42, fille: 1.58 };
+  horloger: 1.76, notable: 1.72, laitiere: 1.76, mecano: 1.76, gardien: 1.15, boulanger: 1.64, epicier: 1.76, erudit: 1.82, chatte: 1.58, pecheurChat: 1.62, pecheurChien: 1.76, minou: .66, facteur: 1.12, cure: 1.74, ermite: 1.74, herboriste: 1.58, garcon: 1.42, fille: 1.58 };
 // les villageois n°7 à 56 (les passants dessinés par Germain) : la taille suit l'espèce
 const ESP = { chat: 1.5, chien: 1.56, cochon: 1.52, renard: 1.54 }; MODELES.forEach((m, i) => { HAUT['v' + (i + 1)] = ESP[m[0]] || 1.5; });
 // la carrure : les planches trop fines à côté des autres sont un peu élargies
@@ -15,7 +15,7 @@ const FPS = { firmin: 6, fauteuil: 6, crieur: 9.5, detective: 7.5, acolyte: 9, t
 P.sergent = P.agent; HAUT.sergent = HAUT.agent; HAUT.voleur = 1.42; for (const k in DANSEUSES) { P[k] = DANSEUSES[k]; HAUT[k] = 1.86 * P[k].th / DANSEUSES.framboise.th; } export const SPR = {}; for (const k in P) SPR[k] = { M: P[k], src: P[k].src, haut: HAUT[k] || 1.5, fps: FPS[k], perche: k === 'acolyte' || k === 'facteur' };
 let CAM = null, SUN = null; const EMI = +(new URLSearchParams(location.search).get('emi') ?? .1); const TEX = {};
 // chaque personnage prend la lumière du décor autour de lui : plus sombre dans l'ombre, réchauffé sous une lanterne, teinté par le lieu
-let SCENE = null; const L3 = [0, 0, 0], M3 = [0, 0, 0], PV = new THREE.Vector3(); export const REGL = { ref: .13, force: .5, min: .52, max: 1.1, teinte: .36, heros: .95 }; window.__regl = REGL;
+let SCENE = null; const L3 = [0, 0, 0], M3 = [0, 0, 0], PV = new THREE.Vector3(); export const REGL = { ref: .13, force: .5, min: .52, max: 1.1, teinte: .22, heros: .95 }; window.__regl = REGL;
 export function eclaire(mat, pos, h, dt, E) {
   if ((E.t -= dt) <= 0) { E.t = .12; if (SCENE?.lueur(PV.copy(pos), L3)) { SCENE.lueur(PV.set(pos.x, pos.y + h * .5, pos.z), M3); const mini = E.h ? REGL.heros : REGL.min; const r = L3.map((v, k) => v * .65 + M3[k] * .35), l = Math.max(1e-4, r[0] * .3 + r[1] * .55 + r[2] * .15), g = Math.max(mini, Math.min(REGL.max, (l / REGL.ref) ** REGL.force)); E.l = l; E.b = r.map(v => g * (1 + REGL.teinte * (Math.max(.45, Math.min(1.7, v / l)) - 1))); if (!E.c) E.c = [...E.b]; } }
   if (!E.c) return; const q = 1 - Math.exp(-dt * 5); for (let k = 0; k < 3; k++) E.c[k] += (E.b[k] - E.c[k]) * q; mat.color.setRGB(...E.c); mat.emissive.setRGB(EMI * E.c[0], EMI * E.c[1], EMI * E.c[2]); }
