@@ -19,3 +19,6 @@ CH = dict(
  pecheurChat=dict(robe=('tigre', '#e08a2a', '#f6d8a8'), yeux=('#4f6a1c', '#a8c848'), chapeau=('canotier', '#d9b468', '#6e6a34'), chemise='#f3ead8', marin_='#2c2624', pantalon='#46648a', souliers='#eee3cc', bottes=1, ceinture='#7c4420'),
  herboriste=dict(robe=('uni', '#a39a98', '#c0b8b4'), yeux=('#4f7a1c', '#a8d048'), chapeau=None, chemise='#33243a', jupe=('#33243a', .05, .25), corsage='#33243a', ceinture='#a86a8c', chale='#8a3a8e', souliers='#2c1c2c', lunettes=1),
 )
+for n_ in ('minou', 'minou_a'): CH[n_] = dict(robe=('tigre', '#e2943a', '#fbeed8'), yeux=('#3f7a1c', '#9ad040'), chapeau=None, souliers='#333333', chemise='#ffffff', pantalon='#333333', quatre=1)
+CH['voleur'] = dict(esp='renard', robe=('renard', '#cf6a26', '#fbf1e2'), yeux=('#4a2810', '#a8662c'), chapeau=('casquette', '#26345c'), chemise='#f3ecdd', mariniere='#26305a', pantalon='#5e3a22', souliers='#6e3416', manchettes='#26305a', masque='#1c1a1c', truffe='#1c1715')
+CH['detective'] = dict(esp='chien', robe=('truffe', '#c87a2e', '#f6e8d2'), yeux=('#3a2010', '#7a4a22'), chapeau=None, chemise='#efe6d2', gilet='#6a3f22', boutons='#3a2414', pantalon='#a98a58', carreaux=('#8a6c40', '#b89a68', '#5e4526'), souliers='#7a4320', veste=('#b0905c', .175, .50), revers=1, echarpe='#a98a5a', truffe='#2a201c', lorgnon=1, las=1, tete=1.0)

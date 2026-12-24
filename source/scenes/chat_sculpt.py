@@ -1,6 +1,27 @@
 # python3 chat_sculpt.py <nom> : un chat de Paris, bâti sur Gavroche (même tête, même squelette), avec ses propres habits
 import sys, os, numpy as np, math; import gav_sculpt as g; from gav_sculpt import *; from chats import CH
-NOM = sys.argv[1]; K = CH[NOM]; P.clear(); tete(); cap = P.pop('casquette')
+NOM = sys.argv[1]; K = CH[NOM]; P.clear(); ESP = K.get('esp')
+if ESP:   # les autres bêtes : la même tête, avec un autre museau et d'autres oreilles
+    import inspect; src_ = inspect.getsource(g.tete)
+    if ESP == 'chien':
+        i0 = src_.index("    for q in (-1, 1):   # grandes oreilles"); i1 = src_.index("    for q in (-1, 1):\n        E = np.array(OEIL)*[q, 1, 1]; Sx"); src_ = src_[:i0]+src_[i1:]; src_ = src_.replace("b.cone((q*.17, .0, Z0-.05), (q*.254, .012, Z0-.072), .062, .012, .035, (1, 1, .8)); b.cone((q*.15, .0, Z0-.08), (q*.222, .008, Z0-.122), .055, .012, .035, (1, 1, .8)); ", "")
+    ns_ = dict(vars(g)); exec(src_, ns_); ns_['tete']()
+    def museau(V):
+        x, y, z = V.T; O = V.copy(); av = np.clip((-.05-y)/.10, 0, 1); av = av*av*(3-2*av)
+        if ESP == 'renard': w = np.exp(-(np.abs(x)/.080)**2.4-((z-(Z0-.082))/.066)**2)*av; O[:, 1] -= .115*w; O[:, 0] *= 1-.20*w; O[:, 2] += .012*w; j = np.exp(-((np.abs(x)-.2)/.06)**2-((z-Z0+.10)/.06)**2); O[:, 0] += np.sign(x)*.018*j; O[:, 2] -= .02*j
+        else: w = np.exp(-(np.abs(x)/.105)**2.6-((z-(Z0-.085))/.078)**2)*av; O[:, 1] -= .100*w; O[:, 0] *= 1+.10*w; O[:, 2] -= .010*w; b_ = np.exp(-((np.abs(x)-.062)/.035)**2-((z-Z0+.135)/.045)**2)*av; O[:, 2] -= .038*b_; O[:, 1] -= .008*b_
+        return O.astype('f4')
+    for k_ in ('tete', 'truffe', 'langue', 'crocs'): V, F = P[k_]; P[k_] = (V, F)
+    V, F = P['truffe']; c_ = V.mean(0); P['truffe'] = ((V-c_)*(1.35 if ESP == 'renard' else 1.75)+c_+np.array([0, -.004, .004]), F)
+    if ESP == 'chien':
+        for q, nm in ((-1, 'D'), (1, 'G')):
+            lo, hi = sorted((q*.10, q*.36)); b = B((lo, -.16, Z0-.30), (hi, .18, Z0+.22), .0042); b.chaine([(q*.155, .02, Z0+.125, .045), (q*.200, .015, Z0+.085, .062), (q*.232, .005, Z0+.0, .078), (q*.240, -.005, Z0-.10, .088), (q*.232, -.012, Z0-.18, .068), (q*.225, -.014, Z0-.225, .035)], .03, (.42, 1, 1)); b.fin('oreille'+nm)
+else: tete()
+if K.get('las'):   # paupières lourdes
+    b = B((-.2, -.2, Z0-.08), (.2, .0, Z0+.09), .0026)
+    for q in (-1, 1): E = np.array(OEIL)*[q, 1, 1]; Sx, (x, y, z) = b.sub(E-.09, E+.09); X, Y, Z = q*(x-E[0]), y-E[1], z-E[2]; ro = np.sqrt(X*X+Y*Y+Z*Z)+1e-6; d = imax(np.abs(ro-RO-.0045)-.0042, (.013-.16*X)-Z, .004); b.D[Sx] = np.minimum(b.D[Sx], d.astype('f4'))
+    b.fin('paupieres')
+cap = P.pop('casquette')
 tor = f_([.05, .12, .19, .24, .32, .4, .465, .51, .54], [.15, .15, .15, .158, .152, .138, .12, .1, .076]); AS = .84
 fr = lambda x, z, e=0.: -(AS*math.sqrt(max(1e-5, float(tor(z))**2-x*x))+e)
 def grille(lo, hi, pas): b = B(lo, hi, pas); Sx, (x, y, z) = b.sub(lo, hi); return b, Sx, x, y, z
@@ -35,7 +56,13 @@ if not bo:
 # --- chemise ou tricot, et ce qui se porte par-dessus
 b, Sx, x, y, z = grille((-.19, -.17, .15), (.19, .17, .585), .0038); d = np.maximum((np.hypot(x, y/AS)-tor(z)+.0045-.0012*np.sin(x*240+z*20)*(z > .3)-.002*pli(z*34+x*8)*np.exp(-((z-.27)/.04)**2))*.85, np.maximum(.2-z, z-.55)); b.D[Sx] = d.astype('f4'); b.fin('chemise')
 b = B((-.02, -.18, .3), (.02, -.08, .52), .0024)
-if not (K.get('veste') and K['veste'][2] < .2) and not K.get('marin') and not K.get('jupe') and not K.get('marin_') and not K.get('lacet'): [b.boule((0, fr(0, z_, .0005), z_), (.0062, .0034, .0062), .001) for z_ in (.44, .395, .35, .305)]; b.fin('boutonsC')
+if not (K.get('veste') and K['veste'][2] < .2) and not K.get('marin') and not K.get('jupe') and not K.get('marin_') and not K.get('mariniere') and not K.get('lacet'): [b.boule((0, fr(0, z_, .0005), z_), (.0062, .0034, .0062), .001) for z_ in (.44, .395, .35, .305)]; b.fin('boutonsC')
+if K.get('mariniere'): b, rf = habit(.212, .007, .0062, None, .545, .02, lambda z, a: .0018*pli(z*38+a*3)*np.exp(-((z-.27)/.04)**2)); b.fin('gilet')
+if K.get('masque'):
+    b, Sx, x, y, z = grille((-.235, -.21, Z0-.09), (.235, .25, Z0+.10), .0036); d = np.full(np.broadcast(x, y, z).shape, 9., 'f4'); from scipy.spatial import cKDTree; V, F = P['tete']; n_ = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); N_ = np.zeros_like(V); [np.add.at(N_, F[:, i], n_) for i in range(3)]; N_ /= np.linalg.norm(N_, axis=1, keepdims=True)+1e-9; ok = (V[:, 2] > Z0-.13)&(V[:, 2] < Z0+.14)&(np.abs(V[:, 0]) < .24); T_ = cKDTree(V[ok]); G_ = np.stack(np.broadcast_arrays(x, y, z), -1).reshape(-1, 3); dd, ii = T_.query(G_); sd = ((G_-V[ok][ii])*N_[ok][ii]).sum(1).reshape(d.shape)
+    ax = np.abs(x); an = np.arctan2(ax, -y); he = np.interp(an, [0, .5, .95, 1.5, 3.2], [.030, .056, .050, .028, .022]); zc = Z0+np.interp(an, [0, .5, 1.0, 1.6, 3.2], [.012, .004, .012, .03, .03]); d = np.maximum(np.abs(sd-.004)-.0045, (np.abs(z-zc)-he)*.8)
+    for q in (-1, 1): E = np.array(OEIL)*[q, 1, 1]; d = np.maximum(d, np.where(y < -.02, .0735-np.sqrt((x-E[0])**2+(y-E[1])**2+(z-E[2])**2), -1))
+    b.D[Sx] = d.astype('f4'); b.fin('masque')
 if K.get('marin_'):
     b = B((-.17, -.19, .22), (.17, .17, .5), .0028)
     for z_ in (.255, .295, .335, .375, .415): bande_(b, [(tor(z_)*S(a), -AS*(tor(z_)-.001)*C(a), z_+.003*S(a*3)) for a in np.linspace(-.75, .75, 20)], .0042, .001, (1, .9, 1.15))
@@ -92,7 +119,7 @@ if K.get('chale'):   # le châle : sur les épaules, deux pans devant
     b, Sx, x, y, z = grille((-.30, -.25, .2), (.30, .24, .57), .0038); a = np.arctan2(x, -y/AS); aa = np.abs(a); rho = np.hypot(x, y/AS); rc = np.interp(z, [.2, .3, .40, .47, .515, .55], [.205, .205, .20, .178, .135, .105])+.005*pli(aa*6+z*26)+.045*np.sin(aa)**2*np.clip((.525-z)/.07, 0, 1); bas = np.interp(aa, [0, .35, .6, 1., 1.6, 2.4, 3.2], [.215, .215, .24, .315, .345, .35, .33]); ouv = .25+.20*np.clip((z-.3)/.2, 0, 1); d = imax(np.abs(rho-rc)*.84-.0062, np.maximum(np.maximum(bas-z, z-.548), (ouv-aa)*.12), .005); b.D[Sx] = d.astype('f4'); b.fin('chale')
 if K.get('lacet'):
     b = B((-.03, -.18, .42), (.03, -.07, .52), .002); [bande_(b, [(q*.013, fr(.013, .455, .003), .455), (-q*.013, fr(.013, .485, .003), .485)], .003) for q in (-1, 1)]; b.fin('lacets')
-if K.get('lunettes'):
+if K.get('lunettes') or K.get('lorgnon'):
     b = B((-.24, -.24, .68), (.24, .06, .87), .0022)
     for q in (-1, 1):
         E = np.array([q*.099, -.104, .772]); n_ = np.array([q*.28, -.96, 0]); u_ = np.array([.96, q*.28, 0]); bande_(b, [tuple(E+n_*.078+u_*.056*C(t)+np.array([0, 0, .056*S(t)])) for t in np.linspace(0, 2*pi, 41)], .0032); bande_(b, [tuple(E+n_*.078+u_*q*.056), (q*.19, -.10, .785), (q*.205, -.02, .80)], .0027)
@@ -100,7 +127,12 @@ if K.get('lunettes'):
 # --- la queue, relevée en point d'interrogation, et les bras
 b = B((-.12, .02, .1), (.40, .46, .66), .005); Q = [(0, .085, .225, .032), (.05, .15, .195, .0325), (.125, .195, .18, .0325), (.205, .205, .205, .032), (.255, .20, .275, .031), (.268, .19, .355, .030), (.272, .18, .425, .029), (.292, .17, .485, .027)]; TT = np.linspace(0, 7, 40); QQ = np.array([[float(np.interp(t, range(8), [k_[i] for k_ in Q])) for i in range(4)] for t in TT])
 for _ in range(4): QQ[1:-1] = (QQ[:-2]+2*QQ[1:-1]+QQ[2:])/4
-b.chaine([tuple(q) for q in QQ], .012); b.fin('queue'); bras()
+if ESP == 'renard':
+    b = B((-.12, .02, .0), (.44, .50, .62), .005); Q = [(0, .085, .225, .030), (.04, .16, .20, .045), (.10, .235, .175, .068), (.17, .29, .19, .082), (.235, .31, .245, .080), (.275, .31, .32, .066), (.295, .30, .39, .042), (.305, .29, .445, .014)]; QQ = np.array([[float(np.interp(t, range(8), [k_[i] for k_ in Q])) for i in range(4)] for t in TT])
+    for _ in range(4): QQ[1:-1] = (QQ[:-2]+2*QQ[1:-1]+QQ[2:])/4
+if ESP == 'chien':
+    b = B((-.12, .02, .1), (.3, .46, .5), .005); Q = [(0, .085, .225, .034), (.03, .14, .215, .034), (.065, .19, .215, .033), (.10, .23, .23, .032), (.13, .255, .26, .030), (.15, .265, .295, .027), (.16, .265, .325, .023), (.165, .26, .35, .016)]; QQ = np.array([[float(np.interp(t, range(8), [k_[i] for k_ in Q])) for i in range(4)] for t in TT])
+b.chaine([tuple(q) for q in QQ], .012); np.save(f'/tmp/axe_{NOM}.npy', QQ[:, :3]); b.fin('queue'); bras()
 man = K.get('veste') and not K.get('sansmanches')
 for q, nm in ((-1, 'D'), (1, 'G')):
     lo, hi = sorted((q*.04, q*.30)); P.pop('griffes'+nm)
@@ -108,4 +140,4 @@ for q, nm in ((-1, 'D'), (1, 'G')):
         e = .009 if man else .012 if K.get('bouffant') else .0; b = B((lo, -.13, .24), (hi, .13, .58), .0038); zb = .292 if man else .305
         b.chaine([(q*.1, .006, .478, .048+e*.6), (q*.132, .006, .44, .054+e), (q*.156, .004, .395, .054+e), (q*.167, .001, .35, .050+e*(1 if man else 1.3)), (q*.175, -.002, zb+.006, .046+e*.6)], .03, dep=lambda x, y, z, t: .0055*pli(z*46+y*20+x*q*14)*np.exp(-((z-.42)/.05)**2)+.0010*np.sin(x*90)); b.D = np.maximum(b.D, zb-b.X[2][None, None, :]).astype('f4'); b.fin('manche'+nm)
         b = B((lo, -.12, .25), (hi, .12, .38), .003); tube(b, [(q*.172, -.001, zb+.030, .0545 if man else .050), (q*.176, -.003, zb-.006, .054 if man else .0475)], .0068, .004, 1.); b.fin('mancheP'+nm)
-os.makedirs(NOM, exist_ok=True); np.savez_compressed(f'{NOM}/pieces.npz', **{k_+'_'+c_: v[i] for k_, v in P.items() for i, c_ in enumerate('VF')}); print('SCULPTE', NOM)
+os.makedirs(NOM, exist_ok=True); ESP and np.save(f'{NOM}/axe.npy', QQ[:, :3]); np.savez_compressed(f'{NOM}/pieces.npz', **{k_+'_'+c_: v[i] for k_, v in P.items() for i, c_ in enumerate('VF')}); print('SCULPTE', NOM)
