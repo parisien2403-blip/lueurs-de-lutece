@@ -9,6 +9,7 @@ enc=lambda X:(np.clip(X/4,0,1)**(1/2.2)*255+rng.random(X.shape,'f4')*.8+.1).asty
 def expo(n,A,gs):
     N={'sacre':.86,'parvis':.86,'tertre':.92,'gare_sl_f':.92,'gare_n_f':.92,**{k:.92 for k in ('pigalle','opera','louvre','arc','vosges','champ','avenue','marais','lepic','rivoli','quais','berges','lachaise','salpe_f','seine','galerie','pont','butte')},**{k:1. for k in ('bal','nef','metro','rame','salpe_a','salpe_s','cafe','opint','tailleur','aventure','cire','appart_s','appart_c','antiques','carre','grande','apollon')}}
     if n == 'opint': return .84
+    if n == 'chapelle': return .8
     if n in ('apollon', 'glaces'): return .86
     if n in ('concorde', 'elysees', 'versailles', 'neptune', 'parc'): return .94
     if n in N: return N[n]
@@ -40,6 +41,7 @@ def un(n):
     if n.startswith(('gare_','quai_')) or n=='bal':   # la vapeur : profondeur piquetée (nuage semi-transparent) → on garde le fond, plus un seul point blanc
         z=z.astype('f4').copy(); mx=cv2.dilate(z,np.ones((7,7))); br=(np.abs(z-cv2.medianBlur(z,5))>.04*z).astype('f4'); dn=cv2.GaussianBlur(br,(0,0),5); zo=cv2.morphologyEx((dn>.13).astype('u1'),cv2.MORPH_OPEN,np.ones((9,9))); zo=cv2.dilate(zo,np.ones((13,13))); print('vapeur %.2f%%'%(zo.mean()*100)); cv2.imwrite('/tmp/vap_%s.png'%n,cv2.resize(zo*255,(1024,576))); z=np.where(zo>0,cv2.medianBlur(mx,5),z)
     d=np.clip(z,2,400); iz=((1/d-.0025)/(.5-.0025)*65535).round().astype('u4'); iz=np.minimum(iz+1,65534)&~1; D=np.zeros(z.shape+(3,),'u1'); D[...,0]=iz>>8; D[...,1]=iz&255; D[...,2]=np.select([idm==2,idm==3,idm>0],[128,64,255],0)
+    sys.path.insert(0,'/home/claude/tools'); from profondeur import alleger; D=alleger(D)
     t.append(out('d',D,lossless=True,method=6,quality=100,exact=True))
     M=json.load(open(p)); q=json.load(open(f'/home/claude/sr/out/{n}.json')); g0,g1=M[n].get('grid'),q.get('grid')
     if n in kit.FLAQ and 'flaques' in q and dst.endswith('game/dist/a'): M[n]['flaques']=json.loads(json.dumps(q['flaques']),parse_float=lambda x:round(float(x),3)); json.dump(M,open(p,'w'))

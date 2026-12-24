@@ -47,7 +47,7 @@ if SALLE == 'chambre':   # ================= la chambre du Roi
                 bx(3.0, 4.4, -.75, -.08, .85, .95, 'mVer2', .03); bx(3.05, 4.35, -.7, -.08, .5, .85, 'or_', .03); [tube([(a, -.65, .85), (a * 1.0 + .05, -.7, .45), (a, -.6, 0)], [.06, .07, .05], 'or_', 10) for a in (3.12, 4.28)]; lathe(3.7, -.4, .95, [(.12, 0), (.2, .12), (.22, .4), (.1, .56), (.13, .66)], 'bleuA', 20)
     S['block'] += [(W - .4, y, .7) for y in (-.2, .6, 1.4)] + [(W - .4, y, .6) for y in (-4.4, -3.7, -3.0)]
     for x, y in ((-6.3, 3.6), (6.3, 3.8), (-2.6, 1.6), (2.6, 1.6)): bx(x - .34, x + .34, y - .26, y + .26, .38, .5, 'drapR', .05); [tube([(x + a * .28, y + b * .2, .38), (x + a * .3, y + b * .22, .18), (x + a * .24, y + b * .17, 0)], [.03, .035, .02], 'or_', 7) for a in (-1, 1) for b in (-1, 1)]; S['block'].append((x, y, .4))
-    quad((-W, YB, H), (W, YB, H), (W, -13, H), (-W, -13, H), 'plafB'); quad((-W, -13, H), (W, -13, H), (W, YB, H), (-W, YB, H), 'plafB'); E_._quad('lv_noces', [(-4.4, 2.6, H - .02), (4.4, 2.6, H - .02), (4.4, -4.6, H - .02), (-4.4, -4.6, H - .02)], .42); [bx(a, b, c, d, H - .1, H, 'or_', .03) for a, b, c, d in ((-4.6, 4.6, 2.6, 2.8), (-4.6, 4.6, -4.8, -4.6), (-4.6, -4.4, -4.8, 2.8), (4.4, 4.6, -4.8, 2.8), (-6.9, 6.9, 5.5, 5.62), (-6.9, -6.78, -8, 5.6), (6.78, 6.9, -8, 5.6))]; [lathe(x, y, H - .1, [(0, 0), (.2, .02), (.32, .06), (.36, .1)], 'or_', 20) for x in (-5.7, 5.7) for y in (-6, -1, 4)]
+    quad((-W, -13, H - .08), (W, -13, H - .08), (W, YB, H - .08), (-W, YB, H - .08), 'plafB'); lamp_light(0, -1, H - 1.9, None, 200, (1, .8, .54), 1.5); E_._quad('lv_noces', [(-4.4, 2.6, H - .12), (4.4, 2.6, H - .12), (4.4, -4.6, H - .12), (-4.4, -4.6, H - .12)], .42); [bx(a, b, c, d, H - .2, H, 'or_', .03) for a, b, c, d in ((-4.6, 4.6, 2.6, 2.8), (-4.6, 4.6, -4.8, -4.6), (-4.6, -4.4, -4.8, 2.8), (4.4, 4.6, -4.8, 2.8), (-6.9, 6.9, 5.5, 5.62), (-6.9, -6.78, -8, 5.6), (6.78, 6.9, -8, 5.6))]; [lathe(x, y, H - .18, [(0, 0), (.2, .02), (.32, .06), (.36, .1)], 'or_', 20) for x in (-5.7, 5.7) for y in (-6, -1, 4)]
     bx(-3.4, 3.4, -4.8, .9, 0, .02, 'drapR', .008); bx(-3.2, 3.2, -4.6, .7, .018, .028, 'drapO', .003); bx(-3.05, 3.05, -4.45, .55, .024, .036, 'bleuA', .003); [slab([(rr * 1.3 * math.cos(t), -1.95 + rr * math.sin(t)) for t in np.linspace(0, 2 * pi, 41)[:-1]], .034 + e, .042 + e, m) for rr, e, m in ((1.3, 0, 'drapO'), (1.24, .004, 'bleuA'))]; [slab([((.95 if k % 2 == 0 else .38) * math.cos(k * pi / 8) * 1.3, -1.95 + (.95 if k % 2 == 0 else .38) * math.sin(k * pi / 8)) for k in range(16)], .042, .05, 'drapO'), slab([(.3 * math.cos(t) * 1.3, -1.95 + .3 * math.sin(t)) for t in np.linspace(0, 2 * pi, 25)[:-1]], .05, .056, 'drapR')]; [slab([(x + q * .24 * math.cos(t) - 0, y + .2 * math.sin(t)) for t in np.arange(4) * pi / 2], .036, .044, 'drapO') for x in np.arange(-2.6, 2.7, .65) for y in (-4.1, .2) for q in (1,)]
     lustre(-3.6, -.6, 4.6, 1.15, 'L0', 560, 7.6); lustre(3.6, -.6, 4.6, 1.15, 'L1', 560, 7.6); torchere(-4.9, 1.6, 'L2', 2.0, 220); torchere(4.9, 1.6, 'L2', 2.0, 220); lamp_light(0, 1.4, 3.2, None, 260, (1, .76, .46), .6)
     S['walk'] += [[(-6.8, -6.0, 0), (6.8, -6.0, 0), (6.8, 5.4, 0), (-6.8, 5.4, 0)]]; S['pts'].update(start=[0, -3.6, 0], porteG=[-5.2, 5.4, 0], porteD=[5.2, 5.4, 0]); cam = dict(pos=(0, -13.2, 5.0), look=(0, 2.0, 2.75), fov=44); F_ = ('#8a4030', 16, 34, .08)
@@ -95,7 +95,7 @@ elif SALLE == 'chapelle':   # ================= la chapelle royale : pierre blan
     S['walk'] += [[(-4.2, -6.4, 0), (4.2, -6.4, 0), (4.2, 15.5, 0), (-4.2, 15.5, 0)]]; S['pts'].update(start=[0, -4.6, 0]); cam = dict(pos=(0, -17.4, 6.6), look=(0, 6, 6.6), fov=50); F_ = ('#7a6a70', 30, 80, .10)
 else:   # ================= la galerie des Batailles : la plus grande salle du château, ses verrières, ses toiles immenses, ses bustes
     W, HM, YB = 7.2, 7.6, 62; arealight(0, -14, 9, 8, 260, (1, .84, .62), (0, 2, 1)); [arealight(0, y, 13.5, 7, 360, (.58, .72, 1), (0, y, 0)) for y in (2, 15, 28, 41)]; hongrie(-W, W, -10, 26, 1.25, .2); bx(-W, W, 26, YB, -.08, 0, 'parq', 0)
-    AR.update(bat1=1.58, bat2=1.58, bat3=1.58); NM = ('bat1', 'bat2', 'bat3'); YC_ = (11.0, 24.0, 37.0, 50.0); PV = 6.2
+    AR.update(bat1=1.58, bat2=1.58, bat3=1.58); NM = ('bat1', 'bat2', 'bat3'); YC_ = (11.5, 23.9, 36.3, 48.7); PV = 6.2
     for s in (-1, 1):
         with G.at(s * W, 0, 0, rz=-s * pi / 2):
             X = lambda y: -s * y
@@ -103,16 +103,16 @@ else:   # ================= la galerie des Batailles : la plus grande salle du c
             for z0, z1, d, m in ((-.9, -.75, .14, 'or_'), (-.75, -.3, .1, 'blanc'), (-.3, -.14, .3, 'or_'), (-.14, .1, .5, 'blanc'), (.1, .24, .62, 'or_')): bx(-70, 70, -d, .05, HM + z0, HM + z1, m, .02)
             boxes([(x, -.26, HM - .22) for x in np.arange(-34, 34, .34)], (.14, .3, .14), 'or_', .015)
             for k in range(9):
-                y = -4.0 + k * PV; x = X(y); n_ = NM[(k + (s > 0)) % 3]; h = 3.25; toile(x, 3.95, 5.1, h, n_, -.06, .03, .42, .24)
-                x2 = X(y + PV / 2); bx(x2 - .4, x2 + .4, -.34, .03, 0, HM - .9, 'mRouV', .03); bx(x2 - .48, x2 + .48, -.42, .03, 0, .5, 'mBl', .03); [lathe(x2 + q * .22, -.36, HM - 1.5, [(.12, 0), (.2, .3), (.24, .56)], 'or_', 14) for q in (-1, 1)]
+                y = -4.0 + k * PV; x = X(y); n_ = NM[(k + (s > 0)) % 3]; h = 2.95; toile(x, 3.95, 4.6, h, n_, -.06, .03, .42, .24)
+                x2 = X(y + PV / 2); bx(x2 - .24, x2 + .24, -.10, .03, 0, HM - .9, 'mRouV', .02); bx(x2 - .30, x2 + .30, -.16, .03, 0, .5, 'mBl', .02); bx(x2 - .30, x2 + .30, -.16, .03, HM - 1.35, HM - .9, 'or_', .03)   # pilastres plats et étroits : les toiles restent entières
                 if k < 6: socle(s * (W - .85), y + PV / 2, .56, 1.45, 'mNoi'); sculpture('buste', s * (W - .85), y + PV / 2, 1.45, ('mBl', 'bronzeA')[k % 2], 1.15, -s * pi / 2)
     # les colonnes accouplées qui coupent la galerie, leurs arcs
     for yc in YC_:
-        for s in (-1, 1): [colonne(s * (W - q), yc, .30, HM - .1, 'mRouV') for q in (2.35, 3.35)]; bx(*sorted((s * (W - 3.9), s * W)), yc - .5, yc + .5, HM - .1, HM + .5, 'blanc', .03); bx(*sorted((s * (W - 3.95), s * W)), yc - .56, yc + .56, HM + .5, HM + .66, 'or_', .02)
-        T = np.linspace(0, pi, 25); R1 = W - 3.6
-        for y in (yc - .5, yc + .5): tube([(R1 * math.cos(t), y, HM + .6 + R1 * .75 * math.sin(t)) for t in T], .12, 'or_', 8)
-        for a, b in zip(T[:-1], T[1:]): quad((R1 * math.cos(a), yc - .5, HM + .6 + R1 * .75 * math.sin(a)), (R1 * math.cos(b), yc - .5, HM + .6 + R1 * .75 * math.sin(b)), (R1 * math.cos(b), yc + .5, HM + .6 + R1 * .75 * math.sin(b)), (R1 * math.cos(a), yc + .5, HM + .6 + R1 * .75 * math.sin(a)), 'blanc')
-        sculpture('victoire', 0, yc - .7, HM + .6 + R1 * .75 - .3, 'or_', .8, 0)
+        for s in (-1, 1): [colonne(s * (W - q), yc, .30, HM - .1, 'mRouV') for q in (.62, 1.5)]; bx(*sorted((s * (W - 2.05), s * W)), yc - .5, yc + .5, HM - .1, HM + .5, 'blanc', .03); bx(*sorted((s * (W - 2.1), s * W)), yc - .56, yc + .56, HM + .5, HM + .66, 'or_', .02)
+        T = np.linspace(0, pi, 25); R1 = W - 1.85
+        for y in (yc - .5, yc + .5): tube([(R1 * math.cos(t), y, HM + .6 + R1 * .64 * math.sin(t)) for t in T], .12, 'or_', 8)
+        for a, b in zip(T[:-1], T[1:]): quad((R1 * math.cos(a), yc - .5, HM + .6 + R1 * .64 * math.sin(a)), (R1 * math.cos(b), yc - .5, HM + .6 + R1 * .64 * math.sin(b)), (R1 * math.cos(b), yc + .5, HM + .6 + R1 * .64 * math.sin(b)), (R1 * math.cos(a), yc + .5, HM + .6 + R1 * .64 * math.sin(a)), 'blanc')
+        sculpture('victoire', 0, yc - .7, HM + .6 + R1 * .64 - .3, 'or_', .8, 0)
     # la voûte à caissons et sa verrière
     RV = W; Tv = np.linspace(0, pi, 25); arc = lambda a, f=1.0: (RV * f * math.cos(a), HM + .2 + 4.2 * f * math.sin(a))
     for a, b in zip(Tv[:-1], Tv[1:]):
