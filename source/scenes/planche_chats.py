@@ -1,6 +1,6 @@
 # range les chats (at/<nom>) à trois par planche, et resserre les anciennes planches dont ils sortent
 import cv2, sys, glob, json, os, numpy as np; from PIL import Image
-JS = '/home/claude/game/src/sprites2d.json'; DI = '/home/claude/game/dist/'; SOL = 26; EC = float(os.environ.get('EC', .78)); D = json.load(open(JS)); SE = ('descend', 'monte', 'profil', 'diagA', 'diagR')
+JS = '/home/claude/game/src/sprites2d.json'; DI = '/home/claude/game/dist/'; SOL = 26; EC0 = float(os.environ.get('EC', .78)); D = json.load(open(JS)); SE = ('descend', 'monte', 'profil', 'diagA', 'diagR')
 TOUS = ['v7', 'v19', 'v21', 'v28', 'v30', 'v32', 'v34', 'v36', 'v42', 'v43', 'v44', 'v45', 'v46', 'v56', 'minou', 'chatte', 'pecheurChat', 'herboriste']; GR = [TOUS[i:i+3] for i in range(0, 18, 3)]
 anc = {}
 for k, v in D.items():
@@ -9,7 +9,7 @@ for gi, G in enumerate(GR):
     I = {}
     for q in G:
         for f in sorted(glob.glob(f'/home/claude/sr/at/{q}/[a-z]*.png')):
-            n = q+'/'+os.path.basename(f)[:-4]; a = np.array(Image.open(f)); p_ = a.astype('f4'); p_[..., :3] *= p_[..., 3:]/255; hh, ww = round(a.shape[0]*EC), round(a.shape[1]*EC); p_ = cv2.resize(p_, (ww, hh), interpolation=cv2.INTER_AREA); p_[..., :3] /= np.maximum(p_[..., 3:], 1)/255; a = np.clip(p_+.5, 0, 255).astype('u1'); ys, xs = np.where(a[..., 3] > 10); x0, x1, y0, y1 = (int(v) for v in (max(0, xs.min()-1), xs.max()+2, max(0, ys.min()-1), ys.max()+2)); I[n] = (a[y0:y1, x0:x1].copy(), a.shape[1]/2-x0, a.shape[0]-SOL*EC-y0)
+            n = q+'/'+os.path.basename(f)[:-4]; a = np.array(Image.open(f)); EC = EC0*440/a.shape[1]; p_ = a.astype('f4'); p_[..., :3] *= p_[..., 3:]/255; hh, ww = round(a.shape[0]*EC), round(a.shape[1]*EC); p_ = cv2.resize(p_, (ww, hh), interpolation=cv2.INTER_AREA); p_[..., :3] /= np.maximum(p_[..., 3:], 1)/255; a = np.clip(p_+.5, 0, 255).astype('u1'); ys, xs = np.where(a[..., 3] > 10); x0, x1, y0, y1 = (int(v) for v in (max(0, xs.min()-1), xs.max()+2, max(0, ys.min()-1), ys.max()+2)); I[n] = (a[y0:y1, x0:x1].copy(), a.shape[1]/2-x0, a.shape[0]*(1-SOL/440)-y0)
     O = sorted(I, key=lambda n: -I[n][0].shape[0]); LM = 2816; x = y = 3; hl = 0; PL = {}
     for n in O:
         h, w = I[n][0].shape[:2]

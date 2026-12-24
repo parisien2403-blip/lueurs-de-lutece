@@ -23,6 +23,8 @@ def un(n):
     if n in FX: j=json.load(open(f'out/{n}.json')); j['fog']=FX[n]; json.dump(j,open(f'out/{n}.json','w'))
     MERGE=n.startswith(('gare_','quai_')) or n=='seine'; A,gs,z,idm,m=kit.grade(n); W=A.shape[1]; H=A.shape[0]; asp_=kit.ASP.get(n,1); e_=expo(n,A,gs)
     e_=e_**.85*(1.06 if e_>1 else 1)*(1.12 if n=='quais' else 1.); A=A*e_; gs=[g*e_*1.18 for g in gs]
+    if n=='vosges': gs=[.55*np.tanh(g/.55) for g in gs]   # la statue blanche ne doit pas éblouir
+    if n=='parc': gs=[np.minimum(g*.42,.62*np.tanh(g*.42/.62)) for g in gs]; A=A*.92   # le sable clair ne doit pas éblouir
     if MERGE and gs: A=A+sum(gs); gs=[]
     if n in kit.FLAQ and not n.startswith(('gare_','quai_')):   # dans les flaques, le reflet d'un réverbère reste une lueur dorée, jamais un point blanc
         mf=cv2.dilate((cv2.resize(np.asarray(idm).astype('u1'),(W,H),interpolation=cv2.INTER_NEAREST)==2).astype('u1'),np.ones((5,5))).astype('f4')[...,None]
@@ -32,10 +34,14 @@ def un(n):
         sm=cv2.GaussianBlur(A*cf,(0,0),sg)/np.maximum(cv2.GaussianBlur(cf[...,0],(0,0),sg)[...,None],.05); sm=.25*sm+.75*sm.mean(2,keepdims=True); A=A*cf+np.minimum(sm,A.mean(2,keepdims=True)*1.3+.02)*(1-cf)
     if 'butte' in n:
         sk=(z>1000); sk[:int(z.shape[0]*.47)]=0; sk[:, :int(z.shape[1]*.16)]&=(n=='butte'); k=cv2.dilate(sk.astype('u1'),np.ones((5,3))).astype('f4')[...,None]; dn=np.roll(A,-int(9*z.shape[0]/1152)-3,0)*.25; A=A*(1-k)+dn*k; gs=[g*(1-k) for g in gs]; z=np.where(sk,np.roll(z,-8,0),z)
-    e=(np.clip(A/4,0,1)**(1/2.2)).astype('f4'); e=np.clip(e+.4*(e-cv2.GaussianBlur(e,(0,0),1.0)),0,1); A=4*e**2.2
+    if n=='parc':   # le gravier des allées : un grain fin, plus serré au loin
+        T_=A+sum(gs); lm=T_.mean(2); lb=cv2.GaussianBlur(lm,(0,0),6); sd=np.sqrt(np.maximum(cv2.GaussianBlur((lm-lb)**2,(0,0),6),0))/(lb+.01); yy=np.arange(H,dtype='f4')[:,None]/H; ms=np.clip((.075-sd)/.04,0,1)*np.clip((yy-.46)/.06,0,1)*np.clip((T_[...,2]/(T_[...,0]+1e-3)-1.15)/.2,0,1)*np.clip((T_[...,2]/(T_[...,1]+1e-3)-.98)/.06,0,1); ms=cv2.GaussianBlur(ms.astype('f4'),(0,0),4)
+        g1=cv2.GaussianBlur(rng.standard_normal((H,W)).astype('f4'),(0,0),.8)*2.6; g2=cv2.GaussianBlur(rng.standard_normal((H,W)).astype('f4'),(0,0),sigmaX=2.2,sigmaY=1.2)*5.; g3=cv2.GaussianBlur(rng.standard_normal((H//8,W//8)).astype('f4'),(0,0),sigmaX=5,sigmaY=2.2)*9.; g3=cv2.resize(g3,(W,H),interpolation=cv2.INTER_CUBIC); ff=np.clip(1+ms*(.105*g1*(.5+yy)+.055*g2*(.4+yy)+.05*g3),.55,1.6)[...,None].astype('f4'); mv=np.clip((T_[...,1]/(T_[...,2]+1e-3)-1.15)/.12,0,1)*np.clip((T_[...,1]/(T_[...,0]+1e-3)-1.0)/.12,0,1); mv=cv2.GaussianBlur(mv.astype('f4'),(0,0),1.5); fv=np.clip(1+.42*mv*(.30*g1+.26*cv2.GaussianBlur(g1,(0,0),1.6)*2.4),.45,2.)[...,None].astype('f4'); ff=ff*fv; A=A*ff; gs=[g*ff for g in gs]; print('gravier',float(ms.mean()))
+    e=(np.clip(A/4,0,1)**(1/2.2)).astype('f4'); e=np.clip(e+(.75 if n in ('parc','elysees','versailles') else .4)*(e-cv2.GaussianBlur(e,(0,0),1.1 if n in ('parc','elysees') else 1.0)),0,1); A=4*e**2.2
     def out(f,im,**k): q=f'{dst}/{n}_{f}.webp'; os.path.lexists(q) and os.remove(q); Image.fromarray(im).save(q,**k); return os.path.getsize(q)//1024
     t=[out('b',enc(np.maximum(A,0))[...,::-1],quality=Q,method=5)]
-    if gs: t.append(out('l',np.concatenate([enc(np.maximum(rs(g,int(1280*asp_)//4*4,720),0))[...,::-1] for g in gs]),quality=86,method=5))
+    LL_=1792 if n in ('versailles','parc','elysees') else 1280
+    if gs: t.append(out('l',np.concatenate([enc(np.maximum(rs(g,int(LL_*asp_)//4*4,LL_*9//16),0))[...,::-1] for g in gs]),quality=86,method=5))
     dw=(2048 if W>=2048 else W) if asp_==1 else (int(1152*W/H)//4*4 if H>=1152 else W); dh=dw*9//16 if asp_==1 else round(dw*H/W); idm=np.asarray(idm).astype('u1'); NN=cv2.INTER_NEAREST; z=cv2.resize(z,(dw,dh),interpolation=NN); idm=cv2.resize(idm,(dw,dh),interpolation=NN)
     zm=cv2.medianBlur(cv2.medianBlur(z.astype('f4'),5),5); fe=cv2.dilate((idm==3).astype('u1'),np.ones((3,3))); z=np.where((idm==3)&(fe>0),zm,z)  # feuillage : profondeur lissée, bien plus légère
     if n.startswith(('gare_','quai_')) or n=='bal':   # la vapeur : profondeur piquetée (nuage semi-transparent) → on garde le fond, plus un seul point blanc

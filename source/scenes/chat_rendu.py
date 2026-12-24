@@ -1,6 +1,6 @@
 # ../bl/bin/python chat_rendu.py <nom> [spp] [filtre] : toutes les images de jeu d'un chat de Paris, dans at/<nom>/
 import sys, os; NOM = sys.argv[1]; SP = sys.argv[2] if len(sys.argv) > 2 else '24'; FI = sys.argv[3] if len(sys.argv) > 3 else ''; os.environ['FICHE'] = '1'; os.environ['TETE'] = '0'; from chats import CH; KC = CH[NOM]
-CEL_L, CEL_H = 440, 440; sys.argv = ['x', 'gav', str(CEL_L), str(CEL_H), SP, '/tmp/x.png', '0:0']; s_ = open('duo_rendu.py').read()
+CEL_L, CEL_H = 360, 360; sys.argv = ['x', 'gav', str(CEL_L), str(CEL_H), SP, '/tmp/x.png', '0:0']; s_ = open('duo_rendu.py').read()
 def rem(a, b, n=1):
     global s_; assert s_.count(a) >= 1, a; s_ = s_.replace(a, b)
 rem("'gav/pieces.npz'", "f'{NOM}/pieces.npz'")
@@ -112,7 +112,7 @@ if KC.get('quatre'):
             elif not ASSISE and n != 'corps': O = V.copy(); O = rx(O, (0, -.02, .45), D(2.5)*math.sin(2*ph+.6)*m) if n not in ('collier', 'grelot') else O; O[:, 2] += bob*.6
             X[k] = O
         return X
-DOS = f'at/{NOM.replace(chr(95)+chr(97), str())}'; os.makedirs(DOS, exist_ok=True); PXM = 320; SOL_ = 26
+DOS = f'at/{NOM.replace(chr(95)+chr(97), str())}'; os.makedirs(DOS, exist_ok=True); PXM = 320*360/440; SOL_ = 26*360/440
 sc.use_nodes = False; sc.render.film_transparent = True; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; sc.render.image_settings.color_mode = 'RGBA'; cam.dof.use_dof = False
 for o in ('pave', 'fond'):
     if o in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[o])
