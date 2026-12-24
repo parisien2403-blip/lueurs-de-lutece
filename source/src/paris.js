@@ -55,8 +55,8 @@ export const SORTIES = {
   vosges: [['marais', 'O'], ['lachaise', 'E'], ['parvis', 'S']],
   marais: [['rivoli', 'O'], ['vosges', 'E']],
   lachaise: [['vosges', 'O', [-10.6, -8.8]]],
-  gare_sl_f: [['champ', 'O', [-17, 2.6]], ['quais', 'E', [17, 2.6]], ['salpe_f', 'S']],
+  gare_sl_f: [['champ', 'O', [-17, 2.6]], ['quais', 'E', [17, 2.6]], ['salpe_f', 'S', [3.2, -11.8]]],
   gare_n_f: [['opera', 'O', [-12, -6.6]]],
-  salpe_f: [['parvis', 'O', [-19.5, -5]], ['gare_sl_f', 'S']],
+  salpe_f: [['parvis', 'O', [-19.5, -5]], ['gare_sl_f', 'S', [3.2, -11.8]]],
 };
 export const VERS = { O: [-1, 0], E: [1, 0], S: [0, -1], N: [0, 1] };
