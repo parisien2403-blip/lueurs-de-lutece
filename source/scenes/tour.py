@@ -102,11 +102,15 @@ S['block'] += [(6.4, 2.9, 2.4), (4.9, 3.8, 1.0)]
 bx(-300, 300, 10, 500, -31, -30.6, 'dirtG'); Water('waterS', '#14263e', .06, .4, .4); pts = [(-90, 60), (-30, 62), (0, 52), (30, 60), (90, 90)]; V = []
 for a, b in pts: V += [(a, b - 5, -30.3), (a, b + 5, -30.3)]
 G.add(V, [np.array([[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(len(pts) - 1)])], 'waterS')
-city(-75, 75, 22, 150, -30.6, 6.5, lambda x, y: abs(y - np.interp(x, [p[0] for p in pts], [p[1] for p in pts])) < 9, 8, .5, .9, None, 2.4)
+if 'arene' in sys.argv:   # vue basse du combat : Paris s'étend jusqu'à l'horizon derrière la balustrade
+    city(-85, 85, 66, 150, -21, 8, None, 8, .6, 1.0, None, 6); city(-150, 150, 150, 290, -21, 14, None, 9, .7, 1.0, None, 12)
+    R_ = random.Random(4); blobs([(R_.uniform(-190, 190), y, -21+R_.uniform(4, 13)) for y in [R_.uniform(75, 330) for _ in range(420)]], .34, 'ampG')
+else: city(-75, 75, 22, 150, -30.6, 6.5, lambda x, y: abs(y - np.interp(x, [p[0] for p in pts], [p[1] for p in pts])) < 9, 8, .5, .9, None, 2.4)
 for bxp in (-60, -22, 14, 48):
     by = np.interp(bxp, [p[0] for p in pts], [p[1] for p in pts]); box(bxp, by, -29.9, 2.2, 12, .5, 'stoneD', .1)
     blobs([(bxp + s * 1.0, by + t, -29.4) for s in (-1, 1) for t in np.linspace(-5.5, 5.5, 8)], .12, 'ampG')
 S['walk'] += [[(-7.6, -7.6, 0), (7.6, -7.6, 0), (8.6, -1, 0), (-8.6, -1, 0)], [(-8.6, -1, 0), (4.4, -1, 0), (4.4, 4.2, 0), (-7.4, 4.2, 0)], [(4.4, -1, 0), (8.6, -1, 0), (8.2, .5, 0), (4.4, .5, 0)]]
 S['exits'].update(descendre=[0, -8.2, 1.2]); S['pts'].update(start=[0, -4.6, 0], baron=[0, 1.6, 0], phare=[6.85, 3.35, 6.3], bobine=[6.85, 3.35, 6.7])
 if any(a.startswith('b_') for a in sys.argv): go('b_tour', dict(pos=(5.8, -10.4, 2.9), look=(-1.0, 3.6, 2.9), fov=44), ['L0', 'L1', 'L2'], fog=('#14204a', 30, 170, .8, 0))
+elif 'arene' in sys.argv: go('arene', dict(pos=(-.4, -12.4, 3.5), look=(.5, 3.6, 2.45), fov=46), ['L0', 'L1', 'L2'], fog=('#14204a', 36, 190, .8, 0))
 else: go('tour', dict(pos=(0, -20.5, 9.4), look=(0, 3.4, 2.9), fov=37), ['L0', 'L1', 'L2'], fog=('#14204a', 36, 190, .8, 0))

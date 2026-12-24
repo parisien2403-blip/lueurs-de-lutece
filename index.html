@@ -349,21 +349,28 @@ button.case b{font-size:calc(16px*var(--tx,1));color:#fff1d0;text-shadow:0 1px 2
 .quiz .qs{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);padding:7px 28px;font:600 18px 'Alegreya Sans',sans-serif;color:#f1e6cc;background:linear-gradient(#22355c,#152240);border:2px solid #b8913c;border-radius:12px;box-shadow:0 0 0 2px #0b1224,0 4px 10px rgba(0,0,0,.5);cursor:pointer}.quiz .qs.cur,.quiz .qs:hover{background:linear-gradient(#c9a352,#8d6a28);color:#fff7e0}
 @media (max-height:480px) and (min-aspect-ratio:1/1){.quiz .qp{height:88vh;max-width:30vw;left:max(0px,env(safe-area-inset-left))}.quiz .qn{margin-left:min(30vw,300px);width:min(620px,64vw);padding:34px 22px 34px}.quiz .qt{font-size:22px;padding:6px 32px}.quiz .qq{margin:2px 0 12px;padding:12px 18px;font-size:18px;line-height:1.25}.quiz .qg{gap:9px 12px}.quiz .qg button{min-height:46px;padding:6px 12px 6px 20px;font-size:16px}.quiz .qs{font-size:16px;padding:6px 26px}}@media (max-aspect-ratio:1/1){.quiz{flex-direction:column;justify-content:flex-end;padding-bottom:6vh}.quiz .qp{position:relative;left:auto;height:28vh;max-width:70vw;object-position:bottom center;margin-bottom:30px}.quiz .qn{margin-left:0;width:min(720px,calc(100vw - 24px));padding:48px 18px 40px}}@media (max-aspect-ratio:1/1) and (max-width:560px){.quiz .qg{grid-template-columns:1fr;gap:10px}.quiz .qt{padding:8px 30px}}
 .carte.mini{overflow:hidden;cursor:zoom-in}.carte.mini .plan{min-width:0;width:100%;height:auto;display:block}.ffp .toucher{margin:.3em 0 0;text-align:center;font-size:.82em;opacity:.75;font-style:italic}
-.plangrand{position:fixed;inset:0;z-index:60;background:rgba(10,8,6,.82);display:flex;align-items:center;justify-content:center;animation:qzIn .3s ease-out}
-.plangrand .pgc{width:min(96vw,calc(92vh*1000/560));max-height:94vh;overflow:auto;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.7)}.plangrand .pgc .plan{min-width:0;width:100%;height:auto;display:block}
-@media (max-aspect-ratio:1/1){.plangrand .pgc{width:96vw;max-height:90vh}.plangrand .pgc .plan{min-width:180vw;width:180vw}}
-.plangrand .pgx{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:2px solid #c9a24a;background:#2a1a10;color:#f1e6cc;font-size:22px;cursor:pointer}
-.plan.ancien text.nom{font:700 19px 'Noto Serif',Georgia,serif;fill:#2a1608;paint-order:stroke;stroke:#f6ecd2;stroke-width:5px;stroke-linejoin:round}
-.plan.ancien text.nom.vise{fill:#8a4a0a}.plan.ancien text.nom.ici{fill:#8a1e10}
-.plan.ancien text.st{font:italic 600 13px Georgia,serif;fill:#1e3458;paint-order:stroke;stroke:#f6ecd2;stroke-width:4px;stroke-linejoin:round}
-.plan.ancien text.m{font:800 10px 'Alegreya Sans',sans-serif;fill:#f4e6c4}
-.plan.ancien text.fleuve{fill:#2e4e58;font-size:18px}
-.plan.ancien text.quart{font:700 12.5px Almendra,Georgia,serif;letter-spacing:.42em;fill:#6a4a26;opacity:.8}
-.plan.ancien text.titre{font:700 24px 'Noto Serif',Georgia,serif;fill:#fff3d6}.plan.ancien text.sous{font:italic 13px Georgia,serif;fill:#4a2e16;font-weight:400}
-.plan.ancien text.rose{font-size:15px;fill:#4a2e16}
-.plan.ancien .leg2 text,.plan.ancien .ech text{font:italic 13px Georgia,serif;fill:#3a2410;font-weight:400}
-.plan.ancien .it.pied{stroke:#b06a20;stroke-width:5.5;stroke-dasharray:1.5 9}
-.plan.ancien .it.metro{stroke:#2f4d7a;stroke-width:5;stroke-dasharray:14 8;opacity:.95}
+.plaquerue{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .25s;padding:6px 16px 7px;border-radius:7px;text-align:center;white-space:nowrap;color:#fff;background:radial-gradient(circle at 7px 50%,#e9e4d0 0 1.6px,#0004 1.9px 3px,transparent 3.4px),radial-gradient(circle at calc(100% - 7px) 50%,#e9e4d0 0 1.6px,#0004 1.9px 3px,transparent 3.4px),linear-gradient(170deg,#ffffff38 0,#fff0 34%),linear-gradient(#1f54a6,#123a7e);border:4px solid #2f7a4e;border-top-color:#4b9a6b;border-bottom-color:#1f5a37;box-shadow:inset 0 0 0 1.5px #ffffffd0,inset 0 -6px 10px #0a204c80,0 4px 10px #000a}
+.plaquerue.vu{opacity:1}.plaquerue b{display:block;font:700 17px/1.15 'Alegreya Sans',sans-serif;font-variant-caps:small-caps;letter-spacing:.05em;text-shadow:0 1px 1px #0006}.plaquerue span{display:block;font:italic 600 14px/1.1 'Alegreya Sans',sans-serif;color:#ffe6a6}
+@media (min-height:700px){.plaquerue b{font-size:21px}.plaquerue span{font-size:17px}}
+.plangrand{position:fixed;inset:0;z-index:60;background:#1c120a;animation:qzIn .3s ease-out}
+.plangrand .pgv{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}.plangrand .pgf{position:absolute;left:0;top:0;width:1600px;height:1160px;transform-origin:0 0}.plangrand .pgf .plan{width:1600px;height:1160px;min-width:0;border-radius:0;box-shadow:none;display:block}.plangrand .vig,.plangrand [data-k]{cursor:pointer}
+.plangrand .pgb{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}.plangrand .pgb button{width:46px;height:46px;border-radius:50%;border:2px solid #c9a24a;background:#2a1a10e6;color:#f1e6cc;font:700 24px/1 'Alegreya Sans',sans-serif;cursor:pointer;padding:0;display:grid;place-items:center;text-align:center}
+.plangrand .pgk{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:min(310px,40vw);max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:2px solid #b8913c;background:linear-gradient(#f8eed6,#ead7ae);box-shadow:0 8px 24px #000a;color:#2c1e12;font:500 15px/1.25 'Alegreya Sans',sans-serif}.plangrand .pgk[hidden]{display:none}
+.pgk h4{margin:0 0 4px;font:700 21px/1.1 Almendra,Georgia,serif;color:#7a2412}.pgk h4 i{font:italic 500 14px 'Alegreya Sans',sans-serif;color:#7a5228}.pgk p{margin:2px 0}.pgk .m{color:#1e3458;font-weight:700}.pgk .m b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1e3458;color:#f6e7c4;font-size:12px}.pgk .d{font-style:italic;color:#5a3a1a}
+.pgk ul,.pgk ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}.pgk li{display:flex;gap:9px;align-items:center}.pgk li>i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#9a2a1a;color:#fbf0d4;font:700 17px/1 'Alegreya Sans',sans-serif}.pgk li.metro>i{background:#1e3458;font-size:14px}.pgk li b{display:block;font-weight:700}.pgk li small{display:block;color:#6a4a26;font-size:13.5px}.pgk .y{margin-top:10px;width:100%;min-height:42px;border-radius:22px;border:2px solid #b8913c;background:linear-gradient(#c9a352,#8d6a28);color:#fff7e0;font:700 17px 'Alegreya Sans',sans-serif;cursor:pointer}
+.plangrand .pgx{display:grid;place-items:center;padding:0;line-height:1;position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:2px solid #c9a24a;background:#2a1a10;color:#f1e6cc;font-size:22px;cursor:pointer}
+.plan.ancien text.nom{font:700 28px Almendra,Georgia,serif;fill:#2a1608;paint-order:stroke;stroke:#f8eed4;stroke-width:7px;stroke-linejoin:round}
+.plan.ancien text.nom.vise{fill:#9a4a00}.plan.ancien text.nom.ici{fill:#a31c0c}
+.plan.ancien text.st{font:italic 700 19px 'Alegreya Sans',sans-serif;fill:#1e3458;paint-order:stroke;stroke:#f8eed4;stroke-width:5px;stroke-linejoin:round}
+.plan.ancien text.dans{font:500 16px 'Alegreya Sans',sans-serif;fill:#6a2e14;paint-order:stroke;stroke:#f8eed4;stroke-width:5px;stroke-linejoin:round}
+.plan.ancien text.m{font:800 17px 'Alegreya Sans',sans-serif;fill:#f4e6c4}
+.plan.ancien text.rue{font:italic 600 18px 'Alegreya Sans',sans-serif;fill:#5a3410;paint-order:stroke;stroke:#f8eed4;stroke-width:4px;stroke-linejoin:round}
+.plan.ancien text.rep{font:italic 500 16px 'Alegreya Sans',sans-serif;text-anchor:middle;fill:#4a5226;paint-order:stroke;stroke:#ecdcae;stroke-width:4px;stroke-linejoin:round}
+.plan.ancien text.fleuve{font:italic 600 26px Almendra,Georgia,serif;text-anchor:middle;fill:#f2fbfb;paint-order:stroke;stroke:#3f6470;stroke-width:4px}
+.plan.ancien text.quart{font:700 21px Almendra,Georgia,serif;letter-spacing:.42em;text-anchor:middle;fill:#6a4a26;paint-order:stroke;stroke:#e6d2a0;stroke-width:4px}
+.plan.ancien text.titre{font:700 26px Almendra,Georgia,serif;fill:#fff3d6}.plan.ancien text.rose{font:700 21px Almendra,Georgia,serif;fill:#4a2e16;paint-order:stroke;stroke:#ecdcae;stroke-width:4px}
+.plan.ancien.pt text.nom{font-size:35px;stroke-width:9px}.plan.ancien.pt text.st{display:none}
+.plan.ancien .it{fill:none;stroke-linecap:round;stroke-linejoin:round}.plan.ancien .it.fondp{stroke:#fff4d2;stroke-width:15}.plan.ancien .it.pied{stroke:#c8421c;stroke-width:9;stroke-dasharray:none}.plan.ancien .it.metro{stroke:#2f4d7a;stroke-width:8;stroke-dasharray:20 13}
 .itin{display:flex;flex-direction:column;gap:.5em}
 .itin .itr{display:grid;grid-template-columns:1fr auto 1fr;gap:.4em;align-items:stretch}
 .itin .itr button.pk{text-align:left;padding:.45em .7em;border-radius:8px;border:2px solid #b8913c;background:linear-gradient(#f8eed6,#ead7ae);color:#2c1e12;font:600 1em 'Alegreya Sans',sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px #fff6e0}
@@ -381,7 +388,7 @@ button.case b{font-size:calc(16px*var(--tx,1));color:#fff1d0;text-shadow:0 1px 2
 .choixlieu .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .choixlieu .g button{text-align:left;padding:.5em .7em;border-radius:8px;border:2px solid #8a6a28;background:linear-gradient(#f8eed6,#ead7ae);color:#2c1e12;font:600 .98em 'Alegreya Sans',sans-serif;cursor:pointer}
 .choixlieu .g button small{display:block;font:italic .82em 'Alegreya Sans',sans-serif;color:#1e3458}.choixlieu .g button.cur,.choixlieu .g button:hover{background:linear-gradient(#c9a352,#8d6a28);color:#fff7e0}
-.plan.ancien .ruban text.nom{stroke:none;font-size:19px}.plan.ancien text.fleuve{fill:#2f5a7a;font:italic 19px Georgia,serif}.plan.ancien text.nom.ici{fill:#8a1e10}
+
 
 /* l'objet qu'on vient de trouver : on le regarde, puis on le range */
 .apparait.tenu{z-index:125;pointer-events:auto;background:rgba(8,4,18,.72);touch-action:none}.apparait.tenu .halo{z-index:-1}.apparait img.grand{width:auto;height:min(66vh,620px);max-width:86vw}.apparait .ranger,.apparait .fermer{opacity:0;transition:opacity .35s;cursor:pointer}.apparait.pret .ranger,.apparait.pret .fermer{opacity:1}

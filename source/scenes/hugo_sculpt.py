@@ -78,6 +78,13 @@ def tete():
         for a in (1.98, 2.14, 2.3, 2.46, 2.62, 2.78, 2.94, 3.08): meche(q*(a+rr.uniform(-.04, .04)), HZ+.042, .128*rr.uniform(.85, 1.12), .0165, q*rr.uniform(.05, .28)*rr.choice((-1, 1)), .026*rr.uniform(.7, 1.3), 0, -.003, .012)
         for a in (2.1, 2.28, 2.46, 2.64, 2.82, 3.0): meche(q*(a+rr.uniform(-.04, .04)), HZ-.012, .098*rr.uniform(.85, 1.1), .0145, q*rr.uniform(.0, .25)*rr.choice((-1, 1)), .02, 0, -.024, .009)
     b.fin('cheveux')
+    # --- le dessus de la tête, qu'on ne voit que sans chapeau : un épi au sommet, des mèches en bataille
+    b = B((-.2, -.2, HZ+.03), (.2, .22, HZ+.25), .0031); cD, RD = np.array([0, .026, HZ+.045]), np.array([.122, .128, .118]); b.boule(tuple(cD), tuple(RD), .01, dep=lambda x, y, z: .0018*np.sin(np.arctan2(x, y-.05)*38)); b.D = np.maximum(b.D, np.maximum(HZ+.078-b.X[2][None, None, :], -1)); MD = []; rd = np.random.default_rng(8)
+    for a0, el0, L_, r_, sw in [(i*2*pi/11+.2, 1.12, .62, .024, .5) for i in range(11)]+[(i*2*pi/17, .74, .56, .022, .42) for i in range(17)]+[(i*2*pi/22+.1, .5, .42, .019, .3*(-1)**i) for i in range(22)]:
+        Q = []
+        for t in np.linspace(0, 1, 11): az, el = a0+sw*t*rd.uniform(.9, 1.1), el0-L_*t; u = np.array([S(az)*C(el), -C(az)*C(el), S(el)]); hh = .010*S(t*pi*.9)+.016*t**2.4; Q.append((*(cD+u*(RD+hh+.002)), max(.0008, r_*(1-t**1.8)*(.62+.5*S(min(1, t*2)*pi*.5)))))
+        Q = np.array(Q); Q[1:-1, :3] = (Q[:-2, :3]+2*Q[1:-1, :3]+Q[2:, :3])/4; MD.append(Q); T_l = np.gradient(Q[:, :3], axis=0)[5]; sd = np.cross(T_l, Q[5, :3]-cD); sd /= np.linalg.norm(sd); b.chaine([tuple(q) for q in Q], .0018, (1, 1, 1), lambda x, y, z, t: .0011*np.sin((x*sd[0]+y*sd[1]+z*sd[2])*540))
+    P['MD'] = MD; b.fin('dessus')
     # --- le haut-de-forme de cuir mat, évasé, bord roulé sur les côtés ; ruban et boucle à gauche du dessin
     b = B((-.27, -.29, 1.38), (.27, .29, 1.78), .004); Sx, (x, y, z) = b.sub((-.27, -.29, 1.38), (.27, .29, 1.78)); y_ = (y-.012); rho = np.hypot(x, y_/1.06); zc = z-(HZ+.092); an = np.arctan2(x, -y_)
     rc = rcha(zc)+.0012*np.sin(an*3+zc*22)*np.clip(zc/.1, 0, 1); d = np.maximum(rho-rc, np.maximum(-zc-.012, zc-.238+.005*np.cos(np.clip(rho/.15, 0, 1)*pi)-.002*np.sin(an+.6)))
@@ -175,4 +182,4 @@ def bras():
             b.chaine(Q, .0055)
         b.chaine([(q*.218, -.03, .652, .016), (q*.213, -.052, .625, .0143), (q*.206, -.06, .592, .0122)], .014); [b.cone((q*.2465, -.024+.018*k, .66), (q*.2435, -.026+.02*k, .618), .0022, .0022, .004) for k in range(3)]; b.fin('gant'+nm)
 if __name__ == '__main__':
-    tete(); corps(); bras(); np.savez_compressed('hugo/meches.npz', Q=np.array(ME), S=np.array(SO)); np.savez_compressed('hugo/pieces.npz', **{k+'_'+c: v[i] for k, v in P.items() for i, c in enumerate('VF')})
+    tete(); MD = P.pop('MD'); corps(); bras(); np.savez_compressed('hugo/meches.npz', Q=np.array(ME), S=np.array(SO), D=np.array(MD)); np.savez_compressed('hugo/pieces.npz', **{k+'_'+c: v[i] for k, v in P.items() for i, c in enumerate('VF')})
