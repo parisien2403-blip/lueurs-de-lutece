@@ -1,6 +1,6 @@
 from hopital import *; from deco import *; from hopital import vitrine as _vit
 # le musée du Louvre, la nuit, en 1889 : la salle des antiques, le Salon Carré, la Grande Galerie, la galerie d'Apollon ; éclairé aux torchères et à la lune des verrières
-V = [a for a in sys.argv if a in ('antiques', 'carre', 'grande', 'apollon')][0]; K = ('antiques', 'carre', 'grande', 'apollon').index(V); reset(171 + K); std(); lampmat(); mats_h(); matieres_h(); S = G.sem; import ens as E_
+V = [a for a in sys.argv if a in ('antiques', 'carre', 'grande', 'apollon', 'glaces')][0]; K = ('antiques', 'carre', 'grande', 'apollon', 'glaces').index(V); reset(171 + K); std(); lampmat(); mats_h(); matieres_h(); S = G.sem; import ens as E_
 sky('#0c1230', '#141c40', '#1c2450', strength=.12, clouds=('#000000', 0))
 M('noyer', '#5a3420', '#361c10'); M('chene', '#a87a48', '#7a5430'); M('noirM', '#26221f', '#14110f', scale=2, bump=.05, var=.12, rough=.22); M('brunM', '#6a3a24', '#4c2616', scale=1.4, bump=.12, var=.07, rough=.85); M('vertM', '#4c6650', '#34493a', scale=1.4, bump=.12, var=.07, rough=.85); M('bleuA', '#2b4c86', '#1a3260', scale=1.2, bump=.06, var=.22, rough=.6); M('bronzeA', '#3a3026', '#1e1812', metal=.85, rough=.32, scale=2, bump=.06, var=.2); M('stuc', '#efe6d2', '#d6c8a8', scale=1.4, bump=.06, var=.07, rough=.6)
 marbre('mGris', '#d8d2c8', '#a8a29c', '#6e6a6c', .16); marbre('mRou', '#8e3a30', '#6a2620', '#d8a898', .15); marbre('mBl', '#eee6d8', '#d2c6b4', '#b0a290', .2); marbre('solB', '#e2d8c6', '#c4b69e', '#a4947c', .52); marbre('solR', '#8e3a30', '#6a2620', '#c89484', .52); marbre('mVert', '#3e6650', '#234434', '#8fb89a', .15); M('statM', '#e8dfcc', '#c6b99e', scale=1.2, bump=.05, var=.1, rough=.42); M('granR', '#a8645a', '#7c443c', scale=9, bump=.1, var=.35, rough=.35)
@@ -223,7 +223,82 @@ elif V == 'apollon':
         lamp_light(0, y, z + .8, n_, 520, (1, .74, .42), .5)
     S['walk'] += [[(-4.9, -6.2, 0), (4.9, -6.2, 0), (5.1, 11.0, 0), (-5.1, 11.0, 0)]]; S['pts'].update(start=[0, -4.6, 0], joyaux=[0, .7, 0]); S['exits'].update(sortie=[0, -5.6, 1])
     go(V, dict(pos=(0, -15.0, 5.2), look=(0, 5, 3.9), fov=46), ['L0', 'L1', 'L2'], fog=('#6a5238', 26, 70, .14, 0))
+elif V == 'glaces':   # Versailles, la galerie des Glaces : dix-sept fenêtres sur le parc, dix-sept arcades de miroirs, la voûte peinte, trois rangs de lustres à bougies
+    arealight(0, -14, 9, 8, 200, (1, .84, .62), (0, 2, 1)); W = 5.6; HM = 6.6; Y1 = 62; TV = 3.6; NB = 18; YK = [-5.4 + TV * k for k in range(NB + 1)]
+    [arealight(-W - 2.5, y, 5, 8, 210, (.52, .66, 1), (2, y, 0)) for y in (0, 11, 22)]
+    hongrie(-W, W, -10, 24, 1.3, .2); bx(-W, W, 24, Y1, -.08, 0, 'parq', 0); marbre('mRouV', '#8a4238', '#5e2824', '#dcb0a0', .22); marbre('mVer2', '#5c8672', '#3a5c4c', '#c4dccc', .2); M('miroir', '#cfd6d6', '#c2caca', metal=1, rough=.035, scale=1, bump=.004, var=.02); M('cristal', '#eaf6fa', '#d2e6ee', rough=.02, bump=0, var=.02); Glow('eclat', '#ffe6b4', 5, .5, '#ffffff')
+    for s in (-1, 1):
+        with G.at(s * W, 0, 0, rz=-s * pi / 2):
+            lx = lambda y: -s * y; bx(-70, 70, .02, .5, 0, HM, 'mBl', 0); bx(-70, 70, -.10, .03, 0, .95, 'mBl', .02); bx(-70, 70, -.16, .03, .95, 1.07, 'mRouV', .02); bx(-70, 70, -.16, .03, 0, .18, 'mRouV', .02)
+            for k in range(NB):   # une arcade par travée
+                X = lx(YK[k] + TV / 2); z0 = .32; ring(2.0, 5.5 - z0, .17, -.16, .06, 'mRouV', X, z0, n=15); ring(2.34, 5.5 - z0 + .17, .035, -.2, .02, 'or_', X, z0, n=18); plate(arch(2.0, 5.5 - z0, x=X, z=z0, n=14), -.02, .0, 'verrN' if s < 0 else 'miroir')
+                for q in (-.5, 0, .5): bx(X + q - .022, X + q + .022, -.07, -.015, z0, 5.46 - (.16 if q else 0), 'or_', .003)
+                for z in np.arange(1.0, 5.0, .66): bx(X - .99, X + .99, -.07, -.015, z, z + .036, 'or_', .003)
+                lathe(X, -.2, 5.62, [(0, 0), (.15, .08), (.2, .26), (.12, .44), (0, .5)], 'or_', 14); [tube([(X + q * (.15 + .5 * t), -.18, 5.86 - .1 * t + .14 * math.sin(3 * t)) for t in np.linspace(0, 1, 9)], [.05 - .035 * t for t in np.linspace(0, 1, 9)], 'or_', 6) for q in (-1, 1)]
+                [ball(X + a, -.05, 5.95, .05, 'or_') for a in (-.95, .95)]
+            for k in range(NB + 1):   # pilastres de marbre rouge, chapiteaux et trophées dorés
+                X = lx(YK[k]); bx(X - .52, X + .52, -.04, .03, 1.07, HM, 'mVer2', .01)
+                for q in (-.37, .37): bx(X + q - .13, X + q + .13, -.22, .03, 1.35, HM - .62, 'mRouV', .02); bx(X + q - .17, X + q + .17, -.27, .03, 1.07, 1.35, 'or_', .03); lathe(X + q, -.12, HM - .66, [(.13, 0), (.15, .05), (.13, .1), (.2, .36), (.24, .5), (.25, .56)], 'or_', 12); [ball(X + q + a, -.27, HM - .38, .055, 'or_', (1, .7, 1.3)) for a in (-.12, 0, .12)]
+                bx(X - .2, X + .2, -.07, .0, 2.0, 5.2, 'mBl', .01); [ball(X, -.1, z, r, 'or_', (1, .5, 1.3)) for z, r in ((2.4, .1), (2.75, .14), (3.15, .17), (3.6, .19), (4.05, .16), (4.4, .12), (4.75, .08))]; tube([(X, -.09, 2.2), (X, -.09, 4.95)], .022, 'or_', 6)
+            bx(-70, 70, -.34, .1, HM, HM + .24, 'or_', .03); bx(-70, 70, -.22, .1, HM + .24, HM + .72, 'mVer2', .02); boxes([(x, -.27, HM + .48) for x in np.arange(-62, 62, .72)], (.3, .12, .36), 'or_', .04); boxes([(x, -.52, HM + .8) for x in np.arange(-62, 62, .3)], (.13, .32, .15), 'or_', .02); bx(-70, 70, -.72, .1, HM + .88, HM + 1.14, 'or_', .04)
+            for k in range(NB + 1): X = lx(YK[k]); sculpture('ange_p' if os.path.exists('sculpt/ange_p.npz') else 'ange', X, -.45, HM + 1.14, 'or_', .62, 0)
+    # la voûte en berceau : grandes peintures dans leurs cadres d'or, médaillons, arcs dorés
+    Z0 = HM + 1.1; RV = W - .15; arc = lambda a, k=1.0: (RV * k * math.cos(a), Z0 + RV * .86 * k * math.sin(a)); A = np.linspace(0, pi, 41); M('ciel1', '#3a4a6e', '#8a6a4c', scale=.5, bump=.02, var=.5, rough=.7); M('ciel2', '#6a4030', '#2c3a54', scale=.6, bump=.02, var=.55, rough=.7)
+    for a, b in zip(A[:-1], A[1:]): (xa, za), (xb, zb) = arc(a), arc(b); m_ = (a + b) / 2; quad((xa, -10, za), (xa, Y1, za), (xb, Y1, zb), (xb, -10, zb), 'ciel1' if .3 * pi < m_ < .7 * pi else 'ciel2')
+    NM = ('couronne', 'archange', 'assomption', 'descente', 'visitation', 'triptyque', 'famille')
+    def fresque(a0, a1, y0, y1, nm, gl):   # une toile courbée, collée à la voûte
+        n = 7; T = np.linspace(a0, a1, n + 1); from ens import _mat
+        V, U, Fc = [], [], []
+        for i, a in enumerate(T): x, z = arc(a, .992); V += [(x, y0, z), (x, y1, z)]; U.append(i / n)
+        V = G.xf(np.array(V, float)); me = bpy.data.meshes.new('fr'); me.from_pydata(V.tolist(), [], [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(n)]); me.update(); lay = me.uv_layers.new(name='UVMap'); co = []
+        for i in range(n): co += [0, U[i], 1, U[i], 1, U[i + 1], 0, U[i + 1]]
+        lay.data.foreach_set('uv', np.array(co, 'f4')); me.materials.append(_mat(nm, gl)); o = bpy.data.objects.new('fr', me); bpy.context.scene.collection.objects.link(o)
+        for a in (a0, a1): x, z = arc(a, .985); line((x, y0, z), (x, y1, z), .10, 'or_', 8)
+        for y in (y0, y1): tube([(*(lambda p: (p[0], y, p[1]))(arc(a, .985)),) for a in np.linspace(a0, a1, 13)], .10, 'or_', 8)
+        [ball(*(lambda p: (p[0], y, p[1]))(arc(a, .975)), .2, 'or_') for a in (a0, a1) for y in (y0, y1)]
+    r = random.Random(4)
+    for k in range(0, 9):
+        y0 = YK[0] - 3.2 + k * 7.2; y1 = y0 + 6.2; gl = .42
+        if y1 > Y1: break
+        fresque(.355 * pi, .645 * pi, y0, y1, NM[k % 7], gl); fresque(.10 * pi, .315 * pi, y0 + .3, y0 + 2.9, NM[(k + 2) % 7], gl); fresque(.10 * pi, .315 * pi, y0 + 3.3, y1 - .3, NM[(k + 4) % 7], gl); fresque(.685 * pi, .90 * pi, y0 + .3, y0 + 2.9, NM[(k + 5) % 7], gl); fresque(.685 * pi, .90 * pi, y0 + 3.3, y1 - .3, NM[(k + 1) % 7], gl)
+        for y in (y0 - .5,): [tube([(*(lambda p: (p[0], y + d, p[1]))(arc(a, .985)),) for a in A], w_, 'or_', 8) for d, w_ in ((-.34, .07), (0, .15), (.34, .07))]; [ball(*(lambda p: (p[0], y, p[1]))(arc(a, .965)), .16, 'or_') for a in np.linspace(.06 * pi, .94 * pi, 17)]
+    # les lustres de cristal, trois rangs, à bougies
+    def lustre(x, y, z, sc=1.0, nm=None, E=0, fin=True):
+        line((x, y, z + 1.0 * sc), (x, y, Z0 + RV * .86 * .985 * math.sqrt(max(0, 1 - (x / RV) ** 2))), .028, 'or_', 7)
+        with G.at(x, y, z, sc=sc):
+            lathe(0, 0, -.55, [(0, 0), (.07, .05), (.03, .16), (.06, .3), (.03, .5), (.09, .7), (.04, .95), (.07, 1.2), (.02, 1.55)], 'or_', 12); ball(0, 0, -.62, .085, 'cristal')
+            for R0, zz, n in ((.62, -.1, 10), (.40, .42, 7)) if fin else ((.6, 0, 8),):
+                tube([(R0 * math.cos(t), R0 * math.sin(t), zz - .04) for t in np.linspace(0, 2 * pi, 25)], .014, 'or_', 5)
+                for i in range(n):
+                    a = 2 * pi * i / n; c, d = math.cos(a), math.sin(a); tube([(.05 * c, .05 * d, zz + .05), (R0 * .6 * c, R0 * .6 * d, zz - .14), (R0 * c, R0 * d, zz)], .013, 'or_', 5); lathe(R0 * c, R0 * d, zz, [(.02, 0), (.055, .02), (.03, .04)], 'or_', 8); cyl(R0 * c, R0 * d, zz + .03, .015, .15, 'cire', 6); lathe(R0 * c, R0 * d, zz + .18, [(0, 0), (.022, .03), (.015, .07), (0, .12)], 'fl', 7)
+            P_, D_ = [], []; rg = np.random.RandomState(int(abs(y) * 10 + x * 3 + 99))
+            for R0, zz, n, h in ((.62, -.14, 40, 3), (.46, -.34, 26, 2), (.26, -.52, 14, 1), (.40, .36, 26, 2), (.2, .75, 14, 1)):
+                for i in range(n if fin else n // 2):
+                    a = 2 * pi * i / (n if fin else n // 2) + rg.uniform(-.05, .05)
+                    for j in range(h): (P_ if rg.rand() < .62 else D_).append((R0 * math.cos(a), R0 * math.sin(a), zz - .02 - j * .085))
+            for i in range(16 if fin else 8):   # guirlandes de cristal, de la couronne au pied
+                a = 2 * pi * i / (16 if fin else 8)
+                for t in np.linspace(.05, .95, 9): rr = .06 + .52 * math.sin(pi * t) ** .8 * (.55 + .45 * (1 - t)); (P_ if (i + int(t * 9)) % 3 else D_).append((rr * math.cos(a), rr * math.sin(a), .95 - 1.45 * t))
+            blobs(P_, [(.038, .038, .062)] * len(P_), 'cristal'); blobs(D_, [(.026, .026, .044)] * len(D_), 'eclat')
+        if E: lamp_light(x, y, z + .1, nm, E, (1, .74, .42), .45 * sc)
+    for k, y in enumerate(np.arange(1.2, 58, 5.4)):
+        for x in (-3.3, 0, 3.3): lustre(x, y + (1.6 if x == 0 else 0), 5.15 if x else 5.6, 1.12 if x else 1.35, (('L0', 'L2', 'L1')[int(x / 3.3) + 1]) if k == 0 else None, (330 if k < 2 else 520 if k < 5 else 700) if (x == 0 or k < 3) else 0, k < 4)
+    # torchères dorées : un ange porte la girandole ; bustes d'empereurs, banquettes le long des murs
+    for s in (-1, 1):
+        for k in range(1, NB, 2):
+            y = YK[k]; x = s * (W - .85); lathe(x, y, 0, [(.36, 0), (.36, .1), (.28, .16), (.27, .62), (.33, .7), (.33, .78)], 'or_', 18); sculpture('ange' if k < 7 else 'ange_p', x, y, .78, 'or_', .66, -s * pi / 2)
+            lathe(x, y, 1.95, [(.05, 0), (.22, .14), (.26, .2), (.06, .24), (.03, .8)], 'or_', 14); hb = 2.3
+            for i in range(6): a = i * pi / 3; c, d = .27 * math.cos(a), .27 * math.sin(a); tube([(x, y, hb), (x + c * .6, y + d * .6, hb - .08), (x + c, y + d, hb + .06)], .013, 'or_', 5); cyl(x + c, y + d, hb + .08, .016, .15, 'cire', 6); lathe(x + c, y + d, hb + .23, [(0, 0), (.024, .03), (.016, .07), (0, .13)], 'fl', 7)
+            blobs([(x + .27 * math.cos(a), y + .27 * math.sin(a), hb - .02 - .07 * j) for a in np.arange(12) * pi / 6 for j in range(2)], .034, 'cristal'); lamp_light(x - s * .35, y, hb + .5, None, 150 if k < 7 else 260, (1, .7, .38), .25); S['block'].append((x, y, .48))
+        for k in range(2, 12, 2):
+            y = YK[k]; x = s * (W - .62); socle(x, y, .42, 1.25, 'mRouV'); sculpture('buste', x, y, 1.25, 'bronzeA' if k % 4 else 'mRouV', .95, -s * pi / 2)
+        for k in range(1, 8): [banquette(s * (W - .62), YK[k] + TV * f, .72, .5, pi / 2) for f in (.36, .64)]
+    bx(-W, W, Y1, Y1 + .3, 0, 15, 'mBl', 0); 
+    with G.at(0, Y1, 0): ring(3.2, 6.0, .3, -.3, .05, 'mRouV', 0, 0, n=17); plate(arch(3.2, 6.0), -.1, 0, 'verrN')
+    S['walk'] += [[(-4.3, -6.4, 0), (4.3, -6.4, 0), (4.3, 13.0, 0), (-4.3, 13.0, 0)]]; S['pts'].update(start=[0, -4.8, 0]); S['exits'].update(sortie=[0, -5.8, 1])
+    go(V, dict(pos=(0, -16.2, 5.0), look=(0, 6, 4.5), fov=46), ['L0', 'L1', 'L2'], fog=('#8a7058', 30, 170, .28, 0))
 else:   # la salle des antiques et l'escalier de la Victoire
+    M('granS', '#94604e', '#6a3f36', scale=34, bump=.10, var=.34, rough=.5)
     arealight(0, -14, 9, 9, 230, (1, .84, .62), (0, 2, 1)); arealight(0, 12, 13, 5, 520, (.6, .74, 1), (0, 9, 3)); arealight(-2, 0, 9, 7, 110, (1, .8, .56), (0, 3, 1)); W = 12.0; YB_ = 6.4
     pierre('pL', '#cdbf a2'.replace(' ', ''), '#a8987c', '#dccfb2', '#f0e6cc', '#544836', var=.12, sc=1.1, mq=.05); C_, D_ = [], []
     for i in range(-13, 13):
@@ -242,7 +317,7 @@ else:   # la salle des antiques et l'escalier de la Victoire
         bx(-13, 13, -.4, .1, HM - .25, HM, 'stone', .04); bx(-13, 13, -.24, .1, HM - .62, HM - .3, 'mRou', .02); boxes([(x, -.3, HM - .33) for x in np.arange(-12, 12, .36)], (.18, .22, .14), 'lime', .02)
         # l'escalier Daru : larges degrés, murs clairs, la verrière au-dessus de la Victoire
         for k in range(9): bx(-3.0, 3.0, .5 + k * .42, 6.5, k * .17, (k + 1) * .17, 'mBl', .025); bx(-1.25, 1.25, .49 + k * .42, .5 + (k + 1) * .42 + .02, (k + 1) * .17, (k + 1) * .17 + .02, 'velours', .004); line((-1.3, .5 + (k + 1) * .42 - .02, (k + 1) * .17 + .03), (1.3, .5 + (k + 1) * .42 - .02, (k + 1) * .17 + .03), .018, 'or_', 6)
-        bx(-7, 7, 4.2, 13, 1.3, 1.53, 'mBl', .02); bx(-7, 7, 12.6, 13, 1.5, 14, 'pL', 0); masonry(-7, 7, 1.5, 12, 12.55, 'pL', 1.1, .55); [bx(q * 7 - .2, q * 7 + .2, 1.3, 13, 0, 14, 'pL', 0) for q in (-1, 1)]; bx(-7, 7, 1.3, 13, 12.4, 12.5, 'verrN', 0)
+        bx(-7, 7, 4.2, 13, 1.3, 1.53, 'mBl', .02); bx(-7, 7, 12.6, 13, 1.5, 14, 'pL', 0); masonry(-7, 7, 1.5, 12, 12.55, 'pL', 1.1, .55); [bx(q * 5.0 - .1, q * 5.0 + .1, 1.3, 13, 0, 14, 'pL', 0) for q in (-1, 1)]; bx(-7, 7, 1.3, 13, 12.4, 12.5, 'verrN', 0)
         [balustre([(q * 3.0, .5, .3), (q * 3.0, 4.3, 1.75)], .9, 'lime', .28) if False else tube([(q * 2.85, .3, .95), (q * 2.85, 4.2, 2.45)], .07, 'or_', 9) for q in (-1, 1)]
         # la proue du navire et la Victoire
         with G.at(0, 8.4, 1.53):
@@ -254,7 +329,20 @@ else:   # la salle des antiques et l'escalier de la Victoire
             bx(x - 3.2, x + 3.2, 1.3, 9, -.2, 0, 'mBl', 0); bx(x - 3.2, x + 3.2, 8.8, 9.0, 0, 9, m, 0); bx(x - 3.2, x + 3.2, 1.2, 9, 5.9, 6.1, m, 0); [bx(x + q * 2.5 - .15, x + q * 2.5 + .15, 1.2, 9, 0, 6.2, m, 0) for q in (-1, 1)]; lamp_light(x, 4.6, 4.4, None, 420, (1, .72, .42), .3)
         with G.at(-7.6, 8.7, 0): door(0, 2.4, 3.7, 'woodG', 'lime', True); wall_lantern(-1.9, 3.0, -.2, 'iron', None, 60); wall_lantern(1.9, 3.0, -.2, 'iron', None, 60)
         with G.at(7.6, 0, 0):
-            for q, y in ((-1.25, 4.4), (1.25, 5.6)): bx(q - .55, q + .55, y - .3, y + .3, 0, .4, 'mGris', .03); lathe(q, y, .4, [(.42, 0), (.44, .1), (.36, .5), (.5, 1.3), (.52, 1.55), (.3, 1.8), (.3, 2.1), (.2, 2.35), (0, 2.42)], 'or_', 20, True); [lathe(q, y, .4 + z, [(.47 if z > 1 else .43, 0), (.475 if z > 1 else .44, .07)], 'bleuA', 20, cap=False) for z in (.2, .6, 1.0, 1.4)]; ball(q, y - .2, 2.55, .21, 'or_', (1, .9, 1.2))
+            # le sarcophage peint d'une dame d'Égypte : visage doré, coiffe rayée bleu et or, bras croisés, bandes d'hiéroglyphes
+            for q, y in ((.55, 4.0),):
+                bx(q - .8, q + .8, y - .5, y + .5, 0, .5, 'mGris', .03); bx(q - .68, q + .68, y - .3, y + .42, .5, 3.95, 'wood', .06)
+                with G.at(q, y - .1, .5, rz=-.45):
+                    lathe(0, 0, 0, [(.40, 0), (.42, .1), (.36, .5), (.42, 1.0), (.56, 1.7), (.58, 2.05), (.44, 2.3), (.24, 2.42)], 'or_', 28, True)
+                    for z, w in ((.12, .425), (.42, .38), (.72, .39), (1.02, .435)): lathe(0, 0, z, [(w, 0), (w + .012, .05), (w + .012, .12), (w, .17)], 'bleuA', 28, cap=False)
+                    [lathe(0, 0, 2.02 + k * .07, [(.60 - k * .035, 0), (.60 - k * .035, .045)], ('granR', 'bleuA', 'or_', 'bleuA')[k], 28, cap=False) for k in range(4)]
+                    for a in (-1, 1): tube([(a * .56, -.12, 1.72), (a * .3, -.56, 1.42), (-a * .24, -.60, 1.66)], .085, 'or_', 10); ball(-a * .27, -.6, 1.7, .1, 'or_'); bx(-a * .3 - .03, -a * .3 + .03, -.68, -.62, 1.6, 2.05, 'bleuA', .01)
+                    # la tête et la coiffe
+                    ball(0, -.1, 2.72, .27, 'or_', (.92, .95, 1.18)); [ball(a * .1, -.345, 2.77, .042, 'statM', (1.3, .5, .7)) for a in (-1, 1)]; [ball(a * .1, -.37, 2.77, .022, 'iron') for a in (-1, 1)]; [tube([(a * .04, -.36, 2.85), (a * .11, -.355, 2.875), (a * .19, -.30, 2.84)], .012, 'iron', 6) for a in (-1, 1)]; ball(0, -.38, 2.68, .035, 'or_', (.8, 1, 1.6)); ball(0, -.355, 2.575, .05, 'granR', (1.3, .5, .5)); lathe(0, -.32, 2.16, [(.035, 0), (.05, .28)], 'bleuA', 10)
+                    for k in range(13):   # la coiffe rayée descend sur les épaules
+                        m = 'bleuA' if k % 2 else 'or_'; a = k / 12 * pi; tube([(.36 * math.cos(a), -.02, 2.74 + .36 * math.sin(a)), (.40 * math.cos(a) * 1.05, .12, 2.70 + .33 * math.sin(a))], .062, m, 8)
+                    for a in (-1, 1): [bx(a * (.40 - .0) - .11, a * .40 + .11, -.34 + k * .0, -.02, 2.10 + k * .08, 2.175 + k * .08, 'bleuA' if k % 2 else 'or_', .015) for k in range(9)]
+                    ball(0, .1, 2.8, .36, 'bleuA', (1, .8, 1.02)); lathe(0, -.36, 3.02, [(.03, 0), (.045, .1), (0, .2)], 'or_', 10)
             [bx(q, q + .5, 8.7, 8.8, 1.0 + z, 1.42 + z, 'granR' if (i + k) % 2 else 'or_', .02) for i, q in enumerate(np.arange(-1.8, 1.8, .56)) for k, z in enumerate(np.arange(0, 3.0, .5))]
     # la grande voûte à caissons, ses arcs doubleaux au droit des pilastres
     RY, RZ = 9.5, 4.6; AA = np.linspace(0, pi * .62, 20); vt = lambda a, k=0: (YB_ - .1 - RY * (1 - math.cos(a)) - k * math.cos(a) * 1.0, HM + RZ * math.sin(a) - k * math.sin(a))
@@ -279,7 +367,7 @@ else:   # la salle des antiques et l'escalier de la Victoire
         if n_ == 'roma': n_ = 'apotre'; h = 1.0; s_ = 1.15
         socle(x, y, .95, h, soc); sculpture(n_, x, y, h, m, s_, rz)
     socle(4.3, 1.6, 1.35, .95, 'mGris'); sculpture('venus', 4.3, 1.6, .95, 'statM', 1.42, -.2); barriere([(3.1, .4), (5.5, .4)])
-    with G.at(-5.4, .3, 0, rz=.62): bx(-1.15, 1.15, -2.5, 2.5, .1, .85, 'mRou', .04); bx(-1.25, 1.25, -2.6, 2.6, 0, .16, 'mBl', .03); bx(-1.22, 1.22, -2.57, 2.57, .82, .95, 'mBl', .03); sculpture('sphinx', 0, .05, .95, 'granR', 1.4)
+    with G.at(-5.4, .3, 0, rz=.62): bx(-1.15, 1.15, -2.5, 2.5, .1, .85, 'mRou', .04); bx(-1.25, 1.25, -2.6, 2.6, 0, .16, 'mBl', .03); bx(-1.22, 1.22, -2.57, 2.57, .82, .95, 'mBl', .03); sculpture('sphinx', 0, .05, .95, 'granS', 1.38)
     S['block'] += [(-5.4 + d * -.58, .3 + d * .81, 1.45) for d in (-1.7, 0, 1.7)]
     for x, y in ((-3.9, 5.2), (3.9, 5.2)): socle(x, y, .75, 1.1, 'mVert'); lathe(x, y, 1.1, [(.18, 0), (.2, .05), (.08, .14), (.12, .22), (.36, .55), (.4, .8), (.34, .98), (.22, 1.06), (.3, 1.2), (.32, 1.24)], 'bronzeA', 26); lathe(x, y, 1.62, [(.385, 0), (.41, .02), (.41, .2), (.385, .22)], 'granR', 26, cap=False)
     # un sarcophage de marbre à strigiles

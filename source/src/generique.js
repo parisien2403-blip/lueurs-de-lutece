@@ -1,7 +1,7 @@
 // Générique de fin : un vieux papier sépia dans un cadre à volutes. Les personnages, dessinés par Germain,
 // défilent un par un en quinconce (le dessin d'un côté, le nom de l'autre), puis « FIN » au centre avec le merci,
 // et pour finir la signature « Une production La Maison Bouks ». Tout est calé sur Golden Light over the Seine (2 min 39).
-import { el, sleep } from './ui.js';
+import { portrait } from './portraits.js'; import { el, sleep } from './ui.js';
 import { musicFin, musicScene } from './audio.js';
 
 const HEROS = [['inspecteur', 'Inspecteur Hugo', 'Le héros de l’enquête'], ['adjoint', 'Agent Gavroche', 'Alias Mačak, le chat de Tesla'], ['tesla', 'Nikola Tesla', 'L’inventeur disparu'], ['eiffel', 'Monsieur Eiffel', 'Le bâtisseur de la tour'], ['antiquaire', 'Mamie Cadence', 'La Comtesse des Nuages'], ['aviateur', 'Zéphyr', 'L’aéronaute de la Comtesse'], ['baron', 'Le Baron de Paris', 'Le voleur de lumière'], ['archiviste', 'Inspecteur Truffe', 'L’homme au manteau à carreaux'], ['policier', 'Sergent Médor', 'Le commissariat de Rivoli']];
@@ -79,7 +79,7 @@ export async function generique() {
   // les portraits dont le dessin touche un bord s'y fondent doucement dans le parchemin (pas de coupure nette)
   const COUPE = {"adjoint": "r", "antiquaire": "tlr", "archiviste": "tlr", "aviateur": "l", "baron": "tlr", "baroncochon": "lr", "blaireau": "r", "bouc": "l", "boulanger": "tlr", "brocanteur": "tlr", "canard": "r", "castor": "l", "chatte": "tlr", "coq": "lr", "corbeau": "t", "crapaud": "lr", "eiffel": "t", "fermiere": "lr", "forgeron": "tr", "hamster": "l", "horloger": "r", "inspecteur": "t", "juge": "tlr", "loutre": "lr", "oie": "tl", "policier": "tlr", "raton": "t", "scribe": "r", "taupe": "t", "tesla": "tlr", "tortue": "tl", "vieillard": "r"}, FOND = { t: '0deg', l: '270deg', r: '90deg' };
   const masque = im => { const g = ['linear-gradient(180deg,#000 90%,transparent 100%)', ...[...(COUPE[im] || '')].map(c => `linear-gradient(${FOND[c]},#000 84%,transparent 100%)`)].join(','); return `-webkit-mask-image:${g};mask-image:${g};-webkit-mask-composite:source-in;mask-composite:intersect`; };
-  let k = 0; const ligne = ([im, n, r]) => `<div class="gq-ligne ${k++ % 2 ? 'g' : 'd'}"><div class="gq-nom"><b>${n}</b>${r ? `<i>${r}</i>` : ''}${orne()}</div><div class="gq-img"><img src="p/${im}.webp" alt="" style="${masque(im)}"></div></div>`;
+  let k = 0; const ligne = ([im, n, r]) => `<div class="gq-ligne ${k++ % 2 ? 'g' : 'd'}"><div class="gq-nom"><b>${n}</b>${r ? `<i>${r}</i>` : ''}${orne()}</div><div class="gq-img"><img src="${portrait(im)}" alt="" style="${masque(im)}"></div></div>`;
   const sect = (t, ss) => `<div class="gq-sect">${orne()}<div class="gq-titre">${t}</div>${ss ? `<div class="gq-ss">${ss}</div>` : ''}${orne()}</div>`;
 
   const g = el(`<div id="gen">

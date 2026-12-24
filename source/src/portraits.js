@@ -1,0 +1,3 @@
+// les portraits des Parisiens voyagent dans un seul fichier ; chacun reçoit son adresse dès qu'il est là
+const U = {}; export const portrait = n => U[n] || `p/${n}.webp`;
+export const portraits = (async () => { for (let k = 0; k < 4; k++) try { const r = await fetch('p/portraits.bin'); if (!r.ok) throw r.status; const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), I = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); for (const c in I) U[c] = URL.createObjectURL(new Blob([new Uint8Array(b, 4 + n + I[c][0], I[c][1])], { type: 'image/webp' })); return; } catch (e) { await new Promise(r => setTimeout(r, 600 * (k + 1))); } })();

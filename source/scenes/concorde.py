@@ -37,21 +37,8 @@ for face in (0, 1, 3):   # les hiéroglyphes, trois colonnes de signes par face
         for q, z in ((-1, 1.6), (0, 1.6), (1, 1.6)): bx(q * .9 - .34, q * .9 + .34, -1.58, -1.54, 1.5, 3.3, 'hiero', .01); bx(q * .9 - .27, q * .9 + .27, -1.6, -1.55, 1.57, 3.23, 'orF' if q == 0 else 'granO', .01)
 railing([(OX + 3.3 * a, OY + 3.0 * b, .17) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], .95, 'ironG', .16, .018); S['block'] += [(x, y, 1.5) for x in (-2.6, 0, 2.6) for y in (9.6, 11.6, 13.6)]
 # ---- la fontaine : bassin de pierre, sirènes assises, deux vasques de bronze
-def fontaine(cx, cy, s=1.0, k=0):
-    refuge(cx, cy, 5.9 * s, 5.2 * s)
-    with G.at(cx, cy, .16, sc=s):
-        lathe(0, 0, 0, [(4.7, 0), (4.7, .12), (4.5, .2), (4.42, .62), (4.62, .7), (4.62, .84), (4.2, .86), (4.18, .3), (0, .3)], 'stone', 64); lathe(0, 0, .3, [(4.18, .36), (0, .37)], 'eauF', 48)
-        for a in np.arange(24) * pi / 12: c, d = math.cos(a), math.sin(a); box(4.5 * c, 4.5 * d, .42, .14, .5, .4, 'lime', .03, rz=a)
-        lathe(0, 0, .3, [(1.5, 0), (1.5, .5), (1.2, .7), (1.15, 1.5), (1.35, 1.65), (1.3, 1.8)], 'bronzV', 24)
-        for a in np.arange(6) * pi / 3 + .26: sculpture('assise', 1.75 * math.cos(a), 1.75 * math.sin(a), .72, 'bronzV', .82, a + pi / 2); lathe(1.75 * math.cos(a), 1.75 * math.sin(a), .3, [(.55, 0), (.5, .42), (0, .44)], 'bronzV', 14)
-        for z, r in ((2.1, 2.55), (4.0, 1.5)):
-            lathe(0, 0, z, [(.35, -.3), (r * .35, -.1), (r * .8, .14), (r, .36), (r * 1.04, .4), (r * 1.02, .5), (r * .94, .46), (r * .4, .3), (0, .28)], 'bronzV', 48); lathe(0, 0, z + .4, [(r * .92, 0), (0, .01)], 'eauF', 36); [ball(r * 1.02 * math.cos(a), r * 1.02 * math.sin(a), z + .34, .09, 'orF') for a in np.arange(16) * pi / 8]
-        lathe(0, 0, 2.4, [(.5, 0), (.42, .3), (.6, .8), (.4, 1.3), (.5, 1.6)], 'bronzV', 22); lathe(0, 0, 4.4, [(.36, 0), (.2, .2), (.34, .55), (.16, .8), (.3, 1.0), (.12, 1.15), (0, 1.5)], 'orF', 20)
-        for a in np.arange(12) * pi / 6 + .1:   # les filets d'eau qui retombent
-            c, d = math.cos(a), math.sin(a); tube([(2.6 * c + u * .55 * c, 2.6 * d + u * .55 * d, 2.55 - 1.85 * u * u) for u in np.linspace(0, 1, 9)], [.02 + .025 * u for u in np.linspace(0, 1, 9)], 'eauJ', 6); tube([(1.52 * c + u * .45 * c, 1.52 * d + u * .45 * d, 4.45 - 1.9 * u * u) for u in np.linspace(0, 1, 9)], .02, 'eauJ', 6)
-        for a in np.arange(6) * pi / 3 + .78: c, d = math.cos(a), math.sin(a); tube([(4.0 * c - u * 1.9 * c, 4.0 * d - u * 1.9 * d, .75 + 4.6 * u - 3.1 * u * u) for u in np.linspace(0, 1, 12)], .03, 'eauJ', 6)
-    S['block'].append((cx, cy, 5.0 * s)); S['pts']['eau%d' % k] = [cx, cy, .16 + 5.9 * s]
-Glow('eauJ', '#a8c8e8', .75, .3, '#e8f2ff')
+from fontaines import fontaine_mers
+def fontaine(cx, cy, s=1.0, k=0): refuge(cx, cy, 5.9 * s, 5.2 * s); fontaine_mers(cx, cy, s)
 fontaine(-9.6, 4.6, .92, 0); fontaine(14.5, 20.5, .8, 1); lamp_light(-9.6, -.6, 1.2, None, 260, (1, .74, .44), .6); lamp_light(-9.6, 4.6, 7.2, None, 260, (.7, .82, 1), .8)
 # ---- les colonnes rostrales, les réverbères à deux branches, la balustrade des anciens fossés
 def rostrale(x, y, n_=None):
@@ -71,8 +58,8 @@ for x, y, n_ in ((-4.6, -4.6, 'L0'), (4.4, 2.2, 'L2'), (-16.6, -1.2, None), (15.
 def gabriel(w):
     h1, h2, n = 4.6, 6.6, 11; pv = 5.2; wc = w - 2 * pv; bw = wc / n
     AR_ = [(-wc / 2 + bw * (i + .5), bw * .56, h1 * .78) for i in range(n)] + [(s * (w / 2 - pv / 2) + q, .95, h1 * .74) for s in (-1, 1) for q in (-1.5, 0, 1.5)]
-    def vide(x, z): return any(abs(x - c) < a / 2 + .3 and z < h - a / 2 or (x - c) ** 2 + (z - (h - a / 2)) ** 2 < (a / 2 + .28) ** 2 for c, a, h in AR_)
-    masonry(-w / 2, w / 2, 0, h1, .02, 'pal', 1.0, .46, skip=vide); bx(-w / 2, w / 2, .05, 9, 0, h1, 'pal', .02)
+    def vide(x, z): return z < 3.35 or any(abs(x - c) < a / 2 + .3 and z < h - a / 2 or (x - c) ** 2 + (z - (h - a / 2)) ** 2 < (a / 2 + .28) ** 2 for c, a, h in AR_)
+    masonry(-w / 2, w / 2, 0, h1, .02, 'pal', 1.0, .46, skip=vide, core=False); bx(-w / 2, w / 2, .05, 9, 0, h1, 'pal', .02)
     for i in range(n): c = -wc / 2 + bw * (i + .5); ring(bw * .56, h1 * .78, .16, -.12, .06, 'stone', c, 0, n=11); plate(arch(bw * .56, h1 * .78, x=c), -.05, -.01, 'win' if R.random() < .6 else 'glass')
     bx(-w / 2 - .15, w / 2 + .15, -.35, .1, h1, h1 + .35, 'stone', .04); z = h1 + .35
     bx(-wc / 2, wc / 2, 1.9, 9, z, z + h2, 'pal', .02); bx(-wc / 2, wc / 2, -.2, 2, z - .05, z + .05, 'stone', 0)

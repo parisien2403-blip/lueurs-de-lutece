@@ -99,9 +99,7 @@ with G.at(0, .5, 0):
         for q in (-1, 1): tube([(.5, q*.07, 2.2), (1.0, q*.2, 2.3), (1.45, q*.125, 2.37), (1.7, q*.09, 2.23)], .014, 'marbreR', 6)
 S['block'].append((0, .5, 2.3))
 # les fontaines à vasques
-def fontaine(x, y):
-    bassin(x, y, 1.7); lathe(x, y, .4, [(.3, 0), (.22, .5), (.2, .85), (.95, 1.0), (1.0, 1.08), (.9, 1.08), (.2, .98)], 'stone', 22); lathe(x, y, 1.36, [(.16, 0), (.12, .4), (.5, .5), (.52, .56), (.1, .52)], 'stone', 18)
-    S['pts'][[k for k in S['pts'] if k.startswith('eau')][-1]] = [x, y, 2.0, 1.6]
+from fontaines import fontaine_cortot as fontaine
 fontaine(-7.2, -4.4); fontaine(7.2, -4.4); fontaine(-7.2, 5.6); fontaine(7.2, 5.6)
 # tilleuls taillés, bancs, réverbères
 for k, (x, y) in enumerate(((-11.6, -1.0), (13.1, -2.2), (-11.4, 9.6), (11.4, 9.6), (-13.2, 4.6), (13.2, 4.6), (-12.6, -7.4))): tree(x, y, 0, 5.0, 1.9, 'leafA' if k % 3 == 0 else 'leaf', 7000, 200+k, ring_=False); S['block'].append((x, y, .5))

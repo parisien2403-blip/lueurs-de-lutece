@@ -96,7 +96,7 @@ for s_ in (-1, 1):
         with G.at(s_*(17+q*2), yy, 0, rz=s_*-1.2): house(8, 5, 4+q % 2, ['lime', 'plasterD'][q], False, 'mansard', 'slate', 2.6, shut=None, dorm=3, jetty=0, balc=.5)
     tree(s_*11.6, -6.5, 0, 5.4, 2, 'leafA', 7000, 130+s_); tree(s_*11.2, 0.4, 0, 5.2, 1.9, 'leafA', 7000, 140+s_)
     guirlande((s_*5.2, 1.4, 3.6), (s_*11.2, .4, 3.4), 16, .5)
-bassin(0, -3.3, 1.35)  # une seule fontaine, au centre de la place
+lamp_light(1.2, -5.6, 1.9, None, 150, (1, .8, .54), .6); bassin(0, -3.3, 1.35)  # une seule fontaine, au centre de la place
 city(-70, 70, 30, 110, 0, 5.2, lambda x, y: abs(x) < 10 and y < 40, 6, .3, 1.5, None, 2.0)
 pied([(x, 7.6, 1.7) for x in np.linspace(-7, 7, 8)], 200)
 S['walk'] += [[(-6.6, -8.4, 0), (6.6, -8.4, 0), (7.6, -2, 0), (-7.6, -2, 0)], [(-7.6, -2, 0), (7.6, -2, 0), (7.6, 3, 0), (-7.6, 3, 0)], [(-7.6, 3, 0), (7.6, 3, 0), (7.6, 6.2, Z0), (-7.6, 6.2, Z0)], [(-7.6, 6.2, Z0), (7.6, 6.2, Z0), (7.6, 8.3, Z0), (-7.6, 8.3, Z0)]]

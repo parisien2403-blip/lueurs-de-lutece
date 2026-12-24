@@ -103,10 +103,8 @@ for k in range(110):
     with G.at(x, y, 3.0, rz=R.uniform(-.4, .4)): bx(-2, 2, 0, 3, 0, h, R.choice(['plasterA', 'plasterD', 'plasterB'])); tiled((-2.2, -.2, h), (2.2, -.2, h), (2.2, 1.5, h+2), (-2.2, 1.5, h+2), 'slate', .5, .6); [bx(-1.3+q*1.1, -.9+q*1.1, -.05, 0, h-1.6, h-.8, 'win') for q in range(3) if R.random() < .7]
 # --- tree, bench, fountain
 tree(-3.6, 2.9, 0, 5.6, 2.3, 'leafA', 9000, 3); S['block'].append((-3.6, 2.9, 1.15))
-with G.at(4.1, 3.1, 0):
-    lathe(0, 0, 0, [(1.15, 0), (1.15, .14), (1.0, .16), (.95, .5), (1.06, .56), (1.06, .66), (.86, .66), (.84, .45), (0, .45)], 'stone', 26); lathe(0, 0, .5, [(.85, 0), (.85, .02)], 'water1', 24) if Water('water1', '#1d4350') else 0
-    lathe(0, 0, .4, [(.22, 0), (.18, .3), (.12, .4), (.14, .9), (.3, 1.05), (.5, 1.15), (.52, 1.22), (.1, 1.2), (.07, 1.5), (.2, 1.6), (.24, 1.66), (.05, 1.68), (.09, 1.9), (0, 2.1)], 'copper', 20)
-S['block'].append((4.1, 3.1, 1.25)); S['pts']['fontaine'] = [4.1, 3.1, 1.6]
+from fontaines import fontaine_ville
+fontaine_ville(4.1, 3.1, .98)
 def bench(x, y, rz):
     with G.at(x, y, 0, rz):
         for q in range(3): bx(-.8, .8, -.2+q*.14, -.08+q*.14, .42, .47, 'woodG', .015); 

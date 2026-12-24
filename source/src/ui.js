@@ -1,4 +1,4 @@
-import { CARTES, RUBAN, PLAQUE } from './cartes_img.js';
+import { portrait } from './portraits.js'; import { CARTES, RUBAN, PLAQUE } from './cartes_img.js';
 import { PORTRAITS } from './danseuses_img.js'; import { IMG_COCHER } from './cocher_img.js'; import { IMG_VOLEUR } from './voleur_img.js';
 import { IMG_FURET } from './metro_img.js'; import { IMG_FIRMIN, IMG_ROUSSETTE } from './salpe_img.js'; import { IMG_TITI } from './titi_img.js'; import { IMG_BALZAC } from './balzac_img.js';
 import { sfx, soundOn } from './audio.js';
@@ -25,7 +25,7 @@ export async function say(who, text, o = {}) {
   if (!o.narr && !o.face && /^(Inspecteur Hugo|Hugo|Agent Gavroche|Gavroche)$/.test(who || '')) { o = { ...o, face: 'acolyte' }; if (/Hugo/.test(who)) o.moi = 1; }
   // face à face : la scène reste en place d'une réplique à l'autre (seuls le texte et celui qui parle changent), sans clignoter
   // sans image dessinée (passants, pêcheurs, chaton…), le personnage a quand même son portrait : son modèle 3D en buste
-  let pf = !o.narr && o.face ? FACE[o.face] : null, src = pf && (PDATA[pf] || `p/${pf}.webp`), k3d = false; let lay = null;
+  let pf = !o.narr && o.face ? FACE[o.face] : null, src = pf && (PDATA[pf] || portrait(pf)), k3d = false; let lay = null;
   { const q_ = o.moi ? o.vis : o.actor; /* quand Hugo répond, on garde en face celui à qui il parle */ if (!pf && !o.narr && q_?.pdraw) { const u = passantURL(+q_.pdraw.slice(2)); if (u) { pf = q_.pdraw; src = u; } } }
   if (!pf && !o.narr && !o.moi && o.face && o.face !== 'solo' && o.actor && ui.stage?.portrait) { src = ui.stage.portrait(o.actor); if (src) { pf = '3d:' + (o.actor._pid ||= Math.random().toString(36).slice(2)); k3d = true; } }
   if (!o.narr && o.face) { clearTimeout(LAY.k); if (LAY.el && LAY.el.isConnected && LAY.pf === pf) { lay = LAY.el; lay.dataset.vu = 1; } else { LAY.el?.remove(); lay = el(`<div class="layton"><div class="lrang"><img class="g" src="p/inspecteur.webp" alt="">${pf ? `<img class="d${!k3d && DROITE.has(pf) ? ' f' : ''}" style="--k:${k3d ? .92 : TAILLE[pf] || 1}" src="${src}" alt="">` : ''}</div></div>`, root()); lay.addEventListener('pointerdown', e => { e.stopPropagation(); advance(); }); LAY.el = lay; LAY.pf = pf; }

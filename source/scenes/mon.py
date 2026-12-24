@@ -39,9 +39,7 @@ def bench(x, y, rz=None, z=0, vers=(0, 0)):
         for s in (-.65, .65): tube([(s, -.18, 0), (s, -.12, .4), (s, .2, .42), (s, .3, .9)], .03, 'iron')
     G.sem['block'].append((P[0], P[1], .75))
 def bassin(x, y, r=1.6, z=0, jet=True):
-    lathe(x, y, z, [(r+.25, 0), (r+.25, .14), (r+.1, .16), (r+.05, .45), (r+.16, .5), (r+.16, .6), (r-.05, .6), (r-.08, .4), (0, .4)], 'stone', 30); Water('waterB', '#1d4350'); lathe(x, y, z+.46, [(r-.07, 0), (r-.07, .02)], 'waterB', 28)
-    if jet: lathe(x, y, z+.4, [(.2, 0), (.16, .3), (.1, .4), (.12, .8), (.34, .95), (.36, 1.0), (.08, 1.0), (.06, 1.25), (0, 1.4)], 'copper', 16)
-    G.sem['block'].append((x, y, r+.4)); G.sem['pts']['eau%d' % len([k for k in G.sem['pts'] if k.startswith('eau')])] = [x, y, z+(1.75 if jet else .5)]
+    from fontaines import fontaine_ville; fontaine_ville(x, y, r, 1.0, z)
 def statue(x, y, z, s=1, mat='brass', wings=True):
     with G.at(x, y, z, sc=s):
         lathe(0, 0, 0, [(.3, 0), (.22, .5), (.16, .9), (.2, 1.2), (.1, 1.45)], mat, 10); ball(0, 0, 1.6, .15, mat); tube([(.15, 0, 1.2), (.4, -.1, 1.6), (.45, -.1, 2.1)], [.07, .05, .04], mat, 6); ball(.45, -.1, 2.2, .1, 'winS')
