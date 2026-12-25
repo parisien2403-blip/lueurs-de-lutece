@@ -541,6 +541,8 @@ const squelette = esp => { const r = new Rig(); for (const o of OS) r.joint(...o
 export const voleur = () => squelette('renard'); // Fantomus, le pickpocket : une image, un masque
 export const framboise = () => squelette('renard'); export const saphir = framboise, emeraude = framboise;
 export const biblio = () => { const r = squelette('chien'); r.h = 1.84; return r; }, poubelle = () => { const r = squelette('chien'); r.h = 1.8; return r; }; // Anselme Grimaud et Eugène Poubelle, dessinés par Germain
+const taille = (e, h) => () => { const r = squelette(e); r.h = h; return r; }; // les personnages de Noël (voir noel.js)
+export const filoche = taille('renard', 1.5), rabiot = taille('renard', 1.42), miette = taille('renard', 1.34), eveque = taille('chien', 2), mere = taille('chat', 1.62), clemence = taille('chat', 1.58), blandine = taille('chat', 1.6), philomene = taille('chat', 1.5), allumeur = taille('renard', 1.5), amandine = taille('renard', 1.6), josephine = taille('renard', 1.56), pauline = josephine, lucie = taille('renard', 1.46), hyene = taille('chien', 1.72), chattev = taille('chat', 1.68), caniche = taille('chien', 1.68), duc = taille('chien', 1.96), loup = taille('chien', 1.84);
 export const sergent = () => squelette('chien'); export const barbiche = () => { const r = squelette('chien'); r.h = 1.78; return r; }, blond = barbiche, brun = barbiche; // les agents du commissariat, dessinés par Germain
 export function passant() { if (MOD && DESSINE(MOD)) { const m = MODELES[MOD - 1]; DERNIER = { dame: !!m[10], esp: m[0], mod: MOD }; MOD = 0; return squelette(m[0]); }
   if (MOD && P3['p' + MOD]) { const m = MODELES[MOD - 1]; DERNIER = { dame: !!m[10], esp: m[0], mod: MOD }; const r = rig3D('p' + MOD, 1, DESSINE(MOD)); MOD = 0; return r; }
