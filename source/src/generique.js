@@ -1,11 +1,16 @@
 // Générique de fin : un vieux papier sépia dans un cadre à volutes. Les personnages, dessinés par Germain,
 // défilent un par un en quinconce (le dessin d'un côté, le nom de l'autre), puis « FIN » au centre avec le merci,
 // et pour finir la signature « Une production La Maison Bouks ». Tout est calé sur Golden Light over the Seine (2 min 39).
-import { portrait } from './portraits.js'; import { el, sleep } from './ui.js';
+import { portrait } from './portraits.js'; import { el, sleep, PDATA } from './ui.js';
 import { musicFin, musicScene } from './audio.js';
 
-const HEROS = [['inspecteur', 'Inspecteur Hugo', 'Le héros de l’enquête'], ['adjoint', 'Agent Gavroche', 'Alias Mačak, le chat de Tesla'], ['tesla', 'Nikola Tesla', 'L’inventeur disparu'], ['eiffel', 'Monsieur Eiffel', 'Le bâtisseur de la tour'], ['antiquaire', 'Mamie Cadence', 'La Comtesse des Nuages'], ['aviateur', 'Zéphyr', 'L’aéronaute de la Comtesse'], ['baron', 'Le Baron de Paris', 'Le voleur de lumière'], ['archiviste', 'Inspecteur Truffe', 'L’homme au manteau à carreaux'], ['policier', 'Sergent Médor', 'Le commissariat de Rivoli']];
-const GENS = [['boulanger', 'Père Miche'], ['fermiere', 'Marguerite'], ['horloger', 'Maître Tocante'], ['forgeron', 'Boulon'], ['baroncochon', 'Monsieur de Lardon'], ['vieilledame', 'Mère Berthe'], ['cerf', 'Professeur Ramure'], ['scribe', 'Maître Goupil'], ['crapaud', 'Maître Croassant'], ['brocanteur', 'Ratichon'], ['ecureuil', 'Noisette'], ['hamster', 'Grignotin'], ['coq', 'Chantecler'], ['canard', 'Monsieur Colvert'], ['juge', 'Gaspard'], ['bouc', 'Monsieur Barbichu'], ['chatte', 'Minette'], ['raton', 'Chiffon'], ['oie', 'Madame Plume'], ['tortue', 'Monsieur Lentin'], ['corbeau', 'Maître Corvus'], ['vieillard', 'Père Fernand'], ['loutre', 'Lili'], ['castor', 'Bûchette'], ['herisson', 'Pique'], ['blaireau', 'Monsieur Grisard'], ['taupe', 'Madame Taupinette'], ['policier', 'Le contrôleur du métro']];
+const HEROS = [['inspecteur', 'Inspecteur Hugo', 'Le héros de l’enquête'], ['adjoint', 'Agent Gavroche', 'Alias Mačak, le chat de Tesla'], ['tesla', 'Nikola Tesla', 'L’inventeur disparu'], ['eiffel', 'Monsieur Eiffel', 'Le bâtisseur de la tour'], ['antiquaire', 'Mamie Cadence', 'La Comtesse des Nuages'], ['aviateur', 'Zéphyr', 'L’aéronaute de la Comtesse'], ['baron', 'Le Baron de Paris', 'Le voleur de lumière'], ['archiviste', 'Inspecteur Truffe', 'L’homme au manteau à carreaux'], ['policier', 'Sergent Médor', 'Le commissariat de Rivoli'], ['poubelle', 'Eugène Poubelle', 'Le préfet de la Seine'], ['loup', 'Octave Croquebrume', 'Le reporter du Petit Parisien'], ['eveque', 'Monseigneur de Crinière', 'L’archevêque de Notre-Dame'], ['voleur', 'Goupil Doigts-de-Velours', 'Le voleur qui a rendu la lumière']];
+
+// ceux qui ont fait avancer l'enquête, dans l'ordre des huit jours
+const TEMOINS = [['allumeur', 'Célestin Mèche', 'L’allumeur de réverbères'], ['filoche', 'Filoche'], ['rabiot', 'Rabiot'], ['miette', 'Miette'], ['firmin', 'Firmin Lagache', 'Le blessé du lit numéro huit'], ['roussette', 'Mademoiselle Roussette'], ['amandine', 'Madame Duchêne', 'L’infirmière en chef'], ['balzac', 'Honoré de Balzac', 'L’âme errante du Père-Lachaise'], ['hyene', 'Hortense de Ricanville'], ['chattev', 'Apolline de Miaucourt'], ['caniche', 'Rosalinde de Frisepoil'], ['duc', 'Le duc d’Écaille', 'Celui qui égarait ses médailles'], ['biblio', 'Anselme Grimaud', 'Le bibliothécaire'], ['cocher', 'Auguste Galopin', 'Le cocher, et Duchesse'], ['crieur', 'Titi', 'Le crieur de journaux']];
+const GENS = [['boulanger', 'Père Miche'], ['fermiere', 'Marguerite'], ['horloger', 'Maître Tocante'], ['forgeron', 'Boulon'], ...TEMOINS.slice(0, 7), ['brocanteur', 'Ratichon'], TEMOINS[7], ['baroncochon', 'Monsieur de Lardon'], ...TEMOINS.slice(8)];
+// le petit peuple de Paris, celui qu'on croise au coin des rues
+const PEUPLE = ['Mère Berthe', 'Professeur Ramure', 'Maître Parchemin', 'Maître Croassant', 'Noisette', 'Grignotin', 'Chantecler', 'Monsieur Colvert', 'Gaspard', 'Monsieur Barbichu', 'Minette', 'Chiffon', 'Madame Plume', 'Monsieur Lentin', 'Maître Corvus', 'Père Fernand', 'Lili', 'Bûchette', 'Pique', 'Monsieur Grisard', 'Madame Taupinette', 'Madame Poinçon', 'Maître Blairot', 'Père Moustache', 'Tonton Bouchon', 'Et les cinquante-six Parisiens de l’album'];
 const BRIGADE = ['Sergent Médor', 'Brigadier Lagarde', 'Agent Blondel', 'Agent Lebrun', 'Brigadier Sifflet'];
 const MUSIQUES = [['Midnight in Lutèce', 'L’écran titre'], ['The Midnight Ledger', 'Les rues de Paris'], ['Sunrise over the Square', 'Montmartre'], ['The Count’s Pocket Watch', 'Les boutiques et les intérieurs'], ['Gears and Ink', 'L’enquête et les énigmes'], ['The Baron’s Calculating Waltz', 'Les repaires du Baron'], ['Above the Iron Spire', 'Le ciel de Paris'], ['The Pendulum Study', 'Les cinématiques'], ['Golden Light over the Seine', 'Le final']];
 
@@ -39,6 +44,7 @@ const CSS = `
 #gen .gq-pistes{text-align:center;padding:2vh 0 10vh}
 #gen .gq-pistes div{font-size:clamp(15px,3.2vmin,30px);color:#5e2818;margin:2.2vh 0 0}
 #gen .gq-pistes i{display:block;font:italic 400 clamp(12px,2.2vmin,20px) Almendra,serif;color:#9a6a44}
+#gen .gq-pp{display:grid;grid-template-columns:repeat(3,1fr);max-width:86%;margin:0 auto}#gen .gq-pp div{margin-top:3.4vh}#gen .gq-pp div:last-child{grid-column:1/-1;margin-top:5vh}
 #gen .gq-planche{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
 #gen .gq-planche.on{opacity:1}
 #gen .gq-planche.gq-part{transition:opacity 3s ease;opacity:0}
@@ -79,7 +85,7 @@ export async function generique() {
   // les portraits dont le dessin touche un bord s'y fondent doucement dans le parchemin (pas de coupure nette)
   const COUPE = {"adjoint": "r", "antiquaire": "tlr", "archiviste": "tlr", "aviateur": "l", "baron": "tlr", "baroncochon": "lr", "blaireau": "r", "bouc": "l", "boulanger": "tlr", "brocanteur": "tlr", "canard": "r", "castor": "l", "chatte": "tlr", "coq": "lr", "corbeau": "t", "crapaud": "lr", "eiffel": "t", "fermiere": "lr", "forgeron": "tr", "hamster": "l", "horloger": "r", "inspecteur": "t", "juge": "tlr", "loutre": "lr", "oie": "tl", "policier": "tlr", "raton": "t", "scribe": "r", "taupe": "t", "tesla": "tlr", "tortue": "tl", "vieillard": "r"}, FOND = { t: '0deg', l: '270deg', r: '90deg' };
   const masque = im => { const g = ['linear-gradient(180deg,#000 90%,transparent 100%)', ...[...(COUPE[im] || '')].map(c => `linear-gradient(${FOND[c]},#000 84%,transparent 100%)`)].join(','); return `-webkit-mask-image:${g};mask-image:${g};-webkit-mask-composite:source-in;mask-composite:intersect`; };
-  let k = 0; const ligne = ([im, n, r]) => `<div class="gq-ligne ${k++ % 2 ? 'g' : 'd'}"><div class="gq-nom"><b>${n}</b>${r ? `<i>${r}</i>` : ''}${orne()}</div><div class="gq-img"><img src="${portrait(im)}" alt="" style="${masque(im)}"></div></div>`;
+  let k = 0; const ligne = ([im, n, r]) => `<div class="gq-ligne ${k++ % 2 ? 'g' : 'd'}"><div class="gq-nom"><b>${n}</b>${r ? `<i>${r}</i>` : ''}${orne()}</div><div class="gq-img"><img src="${PDATA[im] || portrait(im)}" alt="" style="${masque(im)}"></div></div>`;
   const sect = (t, ss) => `<div class="gq-sect">${orne()}<div class="gq-titre">${t}</div>${ss ? `<div class="gq-ss">${ss}</div>` : ''}${orne()}</div>`;
 
   const g = el(`<div id="gen">
@@ -90,7 +96,8 @@ export async function generique() {
     <svg class="gq-cadre"></svg>
     <div class="gq-fenetre"><div class="gq-rouleau">
       ${sect('Distribution', 'Les héros de l’enquête')}${HEROS.map(ligne).join('')}
-      ${sect('Les Parisiens', 'Ceux qui ont aidé l’enquête')}${GENS.map(ligne).join('')}
+      ${sect('Les Parisiens', 'Ceux qui ont fait avancer l’enquête')}${GENS.map(ligne).join('')}
+      ${sect('Le petit peuple de Paris')}<div class="gq-pistes gq-pp">${PEUPLE.map(n => `<div>${n}</div>`).join('')}</div>
       ${sect('La brigade de Rivoli')}<div class="gq-pistes">${BRIGADE.map(n => `<div>${n}</div>`).join('')}</div>
       ${sect('Musique')}<div class="gq-pistes">${MUSIQUES.map(([t, r]) => `<div>${t}<i>${r}</i></div>`).join('')}</div>
       <div style="height:20vh"></div></div></div>

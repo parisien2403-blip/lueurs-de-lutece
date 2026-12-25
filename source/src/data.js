@@ -24,7 +24,7 @@ export const skills = id => HERO[id].sk.filter(s => (SK[s].lv || 1) <= G.party[i
 export const give = (i, n = 1) => { G.items[i] = (G.items[i] || 0) + n; if (G.items[i] <= 0) delete G.items[i]; };
 // quatre pages dans le carnet de voyage : chaque page garde la partie, et à part une petite fiche (image, chapitre, lieu, temps de jeu, date)
 export const NB_PAGES = 4;
-export const CHAP_T = { 1: 'Une lettre de Monsieur Eiffel', 2: 'L’atelier de Montmartre', 3: 'Le bal de l’Opéra', 4: 'La clé des Catacombes', 5: 'Sous la terre de Paris', 6: 'La traque', 7: 'Le Grand Phare', 8: 'Épilogue' };
+export { JOURS } from './jours.js';
 const lit = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 // l'ancienne sauvegarde unique devient la première page du carnet
 try { const v = localStorage.getItem('lueurs1'); if (v && !localStorage.getItem('lueurs_p0')) { const o = JSON.parse(v); localStorage.setItem('lueurs_p0', v); localStorage.setItem('lueurs_f0', JSON.stringify({ chap: o.chap || 1, ou: o.ou || '', temps: o.temps || 0, quand: o.quand || Date.now(), img: '' })); } localStorage.removeItem('lueurs1'); } catch { }
@@ -37,7 +37,7 @@ export const infini = v => { try { if (v) localStorage.setItem('lueurs_inf', '1'
 // la bourse sans fond, une fois toutes les énigmes de Paris résolues
 export const bourse = () => G.inf ? '∞' : G.francs || 0;
 setInterval(() => { if (G.inf) G.francs = 999; }, 250);
-export const save = (manuel, page, img = '') => { if (G.f && G.f.fin) try { localStorage.setItem('lueurs_fin', JSON.stringify(G)); } catch { } if (!manuel || page == null) return false; try { localStorage.setItem('lueurs_p' + page, JSON.stringify(G)); localStorage.setItem('lueurs_f' + page, JSON.stringify({ chap: G.chap || 1, ou: G.ou || '', temps: G.temps || 0, quand: G.quand || Date.now(), img })); return true; } catch { try { localStorage.removeItem('lueurs_f' + page); } catch { } return false; } };
+export const save = (manuel, page, img = '') => { if (G.f && G.f.fin) try { localStorage.setItem('lueurs_fin', JSON.stringify(G)); } catch { } if (!manuel || page == null) return false; try { localStorage.setItem('lueurs_p' + page, JSON.stringify(G)); localStorage.setItem('lueurs_f' + page, JSON.stringify({ chap: G.chap || 1, jour: G.jour || 0, nuit: G.nuit ? 1 : 0, fini: G.f?.fin ? 1 : 0, ou: G.ou || '', temps: G.temps || 0, quand: G.quand || Date.now(), img })); return true; } catch { try { localStorage.removeItem('lueurs_f' + page); } catch { } return false; } };
 export const effacePage = i => { try { localStorage.removeItem('lueurs_p' + i); localStorage.removeItem('lueurs_f' + i); } catch { } };
 // la page la plus récente (pour savoir s'il y a une partie à continuer)
 export const load = () => { let b = -1, q = -1; fiches().forEach((f, i) => { if (f && f.quand > q) { q = f.quand; b = i; } }); return b < 0 ? null : loadPage(b); };

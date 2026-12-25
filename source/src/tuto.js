@@ -60,7 +60,7 @@ export function tutoMenu({ ouvrir }) { let saute = false;
     await tab('Équipe', 'Ici, c’est notre équipe : vous et moi. Touchez un portrait et la personne vous dit un mot. Moi, je vous rappelle toujours ce qu’on doit faire.', 4);
     await tab('Objets', 'Tout ce qu’on ramasse arrive ici : les indices, les tickets de métro, les goûters… Touchez un goûter quand vous êtes fatigué : ça redonne des forces !', 5);
     await tab('Enquête', 'La page la plus importante ! Elle dit ce qu’on doit faire maintenant et où aller. Si un jour vous êtes perdu, venez lire ici.', 6);
-    await tab('Quêtes', 'Les petites missions des Parisiens. Un « ! » au-dessus d’une tête : quelqu’un a besoin d’aide. Un « ? » : une devinette, et des francs à gagner si on trouve !', 7);
+    await tab('Mystères', 'Les grandes questions de l’enquête, et les petits services des Parisiens. Un « ! » au-dessus d’une tête : quelqu’un a besoin d’aide. Un « ? » : une devinette, et des francs à gagner si on trouve !', 7);
     await tab('Parisiens', 'Et voici l’album des Parisiens ! Au début, on ne voit que des ombres. Parlez aux gens dans la rue : leur portrait apparaît, avec leur nom et leur petite histoire.', 17);
     await tab('Plan', 'Le plan de Paris. Choisissez un départ et une arrivée, et le chemin se dessine : à pied ou en métro. Pratique pour ne jamais se perdre.', 8);
     await tab('Carnet', 'Le carnet de voyage, c’est pour sauvegarder. Écrivez sur une page, et la prochaine fois vous reprendrez la partie exactement ici.', 9);
