@@ -2,7 +2,7 @@
 // la case à toucher brille, les autres touches sont bloquées le temps de l'explication
 import { sfx, soundOn } from './audio.js'; import { active } from './manette.js';
 // la voix de Gavroche (enregistrée par Germain) : toutes les répliques dans un seul fichier, [début, fin] en secondes
-const VOIX = [[0, 6.572], [7.172, 16.821], [17.421, 19.987], [20.587, 29.298], [29.898, 39.765], [40.365, 50.674], [51.274, 61.879], [62.479, 72.303], [72.903, 81.378], [81.978, 88.395], [88.995, 93.249], [93.849, 105.602], [106.202, 114.942], [115.542, 124.376], [124.976, 136.755], [137.355, 150.14], [150.74, 160.65]];
+const VOIX = [[0, 6.572], [7.172, 16.821], [17.421, 19.987], [20.587, 29.298], [29.898, 39.765], [40.365, 50.674], [51.274, 61.879], [62.479, 72.303], [72.903, 81.378], [81.978, 88.395], [88.995, 93.249], [93.849, 105.602], [106.202, 114.553], [115.153, 123.987], [124.587, 136.366], [136.966, 149.751], [150.351, 160.261]];
 const css = `
 .tuto{position:fixed;inset:0;z-index:9000;pointer-events:none}
 .tuto .anneau{position:fixed;border-radius:16px;box-shadow:0 0 0 4px #ffd36a,0 0 26px 8px rgba(255,200,90,.85),0 0 0 9999px rgba(8,5,16,.42);transition:all .35s ease;animation:tutoPulse 1.2s ease-in-out infinite}
@@ -71,6 +71,6 @@ export function tutoMenu({ ouvrir }) { let saute = false;
     await etape('Et n’oubliez pas : je suis toujours à côté de vous. Si vous ne savez plus quoi faire, ou si vous voulez un renseignement, venez me parler, je vous aiderai !', null, 'next', 14);
     await etape('Là, sous nos francs, la barre verte, ce sont vos forces. Elles baissent tout doucement pendant qu’on se promène. Quand elles sont presque vides, vous êtes fatigué et vous marchez au ralenti.', '.forces', 'next', 15);
     await etape('Pour reprendre des forces : achetez à boire ou à manger chez les marchands, ou asseyez-vous un moment sur un banc ou une chaise. Et un conseil : faites attention à nos francs, la vie à Paris, c’est cher !', '.forces', 'next', 16);
-    await etape('Les taches orange qui brillent par terre, ce sont les passages vers les autres quartiers. Allez, en route, Inspecteur : direction le métro !', null, 'next', 13);
+    await etape('Les taches qui brillent par terre, ce sont les passages vers les autres quartiers. Allez, en route, Inspecteur : direction le métro !', null, 'next', 13);
   } finally { clearInterval(tick); fini(); if (saute) document.querySelector('.ffm .ret')?.click(); } })();
 }

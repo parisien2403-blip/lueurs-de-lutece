@@ -62,5 +62,6 @@ export function carteSVG(ici, cible, dep, arr, mode, mini) {
   s += `<g transform="translate(222 74) scale(1.500)" class="tit"><path d="M-112 -6h20v36h-20l9-18z" fill="#b8874a" stroke="#5a3418" stroke-width="1.400"/><path d="M112 -6h-20v36h20l-9-18z" fill="#b8874a" stroke="#5a3418" stroke-width="1.400"/><rect x="-96" y="-14" width="192" height="40" rx="3" fill="#c9954c" stroke="#5a3418" stroke-width="1.600"/><text y="15" text-anchor="middle" class="titre">Paris · 1889</text></g>`;
   return s + '<rect x="7" y="7" width="1586" height="1146" rx="8" fill="none" stroke="#7a5228" stroke-width="6"/><rect x="21" y="21" width="1558" height="1118" rx="5" fill="none" stroke="#8a6230" stroke-width="1.800"/></svg>';
 }
+export const chemin = route;
 export const aRoute = (a, b) => !!route(a, b);
 export const PT_ICI = k => PT[k] ? PT[k][0] * 1000 / 1600 : null;

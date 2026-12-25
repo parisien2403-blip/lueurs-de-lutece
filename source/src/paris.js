@@ -58,7 +58,7 @@ export const SORTIES = {
   quais: [['louvre', 'O'], ['pont', 'E'], ['gare_sl_f', 'S']],
   pont: [['quais', 'O'], ['parvis', 'E'], ['berges', 'S']],
   berges: [['pont', 'O', [-9.7, -1.9]]],
-  parvis: [['pont', 'O'], ['vosges', 'E'], ['hdv_f', 'N', [-5.1, 13.6], 'au fond, à gauche de la cathédrale'], ['salpe_f', 'S']],
+  parvis: [['pont', 'O'], ['vosges', 'E'], ['hdv_f', 'N', [-5.2, 11.2], 'au fond, à gauche de la cathédrale'], ['salpe_f', 'S']],
   vosges: [['marais', 'O'], ['lachaise', 'E'], ['parvis', 'S']],
   marais: [['hdv_f', 'O'], ['vosges', 'E']],
   lachaise: [['vosges', 'O', [-10.6, -8.8]]],
