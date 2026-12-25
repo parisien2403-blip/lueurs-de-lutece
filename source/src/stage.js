@@ -127,7 +127,7 @@ export class Stage {
   // le reflet des flaques : à chaque image mais plus petit, pour que toutes les images coûtent pareil (une sur deux faisait saccader la marche)
   // au chargement, sous le noir : tout ce qui est encore caché (fiacres, passants, effets) est dessiné une fois, sinon le téléphone le prépare en pleine marche et l'image se fige
   chauffe() { if (!this.m || this.noRender) return; const L = []; this.S.traverse(o => { if (o.isLight) return; if (!o.visible || (o.frustumCulled && o.isMesh)) { L.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; } }); try { if (this.flaq != null && this.refl !== false) this.miroir(); this.rendu ? this.rendu() : this.R.render(this.S, this.cam); } catch (e) { console.error('ERR chauffe', e); } for (const [o, v, f] of L) { o.visible = v; o.frustumCulled = f; } }
-  miroir() { const R = this.R, S = this.S, sz = R.getDrawingBufferSize(this._v2 ||= new THREE.Vector2()), w = Math.max(2, sz.x * .36 | 0), h = Math.max(2, sz.y * .36 | 0);
+  miroir() { const R = this.R, S = this.S, sz = R.getDrawingBufferSize(this._v2 ||= new THREE.Vector2()), rk = this.reflT || .36, w = Math.max(2, sz.x * rk | 0), h = Math.max(2, sz.y * rk | 0);
     if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h); this.uR.res.value.set(sz.x, sz.y);
     const vis = [this.bg.visible, this.ground.visible, this.flq.visible], au = R.shadowMap.autoUpdate, old = R.getRenderTarget(), cc = R.getClearColor(this._cc ||= new THREE.Color()), ca = R.getClearAlpha();
     this.bg.visible = this.ground.visible = this.flq.visible = false; R.shadowMap.autoUpdate = false; S.scale.y = -1; S.position.y = 2 * this.flaq; S.updateMatrixWorld(true);
