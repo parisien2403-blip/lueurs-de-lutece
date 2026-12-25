@@ -25,7 +25,7 @@ export const TUYAUX = {
   'Retrouver la Comtesse à Versailles': [['c', 'Versailles ? Trop loin pour Duchesse. Prenez le train.'], ['g', 'À la gare Montparnasse ?'], ['c', 'Voie une. Et gardez votre billet : le contrôleur collectionne.']],
   'Obtenir une invitation': [['c', 'Le bal de l’Opéra ? On n’y entre qu’avec un carton doré.'], ['g', 'Ou par les toits.'], ['h', 'Avec un carton, Gavroche.']],
   'Entrer au bal masqué': [['c', 'Ce soir, je n’ai conduit que des masques. Deux marquises, un lion, un poulet.'], ['g', 'Et le poulet ?'], ['c', 'Très correct. Il a payé d’avance.']],
-  'Réunir les trois tranches de la clé': [['c', 'Au Moulin Rose, tout le monde regarde les danseuses.'], ['h', 'Et vous ?'], ['c', 'Les ailes. Il y a quelque chose qui brille, là-haut.']],
+  'Réunir les trois morceaux de la clé': [['c', 'Les gens regardent les tours, les statues, les beaux tombeaux. Toujours en l’air.'], ['h', 'Et vous ?'], ['c', 'Moi, je regarde par terre. C’est là qu’on trouve les choses.']],
   'Descendre dans les catacombes': [['c', 'La grille des quais ? J’y ai vu descendre des hommes en noir.'], ['h', 'Et remonter ?'], ['c', 'Ça, Inspecteur… jamais.']],
   'Trouver l’amie qui connaît les nuages': [['c', 'Une dame qui parle des nuages comme de sa famille ? Je la connais !'], ['h', 'Où descend-elle ?'], ['c', 'Au Café du Grand Bal. Elle me paie en chocolats.']],
   'Interroger les pêcheurs des berges': [['c', 'Hier soir, une barque sans lumière a filé sous le pont.'], ['h', 'Un pêcheur ?'], ['c', 'Un pêcheur, ça ne rame pas si vite.']],

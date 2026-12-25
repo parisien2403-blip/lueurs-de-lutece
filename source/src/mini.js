@@ -363,9 +363,9 @@ export function enigme(titre, question, choix, bon, indice, auto, o = {}) {
 }
 
 // 3. le cryptex de la verrière
-export function cryptex(titre, question, mot, indices, auto) {
-  const P = plein({ fond: 'louvre', lieu: 'Le Louvre · sous la verrière', titre, ok: 'Le cryptex s’ouvre !', q: 'Compose le mot qui répond à l’énigme gravée, puis ouvre le cryptex.', indices }), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', n = mot.length, v = [...Array(n)].map(() => Math.random() * 26 | 0);
-  const w = el(`<div class="cx"><div class="co"><div class="bo g"></div>${[...Array(n)].map(() => '<div class="an"><button aria-label="Lettre précédente">▲</button><b></b><button aria-label="Lettre suivante">▼</button></div>').join('')}<div class="bo d"></div><div class="pa">Tranche de clé</div></div><div class="gv"></div></div>`, P.vi); w.querySelector('.gv').textContent = question;
+export function cryptex(titre, question, mot, indices, auto, o = {}) {
+  const P = plein({ fond: o.fond || 'louvre', lieu: o.lieu || 'Le Louvre · au pied de la statue', titre, ok: 'Le cryptex s’ouvre !', q: 'Compose le mot qui répond à l’énigme gravée, puis ouvre le cryptex.', indices }), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', n = mot.length, v = [...Array(n)].map(() => Math.random() * 26 | 0);
+  const w = el(`<div class="cx"><div class="co"><div class="bo g"></div>${[...Array(n)].map(() => '<div class="an"><button aria-label="Lettre précédente">▲</button><b></b><button aria-label="Lettre suivante">▼</button></div>').join('')}<div class="bo d"></div><div class="pa">Morceau de clé</div></div><div class="gv"></div></div>`, P.vi); w.querySelector('.gv').textContent = question;
   const R = [...w.querySelectorAll('.an')], rend = () => R.forEach((r, i) => { r.querySelector('b').textContent = A[v[i]]; });
   R.forEach((r, i) => { const [h, , b] = r.children, tourne = d => { if (P.fini) return; v[i] = (v[i] + d + 26) % 26; sfx('move'); rend(); const l = r.querySelector('b'); l.classList.remove('tic'); void l.offsetWidth; l.classList.add('tic'); }; h.onclick = () => tourne(-1); b.onclick = () => tourne(1); });
   P.add('<button class="rz-gb">Ouvrir le cryptex</button>').onclick = () => { if (v.map(k => A[k]).join('') === mot) P.gagne(false, 3200); else P.msg('Le cryptex reste fermé…', true); };

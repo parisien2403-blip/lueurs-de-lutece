@@ -40,7 +40,7 @@ export const MYSTERES = [
   ['Pourquoi des réverbères clignotent-ils en bleu ?', f => (f.sp || 0) >= 3, f => (f.sp || 0) >= 5, 'Le Baron s’en sert pour donner à ses hommes le mot du cadenas : ARC.'],
   ['Que signifie « là où dorment les os » ?', f => f.l3, f => f.pl2, 'Pas un cimetière : les catacombes, sous les rues de Paris.'],
   ['Qui est l’homme au manteau à carreaux ?', f => f.b4 || f.s_da === 2, f => f.t0, 'L’Inspecteur Truffe. Il travaillait pour le Baron.'],
-  ['Qui a la clé des catacombes ?', f => f.b4, f => f.cle, 'Personne : Monsieur Tesla l’avait coupée en trois, et cachée dans trois monuments.'],
+  ['Qui a la clé des catacombes ?', f => f.b4, f => f.cle, 'Personne : Monsieur Tesla l’avait coupée en trois. Un morceau à Notre-Dame, un au jardin du Louvre, un au Père-Lachaise.'],
   ['À quoi sert vraiment la tour de Monsieur Eiffel ?', f => f.b1, f => f.j1, 'C’est une antenne, pour offrir la lumière à toute la ville.'],
   ['Qui a pris le contrat du Baron ?', f => f.s_vs === 2, f => f.s_la === 2, 'Goupil et les trois lapins. Pour une fois, c’était pour la bonne cause.'],
   ['Qui garde l’étincelle ?', f => f.j1, f => f.fin, 'Gavroche ! De son vrai nom Mačak, le chat de Monsieur Tesla.'],

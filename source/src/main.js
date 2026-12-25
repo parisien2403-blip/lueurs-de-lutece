@@ -132,7 +132,7 @@ const OBJ = {
   lettre: [ICO('lettre'), 'Lettre de Tesla', 'À relire', 'Gustave, s’ils ont trouvé cette lettre, c’est que les hommes du gaz sont venus. Je pars me cacher là où dorment les os. Ne cherche pas à me suivre : ils te surveillent. Garde la tour allumée dans ton cœur. — N.T.'],
   medaille: [ICO('medaille'), 'Médaille', 'Pour Monsieur de Lardon', 'La médaille perdue de Monsieur de Lardon.'],
   invit: [ICO('invit'), 'Invitation au bal', 'Pour le bal de l’Opéra', 'Une invitation au grand bal du Baron de Paris, à l’Opéra.'],
-  cle: [ICO('cle'), 'Tranche de clé', 'Il en faut trois', 'Une des trois tranches de la clé des catacombes, cachée par Tesla. Les trois s’emboîtent pour n’en faire qu’une.'],
+  cle: [ICO('cle'), 'Morceau de clé', 'Il en faut trois', 'Un des trois morceaux de la clé des catacombes, caché par Tesla. Les trois s’emboîtent pour n’en faire qu’une.'],
   pain: [ICO('pain'), 'Pain au chocolat', 'Pour Boulon', 'Un pain au chocolat tout chaud de chez Père Miche. Rien ne console mieux Boulon.'],
   tissu: [ICO('tissu'), 'Tissu à carreaux', 'Accroché au lit de Tesla', 'Un morceau de tweed à carreaux, accroché au lit de camp de Tesla, dans la boutique de la Comtesse. Ce n’est pas à Tesla, toujours vêtu de noir : il l’a arraché au manteau d’un de ses ravisseurs.'],
   o_lettres: [ICO('o_lettres'), 'Liasse de lettres', 'Pour Monsieur Colvert', 'Une liasse de lettres ficelée, avec des timbres tout neufs. À rendre à Monsieur Colvert, à la terrasse du café, avenue de l’Opéra.'],
@@ -151,7 +151,7 @@ const OBJ = {
   lampeT: [ICO('lampeT'), 'Lampe de Tesla', 'Elle brille sans fil', 'Une ampoule de verre posée sur une bobine de cuivre. Elle s’allume toute seule, d’une douce lueur bleue, sans aucun fil. Retrouvée dans le dépôt secret du Baron.'],
   contrat: [ICO('contrat'), 'Contrat du Baron', 'Volé par Goupil, pour la bonne cause', '« La Ville cède au Baron de Paris toutes les lanternes de la capitale, pour quatre-vingt-dix-neuf ans. Qui ne paie pas reste dans le noir. » Le préfet devait le signer mercredi soir.'],
   planC: [ICO('planC'), 'Plan des catacombes', 'Prêté par Monsieur Grimaud', 'Un très vieux plan des galeries, sous Paris. La vieille grille est au bord de la Seine. À rendre à Anselme Grimaud… à l’heure.'],
-  cleC: [ICO('cleC'), 'Clé des catacombes', 'Les trois tranches emboîtées', 'La clé reconstituée, ses trois tranches emboîtées, qui ouvre la grille des catacombes, sur les quais.'],
+  cleC: [ICO('cleC'), 'Clé des catacombes', 'Les trois morceaux emboîtés', 'La clé reconstituée, ses trois morceaux emboîtés, qui ouvre la grille des catacombes, sur les quais.'],
 };
 // ------------------------------------------------------------- carnet de voyage : quatre pages de sauvegarde
 const duree = t => { t = Math.floor((t || 0) / 60); return t < 60 ? `${t} min` : `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')}`; };
