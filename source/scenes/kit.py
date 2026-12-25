@@ -610,7 +610,7 @@ def go(name, cam, groups=(), **k):
 
 # ------------------------------------------------------------------ grille de marche calculée sur le décor
 HCHK = dict(lachaise=(.3, .42, 1.05))  # au Père-Lachaise, les dalles basses des tombes bloquent aussi le passage
-ZMAX = dict(lachaise=.15, quai_sl_1=1, quai_sl_2=1, quai_sl_3=1, quai_n_1=1, quai_n_2=1, quai_n_3=1, butte=3.9, sacre=3.9, opera=1.6, opint=2.5, nef=.95, metro=1.3, berges=1.3)
+ZMAX = dict(hdv_a=2.3, lachaise=.15, quai_sl_1=1, quai_sl_2=1, quai_sl_3=1, quai_n_1=1, quai_n_2=1, quai_n_3=1, butte=3.9, sacre=3.9, opera=1.6, opint=2.5, nef=.95, metro=1.3, berges=1.3)
 _NOFLOOR = ('leaf', 'ivy', 'flower', 'cloth', 'win', 'lamp', 'rose', 'vit', 'pyr', 'water', 'spark', 'or', 'cad', 'flam', 'braise', 'feu', 'crys', 'mush', 'toile', 'silk', 'glass')
 _NOSEE = ('leaf', 'ivy', 'flower', 'cloth', 'toile', 'win', 'lamp', 'spark', 'silk')
 _NOHIT = ('win', 'lamp', 'water', 'spark', 'rose', 'vit', 'cad', 'or')

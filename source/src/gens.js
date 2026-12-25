@@ -540,6 +540,7 @@ const OS = [['hips', null, 0, .56, 0], ['chest', 'hips', 0, .1, 0], ['head', 'ch
 const squelette = esp => { const r = new Rig(); for (const o of OS) r.joint(...o); r.kind = 'human'; r.esp = esp; r.hipY = .56; r.h = 1.5; return r; };
 export const voleur = () => squelette('renard'); // Fantomus, le pickpocket : une image, un masque
 export const framboise = () => squelette('renard'); export const saphir = framboise, emeraude = framboise;
+export const biblio = () => { const r = squelette('chien'); r.h = 1.84; return r; }, poubelle = () => { const r = squelette('chien'); r.h = 1.8; return r; }; // Anselme Grimaud et Eugène Poubelle, dessinés par Germain
 export const sergent = () => squelette('chien'); export const barbiche = () => { const r = squelette('chien'); r.h = 1.78; return r; }, blond = barbiche, brun = barbiche; // les agents du commissariat, dessinés par Germain
 export function passant() { if (MOD && DESSINE(MOD)) { const m = MODELES[MOD - 1]; DERNIER = { dame: !!m[10], esp: m[0], mod: MOD }; MOD = 0; return squelette(m[0]); }
   if (MOD && P3['p' + MOD]) { const m = MODELES[MOD - 1]; DERNIER = { dame: !!m[10], esp: m[0], mod: MOD }; const r = rig3D('p' + MOD, 1, DESSINE(MOD)); MOD = 0; return r; }

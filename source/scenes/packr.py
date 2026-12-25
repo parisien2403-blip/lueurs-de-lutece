@@ -7,7 +7,7 @@ lu=lambda X:X[...,0]*.15+X[...,1]*.55+X[...,2]*.3
 rs=lambda X,w,h:X if X.shape[1]==w else cv2.resize(X,(w,h),interpolation=cv2.INTER_AREA if w<X.shape[1] else cv2.INTER_CUBIC)
 enc=lambda X:(np.clip(X/4,0,1)**(1/2.2)*255+rng.random(X.shape,'f4')*.8+.1).astype('u1')
 def expo(n,A,gs):
-    N={'sacre':.86,'parvis':.86,'tertre':.92,'gare_sl_f':.92,'gare_n_f':.92,**{k:.92 for k in ('pigalle','opera','louvre','arc','vosges','champ','avenue','marais','lepic','rivoli','quais','berges','lachaise','salpe_f','seine','galerie','pont','butte')},**{k:1. for k in ('bal','nef','metro','rame','salpe_a','salpe_s','cafe','opint','tailleur','aventure','cire','appart_s','appart_c','antiques','carre','grande','apollon')}}
+    N={'sacre':.86,'parvis':.86,'tertre':.92,'gare_sl_f':.92,'gare_n_f':.92,**{k:.92 for k in ('pigalle','opera','louvre','arc','vosges','champ','avenue','marais','lepic','rivoli','quais','berges','lachaise','salpe_f','bnf_f','hdv_f','seine','galerie','pont','butte')},**{k:1. for k in ('bal','nef','metro','rame','salpe_a','salpe_s','bnf_s','bnf_b','hdv_a','hdv_b','cafe','opint','tailleur','aventure','cire','appart_s','appart_c','antiques','carre','grande','apollon')}}
     if n == 'opint': return .84
     if n == 'chapelle': return .8
     if n in ('apollon', 'glaces'): return .86
