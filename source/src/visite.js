@@ -963,13 +963,14 @@ export function makeStory(game) {
   const G_ = ['g', -1], D_ = ['d', -1], BAS = x => [x, 'b'];
   // les rues qui mènent d'un quartier à l'autre : tout est décrit dans paris.js, comme sur le plan (haut = nord, droite = est)
   const AJOUTS_P = [];
-  const FOND_N = { rivoli: [0, 6.2, 2.2], avenue: [null, 7, 1.9], lepic: [null, 3, 1.7], butte: [0, 10.8, 9], tertre: [0, 6.6, 1.9], champ: [0, 21.4, 9] };
+  const FOND_N = { rivoli: [0, 6.2, 2.2], avenue: [null, 7, 1.9], lepic: [null, 3, 1.7], butte: [0, 10.8, 9], tertre: [0, 6.6, 1.9] };
   const voies = id => { AJOUTS_P.splice(0).forEach(d => d.remove()); for (const [to, c, p] of SORTIES[id] || []) { const [dx, dy] = VERS[c], y = YB[id];
       if (p) sortie(() => false, [to, null], null, [p[0], p[1], dx, dy, -1]);
-      else if (c === 'N') { const [x, yy] = FOND_N[id]; sortie(() => false, [to, null], null, [x ?? S.m.pts.fond[0], yy, 0, 1, id === 'champ' ? 30 : 5.6]); }
+      else if (c === 'N') { const [x, yy] = FOND_N[id]; sortie(() => false, [to, null], null, [x ?? S.m.pts.fond[0], yy, 0, 1, 5.6]); }
       else if (c === 'S') { if (id === 'pont') { const e = S.m.pts.escalier; sortie(() => false, [to, null], null, [8.9, -3, 0, -1, -1]); } else sortie(() => false, [to, null], null, [xs(-99, 99), y0() + 3, 0, -1]); }
       else sortie(() => false, [to, null], null, y != null ? [dx * 6, y + 1.6, dx, 0] : [dx * 5.3, id === 'pont' ? 0 : -1, dx, 0]);
-      const mk = F.exits[F.exits.length - 1].mk; if (mk) plaqueRue(mk, rueEntre(id, to), LIEU_NOM[to]); } };
+      const mk = F.exits[F.exits.length - 1].mk; if (mk) plaqueRue(mk, rueEntre(id, to), LIEU_NOM[to]); }
+    if (id === 'champ') { /* l'allée du fond passe sous la tour : l'ascenseur et l'Exposition */ sortie(() => false, ['eif_p', [0, -7]], null, [0, 13, 0, 1, -1]); const mk = F.exits[F.exits.length - 1].mk; if (mk) plaqueRue(mk, 'Sous la tour Eiffel', 'L’ascenseur et l’Exposition'); } };
   // rangée (y) des sorties gauche/droite des places agrandies : en bas de l'image, là où le sol est dégagé
   const LIEU_NOM = NOM;
   const YB = { opera: -5.5, quais: -9.5, louvre: -9.5, arc: -12.2, tertre: -5.5, hdv_f: -10.5, bnf_f: -9.5, parvis: -8.5, vosges: -9.5 };
@@ -1812,7 +1813,7 @@ export function makeStory(game) {
     elysees: { t: ['Les Champs-Élysées', 'Boutiques, cafés et palais de l’Industrie'], start: [0, -9.4], set() { glowLamps(); portesChamps(); F.amb = leavesFx(nuit); } },
     concorde: { t: ['Place de la Concorde', 'L’obélisque et les fontaines'], start: [0, -5.6], set() { glowLamps(); F.amb = nuit; } },
     arc: { t: ['L’Arc de Triomphe', 'En haut des Champs-Élysées'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); } },
-    champ: { t: ['Le Champ-de-Mars', 'Au pied de la tour Eiffel'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); if (G.mis && G.mis.t === 'Montrer les indices à Monsieur Eiffel') G.mis.d = 'Montrer le gant marqué d’un « B » et la lettre à Monsieur Eiffel, dans ses appartements, tout en haut de sa tour. Passer sous la tour et prendre l’ascenseur.'; porte(S.m.pts.tour, 'Passer sous la tour', ['eif_p', [0, -7]], 1.7); } },
+    champ: { t: ['Le Champ-de-Mars', 'Au pied de la tour Eiffel'], start: BAS(0), set() { glowLamps(); F.amb = leavesFx(nuit); if (G.mis && G.mis.t === 'Montrer les indices à Monsieur Eiffel') G.mis.d = 'Montrer le gant marqué d’un « B » et la lettre à Monsieur Eiffel, dans ses appartements, tout en haut de sa tour. Passer sous la tour et prendre l’ascenseur.'; } },
     eif_p: { t: ['Sous la tour Eiffel', 'Entre les quatre pieds de fer'], start: [0, -7], set() { glowLamps(); F.amb = leavesFx(nuit); bas(['champ', [0, 6.4]], 'Revenir au Champ-de-Mars'); { const p = F.snap(0, 7.6); F.thing(p[0], p[1], 1.7, 'Les jardins de l’Exposition', () => go('expo_j', [0, -11.6])); }
       const as = F.snap(S.m.pts.ascenseur[0], S.m.pts.ascenseur[1] - .9); F.thing(as[0], as[1], 1.6, 'Prendre l’ascenseur', async () => { if (!G.f.e1) return seul('Monsieur Eiffel m’attend au pied de sa tour, au Champ-de-Mars. Je vais d’abord lui parler.');
         const k = await choose('Où va-t-on ?', ['Chez Monsieur Eiffel', 'Au sommet, sur la plateforme', 'Rester en bas'], { auto: 0 }); if (k > 1) return; sfx('door'); await go(...(k ? ['tour'] : ['eif_b', [0, -3.4]])); }); } },

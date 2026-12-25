@@ -19,7 +19,7 @@ export const DANS = { hdv_f: 'le bureau du préfet', bnf_f: 'la grande salle de 
 const E = CHEMINS.map(c => [c[0], c[1]]);
 const SENS = { O: ['à gauche', 'ouest', '←'], E: ['à droite', 'est', '→'], S: ['en bas', 'sud', '↓'], N: ['au fond', 'nord', '↑'] };
 // les sorties d'un quartier, telles qu'on les voit en marchant
-export const sortiesDe = k => (SORTIES[k] || []).map(([to, c]) => ({ to, nom: NOM[to], rue: rueEntre(k, to), sens: SENS[c][0], cap: SENS[c][1], f: SENS[c][2] }));
+export const sortiesDe = k => (SORTIES[k] || []).map(([to, c, , ou]) => ({ to, nom: NOM[to], rue: rueEntre(k, to), sens: ou || SENS[c][0], cap: SENS[c][1], f: SENS[c][2] }));
 const M = Object.keys(STA);
 const DEDANS = { eif_p: 'champ', expo_j: 'champ', expo_m: 'champ', eif_b: 'champ', hdv_a: 'hdv_f', hdv_b: 'hdv_f', bnf_s: 'bnf_f', bnf_b: 'bnf_f', versailles: 'gare_sl_f', glaces: 'versailles', neptune: 'versailles', parc: 'versailles', chambre: 'versailles', chapelle: 'versailles', batailles: 'versailles', appart_s: 'lepic', appart_c: 'lepic', depot: 'quais', salpe_a: 'salpe_f', salpe_s: 'salpe_f', gare_sl: 'gare_sl_f', quai_sl_1: 'gare_sl_f', quai_sl_2: 'gare_sl_f', quai_sl_3: 'gare_sl_f', gare_n: 'gare_n_f', quai_n_1: 'gare_n_f', quai_n_2: 'gare_n_f', quai_n_3: 'gare_n_f', cafe: 'avenue', nef: 'parvis', galerie: 'parvis', opint: 'opera', atelier: 'butte', cata: 'quais', tour: 'champ', tailleur: 'marais', gcafe: 'elysees', confiseur: 'elysees', jouets: 'elysees', parfums: 'elysees', aventure: 'marais', cire: 'marais', antiques: 'louvre', carre: 'louvre', grande: 'louvre', apollon: 'louvre' };
 export const surCarte = (id, station) => PT[id] ? id : DEDANS[id] || (id === 'metro' || id === 'rame' ? station || 'rivoli' : null);
