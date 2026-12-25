@@ -7,6 +7,11 @@ export const PREMIERE = [
   [['h', 'C’est haut, une calèche. On voit tout.'], ['g', 'Moi, d’habitude, je voyage derrière. Accroché.'], ['c', 'Je sais, mon petit. Je t’ai toujours vu.']]];
 // un tuyau selon l'enquête en cours (le titre de la mission) : dit une seule fois
 export const TUYAUX = {
+  'Montrer le gant à l’allumeur': [['c', 'Célestin Mèche ? Il salue ses réverbères un par un.'], ['h', 'Et ils répondent ?'], ['c', 'Il dit que oui. Moi, je parle bien à Duchesse.']],
+  'Prévenir le préfet': [['c', 'Monsieur Poubelle ? Un homme très propre.'], ['g', 'Il paraît qu’il a trois boîtes.'], ['c', 'Chez moi, tout va dans le même seau. Ne lui répétez pas.']],
+  'Se renseigner sur les invités': [['c', 'Les trois dames de l’Opéra ? Je les conduis chaque semaine.'], ['h', 'Que disent-elles ?'], ['c', 'Tout, Inspecteur. Du départ à l’arrivée.']],
+  'Interroger le duc d’Écaille': [['c', 'Le duc ? Il a payé la lanterne de ma rue. En cachette.'], ['h', 'Vous en êtes sûr ?'], ['c', 'Duchesse l’a vu. Elle ne ment jamais.']],
+  'Trouver le plan des catacombes': [['c', 'Monsieur Grimaud ? Je lui dois un livre depuis huit ans.'], ['g', 'Il s’en souvient ?'], ['c', 'Il m’envoie une carte, chaque Noël.']],
   'Interroger le boulanger': [['c', 'Votre savant, Tesla ? Un client. Toujours le parvis, le matin.'], ['h', 'Pour prier ?'], ['c', 'Pour le pain chaud ! Il en sentait jusqu’aux moustaches.']],
   'Retrouver la fermière': [['c', 'Marguerite ? Elle monte la rue Lepic à pied, avec ses bidons.'], ['g', 'Et elle ne renverse rien ?'], ['c', 'Jamais. Même Duchesse la salue.']],
   'Trouver l’atelier de Tesla': [['c', 'Place du Moulin, une fenêtre faisait des éclairs bleus, la nuit.'], ['h', 'Faisait ?'], ['c', 'Depuis trois nuits, plus rien. Tout noir.']],

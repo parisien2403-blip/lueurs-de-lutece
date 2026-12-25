@@ -13,7 +13,7 @@ export function makeStory(game) {
   // ------------------------------------------------ arrivée en bateau
   // ---------------------------------------------------------------- l'enquête
   const HUGO = 'Inspecteur Hugo';
-  const mission = (t, d, lieu) => { if (G.mis) (G.journal ||= []).unshift({ ...G.mis, fait: 1 }); G.mis = { t, d, lieu }; missionPop(t); };
+  const mission = (t, d, lieu) => { if (G.mis) (G.journal ||= []).unshift({ ...G.mis, fait: 1 }); G.mis = { t, d, lieu }; G.misP = null; missionPop(t); };
   // les témoins de l'enquête : chacun ne parle de l'affaire qu'au bon moment, sinon il dit sa réplique habituelle
   const hu = (t, face, m) => say(HUGO, t, { actor: A, mood: m, face, moi: 1 });
   // Hugo choisit sa réponse ; une réponse malpolie peut braquer le personnage (o.auto : la bonne réponse, pour les tests)
@@ -45,7 +45,7 @@ export function makeStory(game) {
       await h('Des pièces chaudes ? Curieux… Et où allait-il, ensuite ?');
       await p('Ça, je ne sais pas. Mais Marguerite, la fermière de la rue Lepic, lui livrait son lait. Elle sait sûrement où il habite. Vous la trouverez à Montmartre.');
       await h('Merci, Père Miche. Gardez-moi une baguette pour la route.', 'smile');
-      G.f.e2 = 1; mission('Retrouver la fermière', 'Marguerite, la fermière, livrait le lait de Tesla. On la trouve rue Lepic, à Montmartre : métro jusqu’à Abbesses, ou à pied par l’avenue de l’Opéra et le Moulin Rose.', 'lepic');
+      G.f.e2 = 1; mission('Retrouver la fermière', 'Marguerite, la fermière, livrait le lait de Tesla. On la trouve rue Lepic, à Montmartre : métro jusqu’à Abbesses, ou à pied par l’avenue de l’Opéra et le Moulin Rose.', 'lepic'); await octaveArrive();
     },
     'Marguerite': async (a, t, k) => {
       const m_ = (x, m = 'smile') => say('Marguerite', x, { actor: a, mood: m, face: k }), h = (x, m) => hu(x, k, m);
@@ -240,7 +240,7 @@ export function makeStory(game) {
     if (G.f.l1 && G.f.l2 && G.f.l3 && !G.f.c2) { G.f.c2 = 1;
       await raconte('Inspecteur… le verre brisé, ce gant, cette lettre brûlée. Qu’est-ce qui s’est passé ici, à votre avis ?', ['Regarde bien, Gavroche. Monsieur Tesla travaillait tard, penché sur ses bobines, comme tous les soirs.', 'Des hommes du gaz sont entrés par la fenêtre, sans un bruit. L’un d’eux a perdu ce gant.', 'Tesla les a vus arriver. Il a lancé sa grande bobine : l’éclair bleu, le verre qui éclate… Ça a dû se passer à peu près comme ça.'], 'a/chap2.mp4',
         [['h', 'Le temps qu’ils reprennent leurs esprits, il avait brûlé sa lettre et filé. Il est vivant, Gavroche. Il se cache.', 'smile'], ['g', 'Il est malin, Monsieur Tesla. Il nous a laissé de quoi le suivre.', 'smile']]);
-      await seul('Un gant marqué d’un « B », une fuite précipitée… Et « là où dorment les os »… un cimetière ! Le Père-Lachaise, peut-être. Allons interroger le gardien.'); mission('Interroger le gardien du cimetière', 'Tesla se cache « là où dorment les os ». Ratichon, le gardien du Père-Lachaise, connaît chaque allée du cimetière.', 'lachaise'); await finChap(2, 'Le bal de l’Opéra'); }
+      await seul('Un gant marqué d’un « B », une fuite précipitée… Et « là où dorment les os »… un cimetière ! Le Père-Lachaise, peut-être. Allons interroger le gardien.'); await dGav('Le Père-Lachaise, d’accord. Mais ce gant, d’abord… Il empeste le gaz ! Célestin Mèche, le hérisson, allume les réverbères de la place, juste dehors. Il connaît tous les gants de la Compagnie.'); G.f.s_ce = 1; mission('Montrer le gant à l’allumeur', 'Célestin Mèche, le hérisson, allume les réverbères de la place du Moulin, juste devant l’horlogerie. Lui montrer le gant marqué d’un « B ».', 'butte'); await finChap(2, 'Le bal de l’Opéra'); }
   };
   // la fausse piste du cimetière : Ratichon explique que les os dont parle Tesla dorment sous la ville
   // les pêcheurs des berges ont vu passer la barque du Baron, avec Tesla, vers l’usine à gaz
@@ -254,7 +254,7 @@ export function makeStory(game) {
     G.f.t1 = 1; mission('Rejoindre le ballon de la Comtesse', 'Tesla est enfermé dans la grande usine à gaz du Baron, au bord de la Seine. Ses hommes surveillent les quais : y aller en ballon, avec la Comtesse des Nuages, depuis le parvis de Notre-Dame.', 'parvis'); };
   for (const [nom, k] of [['Père Moustache', 'pecheurChat'], ['Tonton Bouchon', 'pecheurChien']]) ENQ[nom] = async (a, t) => { if (G.f.tf && !G.f.t1) return temoin(a, k, nom); return say(nom, t, { actor: a, mood: 'smile', face: k }); };
   ENQ['Ratichon'] = async (a, t, k) => { const r = parle(a, 'Ratichon', k), h = moi(k);
-    if (G.f.c2 && !G.f.pl2) { F.face(a, A); await h('Bonsoir. Inspecteur Hugo, de la police de Paris. Je cherche un homme qui se cache « là où dorment les os ». Ce ne serait pas ici ?');
+    if (G.f.c2 && !G.f.pl2 && !attend('s_ce')) { F.face(a, A); await h('Bonsoir. Inspecteur Hugo, de la police de Paris. Je cherche un homme qui se cache « là où dorment les os ». Ce ne serait pas ici ?');
       await r('Ici ? Hé hé… Les os d’ici dorment bien sagement dans leurs tombes, mon garçon. Personne ne s’y cache : je fais ma ronde toutes les nuits.', 'smile'); await r('Mais ceux dont vous parlez… ils dorment sous la ville. Des millions, bien rangés le long des galeries. Les catacombes !');
       await h('Les catacombes ! Et comment y descend-on ?'); await r('Il y a une vieille grille sous les quais de Seine, près des bouquinistes. Mais elle est fermée à clé depuis des années.', 'sad');
       { const gv = F.npcs.gavroche; if (gv) F.face(gv, A); await say('Agent Gavroche', 'Une grille fermée, des os sous la ville… Inspecteur, on devrait d’abord aller voir Monsieur Eiffel. Il connaît Tesla mieux que personne, il saura quoi faire.', { actor: gv, mood: 'smile', face: 'acolyte' }); }
@@ -270,8 +270,9 @@ export function makeStory(game) {
     await h('Un des hommes du Baron ? S’il parle, il pourrait nous apprendre beaucoup.'); await e('C’est sur la rive gauche, au bout du jardin des Plantes. Depuis Notre-Dame, on y va à pied ; ou bien en métro, station Saint-Marcel. Demandez à l’accueil.'); };
   ENQ['Monsieur Eiffel'] = async (a, t, k) => {
     const e = parle(a, 'Monsieur Eiffel', k), h = moi(k);
+    if (attend('s_ce')) return e('Un gant de la Compagnie du gaz ? Montrez-le donc à Célestin Mèche, l’allumeur de la place du Moulin.');
     if (G.f.c2 && !G.f.pl2 && !G.f.b1) return e('Le Père-Lachaise ? Bonne idée, Inspecteur. Allez voir le gardien, et revenez me raconter.');
-    if (G.f.c2 && !G.f.b1) { F.face(a, A); await h('Monsieur Eiffel, regardez : ce gant était dans l’atelier de Monsieur Tesla. Et cette lettre…'); await e('Ce « B » doré… ce sont les armes du Baron de Paris ! Le roi du gaz d’éclairage. Toutes les lanternes de la ville lui rapportent une fortune.', 'sad'); await e('Je peux bien vous le dire, à présent : Nikola et moi préparions un secret. Sa grande bobine, posée au sommet de ma tour, pourrait offrir la lumière à tout Paris. Gratuitement.'); await h('Gratuitement ? Alors plus personne n’aurait besoin du gaz du Baron…'); await e('Il perdrait tout. Et justement, il donne un grand bal ce soir, à l’Opéra.'); await h('Alors j’y serai. Mais comment entrer sans invitation ?'); await e('Monsieur de Lardon ne manque jamais un bal… mais il déteste danser ! Vous le trouverez au Café du Grand Bal, avenue de l’Opéra.'); await hopital(e, h, 'Encore une chose, Inspecteur. Vous vous souvenez de la nuit où les hommes du gaz ont tenté d’enlever Nikola, à l’horlogerie ?'); G.f.sp = 1; G.f.b1 = 1; mission('Obtenir une invitation', 'Monsieur de Lardon a une invitation pour le bal du Baron. On le trouve au Café du Grand Bal, avenue de l’Opéra.', 'avenue'); (G.qs ||= {}).salpe = { t: 'Le mystère de la Salpêtrière', d: HOPITAL, ok: 0 }; await chap(3, 'Le bal de l’Opéra', 'Le soir même'); return; }
+    if (G.f.c2 && !G.f.b1) { F.face(a, A); await h('Monsieur Eiffel, regardez : ce gant était dans l’atelier de Monsieur Tesla. Et cette lettre…'); await e('Ce « B » doré… ce sont les armes du Baron de Paris ! Le roi du gaz d’éclairage. Toutes les lanternes de la ville lui rapportent une fortune.', 'sad'); await e('Je peux bien vous le dire, à présent : Nikola et moi préparions un secret. Sa grande bobine, posée au sommet de ma tour, pourrait offrir la lumière à tout Paris. Gratuitement.'); await h('Gratuitement ? Alors plus personne n’aurait besoin du gaz du Baron…'); await e('Il perdrait tout. Et justement, il donne un grand bal ce soir, à l’Opéra.'); await h('Alors j’y serai. Mais comment entrer sans invitation ?'); await e('Monsieur de Lardon ne manque jamais un bal… mais il déteste danser ! Vous le trouverez au Café du Grand Bal, avenue de l’Opéra.'); await hopital(e, h, 'Encore une chose, Inspecteur. Vous vous souvenez de la nuit où les hommes du gaz ont tenté d’enlever Nikola, à l’horlogerie ?'); await e('Et avant tout cela, courez à l’Hôtel de Ville. Le préfet, Monsieur Poubelle, doit savoir ce que prépare le Baron. Lui seul peut l’arrêter pour de bon.'); G.f.sp = 1; G.f.b1 = 1; G.f.s_pr = 1; mission('Prévenir le préfet', 'Eugène Poubelle, le préfet de la Seine, reçoit dans son cabinet, au fond de l’Hôtel de Ville. Le prévenir de ce que prépare le Baron.', 'hdv_f'); (G.qs ||= {}).salpe = { t: 'Le mystère de la Salpêtrière', d: HOPITAL, ok: 0 }; await chap(3, 'Le bal de l’Opéra', 'Le soir même'); return; }
     // (parties commencées avant que cette information soit donnée avec l'invitation)
     if (G.f.b1 && !G.f.sp) { F.face(a, A); await hopital(e, h, 'Ah, Inspecteur ! J’ai appris quelque chose. Vous vous souvenez de la nuit où les hommes du gaz ont tenté d’enlever Nikola, à l’horlogerie ?'); G.f.sp = 1; annexe('L’homme de la Salpêtrière', HOPITAL, 'salpe_f'); save(); return; }
     if (G.f.sp === 5 && (G.inv || {}).lampeT) { F.face(a, A); G.f.sp = 6; await h('Monsieur Eiffel, regardez ce que nous avons trouvé dans le dépôt du Baron.'); await e('La lampe de Nikola ! Elle brille sans fil… exactement comme il me l’avait promis. Gardez-la précieusement, Inspecteur : c’est l’avenir de Paris que vous tenez dans la main.', 'smile'); return; }
@@ -280,14 +281,161 @@ export function makeStory(game) {
   };
   ENQ['Monsieur de Lardon'] = async (a, t, k) => {
     const l = parle(a, 'Monsieur de Lardon', k), h = moi(k);
+    if (G.f.b1 && !G.f.b2 && attend('s_pr')) return l('Le bal du Baron ? Ah, tout Paris en parle. On dit même que le préfet y perd le sommeil.');
     if (G.f.b1 && !G.f.b2) { if (G.f.lv) { await h('Monsieur de Lardon, pardonnez mon impolitesse. C’est pour aider Monsieur Eiffel : il a perdu un ami très cher.'); await l('Monsieur Eiffel ? Ah, c’est différent…'); }
       else { await h('Bonsoir, monsieur. Inspecteur Hugo, de la police de Paris. On m’a dit que vous aviez une invitation pour le bal du Baron.'); await l('C’est exact. Et pourquoi donnerais-je mon invitation à un inconnu, jeune homme ?');
         if (await repond(['« Pour aider Monsieur Eiffel : il a perdu un ami très cher. »', '« Parce qu’un inspecteur ne demande jamais deux fois. »']) === 1) { await h('Parce qu’un inspecteur ne demande jamais deux fois.'); await l('Quelle insolence ! Je ne parle pas aux impertinents. Bonne soirée !', 'angry'); G.f.lv = 1; G.mis.d = 'Monsieur de Lardon a été froissé. Revenir lui parler, poliment cette fois.'; return; }
         await h('Pour aider Monsieur Eiffel : il a perdu un ami très cher.', 'sad'); } await l('Ah, ce bal ! Je n’aime pas danser, jeune homme. Mais je ne peux pas y aller sans ma médaille… et je l’ai perdue sur la terrasse, dehors !', 'sad'); await l('Rapportez-la-moi, et l’invitation est à vous.'); G.f.b2 = 1; mission('Retrouver la médaille', 'Monsieur de Lardon a perdu sa médaille sur l’avenue de l’Opéra, devant le café. Elle brille sur les pavés.', 'avenue'); return; }
-    if (G.f.b2 && !G.f.b3) { if (!a_('medaille')) return l('Ma médaille brille comme un petit soleil. Cherchez sur les pavés de l’avenue !'); await l('Ma médaille ! Merci, merci ! Tenez, voici mon invitation. Et si vous croisez le Baron… méfiez-vous de son sourire.'); donne('medaille', 'Médaille', -1); await donne('invit', 'Invitation au bal'); G.f.b3 = 1; mission('Entrer au bal de l’Opéra', 'Monter le grand escalier de l’Opéra et entrer dans la salle de bal avec l’invitation.', 'opera'); return; }
+    if (G.f.b2 && !G.f.b3) { if (!a_('medaille')) return l('Ma médaille brille comme un petit soleil. Cherchez sur les pavés de l’avenue !'); await l('Ma médaille ! Merci, merci ! Tenez, voici mon invitation. Et si vous croisez le Baron… méfiez-vous de son sourire.'); donne('medaille', 'Médaille', -1); await donne('invit', 'Invitation au bal'); await l('Et si vous voulez savoir qui vous croiserez là-bas, demandez aux trois dames, devant l’Opéra. Elles savent tout. Même ce qui n’est pas encore arrivé.'); G.f.b3 = 1; G.f.s_da = 1; mission('Se renseigner sur les invités', 'Trois grandes dames bavardent place de l’Opéra, devant le perron. Elles connaissent tous les invités du Baron.', 'opera'); return; }
     return l(t);
   };
   const medaille = () => brille(3.4, -3.6, 'Ramasser', async () => { G.f.md = 1; await donne('medaille', 'Médaille de Monsieur de Lardon'); await gtrouve('La médaille de Monsieur de Lardon ! Il avait raison, elle brille comme un petit soleil sur les pavés.'); }, () => G.f.b2 && !G.f.b3 && !G.f.md);
+  // ================================================================ LES NOUVEAUX PERSONNAGES DANS L'ENQUÊTE (25 décembre)
+  // chaque étape porte un repère : 1 = à faire, 2 = faite ; une partie déjà avancée n'en a pas et n'est donc jamais bloquée
+  const attend = (...k) => k.some(x => G.f[x] === 1);
+  const pretCle = () => G.f.b4 && !attend('s_du', 's_gr');
+  const dGav = (t, m = 'smile') => say('Agent Gavroche', t, { actor: F.npcs.gavroche, mood: m, face: 'acolyte' });
+  const montre = src => { const pp = el(`<div class="papier"><img src="${src}" alt=""></div>`, document.body); sfx('swing'); return () => { pp.classList.add('part'); setTimeout(() => pp.remove(), 420); }; };
+  // quelqu'un rejoint Hugo en marchant, lui parle, puis repart
+  const arrive = async (id, kind, dx, dy, allure = 'walk') => { const [hx, hy] = F.pos, d = F.snap(hx + dx * 3.6, hy + dy * 3.6), q = F.snap(hx + dx, hy + dy), a = pnj(id, kind, d[0], d[1], '', null); a.solid = 0; await F.walk(a, q[0], q[1], allure, 2.4); a.set('idle'); F.face(a, A); return a; };
+  const repart = async (a, id, dx, dy, allure = 'walk') => { const [hx, hy] = F.pos, d = F.snap(hx + dx * 4.4, hy + dy * 4.4); await F.walk(a, d[0], d[1], allure, 2.4); S.actors.remove(a.g); delete F.npcs['h_' + id]; };
+  // 1. Octave Croquebrume, le journaliste, sur le parvis
+  const octaveArrive = async () => { if (G.f.s_lo) return; await bloque(async () => {
+    const a = await arrive('octave', 'loup', 1.5, -.2), o = parle(a, 'Octave Croquebrume', 'loup'), h = moi('loup'); F.face(A, a);
+    await o('Ne partez pas ! Je ne mords pas. Octave Croquebrume, reporter au Petit Parisien. Je le dis vite : d’habitude, les gens courent avant la fin de la phrase.');
+    await h('Inspecteur Hugo. Et je ne cours pas.');
+    await o('Magnifique ! Alors écoutez. Vous cherchez Monsieur Tesla ? Moi aussi. L’article « Où est M. Tesla ? », c’est moi.');
+    await h('Que savez-vous de plus que votre journal ?');
+    await o('Il y a trois nuits, une voiture noire est montée à Montmartre, toutes lanternes éteintes. Dedans, des hommes en casquette. Ils sentaient le gaz à plein nez. Et moi, le nez, c’est de famille.');
+    await o('Mon rédacteur en chef a coupé ces lignes. La Compagnie du gaz nous achète beaucoup de réclames…', 'sad');
+    await h('On vous a fait taire.', 'sad');
+    await o('Un loup, ça ne se tait pas, Inspecteur. Ça attend. Vous retrouvez Tesla, et moi, j’écris la vérité. Marché conclu ?');
+    await h('Marché conclu.', 'smile'); G.f.s_lo = 2; await repart(a, 'octave', 1, .1);
+    await dGav('Un loup qui rend service… On aura tout vu. En route pour la rue Lepic, Inspecteur !'); }); save(); };
+  // 2. Célestin Mèche, l'allumeur, place du Moulin
+  ENQ['Célestin Mèche'] = async (a, t, k) => { if (G.f.s_ce !== 1) return bloque(() => saVie(a, 'allumeur', k)); await bloque(async () => {
+    const c = parle(a, 'Célestin Mèche', k), h = moi(k); F.face(a, A); F.face(A, a);
+    await c('Célestin Mèche, allumeur de réverbères ! Soixante-deux becs de gaz chaque soir. Attention à mon échelle : elle s’appelle Suzette, et elle est susceptible.');
+    await h('Inspecteur Hugo. Connaissez-vous ce gant ?');
+    await c('Un gant de la Compagnie du gaz. Mais pas un gant d’allumeur ! Nous, on a des boutons de corne. Les boutons dorés, c’est pour ceux qui travaillent la nuit, sans dire bonsoir.', 'sad');
+    await h('Et que font-ils, la nuit ?');
+    await c('Ils décrochent mes lanternes, Inspecteur ! Une rue après l’autre. Et ils vissent dessus une petite plaque, avec ce même « B ». Comme si elles étaient déjà à quelqu’un.', 'angry');
+    await h('Mais les lanternes sont à la Ville de Paris !');
+    await c('C’est ce que je leur ai dit. Ils m’ont répondu : « Plus pour longtemps. »', 'sad');
+    await h('« Plus pour longtemps »… Quelqu’un veut toute la lumière de Paris. Merci, Célestin.');
+    await c('Attrapez-les, Inspecteur. Albert, le réverbère du coin, n’en dort plus.');
+    G.f.s_ce = 2; mission('Interroger le gardien du cimetière', 'Tesla se cache « là où dorment les os ». Ratichon, le gardien du Père-Lachaise, connaît chaque allée du cimetière.', 'lachaise'); }); save(); };
+  // 3. Eugène Poubelle, le préfet, et le contrat du Baron
+  ENQ['Eugène Poubelle'] = async (a, t, k) => { const p = parle(a, 'Eugène Poubelle', k), h = moi(k); F.face(A, a);
+    if (G.f.fin) return p('J’ai gardé un morceau du contrat. Il est dans la boîte à papiers, à sa place. Merci, Inspecteur.', 'smile');
+    if (G.f.s_pr !== 1) return p(G.f.s_pr === 2 ? (a_('contrat') ? 'Le contrat a disparu ? Quel dommage… On m’attend tout de même au sommet de la tour, ce soir.' : 'Alors, cette preuve ? Mercredi soir approche, Inspecteur, et ma plume est déjà taillée.') : t);
+    await bloque(async () => {
+      if (G.f.pv) await p('Vous revoilà. Alors, que dois-je faire de ce contrat ?');
+      else { await p('Eugène Poubelle, préfet de la Seine. Jetez vos papiers dans la bonne boîte, Inspecteur, et je vous écoute.');
+        await h('Monsieur le préfet, le Baron de Paris veut s’emparer de l’invention de Monsieur Tesla.');
+        await p('Le Baron ? Vous tombez mal, jeune homme. Voyez ce qu’il m’a fait porter ce matin.', 'sad');
+        const fin = montre('i/contrat_grand.webp'); await sleep(350); await h('Toutes les lanternes de Paris… pour quatre-vingt-dix-neuf ans ?!'); await h('« Qui ne paie pas reste dans le noir. » C’est écrit noir sur blanc !', 'angry'); fin();
+        await p('L’Exposition a coûté cher, et le Baron propose de payer toutes les dettes de la Ville. On me presse de signer. Mercredi soir, au sommet de la tour, pour la dernière nuit de l’Exposition.', 'sad'); }
+      if (await repond(['« Ne signez rien. Je vous apporterai une preuve contre lui. »', '« Alors signez, et n’en parlons plus. »']) === 1) { await h('Alors signez, et n’en parlons plus.'); await p('Drôle d’inspecteur ! Réfléchissez un peu, et revenez me voir.', 'angry'); G.f.pv = 1; G.mis.d = 'Le préfet attendait une autre réponse. Retourner le voir dans son cabinet, à l’Hôtel de Ville.'; return; }
+      await h('Ne signez rien. Je vous apporterai une preuve contre lui.');
+      await p('Une preuve, avant mercredi soir, et ce contrat finira là où il doit finir. J’ai justement inventé une boîte pour cela.', 'smile');
+      G.f.s_pr = 2; mission('Obtenir une invitation', 'Monsieur de Lardon a une invitation pour le bal du Baron. On le trouve au Café du Grand Bal, avenue de l’Opéra.', 'avenue'); }); save(); };
+  // 4. les trois dames, devant l'Opéra : elles connaissent tous les invités
+  for (const q of ['hyene', 'chattev', 'caniche']) ENQ[NOEL_NOMS[q]] = async (a, t, k) => { if (G.f.s_da !== 1) return bloque(() => saVie(a, 'dames', k)); await bloque(async () => {
+    const d = (w, x, m = 'smile') => say(NOEL_NOMS[w], x, { actor: F.npcs['m_' + NOEL_NOMS[w]] || a, mood: m, face: w }), h = moi('chattev'); F.face(A, a); for (const w of VIES.dames.qui) { const n = F.npcs['m_' + NOEL_NOMS[w]]; if (n) F.face(n, A); }
+    await d('hyene', 'Hi hi hi ! Oh, pardon. C’est l’Inspecteur de Rouen ! On ne parle que de vous. Surtout moi.');
+    await d('chattev', 'Hortense rit toujours. Même aux enterrements. Apolline de Miaucourt, enchantée. Vos chaussures ont beaucoup marché, dites-moi.');
+    await d('caniche', 'Apolline ! Rosalinde de Frisepoil, Inspecteur. Moi, je les trouve charmantes, vos chaussures.');
+    await h('Mesdames, qui verrai-je ce soir, au bal du Baron ?');
+    await d('chattev', 'Tout Paris, mon cher. Et sous des masques ! Mais je les reconnais tous à leur façon de marcher.');
+    await d('hyene', 'Il y aura le monsieur au manteau à carreaux. Personne ne sait qui c’est. Des carreaux, à l’Opéra ! Hi hi hi !');
+    await d('caniche', 'Il parle toujours tout bas avec le Baron, au fond de la salle.', 'sad');
+    await d('chattev', 'Mais celui que je surveillerais, moi, c’est le duc d’Écaille. Il avait douze médailles au printemps. J’en compte huit. Et il sort de chez le Baron tous les mois. Je dis cela, je ne dis rien.');
+    await h('Un duc qui perd ses médailles et qui rend visite au Baron… Merci, Mesdames.');
+    await d('hyene', 'Bon bal, Inspecteur ! Et ne marchez pas sur les traînes. Hi hi !');
+    G.f.s_da = 2; mission('Entrer au bal de l’Opéra', 'Monter le grand escalier de l’Opéra et entrer dans la salle de bal avec l’invitation.', 'opera'); }); save(); };
+  // 5. le duc d'Écaille : on le croit complice du Baron
+  ENQ['Le duc d’Écaille'] = async (a, t, k) => { if (G.f.s_du !== 1) return bloque(() => saVie(a, 'duc', k)); await bloque(async () => {
+    const d = parle(a, 'Le duc d’Écaille', k), h = moi(k); F.face(a, A); F.face(A, a);
+    if (G.f.dv) { await h('Monsieur le duc, j’ai parlé trop vite. Je préfère vous poser la question, à vous.'); }
+    else { await d('Hum. Vous êtes dans ma lumière, jeune homme. Sigismond, neuvième duc d’Écaille. Vous pouvez vous incliner.');
+      await h('Inspecteur Hugo. Monsieur le duc, on vous voit souvent sortir de chez le Baron de Paris.');
+      await d('On me voit. On me compte. On murmure. Et vous, qu’en pensez-vous ?', 'angry');
+      if (await repond(['« Rien encore. Je préfère vous le demander, à vous. »', '« Que vous êtes son complice ! »']) === 1) { await h('Que vous êtes son complice !'); await d('Son complice ?! Un d’Écaille ! Sortez de ma lumière, Monsieur.', 'angry'); G.f.dv = 1; G.mis.d = 'Le duc est vexé. Retourner lui parler, place de la Concorde, sans l’accuser cette fois.'; return; }
+      await h('Rien encore. Je préfère vous le demander, à vous.'); }
+    await d('À moi ? D’ordinaire, on demande aux voisins. C’est… rafraîchissant.', 'smile');
+    await d('Le Baron éteint les rues qui ne peuvent plus payer. La mienne allait y passer. Alors, chaque mois, je vais chez lui, et je paie. Pour toute la rue. Discrètement !', 'sad');
+    await h('Vos quatre médailles…'); await d('Égarées ! Un duc ne fait pas la charité, Inspecteur. Il égare des médailles.');
+    await h('Pardonnez-moi. Je vous croyais son ami.', 'sad');
+    await d('Tout Paris le croit. C’est commode : devant moi, il parle. Hier, il pestait contre une clé coupée en trois. Il l’a demandée à tous les serruriers. Quel sot ! Ce n’est pas une affaire de serrurier. C’est une affaire de livres.', 'smile');
+    await h('De livres ?');
+    await d('Voyez Anselme Grimaud, à la bibliothèque de la rue de Richelieu. Tous les vieux plans de Paris dorment chez lui. Dites que vous venez de ma part. Et ne dites à personne que je suis aimable.');
+    G.f.s_du = 2; G.f.s_gr = 1; mission('Trouver le plan des catacombes', 'Anselme Grimaud, le bibliothécaire, garde tous les vieux plans de Paris. Son bureau est au fond de la bibliothèque de la rue de Richelieu, derrière la salle de lecture.', 'bnf_f'); }); save(); };
+  // 6. Anselme Grimaud : le plan des catacombes et les trois gardiens de la clé
+  ENQ['Anselme Grimaud'] = async (a, t, k) => { const g = parle(a, 'Anselme Grimaud', k), h = moi(k); F.face(A, a);
+    if (G.f.fin && a_('planC')) return bloque(async () => { await h('Voici votre plan, Monsieur Grimaud.'); donne('planC', '', -1); await g('Deux jours de retard ! … Allons, pour cette fois, la lumière de Paris paiera l’amende.', 'smile'); save(); });
+    if (G.f.s_gr !== 1) return g(t);
+    await bloque(async () => {
+      await g('Anselme Grimaud, bibliothécaire. Parlez tout bas : les livres dorment.');
+      await h('Le duc d’Écaille m’envoie. Je cherche un plan des catacombes. Et une clé coupée en trois.');
+      await g('Le duc ? Quarante ans qu’il rend ses livres à l’heure. Cela se respecte. Voyons… C comme cave, C comme carrière… C comme catacombes !', 'smile');
+      const fin = montre('i/plan_cata.webp'); await sleep(350);
+      await g('Voici la vieille grille, au bord de la Seine. Autrefois, sa clé était partagée entre trois gardiens. Aucun ne pouvait descendre sans les deux autres.');
+      await g('Le gardien de l’eau, celui de la lumière et celui du vent. Monsieur Tesla est venu lire cette page la semaine dernière. Elle lui a beaucoup plu.'); fin();
+      await h('L’eau, la lumière, le vent… La verrière, la rosace et les ailes du moulin ! Il a fait comme eux.', 'smile');
+      await g('Emportez le plan. Et rapportez-le à l’heure, Inspecteur. Je connais le nom de tous les retardataires.', 'smile');
+      await donne('planC', 'Plan des catacombes'); G.f.s_gr = 2; mission('Réunir les trois tranches de la clé', MIS3, 'louvre'); }); save(); };
+  const MIS3 = 'La clé des catacombes est faite de trois tranches qui s’emboîtent : la verrière (dans la cour du Louvre), la rosace (dans Notre-Dame) et les ailes (le Moulin Rose, à Pigalle).';
+  // 7. Monseigneur de Crinière garde la tranche de la rosace
+  const lionRosace = async a => { const o = F.npcs['m_Monseigneur de Crinière'] || a, l = parle(o, 'Monseigneur de Crinière', 'eveque'), h = moi('eveque'); await bloque(async () => { if (o) { F.face(o, A); F.face(A, o); }
+    if (G.f.liv) await l('Avez-vous réfléchi, mon enfant ? Pourquoi voulez-vous cette clé ?');
+    else { await l('Doucement, mon enfant. On ne touche pas à la rosace sans dire bonsoir.'); await h('Pardon, Monseigneur. Inspecteur Hugo.');
+      await l('Léonce de Crinière, archevêque de Paris. Je parle tout bas, ne m’en veuillez pas : quand je parle fort, les vitraux se fendent.');
+      await l('Une nuit, un homme à moustache m’a confié un trésor. Le lendemain, un gros monsieur est venu me le demander, avec un sac d’or.');
+      await h('Le Baron ! Que lui avez-vous répondu ?'); await l('Que la maison était fermée. À vous, maintenant. Pourquoi voulez-vous cette clé ?'); }
+    if (await repond(['« Pour ramener un homme chez lui. »', '« Parce que c’est mon enquête. »']) === 1) { await h('Parce que c’est mon enquête.'); await l('C’est une réponse d’inspecteur. J’attendais une réponse d’ami. Réfléchissez un moment, et revenez me voir.', 'sad'); G.f.liv = 1; return; }
+    await h('Pour ramener un homme chez lui.'); await l('Voilà la bonne réponse. Allez, mon enfant. La rosace s’ouvre à celui qui sait faire tourner ses couronnes.', 'smile'); G.f.s_li = 2; }); save(); };
+  ENQ['Monseigneur de Crinière'] = async (a, t, k) => pretCle() && !G.f.m_rosace && !G.f.s_li ? lionRosace(a) : bloque(() => saVie(a, 'eveque', k));
+  // 8. Madame Duchêne protège Firmin
+  const garde8 = async () => { if (G.f.s_am) return; const a = await arrive('duchene', 'amandine', -1.1, -.7), m = parle(a, 'Madame Duchêne', 'amandine'), h = moi('amandine'); F.face(A, a);
+    await m('Halte ! Pas un pas de plus. Ce malade n’est pas une énigme, jeune homme. C’est un malade.', 'angry');
+    await h('Inspecteur Hugo, Madame. Je voudrais seulement lui parler.');
+    await m('C’est aussi ce qu’ont dit les hommes du Baron, hier, avec leur gros bouquet. Je les ai jetés dehors. Le bouquet, je l’ai gardé.');
+    await h('Moi, je n’ai pas de bouquet. Mais je ne lui ferai pas peur. Je vous le promets.');
+    await m('Hum. Vous avez l’air honnête, et vous dormez trop peu. Cinq minutes, Inspecteur. Pas six.', 'smile'); G.f.s_am = 2; await repart(a, 'duchene', -1, -.6); save(); };
+  // 9. les trois lapins ont volé le contrat du Baron
+  let lapinsEnCours = false;
+  const lapinsContrat = async () => { if (G.f.s_la || lapinsEnCours) return; lapinsEnCours = true; try { await bloque(async () => {
+    const L = {}; await Promise.all([['filoche', 1.5, -.1], ['rabiot', 1.35, -1.05], ['miette', 1.5, .8]].map(async ([k, x, y]) => { L[k] = await arrive('l_' + k, k, x, y, 'run'); }));
+    const d = (k, x, m = 'smile') => say(NOEL_NOMS[k], x, { actor: L[k], mood: m, face: k }), h = moi('filoche'); F.face(A, L.filoche);
+    await d('filoche', 'M’sieur l’Inspecteur ! Attendez !'); await d('rabiot', 'C’est pas nous ! Enfin… si. Mais cette fois, c’est pour la bonne cause.');
+    if (!(G.f.nx || {}).lapins) await d('filoche', 'Moi, c’est Filoche. Lui, c’est Rabiot. Et le petit, derrière son écharpe, c’est Miette. On est frères. Enfin… on a décidé qu’on l’était.');
+    await d('miette', 'On était cachés sous la voiture du Baron. Il a dit : « Ce soir, le préfet signe. Et demain, j’éteins les rues des pauvres. »', 'sad');
+    await d('rabiot', 'Et là, sa sacoche dépassait. Un tout petit peu. Alors…'); await donne('contrat', 'Le contrat du Baron');
+    await h('Le contrat ! Sans lui, le préfet ne peut plus rien signer !', 'smile');
+    await d('filoche', 'On a une règle : jamais rien à plus pauvre que nous. Là, on était tranquilles.');
+    await d('miette', 'Je l’ai lu. Je sais lire, moi. « Qui ne paie pas reste dans le noir. » Moi, j’aime pas le noir.', 'sad');
+    await h('Personne ne restera dans le noir, Miette. Je te le promets.');
+    await d('rabiot', 'Ah, et votre loupe. On vous la rend aussi.'); await h('Ma loupe ?!');
+    G.f.s_la = 2; await Promise.all(Object.keys(L).map(k => repart(L[k], 'l_' + k, 1.3, -.2, 'run'))); }); save(); } finally { lapinsEnCours = false; } };
+  // 10. la fin : le préfet déchire le contrat, et tous ceux qu'Hugo a rencontrés regardent Paris briller
+  const dechire = async () => { if (auto()) return; const D = 'polygon(0 0,100% 0,100% 47%,88% 51%,76% 46%,63% 52%,50% 47%,37% 53%,24% 48%,12% 52%,0 48%)', E_ = 'polygon(0 48%,12% 52%,24% 48%,37% 53%,50% 47%,63% 52%,76% 46%,88% 51%,100% 47%,100% 100%,0 100%)';
+    const pp = el(`<div class="papier" style="bottom:0;background:rgba(10,6,4,.35)"><div style="position:relative;height:80vh;aspect-ratio:826/1100;filter:drop-shadow(0 10px 26px rgba(0,0,0,.6))">${[D, E_].map(c => `<div style="position:absolute;inset:0;background:url(i/contrat_grand.webp) center/100% 100%;clip-path:${c};transition:transform 1.1s cubic-bezier(.3,.1,.3,1),opacity .9s .45s"></div>`).join('')}</div></div>`, document.body);
+    sfx('swing'); await sleep(1100); sfx('dechire'); const [x, y] = pp.firstElementChild.children; x.style.transform = 'translate(-9%,-16%) rotate(-9deg)'; y.style.transform = 'translate(9%,18%) rotate(7deg)'; x.style.opacity = y.style.opacity = 0; await sleep(1500); pp.remove(); };
+  const rassemble = async (ts, ei, g) => { await fade(true, 600); for (const [a, x, y] of [[ei, 1.7, .5], [ts, -2.0, .75], [g, -.15, -1.2]]) if (a) { a.x = x; a.y = y; a.g.position.copy(B(x, y, F.height(x, y, 0))); a.set('idle'); }
+    const P_ = [['poubelle', .95, -.45], ['duc', 3.0, 1.45], ['loup', -3.35, .3], ['allumeur', -4.05, 1.05], ['eveque', -1.05, 1.75], ['hyene', .3, 1.85], ['chattev', 1.1, 2.0], ['caniche', 2.35, 2.1], ['filoche', -2.55, -.7], ['rabiot', -3.25, -.95], ['miette', -1.85, -1.1]], T = {};
+    for (const [k, x, y] of P_) { const a = T[k] = pnj('f_' + k, k, x, y, '', null, { ry: 0 }); a.solid = 0; }
+    F.camFix = B(-.65, -.9, 0); F.z = 2.55; F.large = 0; F.follow(true); for (const k in T) F.face(T[k], A); if (g) F.face(g, A); F.face(A, T.poubelle);
+    for (let i = 0; i < 60 && enCharge() && !auto(); i++) await sleep(100); await sleep(auto() ? 30 : 350); await fade(false, 800);
+    const d = (k, x, m = 'smile') => say(NOEL_NOMS[k] || 'Eugène Poubelle', x, { actor: T[k], mood: m, face: k });
+    await d('poubelle', 'Mille sept cent dix marches à pied, Inspecteur ! L’ascenseur s’était arrêté. On m’attendait ici pour signer.');
+    if (a_('contrat')) { await hu('Signer quoi, Monsieur le préfet ? Voici le contrat. Et voici Paris.', 'poubelle', 'smile'); donne('contrat', '', -1); }
+    else { await d('poubelle', 'Le voici, ce contrat. Le Baron voulait toutes les lanternes de Paris. Et regardez-moi cette ville…'); await hu('Elle n’a plus besoin de lui, Monsieur le préfet.', 'poubelle', 'smile'); }
+    await d('poubelle', 'Une ville entière qui brille pour tout le monde… Je crois que ce papier a trouvé sa boîte.'); await dechire();
+    await d('duc', 'Bravo ! Hum. Je veux dire : c’est convenable.'); await d('hyene', 'Hi hi hi ! Il a souri ! Le duc a souri !'); await d('chattev', 'Je l’ai vu aussi. Et pour une fois, je le dirai à tout le monde.');
+    await d('allumeur', 'Regardez, Inspecteur… Albert, Suzanne, le numéro dix-sept. Ils sont tous allumés.'); await d('loup', 'Page une. En très gros. « Paris rallumée ! » Et chaque mot sera vrai.');
+    await d('eveque', 'Mes amis, je sens que je vais rugir de joie. Bouchez-vous les oreilles.'); await d('rabiot', 'On n’a rien pris, ce soir. Y avait rien à prendre : c’est gratuit !'); await d('miette', 'Inspecteur… il ne fait plus noir nulle part.');
+    await hu('Non, Miette. Plus nulle part.', 'miette', 'smile'); };
   // la discrétion : le Baron regarde autour de lui ; il faut s'approcher en restant caché derrière les colonnes
   // le grand escalier de l'Opéra : un agent garde la montée vers la salle de réception ; ce soir, c'est un bal masqué
   function opintStory() {
@@ -296,6 +444,7 @@ export function makeStory(game) {
     let stop = 0; F.upd.push(dt => { stop -= dt; if (G.f.mbal || F.lock || stop > 0 || G.scene !== 'opint') return; if (F.pos[1] > -1.25 && Math.abs(F.pos[0]) < 3.6) { stop = 2; F.place(F.pos[0], -1.9, undefined, PI); sfx('no'); entrer(ag); } });
     const entrer = a => bloque(async () => { F.face(a, A); F.face(A, a); const s_ = parle(a, 'Brigadier Sifflet', 'barbiche'), h = moi('barbiche');
       if (!G.f.b3) return s_('Halte ! Ce soir, le bal du Baron est réservé à ses invités. Pas d’invitation, pas de bal.');
+      if (attend('s_da')) return s_('Votre invitation est en règle, Inspecteur. Mais savez-vous seulement qui vous allez croiser, là-haut ? Les trois dames, dehors, connaissent tout le monde.');
       if (!G.f.masque) { if (!G.f.mq) { await h('Bonsoir, Brigadier. Inspecteur Hugo. Voici mon invitation.'); await s_('Invitation en règle… mais ce soir, c’est un bal masqué ! Sans masque, entrée interdite, même avec ça.'); await h('Un masque ? Où vais-je en trouver un à cette heure-ci ?', 'sad'); await s_('Il y a un panier de masques contre le mur, sur le côté. Servez-vous, et revenez me voir.'); G.f.mq = 1; mission('Trouver un masque', 'Le bal du Baron est un bal masqué. Un panier de masques attend sur le côté du grand escalier de l’Opéra.', 'opera'); return; }
         return s_('Sans masque, on ne monte pas. Le panier est là-bas, contre le mur.'); }
       await s_('Ah, voilà qui est mieux ! Bonne soirée, euh… monsieur le masque.', 'smile'); G.f.mbal = 1; });
@@ -358,10 +507,11 @@ export function makeStory(game) {
       await fade(true, 500); F.npcs.h_baron && S.actors.remove(F.npcs.h_baron.g); F.npcs.h_truffe && S.actors.remove(F.npcs.h_truffe.g); delete F.npcs.h_baron; delete F.npcs.h_truffe; F.things = F.things.filter(x => !x.a || F.npcs[Object.keys(F.npcs).find(k => F.npcs[k] === x.a)]); await fade(false, 500);
       await seul('Ils ne m’ont même pas reconnu. Merci, les masques !', 'smile'); await seul('Le Baron cherche la clé des catacombes, lui aussi. Il faut la trouver avant lui : la verrière, la rosace et les ailes… le Louvre, Notre-Dame et le Moulin Rose !');
       await seul('Et cet homme au manteau à carreaux… je suis sûr de l’avoir déjà vu quelque part.', 'sad');
-      G.f.b4 = 1; donne('invit', '', -1); mission('Réunir les trois tranches de la clé', 'La clé des catacombes est faite de trois tranches qui s’emboîtent : la verrière (dans la cour du Louvre), la rosace (dans Notre-Dame) et les ailes (le Moulin Rose, à Pigalle).', 'louvre');
+      G.f.b4 = 1; donne('invit', '', -1); G.f.s_du = 1; mission('Interroger le duc d’Écaille', 'Les trois dames ont vu le duc d’Écaille sortir de chez le Baron. Il se promène ce soir place de la Concorde. Que sait-il de la clé ?', 'concorde');
     });
     await bloque(() => raconte('Une clé en trois tranches, cachées dans trois monuments… Comment a-t-il fait, Inspecteur, avec les hommes du gaz à ses trousses ?', ['Je l’imagine bien, Gavroche. Il a traversé Paris en pleine nuit, une tranche de clé dans chaque poche.', 'La verrière du Louvre, la rosace de Notre-Dame, les ailes du Moulin Rose… Et à chaque fois, une étincelle pour sceller sa cachette.'], null, []));
     await chap(4, 'La clé des Catacombes', 'Trois tranches, trois monuments');
+    await bloque(() => dGav('Inspecteur, et le duc d’Écaille ? Il voit le Baron tous les mois. S’il cherche la clé, lui aussi, il nous prendra de vitesse. On l’a vu place de la Concorde.'));
   }
   // ---- chapitre 4 : les trois tranches de la clé
   const morceau = async (k, nom) => { G.f['m_' + k] = 1; await donne('cle', `Tranche de clé (${nom})`); const n = ['verriere', 'rosace', 'ailes'].filter(x => G.f['m_' + x]).length;
@@ -369,10 +519,10 @@ export function makeStory(game) {
     await bloque(async () => { await seul('Les trois tranches s’emboîtent parfaitement… La clé des catacombes !', 'smile'); donne('cle', '', -3); await donne('cleC', 'Clé des catacombes'); G.f.cle = 1; mission('Descendre dans les catacombes', 'Ouvrir la grille des catacombes, sur les quais de Seine, avec la clé reconstituée.', 'quais'); });
     await chap(5, 'Sous la terre de Paris', 'Là où dorment les os');
   };
-  const verriere = () => { const p = S.m.pts.pyramide || [0, 0]; return F.thing(...F.snap(p[0], p[1] - 3.2), 1.8, 'Examiner', async () => { if (!G.f.b4) return seul('La verrière du musée. En dessous, les galeries du Louvre sont encore éclairées.'); await seul('Des mots sont gravés sous la verrière…'); if (!(await cryptex('Le cryptex de la verrière', '« J’ai un lit mais je ne dors jamais. J’ai des bras mais pas de mains. Je traverse la ville sans jamais en sortir, et je serre deux îles contre moi. Qui suis-je ? »', 'SEINE', ['Deux îles en plein Paris… l’une porte Notre-Dame.', 'On dit d’un fleuve qu’il a un lit et des bras.'], auto()))) return; await morceau('verriere', 'verrière'); }, () => !G.f.m_verriere); };
+  const verriere = () => { const p = S.m.pts.pyramide || [0, 0]; return F.thing(...F.snap(p[0], p[1] - 3.2), 1.8, 'Examiner', async () => { if (!pretCle()) return seul('La verrière du musée. En dessous, les galeries du Louvre sont encore éclairées.'); await seul('Des mots sont gravés sous la verrière…'); if (!(await cryptex('Le cryptex de la verrière', '« J’ai un lit mais je ne dors jamais. J’ai des bras mais pas de mains. Je traverse la ville sans jamais en sortir, et je serre deux îles contre moi. Qui suis-je ? »', 'SEINE', ['Deux îles en plein Paris… l’une porte Notre-Dame.', 'On dit d’un fleuve qu’il a un lit et des bras.'], auto()))) return; await morceau('verriere', 'verrière'); }, () => !G.f.m_verriere); };
   ENQ['Père Anselme'] = async (a, t, k) => { const p = parle(a, 'Père Anselme', k); if (G.f.b4 && !G.f.m_rosace) return p('La rosace ? Monsieur Tesla l’admirait beaucoup. Il disait que ses couronnes tournent comme des engrenages, et que celle du milieu entraîne toujours le cœur avec elle.'); return p(t); };
-  const rosace = () => F.thing(...F.snap(-1.6, 8.4), 1.8, 'Examiner la rosace', async () => { if (!G.f.b4) return seul('Quelle merveille, ces vitraux.'); if (!(await rosaceJ(auto()))) return; await morceau('rosace', 'rosace'); }, () => G.f.b4 && !G.f.m_rosace);
-  const ailes = () => { const p = S.m.pts.ailes || [0, 7.6]; return F.thing(...F.snap(p[0], p[1] - 2.2), 1.9, 'Examiner les ailes', async () => { if (!G.f.b4) return seul('Le Moulin Rose tourne toute la nuit.'); await seul('Là-haut, sur l’aile dorée… quelque chose brille !'); if (!(await moulin(auto()))) return; await morceau('ailes', 'ailes'); }, () => G.f.b4 && !G.f.m_ailes); };
+  const rosace = () => F.thing(...F.snap(-1.6, 8.4), 1.8, 'Examiner la rosace', async () => { if (!pretCle()) return seul('Quelle merveille, ces vitraux.'); if (!G.f.s_li) { await lionRosace(); if (!G.f.s_li) return; } if (!(await rosaceJ(auto()))) return; await morceau('rosace', 'rosace'); }, () => G.f.b4 && !G.f.m_rosace);
+  const ailes = () => { const p = S.m.pts.ailes || [0, 7.6]; return F.thing(...F.snap(p[0], p[1] - 2.2), 1.9, 'Examiner les ailes', async () => { if (!pretCle()) return seul('Le Moulin Rose tourne toute la nuit.'); await seul('Là-haut, sur l’aile dorée… quelque chose brille !'); if (!(await moulin(auto()))) return; await morceau('ailes', 'ailes'); }, () => G.f.b4 && !G.f.m_ailes); };
   // ---- chapitre 5 : sous la terre de Paris
   function cataStory() {
     if (G.f.cle && !G.f.v1) { const tr = pnj('truffe', 'detective', -4.6, -.4, 'Inspecteur Truffe', async a => { const r = parle(a, 'Inspecteur Truffe', 'detective'); if (!G.f.tc) { G.f.tc = 1; await r('Inspecteur Hugo ! La police m’envoie vous aider. Allez-y, je surveille l’entrée.'); await hu('Comment saviez-vous que je descendais ici ?', 'detective'); await r('Euh… La police sait tout, voyons ! Allez, allez.'); } else await r('Je surveille, je surveille…'); }, { ry: .4 }); }
@@ -444,7 +594,8 @@ export function makeStory(game) {
   }
   async function cap() { await bloque(async () => { await say('La Comtesse des Nuages', 'Accrochez-vous, Inspecteur ! Cap sur l’usine à gaz !', { face: 'mamie' }); /* le départ en ballon depuis le parvis, jusqu'à l'usine en vue */ await film('a/ballon.mp4'); }); await go(auto() ? 'repaire' : 'usine'); }
   function ballonStory() { const [bx, by] = S.m.pts.ballon; if (!(G.f.t1 && !G.f.r1)) return;
-    const c = pnj('comtesse', 'mamie', bx + .9, by - 1.2, 'La Comtesse des Nuages', async a => { const m = parle(a, 'La Comtesse des Nuages', 'mamie'); let go_ = 0;
+    if (!G.f.s_la) { let t = 0; F.upd.push(dt => { if (G.f.s_la || F.lock || (t += dt) < 1.2) return; t = -1e9; lapinsContrat().catch(e => console.error('ERR lapins', e)); }); }
+    const c = pnj('comtesse', 'mamie', bx + .9, by - 1.2, 'La Comtesse des Nuages', async a => { if (!G.f.s_la) await lapinsContrat(); const m = parle(a, 'La Comtesse des Nuages', 'mamie'); let go_ = 0;
       await bloque(async () => { await m('Vous voilà, Inspecteur ! Le Sergent Médor m’a fait porter un message : il paraît que vous auriez besoin de mon ballon.'); await m('Zéphyr a tout préparé. L’usine à gaz du Baron est au bord de la Seine : par les airs, ses hommes ne nous verront pas venir.');
         go_ = !(await choose('Que répond Hugo ?', ['En route, Comtesse !', 'Un instant, je ne suis pas prêt.'])); if (!go_) await m('Ne tardez pas trop : Nikola compte sur nous.', 'sad'); });
       if (go_) await cap(); }, { ry: PI }); F.face(c, A); }
@@ -534,6 +685,7 @@ export function makeStory(game) {
       if (F.npcs.h_baron) { S.actors.remove(F.npcs.h_baron.g); delete F.npcs.h_baron; }
       if (vuL) await fade(false, 700); ts.g.rotation.y = 0; F.face(g, A);
       await n('Ma lumière, offerte à chaque maison. Gratuitement, pour tout le monde. Merci, Inspecteur Hugo.', 'smile'); await e('Inspecteur Hugo, Paris vous doit ses lueurs. Et moi, je vous dois mon ami.', 'smile');
+      await rassemble(ts, ei, g);
       F.z = zoom0; F.camFix = null; G.f.fin = 1; G.chap = 8; G.mis = { t: 'Profiter de Paris illuminé', d: 'L’enquête est résolue ! Paris brille de mille lueurs. Promène-toi où tu veux, et va saluer tes amis.', lieu: null }; (G.journal ||= []).unshift({ t: 'Rendre la lumière à Paris', fait: 1 });
       // le regard d'Hugo, il se retourne sur l'arrestation du Baron, puis le câlin avec Gavroche, puis « Fin », puis le générique qui défile
       if (!auto()) { musiqueFinale(21.83 + 5.3); /* la musique s'achève sur le mot « Fin » */ await film('a/fin_b.mp4', 'garde'); await carteFin(); const gn = await generique(); await fade(true, 0); gn.remove(); save(); fade(false, 900); await bilan(compte()); await fade(true, 500); retourTitre = true; } else await chapitre(7, 'Les Lueurs de Lutèce', 'Merci d’avoir joué !', 'Fin');
@@ -929,11 +1081,12 @@ export function makeStory(game) {
     const [q, rep, ex] = v, o = rep.map((r, i) => [r, i]).sort(() => R() - .5); await m(q);
     const i = await choose('Que répond Hugo ?', o.map(x => x[0])); if (o[i] && o[i][1] === 0) { await m('Bravo, Inspecteur ! ' + ex); if (!(st.ok ||= []).includes(q)) { st.ok.push(q); gagne(2, 'Bonne réponse'); } } else await m('Pas tout à fait ! ' + ex, 'sad'); }
   // les personnages de Noël : un chapitre de leur histoire à chaque rencontre (voir noel.js) ; quand ils sont en bande, ils se coupent la parole
-  const saVie = async (a, g, k) => { const V = VIES[g], n = (G.f.nx ||= {})[g] || 0, L = n < V.h.length ? V.h[n] : V.fin[(n - V.h.length) % V.fin.length], seul_ = V.qui.length === 1; F.face?.(a, A); F.face?.(A, a);
+  const saVie = async (a, g, k) => { const V = VIES[g], n = (G.f.nx ||= {})[g] || 0, L = n < V.h.length ? (V.hr?.[n] && G.f[V.vu] ? V.hr[n] : V.h[n]) : V.fin[(n - V.h.length) % V.fin.length], seul_ = V.qui.length === 1; F.face?.(a, A); F.face?.(A, a);
     for (const q of L) { const [w, t] = typeof q === 'string' ? [k, q] : q; if (w === 'h') { await say(HUGO, t, { actor: A, mood: 'smile', face: k, moi: 1, vis: a }); continue; } const o = seul_ ? a : F.npcs['m_' + NOEL_NOMS[w]] || a; await say(NOEL_NOMS[w], t, { actor: o, mood: 'smile', face: w }); if (!seul_) k = w; }
     G.f.nx[g] = n + 1; save(); };
   // où sont-ils ce soir ? un quartier après l'autre, au fil des rencontres
-  const noel = id => { const R_ = []; for (const g in VIES) { const V = VIES[g]; if (!V.ou) continue; const [l, x, y] = V.ou[((G.f.nx || {})[g] || 0) % V.ou.length]; if (l !== id) continue; V.qui.forEach((k, i) => R_.push([NOEL_NOMS[k], k, x + [0, 1.15, -1.05][i], y + [0, .35, .5][i], '', { coin: 1 }])); } return R_; };
+  const RDV = { allumeur: ['s_ce', 'butte', -1.0, .6], dames: ['s_da', 'opera', 2.6, -1.4], duc: ['s_du', 'concorde', -3.4, -1.0] };
+  const noel = id => { const R_ = []; for (const g in VIES) { const V = VIES[g]; if (!V.ou) continue; const rv = RDV[g]; if (g === 'lapins' && G.f.t1 && !G.f.fin && !G.f.s_la) continue; const [l, x, y] = rv && G.f[rv[0]] === 1 ? rv.slice(1) : V.ou[((G.f.nx || {})[g] || 0) % V.ou.length]; if (l !== id) continue; V.qui.forEach((k, i) => R_.push([NOEL_NOMS[k], k, x + [0, 1.15, -1.05][i], y + [0, .35, .5][i], '', { coin: 1 }])); } return R_; };
   const dit = (nom, kind, x, y, t, o = {}) => { if (MUETS.has(kind)) { const a = F.npc('m_' + nom, kind, x, y, { ry: Math.atan2(-x, y + 4), solid: .38 }); a.arm = false; return a; } const a = F.npc('m_' + nom, kind, x, y, { ry: o.vers ? Math.atan2(o.vers[0] - x, -(o.vers[1] - y)) : Math.atan2(-x, y + 4), solid: o.assis ? .3 : .38, talk: a => ENQ[nom] ? ENQ[nom](a, t, kind) : GROUPE[nom] ? bloque(() => saVie(a, GROUPE[nom], kind)) : CAUSE[kind] && CAUSE[kind].nom === nom ? causerie(a, kind) : say(o.nom || nom, t, { actor: a, mood: 'smile', face: kind }) }); a.arm = false; a.sit = o.assis === 1 ? true : o.assis || false; if (o.r) F.things[F.things.length - 1].r = o.r; aMission(a, nom, kind); return a; };
   // les habitants : [lieu] -> [nom, modèle, x, y, réplique]
   // figurants retirés en attendant leurs images (à remettre quand Germain enverra leurs planches)
@@ -1480,7 +1633,7 @@ export function makeStory(game) {
     if (q) setTimeout(() => marqueQ(a, '!', q), 0); };
   // ---- quête annexe de la Salpêtrière (après le chapitre 2) : l'homme blessé dans l'explosion de l'horlogerie Cadence,
   // les trois réverbères qui clignotent en bleu, et le dépôt secret du Baron sur les quais
-  const annexe = (t, d, lieu) => { if (!G.misP && G.mis && !G.mis.annexe) G.misP = G.mis; mission(t, d, lieu); G.mis.annexe = 1; (G.qs ||= {}).salpe = { t: 'Le mystère de la Salpêtrière', d, ok: 0 }; };
+  const annexe = (t, d, lieu) => { const p = G.misP || (G.mis && !G.mis.annexe ? G.mis : null); mission(t, d, lieu); G.misP = p; G.mis.annexe = 1; (G.qs ||= {}).salpe = { t: 'Le mystère de la Salpêtrière', d, ok: 0 }; };
   const finAnnexe = () => { const m = G.misP; G.misP = null; (G.qs ||= {}).salpe = { t: 'Le mystère de la Salpêtrière', d: 'Quête terminée : le dépôt du Baron est ouvert et la lampe de Tesla est dans la sacoche.', ok: 1 }; if (m) mission(m.t, m.d, m.lieu); };
   const LITS = [ // [modèle, nom, fiche]
     ['maladeCastor', 'Madame Castagne', 'Blanchisseuse, rue Mouffetard. Toux tenace depuis la Toussaint. Tisane de thym, cataplasmes chauds. Repos.'],
@@ -1512,6 +1665,7 @@ export function makeStory(game) {
       if (k === 'firmin') F.thing(x - s * 1.0, y - 1.0 > -10.4 ? y - .9 : y + .9, 1.3, 'Parler', () => bloque(() => parlerFirmin(a)), () => G.f.spF[7] || (G.f.sp || 0) >= 3); }); };
   const parlerFirmin = async a => { const fi = (t, m = 'sad') => say('Firmin', t, { actor: a, mood: m, face: 'firmin' }), h = moi('firmin'), g = (t, m = 'smile') => say('Agent Gavroche', t, { mood: m, face: 'acolyte' });
     if ((G.f.sp || 0) >= 3) { const L = G.f.spL || {}, n = Object.keys(L).length; if (G.f.sp >= 5) return fi('Vous avez ouvert le dépôt ? Alors le Baron ne fera plus peur à personne. Merci, Inspecteur. Je vais pouvoir dormir.', 'smile'); return fi(n ? `Vous avez déjà ${n} lettre${n > 1 ? 's' : ''} sur trois ? Courage : à Pigalle, sur le pont, devant l’Opéra. Les réverbères qui clignotent en bleu.` : 'Les trois réverbères bleus : la première lettre à Pigalle, la deuxième sur le pont, la troisième devant l’Opéra. Ma carte vous dira quelles lettres.'); }
+    await garde8(); F.face(A, a);
     await h('Monsieur Lagache ? Je suis l’Inspecteur Hugo. N’ayez pas peur : je veux seulement vous parler de la nuit de l’horlogerie.');
     await fi('L’inspecteur… Je savais bien que vous viendriez. Je n’ai pas fermé l’œil depuis. Enfin, celui qui me reste.');
     await fi('Je ne suis qu’un allumeur de réverbères, moi. Un soir, les hommes du Baron m’ont dit : « Tu viens avec nous, tu portes le sac, tu te tais. » On ne dit pas non au Baron, Inspecteur.');
