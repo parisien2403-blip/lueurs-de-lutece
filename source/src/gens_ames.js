@@ -81,7 +81,7 @@ export const ROUTINES = {
   'Monsieur Barbichu': [.65, 'MMP', ['Ah, le silence.', 'Mille quatre cents marches… mes mollets s’en souviennent.']], 'Monsieur Lentin': [.45, 'MLM', ['Rien ne presse.', 'J’arrive, j’arrive…']], 'Professeur Ramure': [.8, 'MLM', ['L’étoile Polaire est à sa place. Bien.', 'Trois degrés vers l’est…']],
   'Maître Corvus': [.75, 'MPM', ['Les cordes tiennent bon.', 'Vent de sud-ouest. Parfait.']], 'Bûchette': [1, 'EMV', ['Cette pile de pont est solide. J’ai vérifié.', 'Encore une bûche à la dérive !']], 'Titi': [1.15, 'MVMC', []],
 };
-for (const g in VIES) { const V = VIES[g]; if (V.but) for (const k of V.qui) ROUTINES[NOEL_NOMS[k]] = [V.al[k], V.but, V.mots[k]]; } ROUTINES['Sœur Philomène'] = [1.15, 'MPM', ['Un coup de balai… et je grimpe !', 'La la la… oups, trop fort.']];
+for (const g in VIES) { const V = VIES[g]; if (V.but) for (const k of V.qui) ROUTINES[NOEL_NOMS[k]] = [V.al[k], V.but, V.mots[k]]; } ROUTINES['Sœur Philomène'] = [1.15, 'MPM', []];
 export const COLOMBIN = { nom: 'Père Colombin', h: [
   'Asseyez-vous… ah non, le banc est pris, pardon. Père Colombin, ancien berger. Quatre cents moutons, autrefois. Aujourd’hui, onze pigeons.',
   'Le gris, c’est Bonaparte. Il croit que tout lui appartient. La blanche, c’est Joséphine. Et le petit qui boite, c’est Courage.',
