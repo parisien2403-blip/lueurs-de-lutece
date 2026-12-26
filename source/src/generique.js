@@ -1,7 +1,7 @@
 // Générique de fin : un vieux papier sépia dans un cadre à volutes. Les personnages, dessinés par Germain,
 // défilent un par un en quinconce (le dessin d'un côté, le nom de l'autre), puis « FIN » au centre avec le merci,
 // et pour finir la signature « Une production La Maison Bouks ». Tout est calé sur Golden Light over the Seine (2 min 39).
-import { SPR } from './sprite2d.js'; import { portrait } from './portraits.js'; import { el, sleep, PDATA } from './ui.js';
+import { portrait } from './portraits.js'; import { el, sleep, PDATA } from './ui.js';
 import { musicFin, musicScene } from './audio.js';
 
 const HEROS = [['inspecteur', 'Inspecteur Hugo', 'Le héros de l’enquête'], ['adjoint', 'Agent Gavroche', 'Alias Mačak, le chat de Tesla'], ['tesla', 'Nikola Tesla', 'L’inventeur disparu'], ['eiffel', 'Monsieur Eiffel', 'Le bâtisseur de la tour'], ['antiquaire', 'Mamie Cadence', 'La Comtesse des Nuages'], ['aviateur', 'Zéphyr', 'L’aéronaute de la Comtesse'], ['baron', 'Le Baron de Paris', 'Le voleur de lumière'], ['archiviste', 'Inspecteur Truffe', 'L’homme au manteau à carreaux'], ['policier', 'Sergent Médor', 'Le commissariat de Rivoli'], ['poubelle', 'Eugène Poubelle', 'Le préfet de la Seine'], ['loup', 'Octave Croquebrume', 'Le reporter du Petit Parisien'], ['eveque', 'Monseigneur de Crinière', 'L’archevêque de Notre-Dame'], ['voleur', 'Goupil Doigts-de-Velours', 'Le voleur qui a rendu la lumière']];
@@ -9,11 +9,10 @@ const HEROS = [['inspecteur', 'Inspecteur Hugo', 'Le héros de l’enquête'], [
 // ceux qui ont fait avancer l'enquête, dans l'ordre des huit jours
 const TEMOINS = [['allumeur', 'Célestin Mèche', 'L’allumeur de réverbères'], ['filoche', 'Filoche'], ['rabiot', 'Rabiot'], ['miette', 'Miette'], ['firmin', 'Firmin Lagache', 'Le blessé du lit numéro huit'], ['roussette', 'Mademoiselle Roussette'], ['amandine', 'Madame Duchêne', 'L’infirmière en chef'], ['balzac', 'Honoré de Balzac', 'L’âme errante du Père-Lachaise'], ['hyene', 'Hortense de Ricanville'], ['chattev', 'Apolline de Miaucourt'], ['caniche', 'Rosalinde de Frisepoil'], ['duc', 'Le duc d’Écaille', 'Celui qui égarait ses médailles'], ['biblio', 'Anselme Grimaud', 'Le bibliothécaire'], ['cocher', 'Auguste Galopin', 'Le cocher, et Duchesse'], ['crieur', 'Titi', 'Le crieur de journaux']];
 const GENS = [['boulanger', 'Père Miche'], ['fermiere', 'Marguerite'], ['horloger', 'Maître Tocante'], ['forgeron', 'Boulon'], ...TEMOINS.slice(0, 7), ['brocanteur', 'Ratichon'], TEMOINS[7], ['baroncochon', 'Monsieur de Lardon'], ...TEMOINS.slice(8)];
-// ceux qui vont ensemble défilent ensemble : une rangée de portraits sous un même titre
-const GROUPES = [['Les sœurs de Notre-Dame', [['mere', 'Mère Séraphine'], ['clemence', 'Sœur Clémence'], ['blandine', 'Sœur Blandine'], ['philomene', 'Sœur Philomène']]], ['Les infirmières de la Salpêtrière', [['josephine', 'Joséphine'], ['pauline', 'Pauline'], ['lucie', 'Lucie']]], ['Les danseuses du Moulin Rose', [['framboise', 'Framboise'], ['saphir', 'Saphir'], ['emeraude', 'Émeraude']]]];
-// les sœurs et les infirmières n'ont pas de portrait de conversation : on montre leur dessin en pied, pris sur leur planche
-const EN_PIED = new Set(['mere', 'clemence', 'blandine', 'philomene', 'josephine', 'pauline', 'lucie']);
-const enPied = async c => { try { const { M, src } = SPR[c.dataset.k], [x, y, w, h] = M.r[M.f.vues[0]], i = new Image(); i.src = src; await i.decode(); c.width = w; c.height = h; c.getContext('2d').drawImage(i, x, y, w, h, 0, 0, w, h); } catch { c.remove(); } };
+// ceux qui vont ensemble défilent ensemble : une rangée sous un même titre, avec les portraits quand Germain en a dessiné
+const GROUPES = [['Les sœurs de Notre-Dame', [[0, 'Mère Séraphine'], [0, 'Sœur Clémence'], [0, 'Sœur Blandine'], [0, 'Sœur Philomène']]], ['Les infirmières de la Salpêtrière', [[0, 'Joséphine'], [0, 'Pauline'], [0, 'Lucie']]], ['Les danseuses du Moulin Rose', [['framboise', 'Framboise'], ['saphir', 'Saphir'], ['emeraude', 'Émeraude']]]];
+// le cadrage de chaque portrait : certains sont dessinés de plus loin que les autres ; on s'en rapproche pour que tous les visages aient à peu près la même taille
+const ZOOM = { tesla: 1.18, eiffel: 1.12, baron: 1.22, aviateur: 1.12, policier: 1.6, poubelle: 1.4, loup: 1.5, eveque: 1.45, fermiere: 1.05, allumeur: 1.28, filoche: 1.32, rabiot: 1.32, miette: 1.32, roussette: 1.12, amandine: 1.22, balzac: 1.35, hyene: 1.42, chattev: 1.36, caniche: 1.4, duc: 1.5, biblio: 1.45, crieur: 1.1, forgeron: .88, baroncochon: .9 };
 // le petit peuple de Paris, celui qu'on croise au coin des rues
 const PEUPLE = ['Mère Berthe', 'Professeur Ramure', 'Maître Parchemin', 'Maître Croassant', 'Noisette', 'Grignotin', 'Chantecler', 'Monsieur Colvert', 'Gaspard', 'Monsieur Barbichu', 'Minette', 'Chiffon', 'Madame Plume', 'Monsieur Lentin', 'Maître Corvus', 'Père Fernand', 'Lili', 'Bûchette', 'Pique', 'Monsieur Grisard', 'Madame Taupinette', 'Madame Poinçon', 'Maître Blairot', 'Père Moustache', 'Tonton Bouchon', 'Colonel Cocorico', 'Père Anatole', 'Père Barnabé', 'Mirabelle', 'Monsieur Piquant', 'Loulou', 'Bastien', 'Capitaine Plouf', 'Dame Blanchette', 'Monsieur Barbichon', 'Mémé Rosalie', 'Monsieur Lampion', 'Madame Violette', 'Gaston le porteur', 'Monsieur Valise', 'Monsieur Gaufrette', 'Mademoiselle Capucine', 'Monsieur Copeau', 'Madame Jasmin', 'Mademoiselle Hélice', 'Anatole Câble', 'Mademoiselle Souche', 'Mademoiselle Faïence', 'Ingénieur Contrepoids', 'Piston', 'Mademoiselle Registre', 'Madame Fichet', 'Professeur Parchemin', 'Professeur Hiboux', 'Colette', 'Monsieur Pinceau', 'Madame de Rubans', 'Et les cinquante-six Parisiens de l’album'];
 const BRIGADE = ['Sergent Médor', 'Brigadier Lagarde', 'Agent Blondel', 'Agent Lebrun', 'Brigadier Sifflet', 'Brigadier Planton', 'Brigadier Potin', 'Brigadier Cachou', 'Brigadier Vermeil'];
@@ -38,14 +37,14 @@ const CSS = `
 #gen .gq-rouleau{position:absolute;left:0;right:0;top:0;will-change:transform}
 #gen .gq-ligne{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;align-items:center;height:44vh;margin-bottom:9vh}
 #gen .gq-ligne .gq-img{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
-#gen .gq-ligne .gq-img img{max-height:80%;max-width:70%;width:auto;height:auto;display:block;filter:url(#gen-sepia);-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent 100%);mask-image:linear-gradient(180deg,#000 90%,transparent 100%)}
+#gen .gq-ligne .gq-cad{height:100%;max-width:100%;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,#000 84%,transparent 100%)}#gen .gq-ligne .gq-cad img{width:auto;max-width:none;flex:none;display:block;filter:url(#gen-sepia)}
 #gen .gq-ligne .gq-nom{align-self:center;text-align:center;padding:0 4%;display:flex;flex-direction:column;align-items:center}
 #gen .gq-ligne .gq-nom b{display:block;font:400 clamp(20px,4.6vmin,48px)/1.1 'Rye',serif;color:#7a2c1c;-webkit-text-stroke:.4px #5a1c10}
 #gen .gq-ligne .gq-nom i{display:block;font:italic 400 clamp(13px,2.7vmin,26px) Almendra,serif;color:#8a4a2a;margin-top:1vmin}
 #gen .gq-ligne .gq-nom .gq-orn{width:min(70%,34vmin);margin-top:1.4vmin}
 #gen .gq-ligne.g .gq-img{order:-1}
 #gen .gq-groupe{text-align:center;margin:0 auto 9vh;max-width:90%}#gen .gq-groupe>b{display:block;font:400 clamp(20px,4.6vmin,48px)/1.1 'Rye',serif;color:#7a2c1c;-webkit-text-stroke:.4px #5a1c10;margin-bottom:3vh}#gen .gq-groupe .gq-orn{margin:2.4vh auto 0;width:34vmin}
-#gen .gq-rang{display:flex;justify-content:center;align-items:flex-end;gap:3%}#gen .gq-rang>div{flex:0 1 22%}#gen .gq-rang img,#gen .gq-rang canvas{height:34vh;max-width:100%;object-fit:contain;object-position:bottom;display:block;margin:0 auto;filter:url(#gen-sepia)}#gen .gq-rang span{display:block;font-size:clamp(14px,3vmin,30px);color:#5e2818;margin-top:1vh}
+#gen .gq-rang{display:flex;justify-content:center;align-items:flex-end;gap:3%}#gen .gq-rang>div{flex:0 1 22%}#gen .gq-rang img{height:34vh;max-width:100%;object-fit:contain;object-position:bottom;display:block;margin:0 auto;filter:url(#gen-sepia)}#gen .gq-rang span{display:block;font-size:clamp(14px,3vmin,30px);color:#5e2818;margin-top:1vh}
 #gen .gq-duo{display:grid;grid-template-columns:1fr 1fr;max-width:86%;margin:0 auto}#gen .gq-duo div:last-child:nth-child(odd){grid-column:1/-1}
 #gen .gq-sect{height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #gen .gq-sect .gq-titre{font-size:clamp(34px,8vmin,86px)}
@@ -93,8 +92,9 @@ export async function generique() {
   // les portraits dont le dessin touche un bord s'y fondent doucement dans le parchemin (pas de coupure nette)
   const COUPE = {"adjoint": "r", "antiquaire": "tlr", "archiviste": "tlr", "aviateur": "l", "baron": "tlr", "baroncochon": "lr", "blaireau": "r", "bouc": "l", "boulanger": "tlr", "brocanteur": "tlr", "canard": "r", "castor": "l", "chatte": "tlr", "coq": "lr", "corbeau": "t", "crapaud": "lr", "eiffel": "t", "fermiere": "lr", "forgeron": "tr", "hamster": "l", "horloger": "r", "inspecteur": "t", "juge": "tlr", "loutre": "lr", "oie": "tl", "policier": "tlr", "raton": "t", "scribe": "r", "taupe": "t", "tesla": "tlr", "tortue": "tl", "vieillard": "r"}, FOND = { t: '0deg', l: '270deg', r: '90deg' };
   const masque = im => { const g = ['linear-gradient(180deg,#000 90%,transparent 100%)', ...[...(COUPE[im] || '')].map(c => `linear-gradient(${FOND[c]},#000 84%,transparent 100%)`)].join(','); return `-webkit-mask-image:${g};mask-image:${g};-webkit-mask-composite:source-in;mask-composite:intersect`; };
-  let k = 0; const ligne = ([im, n, r]) => `<div class="gq-ligne ${k++ % 2 ? 'g' : 'd'}"><div class="gq-nom"><b>${n}</b>${r ? `<i>${r}</i>` : ''}${orne()}</div><div class="gq-img"><img src="${PDATA[im] || portrait(im)}" alt="" style="${masque(im)}"></div></div>`;
-  const groupe = ([t, L]) => `<div class="gq-groupe"><b>${t}</b><div class="gq-rang">${L.map(([im, n]) => `<div>${EN_PIED.has(im) ? `<canvas data-k="${im}"></canvas>` : `<img src="${PDATA[im] || portrait(im)}" alt="" style="${masque(im)}">`}<span>${n}</span></div>`).join('')}</div>${orne()}</div>`;
+  let k = 0; const ligne = ([im, n, r]) => `<div class="gq-ligne ${k++ % 2 ? 'g' : 'd'}"><div class="gq-nom"><b>${n}</b>${r ? `<i>${r}</i>` : ''}${orne()}</div><div class="gq-img"><div class="gq-cad"><img src="${PDATA[im] || portrait(im)}" alt="" style="height:${100 * (ZOOM[im] || 1)}%;${cotes(im)}"></div></div></div>`;
+  const cotes = im => { const L = [...(COUPE[im] || '')]; if (!L.length) return ''; const g = L.map(c => `linear-gradient(${FOND[c]},#000 ${c === 't' ? 97 : 86}%,transparent 100%)`).join(','); return `-webkit-mask-image:${g};mask-image:${g};-webkit-mask-composite:source-in;mask-composite:intersect`; };
+  const groupe = ([t, L]) => `<div class="gq-groupe"><b>${t}</b><div class="gq-rang">${L.map(([im, n]) => `<div>${im ? `<img src="${PDATA[im] || portrait(im)}" alt="" style="${masque(im)}">` : ''}<span>${n}</span></div>`).join('')}</div>${orne()}</div>`;
   const sect = (t, ss) => `<div class="gq-sect">${orne()}<div class="gq-titre">${t}</div>${ss ? `<div class="gq-ss">${ss}</div>` : ''}${orne()}</div>`;
 
   const g = el(`<div id="gen">
@@ -113,7 +113,6 @@ export async function generique() {
     <div class="gq-planche"><div class="gq-txt">${orne()}<div class="gq-titre">FIN</div>${orne()}<div class="gq-merci">Merci d’avoir joué</div><div class="gq-ss">Paris vous doit ses lueurs.</div></div>
       <div class="gq-signe"><div class="gq-prod">Une production</div><img class="gq-mb" src="a/maisonbouks_gen.webp" alt="La Maison Bouks, studio de jeux"><div class="gq-dev">Paris, ses lueurs, ses histoires</div></div></div>
   </div>`, document.body);
-  const pied = Promise.all([...g.querySelectorAll('.gq-rang canvas')].map(enPied)); window.__genPret = pied;
   const sv = g.querySelector('.gq-cadre'), dessine = () => cadre(sv); dessine(); addEventListener('resize', dessine);
   const fen = g.querySelector('.gq-fenetre'), rou = g.querySelector('.gq-rouleau'), pl = g.querySelector('.gq-planche'), tx = g.querySelector('.gq-txt'), sg = g.querySelector('.gq-signe');
 
