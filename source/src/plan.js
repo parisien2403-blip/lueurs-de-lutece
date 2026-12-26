@@ -1,17 +1,18 @@
-// Le grand plan de Paris, plein écran : on le fait glisser au doigt, on zoome à deux doigts (ou molette, ou boutons), on touche un quartier pour savoir par où sortir
-import { carteSVG, sortiesDe, NOM, STA, DANS, PT, itineraire } from './carte.js'; import { el, kb } from './ui.js'; import { sfx } from './audio.js';
-export function grandPlan({ ici, cible, dep, arr, mode, fin, vers }) {
+// Le grand plan de Paris, plein écran : on le fait glisser au doigt, on zoome à deux doigts (ou molette, ou boutons), on touche un quartier pour y tracer le trajet, à pied ou en métro
+import { carteSVG, NOM, PT, itineraire } from './carte.js'; import { el, kb } from './ui.js'; import { sfx } from './audio.js';
+export function grandPlan({ ici, cible, dep, arr, mode, fin, vers, choix }) {
   const o = el('<div class="plangrand"><div class="pgv"><div class="pgf"></div></div><div class="pgb"><button data-z="1" aria-label="Zoomer">+</button><button data-z="-1" aria-label="Dézoomer">−</button><button data-z="0" aria-label="Me retrouver">◎</button></div><div class="pgk" hidden></div><button class="pgx" aria-label="Fermer">✕</button></div>', document.body);
-  const v = o.querySelector('.pgv'), f = o.querySelector('.pgf'), k = o.querySelector('.pgk'); let D = dep, A = arr, sel = null; const dessine = () => { f.innerHTML = carteSVG(ici, cible, D, A, mode); };
+  const v = o.querySelector('.pgv'), f = o.querySelector('.pgf'), k = o.querySelector('.pgk'); let D = dep, A = arr; const dessine = () => { f.innerHTML = carteSVG(ici, cible, D, A, mode); };
   dessine(); let z = 1, x = 0, y = 0; const mini = () => Math.min(v.clientWidth / 1600, v.clientHeight / 1160), maxi = () => Math.max(1.5, mini() * 3.2);
-  const pose = () => { const W = v.clientWidth, H = v.clientHeight, w = 1600 * z, h = 1160 * z; const g = k.hidden ? 0 : k.offsetWidth + 24; x = w <= W ? Math.max((W - w) / 2, Math.min(g, W - w)) : Math.min(g, Math.max(W - w, x)); y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, y)); f.style.transform = `translate(${x}px,${y}px) scale(${z})`; };
+  const pose = () => { const W = v.clientWidth, H = v.clientHeight, w = 1600 * z, h = 1160 * z; const g = 0; x = w <= W ? Math.max((W - w) / 2, Math.min(g, W - w)) : Math.min(g, Math.max(W - w, x)); y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, y)); f.style.transform = `translate(${x}px,${y}px) scale(${z})`; };
   const zoom = (z2, cx, cy) => { z2 = Math.max(mini(), Math.min(maxi(), z2)); x = cx - (cx - x) * z2 / z; y = cy - (cy - y) * z2 / z; z = z2; pose(); };
   // à l'ouverture : le quartier où l'on est (et l'arrivée, si elle tient dans l'écran), assez gros pour tout lire
-  const centre = q => { const [a, b] = PT[q] || [800, 580]; x = (v.clientWidth + (k.hidden ? 0 : k.offsetWidth)) / 2 - a * z; y = v.clientHeight / 2 - b * z; pose(); };
+  const centre = q => { const [a, b] = PT[q] || [800, 580]; x = v.clientWidth / 2 - a * z; y = v.clientHeight / 2 - b * z; pose(); };
   const depart = () => { z = Math.max(mini(), Math.min(maxi(), Math.max(.62, v.clientWidth / 1600))); centre(ici || D || 'pont'); }; depart(); const taille = () => { z = Math.max(mini(), z); pose(); }; addEventListener('resize', taille);
-  const fiche = q => { sel = q; k.hidden = !q; if (!q) return pose(); sfx('move'); const S = sortiesDe(q), I = ici && ici !== q ? itineraire(ici, q, mode) : null;
-    k.innerHTML = `<h4>${NOM[q]}${q === ici ? ' <i>vous êtes ici</i>' : ''}</h4>${STA[q] ? `<p class="m"><b>M</b> station ${STA[q]}</p>` : ''}${DANS[q] ? `<p class="d">Sur place : ${DANS[q]}</p>` : ''}<ul>${S.map(s => `<li><i>${s.f}</i><span><b>${s.rue}</b><small>vers ${s.nom} · ${s.sens}</small></span></li>`).join('')}</ul>${I && vers ? '<button class="y">Y aller</button>' : ''}`;
-    pose(); const b = k.querySelector('.y'); if (b) b.onclick = e => { e.stopPropagation(); sfx('ok'); D = ici; A = q; vers(q); dessine(); k.innerHTML = `<h4>Vers ${NOM[q]}</h4><ol>${I.map(e => `<li class="${e.t}"><i>${e.t === 'metro' ? 'M' : e.f}</i><span><b>${e.txt}</b><small>${e.sous}</small></span></li>`).join('')}</ol>`; }; };
+  // le seul encadré : à pied, ou en métro (avec la marche qu'il faut pour rejoindre les stations)
+  const fiche = q => { if (q !== undefined) { A = q && q !== ici && q !== cible ? q : null; vers?.(A); sfx('move'); } dessine(); const but = A || cible; k.hidden = !ici && !D || !but || but === (D || ici); if (k.hidden) return pose();
+    const loin = itineraire(D || ici, but, 'metro')?.some(e => e.t === 'metro'); k.innerHTML = `<p>Vers <b>${NOM[but]}</b></p><div class="mod"><button data-m="pied">À pied</button><button data-m="metro"><i>M</i>En métro</button></div>${mode === 'metro' && !loin ? '<small>C’est tout près : on y va à pied.</small>' : ''}`;
+    k.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.onclick = e => { e.stopPropagation(); sfx('move'); mode = b.dataset.m; choix?.(mode); fiche(); }; }); pose(); };
   const doigts = new Map(); let bouge = 0, ec = 0;
   v.addEventListener('pointerdown', e => { doigts.set(e.pointerId, [e.clientX, e.clientY]); if (doigts.size === 1) bouge = 0; else bouge = 99; ec = 0; try { v.setPointerCapture(e.pointerId); } catch { } });
   v.addEventListener('pointermove', e => { const p = doigts.get(e.pointerId); if (!p) return; const R = v.getBoundingClientRect(); if (doigts.size === 1) { x += e.clientX - p[0]; y += e.clientY - p[1]; bouge += Math.hypot(e.clientX - p[0], e.clientY - p[1]); }
@@ -20,4 +21,4 @@ export function grandPlan({ ici, cible, dep, arr, mode, fin, vers }) {
   v.addEventListener('pointerup', leve); v.addEventListener('pointercancel', leve); v.addEventListener('wheel', e => { e.preventDefault(); const R = v.getBoundingClientRect(); zoom(z * Math.exp(-e.deltaY * .0015), e.clientX - R.left, e.clientY - R.top); }, { passive: false });
   o.querySelectorAll('.pgb button').forEach(b => b.onclick = e => { e.stopPropagation(); sfx('move'); const s = +b.dataset.z; if (s) zoom(z * (s > 0 ? 1.35 : 1 / 1.35), v.clientWidth / 2, v.clientHeight / 2); else depart(); });
   const fermer = e => { e?.stopPropagation(); sfx('move'); removeEventListener('resize', taille); o.remove(); fin?.(); }; o.querySelector('.pgx').onclick = fermer; o.addEventListener('click', e => e.stopPropagation());
-  o.glisse = (dx, dy) => { x -= dx; y -= dy; pose(); }; o.loupe = s => zoom(z * s, v.clientWidth / 2, v.clientHeight / 2); o.fermer = fermer; if (ici) { fiche(ici); depart(); } return o; }
+  o.glisse = (dx, dy) => { x -= dx; y -= dy; pose(); }; o.loupe = s => zoom(z * s, v.clientWidth / 2, v.clientHeight / 2); o.fermer = fermer; fiche(); depart(); return o; }
