@@ -334,7 +334,7 @@ export function makeStory(game) {
     8: { fait: async () => { await scene([['g', 'Mercredi, Inspecteur. Ce soir, l’Exposition ferme, et le préfet monte à la tour.'], ['h', 'La Comtesse est rentrée. Elle sera au café, devant son chocolat.'], ['g', 'Et Monsieur Tesla nous attend chez elle ! On arrive au bout.'], ['h', 'Ne parle pas trop vite, Gavroche.', 'sad']]); mission('Parler à la Comtesse des Nuages', 'Mamie Cadence est rentrée de Versailles. Elle boit son chocolat au Café du Grand Bal, avenue de l’Opéra. C’est elle qui cache Monsieur Tesla.', 'avenue'); } },
   };
   // une partie d'avant le calendrier reprend au matin du jour où elle en était : objets de tous les jours, francs et tenues ne bougent pas
-  const HISTOIRE_INV = ['rouage', 'passe', 'gant', 'lettre', 'pain', 'signaux', 'lampeT', 'medaille', 'invit', 'cle', 'cleC', 'planC', 'contrat', 'tissu', 'billet', 'feuillet'];
+  const HISTOIRE_INV = ['rouage', 'passe', 'gant', 'lettre', 'pain', 'signaux', 'lampeT', 'medaille', 'invit', 'cle', 'cleC', 'planC', 'contrat', 'tissu', 'billet', 'feuillet', 'journalT', 'masques'];
   const auCalendrier = () => { const f = G.f || {}, n = jourDe(f); G.trans = null; if (f.fin || n === 1) { G.jour = n; G.nuit = 1; G.chap = n; return false; } const D = structuredClone(DEBUTS[n]); if (!D) { G.jour = n; G.nuit = 0; return false; }
     for (const k of ['nx', 'dq', 'boussole', 'poin', 'ctl', 'caln', 'calc', 'calt', 'tit', 'vpris', 'bav', 'zp', 'vue1', 'nom', 'tuto']) if (f[k] != null) D.f[k] = f[k]; G.f = D.f; G.mis = D.mis; G.misP = null; G.journal = D.journal; G.qs = {}; const I = { ...(G.inv || {}) }; for (const k of HISTOIRE_INV) delete I[k]; G.inv = { ...I, ...(D.inv || {}) }; for (const k of Object.keys(G.inv)) if (!HISTOIRE_INV.includes(k) && !(k in I)) delete G.inv[k]; G.inv.nomination = 1; G.f.nom = 1; G.jour = G.chap = n; G.nuit = 0;
     setTimeout(() => toast(`<b>L’histoire a grandi</b> L’enquête se joue maintenant sur huit jours. Tu reprends au matin du jour ${n}.`, 6500), 5200); return true; };
@@ -543,7 +543,7 @@ export function makeStory(game) {
     M.forEach(([c, t], i) => { const m = masqueMesh(.13, c, t, i % 2 === 0); m.position.set(-.16 + i * .11, 1.06 + (i % 2) * .03, .05 - (i % 2) * .1); m.rotation.set(-.5, (i - 1.5) * .3, (i - 1.5) * .2); g.add(m); });
     g.position.copy(B(px, py, pz)); S.S.add(g); AJOUTS.push(g); F.upd.push(dt => { anse.rotation.y = 0; });
     F.thing(px + .2, py - .9, 1.5, 'Prendre des masques', () => bloque(async () => { const gv = F.npcs.gavroche, ga = (t, m) => say('Agent Gavroche', t, { actor: gv, mood: m, face: 'acolyte' });
-      await seul('Un loup de velours noir, brodé d’or… parfait pour un inspecteur incognito.', 'smile'); G.f.masque = 1; masques(); await ga('Et pour moi, celui avec la plume ! Alors, Inspecteur, comment je suis ?', 'smile'); await hu('Méconnaissable. Allons voir le Brigadier.', 'acolyte', 'smile');
+      await donne('masques', 'Masques du bal'); await seul('Un loup de velours noir, brodé d’or… parfait pour un inspecteur incognito.', 'smile'); G.f.masque = 1; masques(); await ga('Et pour moi, celui avec la plume ! Alors, Inspecteur, comment je suis ?', 'smile'); await hu('Méconnaissable. Allons voir le Brigadier.', 'acolyte', 'smile');
       mission('Entrer au bal masqué', 'Masqué, montrer l’invitation au Brigadier Sifflet, au pied du grand escalier, puis monter au bal.', 'opera'); }), () => G.f.b3 && !G.f.masque);
   }
   // les masques vénitiens : un loup de velours bordé d'or, posé sur les yeux ; on peut ajouter une plume
@@ -594,7 +594,7 @@ export function makeStory(game) {
       await fade(true, 500); F.npcs.h_baron && S.actors.remove(F.npcs.h_baron.g); F.npcs.h_truffe && S.actors.remove(F.npcs.h_truffe.g); delete F.npcs.h_baron; delete F.npcs.h_truffe; F.things = F.things.filter(x => !x.a || F.npcs[Object.keys(F.npcs).find(k => F.npcs[k] === x.a)]); await fade(false, 500);
       await seul('Ils ne m’ont même pas reconnu. Merci, les masques !', 'smile'); await seul('Le Baron cherche la clé des catacombes, lui aussi. Il faut la trouver avant lui !'); await seul('La lumière, les fleurs et le silence… Que voulait dire Monsieur Tesla ?');
       await seul('Et cet homme au manteau à carreaux… je suis sûr de l’avoir déjà vu quelque part.', 'sad');
-      G.f.b4 = 1; donne('invit', '', -1); G.f.masque = 0; masques();
+      G.f.b4 = 1; donne('invit', '', -1); if (a_('masques')) donne('masques', '', -1); G.f.masque = 0; masques();
     });
     await bloque(() => dGav('Il est minuit passé, Inspecteur. Même le Baron rentre se coucher.'));
     G.trans = 'dormir'; save();
@@ -615,12 +615,12 @@ export function makeStory(game) {
     F.thing(...F.snap(0, 4.6), 1.6, 'La grille', async () => { if (!G.f.cle) return seul('Une grille fermée, et derrière, l’obscurité.'); if (!G.f.v1) { await seul('De vieilles lanternes autour de la grille… Elles doivent toutes briller pour qu’elle s’ouvre.'); if (!(await lanternes(auto()))) return; G.f.v1 = 1; } sfx('door'); await go('souterrain'); });
   }
   const JOURNAL = async () => { await bloque(async () => {
-    await seul('Le journal de Monsieur Tesla…'); const n = x => say('Journal de Tesla', x, { narr: 1 });
+    await seul('Le journal de Monsieur Tesla…'); const n = x => say('Journal de Tesla', x, { narr: 1 }), fin = montre('i/journal_tesla.webp'); await sleep(350);
     await n('« Gustave et moi avons un secret. La tour n’est pas seulement la plus haute du monde : c’est une antenne. »');
     await n('« Avec ma grande bobine tout en haut, elle peut envoyer la lumière dans chaque maison de Paris, sans fil, et gratuitement. »');
     await n('« Mais le Baron de Paris l’a appris. S’il s’empare de la bobine, il pourra éteindre la ville quand il voudra, et vendre chaque lueur au prix fort. »');
     await n('« Je me cache chez une vieille amie qui connaît les nuages. Elle boit son chocolat au Café du Grand Bal. »');
-    await n('« Ma bobine ne sert à rien sans l’étincelle. L’étincelle, je l’ai confiée à mon plus fidèle compagnon. Il la gardera, quoi qu’il arrive. »');
+    await n('« Ma bobine ne sert à rien sans l’étincelle. L’étincelle, je l’ai confiée à mon plus fidèle compagnon. Il la gardera, quoi qu’il arrive. »'); fin(); await donne('journalT', 'Journal de Tesla');
     await seul('C’est écrit de sa main : la tour Eiffel, une antenne pour la lumière de tout Paris. Monsieur Eiffel disait vrai… et le Baron ne reculera devant rien.', 'smile'); await seul('Une amie qui connaît les nuages, et qui boit son chocolat au Café du Grand Bal… Je crois savoir qui c’est.');
     G.f.j1 = 1; await dGav('Le café est fermé depuis longtemps, Inspecteur. Il est deux heures du matin, et vous parlez aux squelettes.'); G.trans = 'dormir'; save(); }); };
   // ---- chapitre 6 : la traque

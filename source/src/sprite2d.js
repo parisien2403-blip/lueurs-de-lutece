@@ -37,11 +37,13 @@ let VUE = 0; export function menage(garde = 6) { VUE++; const la = new Set(); SC
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), SV = new THREE.Vector3();
 // changer de tenue : on ôte les deux panneaux du personnage et on les refait avec la nouvelle planche, sans toucher au reste
 const VETUS = new Set(); export function rhabille(actor) { const q = actor.role, n = q && habit(q); if (!q || !actor.sprite || n === actor.habit) return; const v = actor.sprite; actor.g.remove(v, actor.sombre); v.geometry.dispose(); v.material.dispose(); actor.sombre.material.dispose(); actor.sprite = null; sprite2d(actor, q); }
+// Hugo de côté : sur sa planche, le corps et les jambes sont tassés (13 % plus court que de face) alors que la tête est juste ; on rallonge du cou aux pieds. Ses gestes de profil, eux, sont dessinés un peu trop grands
+const TA = {}, TAILLES = (k, M) => TA[k] ||= (() => { const o = {}; if (!/^hugo/.test(k) || !M.f.course) return o; const C = 112, met = (L, e, t = 1) => { for (const n of L || []) o[n] = [C, e, t]; }; met(M.f.profil, 1.155); met(M.f.course.profil, 1.16); met(M.f.diagR, 1.03); met(M.f.course.diagR, 1.03); met(M.f.main?.[1], 1, .945); met(M.f.baisser?.[1], 1, .955); return o; })();
 export function sprite2d(actor, role) {
   if (actor.sprite) return actor.sprite; const key = habit(role); if (role === 'hugo' || role === 'acolyte') { actor.role = role; actor.habit = key; for (const a of VETUS) if (a !== actor && !a.g.parent) VETUS.delete(a); VETUS.add(actor); }
   const { M, haut, fps = 8, perche } = SPR[key], cam = CAM, sun = SUN;
   const t = tex(key).copie(); if (!M.r) t.repeat.set(M.cw / M.W, M.ch / M.H);
-  const k = haut / M.th, w = M.r ? 1 : M.cw * k * (LARG[key] || 1), h = M.r ? 1 : M.ch * k, geo = new THREE.PlaneGeometry(w, h); if (M.r) geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, haut / 2, 0), haut); else geo.translate(M.pied ? (M.cw / 2 - M.pied) * k : 0, h / 2 - M.bot * k, 0);
+  const k = haut / M.th, w = M.r ? 1 : M.cw * k * (LARG[key] || 1), h = M.r ? 1 : M.ch * k, geo = new THREE.PlaneGeometry(w, h, 1, M.r ? 2 : 1); if (M.r) geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, haut / 2, 0), haut); else geo.translate(M.pied ? (M.cw / 2 - M.pied) * k : 0, h / 2 - M.bot * k, 0);
   // éclairé par les lumières du décor comme les personnages 3D (normales un peu levées vers le ciel), avec à peine de lumière propre
   { const N = geo.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .55, .835); }
   const mat = new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(EMI, EMI, EMI), transparent: true, alphaTest: .32, side: THREE.DoubleSide });
@@ -56,7 +58,9 @@ export function sprite2d(actor, role) {
   let last = null, mir = false, ph = 0, cur = -1, curMir = null, arret = 9, sens = 'descend', court = false;
   const pose = (n, mi) => { if (n === cur && mi === curMir) return; cur = n; curMir = mi;
     // nouvelles planches : chaque image est rognée au plus juste ; le panneau prend sa taille exacte, posée sur les pieds
-    if (M.r) { const [x, y, w, h, px, py] = M.r[n], P_ = geo.attributes.position, g = (mi ? px - w : -px) * k, d = g + w * k, ht = py * k, ba = (py - h) * k; t.repeat.set((mi ? -1 : 1) * w / M.W, h / M.H); t.offset.set((x + (mi ? w : 0)) / M.W, 1 - (y + h) / M.H); P_.setXY(0, g, ht); P_.setXY(1, d, ht); P_.setXY(2, g, ba); P_.setXY(3, d, ba); P_.needsUpdate = true; return; }
+    if (M.r) { const [x, y, w, h, px, py] = M.r[n], P_ = geo.attributes.position, U_ = geo.attributes.uv, [cou, et, ta] = TAILLES(key, M)[n] || [h / 2, 1, 1], kt = k * ta, g = (mi ? px - w : -px) * kt, d = g + w * kt; t.repeat.set((mi ? -1 : 1) * w / M.W, h / M.H); t.offset.set((x + (mi ? w : 0)) / M.W, 1 - (y + h) / M.H);
+      // trois hauteurs : le sommet, le cou, les pieds ; entre le cou et les pieds, le corps peut être allongé sans toucher à la tête
+      const mil = (py - cou) * et * kt, ht = mil + cou * kt, ba = (py - h) * kt; P_.setXY(0, g, ht); P_.setXY(1, d, ht); P_.setXY(2, g, mil); P_.setXY(3, d, mil); P_.setXY(4, g, ba); P_.setXY(5, d, ba); U_.setY(2, 1 - cou / h); U_.setY(3, 1 - cou / h); U_.needsUpdate = true; P_.needsUpdate = true; return; }
     const c = n % M.cols, r = (n / M.cols) | 0;
     t.repeat.x = (mi ? -1 : 1) * M.cw / M.W; t.offset.set((M.x0 + (c + (mi ? 1 : 0)) * M.cw) / M.W, 1 - (M.y0 + (r + 1) * M.ch) / M.H); };
   // sens d'après un vecteur au sol, vu de la caméra : de profil, de dos (on s'éloigne) ou de face (on vient vers nous)
