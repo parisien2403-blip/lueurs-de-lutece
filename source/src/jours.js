@@ -24,7 +24,7 @@ export const SOIRS = {
 // le soir, au moment de se coucher : Hugo et Gavroche font le point (g = Gavroche, h = Hugo)
 export const BILANS = {
   1: [['g', 'Alors, Inspecteur ? Votre première nuit à Paris !'], ['h', 'Un savant envolé, une police qui ne cherche pas… et un seul fil à tirer : du pain.'], ['g', 'Il y a de moins bonnes pistes. Dormez. Demain, on commence par le petit déjeuner.']],
-  2: [['g', 'Récapitulons. Des pièces chaudes, un archevêque qui se tait, un éclair bleu, et une porte fermée.'], ['h', 'Tout nous ramène derrière cette porte, Gavroche.'], ['g', 'Demain, Boulon. Il ouvre tout. Bonne nuit, Inspecteur.']],
+  2: [['g', 'Récapitulons. Des pièces chaudes, un archevêque qui se tait, un éclair bleu, et une porte fermée.'], ['h', 'Tout nous ramène derrière cette porte, Gavroche.'], ['g', 'Demain, on cherche des rouages. Un chat voit tout ce qui brille.'], ['h', 'Et tout ce qui porte une casquette rouge ?'], ['g', '… Bonne nuit, Inspecteur.']],
   3: [['h', 'Des hommes du gaz. Un gant marqué d’un « B ». Et Tesla qui se cache « là où dorment les os ».'], ['g', 'Il est vivant, Inspecteur. C’est le principal.'], ['h', 'Oui. Mais ceux qui le cherchent ont trois jours d’avance sur nous.']],
   4: [['g', 'Des lanternes volées, un plan de Paris couvert d’épingles… Il veut vendre la nuit, ce Baron.'], ['h', 'Et cette lampe brille sans lui. Voilà ce qui lui fait peur.'], ['g', 'Je peux la garder sur mon coussin, cette nuit ? Juste cette nuit.']],
   5: [['h', 'La clé des catacombes est coupée en trois. Et le Baron la cherche, lui aussi.'], ['g', 'Et l’homme aux carreaux ? Je suis sûr de l’avoir déjà senti. Le café… et la moutarde.'], ['h', 'Il nous manque un nom. Demain, on ira le chercher.']],
@@ -38,6 +38,8 @@ export const MYSTERES = [
   ['D’où venait l’éclair bleu de Montmartre ?', f => f.e3, f => f.c2, 'De sa bobine. Il l’a lancée pour échapper aux hommes du gaz.'],
   ['Qui porte des gants marqués d’un « B » ?', f => f.l2, f => f.b1 || (f.sp || 0) >= 3, 'Les hommes du Baron de Paris, le roi du gaz d’éclairage.'],
   ['Pourquoi des réverbères clignotent-ils en bleu ?', f => (f.sp || 0) >= 3, f => (f.sp || 0) >= 5, 'Le Baron s’en sert pour donner à ses hommes le mot du cadenas : ARC.'],
+  ['Qui est entré chez Monsieur Eiffel avant nous ?', f => f.f1, f => f.frere, 'Griffe, le chat du Baron. Il cherchait la même chose que nous : une trace de Monsieur Tesla.'],
+  ['Qui est le chat à la casquette rouge ?', f => f.s_te === 3, f => f.frere, 'Griffe. Le chat du Baron… et le frère de Gavroche.'],
   ['Que signifie « là où dorment les os » ?', f => f.l3, f => f.pl2, 'Pas un cimetière : les catacombes, sous les rues de Paris.'],
   ['Qui est l’homme au manteau à carreaux ?', f => f.b4 || f.s_da === 2, f => f.t0, 'L’Inspecteur Truffe. Il travaillait pour le Baron.'],
   ['Qui a la clé des catacombes ?', f => f.b4, f => f.cle, 'Personne : Monsieur Tesla l’avait coupée en trois. Un morceau à Notre-Dame, un au jardin du Louvre, un au Père-Lachaise.'],
