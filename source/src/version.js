@@ -1,2 +1,2 @@
 // numéro de version affiché en bas de l'écran-titre (à changer à chaque mise à jour, comme le cache de sw.js)
-export default { n: 388, date: '29/12/2026' };
+export default { n: 389, date: '30/12/2026' };
