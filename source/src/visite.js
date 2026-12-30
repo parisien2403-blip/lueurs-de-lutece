@@ -680,7 +680,6 @@ export function makeStory(game) {
       await dGav('Inspecteur… derrière la colonne. Ne vous retournez pas trop vite.', 'sad'); if (await film('a/masque.mp4', 'garde')) await fade(false, 700); await hu('Un tout petit invité. Il n’était pas venu pour danser : il a tout entendu, lui aussi.', 'acolyte'); await hu('Et toujours cette casquette rouge…', 'acolyte'); await dGav('Il court vite, en tout cas.', 'sad');
       G.f.b4 = 1; donne('invit', '', -1); if (a_('masques')) donne('masques', '', -1); G.f.masque = 0; masques();
     });
-    await bloque(() => dGav('Il est minuit passé, Inspecteur. Même le Baron rentre se coucher.'));
     G.trans = 'dormir'; save();
   }
   // ---- chapitre 4 : les trois morceaux de la clé
