@@ -875,7 +875,7 @@ export function makeStory(game) {
   let ENTREE = null;
   function histoire(id) {
     // la première fois qu'Hugo et Gavroche viennent parler à la vieille dame : la cinématique de l'arrivée au café
-    if (id === 'cafe' && G.f.j1 && !G.f.cb && !G.f.fca) { G.f.fca = 1; ENTREE = { src: 'a/cafe.mp4' }; }
+    if (id === 'cafe' && G.f.j1 && !G.f.cb && G.jour >= 8 && G.f.fca !== 2) { G.f.fca = 2; /* pas le jour 7 : la Comtesse est à Versailles */ ENTREE = { src: 'a/cafe.mp4' }; }
     // la première fois qu'Hugo vient parler au Sergent Médor : la cinématique de l'arrivée au commissariat
     // (la cinématique de l'arrivée montrait les anciens chiens policiers : retirée en attendant la nouvelle)
     // quand Hugo vient confondre le traître : la cinématique de l'arrivée sur l'avenue, jusqu'à Truffe attablé en terrasse
