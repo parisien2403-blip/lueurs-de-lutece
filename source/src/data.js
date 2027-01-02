@@ -33,8 +33,8 @@ export const fiches = () => Array.from({ length: NB_PAGES }, (_, i) => fiche(i))
 export const loadPage = i => lit('lueurs_p' + i);
 // après le générique, la partie finie se garde toute seule à part (« Retourner à Paris », à l'écran titre) : les énigmes résolues ne se perdent plus
 export const finie = () => lit('lueurs_fin') || [0, 1, 2, 3].map(loadPage).filter(g => g && g.f && g.f.fin).sort((a, b) => (b.quand || 0) - (a.quand || 0))[0] || null;
-export const infini = v => { try { if (v) localStorage.setItem('lueurs_inf', '1'); return localStorage.getItem('lueurs_inf') === '1'; } catch { return false; } };
-// la bourse sans fond : dès que l'enquête est finie ; et aussi dans une nouvelle partie, une fois toutes les énigmes de Paris résolues
+export const infini = v => { try { if (v) localStorage.setItem('lueurs_inf', '1'); return localStorage.getItem('lueurs_inf') === '1' || !!finie(); } catch { return false; } };
+// la bourse sans fond : dès que le jeu a été fini une fois, dans Paris comme dans une nouvelle partie
 export const bourse = () => G.inf ? '∞' : G.francs || 0;
 setInterval(() => { if (G.f?.fin) G.inf = 1; if (G.inf) G.francs = 999; }, 250);
 export const save = (manuel, page, img = '') => { if (G.f && G.f.fin) try { localStorage.setItem('lueurs_fin', JSON.stringify(G)); } catch { } if (!manuel || page == null) return false; try { localStorage.setItem('lueurs_p' + page, JSON.stringify(G)); localStorage.setItem('lueurs_f' + page, JSON.stringify({ chap: G.chap || 1, jour: G.jour || 0, nuit: G.nuit ? 1 : 0, fini: G.f?.fin ? 1 : 0, ou: G.ou || '', temps: G.temps || 0, quand: G.quand || Date.now(), img })); return true; } catch { try { localStorage.removeItem('lueurs_f' + page); } catch { } return false; } };
