@@ -26,9 +26,9 @@ $('#ui').addEventListener('pointerdown', e => { initAudio(); if (e.target.closes
 // ------------------------------------------------------------- menu
 // le cadre du menu de jeu : bandeau du chapitre en haut, commandes à gauche, contenu à droite, sur le ciel de Paris
 function menuCadre() { return el(`<div class="modal ffm"><div class="ffb"><span class="orn"></span><h3 class="ffh"></h3><span class="ffs"><span class="montre"></span><span class="fft"></span> · <span class="piece"></span><span class="fff"></span></span><button class="ret rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></div><nav class="ffn"></nav><section class="vue ffv"></section></div>`, $('#ui')); }
-// l'équipe du moment, selon l'histoire : Hugo, puis Gavroche (dès le quai), puis Tesla une fois délivré
-const EQUIPE = { hugo: ['inspecteur', 'Inspecteur Hugo', 'Le héros de l’enquête'], gavroche: ['adjoint', 'Agent Gavroche', 'Le meilleur guide de Paris'], tesla: ['tesla', 'Nikola Tesla', 'L’inventeur des éclairs'] };
-const equipe = () => ['hugo', G.f?.c1 && 'gavroche', G.f?.r1 && 'tesla'].filter(Boolean).map(id => ({ id, p: EQUIPE[id][0], n: EQUIPE[id][1], r: EQUIPE[id][2] }));
+// l'équipe du moment, selon l'histoire : Hugo, puis Gavroche (dès le quai)
+const EQUIPE = { hugo: ['inspecteur', 'Inspecteur Hugo', 'Le héros de l’enquête'], gavroche: ['adjoint', 'Agent Gavroche', 'Le meilleur guide de Paris'] };
+const equipe = () => ['hugo', G.f?.c1 && 'gavroche'].filter(Boolean).map(id => ({ id, p: EQUIPE[id][0], n: EQUIPE[id][1], r: EQUIPE[id][2] }));
 // « Gavroche a rejoint l'équipe ! » : annoncé comme dans les grands RPG, dès que la main revient au joueur
 setInterval(() => { if (!G.scene || F.lock || document.querySelector('.modal,#cine,#ui .titre,.rejoint') || window.__auto || window.__fast) return; const ids = equipe().map(m => m.id); if (!G.eqVu) { G.eqVu = ids; return; } const n = ids.find(i => !G.eqVu.includes(i)); if (!n) return; G.eqVu.push(n);
   const m = equipe().find(x => x.id === n), b = el(`<div class="rejoint"><img src="${portrait(m.p)}" alt=""><span><b></b> a rejoint l’équipe !</span></div>`, $('#ui')); b.querySelector('b').textContent = m.n; sfx('heal'); setTimeout(() => b.classList.add('part'), 2800); setTimeout(() => b.remove(), 3400); }, 500);
