@@ -21,6 +21,7 @@ const TAILLE = { griffe: .92, filoche: 0.86, rabiot: 0.82, miette: 0.78, eveque:
 const DROITE = new Set(['loup', 'framboise', 'saphir', 'voleur', 'cocher', 'tesla', 'guichetiere', 'antiquaire', 'canard', 'cerf', 'coq', 'ecureuil', 'hamster', 'loutre', 'oie', 'raton', 'taupe', 'tortue', 'vieillard', 'vieilledame', 'aviateur', 'eiffel', 'forgeron', 'troubadour', 'messager', 'poussin', 'villageoise', 'jeune', 'fermiere', 'horloger', 'policier', 'blond', 'brun', 'herboriste', 'archiviste', 'astronome', 'belier']); // ceux qui regardent vers la droite sur leur image : on les retourne pour qu'ils regardent Hugo
 const PARLE = { a: null }; export const PDATA = { griffe: 'i/p_griffe.webp', guichetiere: IMG_FURET, roussette: IMG_ROUSSETTE, firmin: IMG_FIRMIN, cocher: IMG_COCHER, voleur: IMG_VOLEUR, ...POLICE, ...NOTABLES, ...NOEL, ...PORTRAITS, crieur: IMG_TITI, balzac: IMG_BALZAC };
 export async function say(who, text, o = {}) {
+  ui.regard?.(who, o);
   if (ui.stage?.jour && !VOIX_LIGNE[text]) text = jourDit(text); // le jour, on se dit bonjour
   // nos héros (Hugo, Gavroche) parlent toujours dans la boîte de dialogue avec leur portrait, jamais dans une bulle au-dessus de la tête
   if (!o.narr && !o.face && /^(Inspecteur Hugo|Hugo|Agent Gavroche|Gavroche)$/.test(who || '')) { o = { ...o, face: 'acolyte' }; if (/Hugo/.test(who)) o.moi = 1; }
